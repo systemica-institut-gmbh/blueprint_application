@@ -9,7 +9,7 @@ const nextConfig = {
     config.resolve.alias = {
       ...config.resolve.alias,
       "@/blueprint": path.resolve(basePath, "../blueprint/frontend"),
-      "@/*": path.resolve(basePath, "/*"),
+      "@/*": path.resolve(basePath, "frontend/*"),
       // Add more aliases as needed
     };
 
