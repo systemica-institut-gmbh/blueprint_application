@@ -10,6 +10,9 @@ const nextConfig = {
       ...config.resolve.alias,
       "@/blueprint": path.resolve(basePath, "../blueprint/frontend"),
       "@/*": path.resolve(basePath, "frontend/*"),
+      // Ensure both projects use the same React instance
+      react: path.resolve(basePath, "node_modules/react"),
+      "react-dom": path.resolve(basePath, "node_modules/react-dom"),
       // Add more aliases as needed
     };
 
