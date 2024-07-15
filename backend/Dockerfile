@@ -1,30 +1,24 @@
-# Use the latest Node.js LTS version with Alpine Linux
+# Use an appropriate Node.js base image
 FROM node:22-alpine
 
-# Set working directory inside the container
+# Set working directory
 WORKDIR /usr/src/app
 
-# Install OS dependencies
-RUN apk update && \
-    apk add --no-cache ttf-freefont chromium
+# Install system dependencies if needed
+RUN apk update && apk add --no-cache ttf-freefont chromium
 
-# Set environment variable for Chromium path
-ENV CHROMIUM_PATH /usr/bin/chromium-browser
-
-# Copy package.json and package-lock.json to the working directory
+# Copy package.json and package-lock.json (if available)
 COPY package*.json ./
 
-# Install project dependencies
+# Install global dependencies and npm packages
+RUN npm install -g tsconfig-paths typescript
 RUN npm install
 
-# Copy the rest of the application code to the working directory
+# Copy the rest of the application code
 COPY . .
 
-# Build the application
+# Build TypeScript
 RUN npm run build
 
-# Expose port on which your Node.js application will run
-EXPOSE 4000
-
-# Command to run your Node.js application
+# Command to run the application
 CMD ["npm", "start"]

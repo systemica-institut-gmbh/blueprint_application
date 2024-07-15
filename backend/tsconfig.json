@@ -7,12 +7,16 @@
     "outDir": "./dist",
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "node",
     "types": ["node", "express"],
     "baseUrl": "./",
     "paths": {
-      "@/blueprint/*": ["../blueprint/backend/*"]
+      "@/blueprint/*": ["../blueprint/backend/*"],
     }
   },
   "include": ["**/*.ts"],
-  "exclude": ["node_modules", "dist"]
+  "exclude": ["node_modules", "dist"],
+  "ts-node": {
+    "require": ["tsconfig-paths/register"]
+  }
 }
