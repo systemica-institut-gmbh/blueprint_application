@@ -11,7 +11,9 @@
     "types": ["node", "express"],
     "baseUrl": "./",
     "paths": {
-      "@/blueprint/*": ["../blueprint/backend/*"],
+      "@shared/*": ["../blueprint/shared/*"],
+      "@blueprint/*": ["../blueprint/backend/*"],
+      "api/*": ["../backend/api/*"]
     }
   },
   "include": ["**/*.ts"],

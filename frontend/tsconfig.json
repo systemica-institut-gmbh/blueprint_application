@@ -14,7 +14,7 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["/*"],
-      "@/blueprint/*": ["../blueprint/frontend/*"]
+      "@blueprint/*": ["../blueprint/frontend/*"]
     },
     "incremental": true
   },

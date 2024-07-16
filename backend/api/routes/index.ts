@@ -1,33 +1,19 @@
-import fs from "fs";
-import path from "path";
-import { router } from "./applicationRoutes";
+import express from "express";
+import { router as blueprintRoutes } from "@blueprint/api/routes/index";
+import pdfRoutes from "./pdf/pdfRoutes";
 
 /**
- * Dynamically mounts all routes exported from the index file in the specified directory.
- * If the directory exists, it imports the index file and mounts each route onto the router.
+ * Creates an Express router and mounts PDF-related routes under the "/auth" path.
  * @remarks
- * Assumes that each route exported from index.ts is a function that can be mounted onto the router.
+ * This router is intended for handling PDF-related functionalities.
  */
+const router = express.Router();
 
-// Get the directory path for your routes
-const routesDir = path.join(__dirname, "../../../blueprint/backend/api/routes");
+// Mount routes from blueprint submodule
+router.use(blueprintRoutes);
 
-// Check if the directory exists
-if (fs.existsSync(routesDir)) {
-  // Construct the path to the index file
-  const indexFile = path.join(routesDir, "index.ts");
+// Mount PDF-related routes under the "/auth" path
+router.use("/auth", pdfRoutes);
 
-  // Dynamically import the index file
-  const routes = require(indexFile);
-
-  // Mount all routes exported from index.ts onto the router
-  Object.keys(routes).forEach((key) => {
-    if (typeof routes[key] === "function") {
-      // Mount the route using the key as the base path
-      router.use("/", routes[key]);
-    }
-  });
-}
-
-// Export the router configured with all mounted routes
+// Export the router configured with merged routes
 export { router };

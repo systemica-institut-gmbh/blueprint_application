@@ -3,8 +3,8 @@ import {
   CustomTemplateParams,
   DefaultTemplateParams,
   PDFFormat,
-} from "@/blueprint/api/interfaces/pdfInterface";
-import { pdfProcessor } from "@/blueprint/api/processors/pdfProcessor/pdfProcessor";
+} from "@shared/interfaces/pdfInterface";
+import { pdfProcessor } from "@blueprint/api/processors/pdfProcessor/pdfProcessor";
 
 export const createPDF = async (req: Request, res: Response) => {
   try {

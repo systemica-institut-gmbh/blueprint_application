@@ -1,14 +1,18 @@
 import express from "express";
 import path from "path";
 import cors from "cors";
-import dotenv from "dotenv";
-import { connectToDatabase } from "@/blueprint/config/databaseConfig";
-import { seedAll } from "@/blueprint/config/seederConfig";
-import middleware from "api/middleware";
-import { router } from "api/routes";
+import { connectToDatabase } from "@shared/config";
+import {
+  apiLimiter,
+  loggingMiddleware,
+  authMiddleware,
+} from "@shared/middleware";
+import { seedInitialData } from "@blueprint/api/config/seedInitialDataConfig";
+import { loadConfig } from "@shared/utils";
 
 // Load environment variables from .env file
-dotenv.config();
+loadConfig(__dirname, "..", "blueprint", "shared");
+loadConfig(__dirname);
 
 const app = express();
 
@@ -16,17 +20,17 @@ const app = express();
 app.use(express.json());
 
 // Use the request logger middleware globally
-app.use(middleware.loggingMiddleware);
+app.use(loggingMiddleware);
 
 // Apply rate limiter to all /api/ routes
-app.use("/api/", middleware.rateLimiterMiddleware);
+app.use("/api/", apiLimiter);
 
-// CORS configuration
 const corsOptions = {
   origin: "*", // Allow all origins
   methods: "GET,HEAD,PUT,PATCH,POST,DELETE", // Allow these HTTP methods
   credentials: true, // Enable passing cookies, authorization headers, etc.
 };
+
 app.use(cors(corsOptions));
 
 // Trust proxy setting to handle 'X-Forwarded-For' header correctly
@@ -35,15 +39,15 @@ app.set("trust proxy", 1);
 // Serve static files from the "public" directory
 app.use("/uploads", express.static(path.join(__dirname, "public", "uploads")));
 
-// Logging for all incoming requests
+// Log all incoming requests
 app.use("*", (req, res, next) => {
-  console.log("blueprint API."); // Log a message for each request
-  next(); // Move to the next middleware or route handler
+  console.log("blueprint API.");
+  next();
 });
 
-// Middleware to validate tokens, excluding specific routes
+// Use middleware to validate token and pass routes in params which you want to exclude
 app.use(
-  middleware.authMiddleware([
+  authMiddleware([
     "/api/auth/register",
     "/api/auth/login",
     "/api/auth/createPdf",
@@ -51,13 +55,14 @@ app.use(
 );
 
 // Connect to the database
-connectToDatabase();
+connectToDatabase(seedInitialData)
+  .then(() => {
+    // Use the routes with the "/api" prefix
+    app.use("/api", require("./api/routes").router);
 
-// Run all seeders to populate the database
-seedAll();
-
-// Use the routes with the "/api" prefix
-app.use("/api", router);
-
-// Start the server and listen on port 4000
-app.listen(4000, () => console.log(`Listening on port 4000`));
+    // Start the server
+    app.listen(4000, () => console.log(`Listening on port 4000`));
+  })
+  .catch((error) => {
+    console.error("Failed to connect to the database:", error);
+  });
