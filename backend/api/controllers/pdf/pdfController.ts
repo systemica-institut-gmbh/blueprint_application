@@ -92,12 +92,17 @@ export const createPDF = async (req: Request, res: Response) => {
     };
 
     // Process PDF generation based on the specified parameters
-    await pdfProcessor(pdfParams);
+    const data = await pdfProcessor(pdfParams);
 
-    console.log("PDF generated");
-    res.send("PDF generated successfully");
+    return res.status(200).json({
+      message: "PDF generated successfully",
+      data: data,
+    });
   } catch (error) {
     console.error("Failed to generate PDF:", error);
-    res.status(500).send("Failed to generate PDF");
+    return res.status(500).json({
+      message: "PDF generated successfully",
+      data: error,
+    });
   }
 };
