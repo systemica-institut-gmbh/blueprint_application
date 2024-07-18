@@ -1,0 +1,62 @@
+FROM node:20-alpine
+
+WORKDIR /usr/src/app
+
+# Install OS dependencies
+RUN apk update && \
+    apk add --no-cache ttf-freefont chromium
+
+# Set environment variable for Chromium path
+ENV CHROMIUM_PATH /usr/bin/chromium-browser
+
+# Copy and install blueprint shared dependencies
+COPY blueprint/shared/package*.json ./blueprint/shared/
+RUN cd ./blueprint/shared && npm install
+
+# Copy blueprint shared code
+COPY blueprint/shared ./blueprint/shared
+
+# Copy and install blueprint frontend dependencies
+COPY blueprint/frontend/package*.json ./blueprint/frontend/
+RUN cd ./blueprint/frontend && npm install
+
+# Copy blueprint frontend code
+COPY blueprint/frontend ./blueprint/frontend
+
+# Copy and install blueprint backend dependencies
+COPY blueprint/backend/package*.json ./blueprint/backend/
+RUN cd ./blueprint/backend && npm install
+
+# Copy blueprint backend code
+COPY blueprint/backend ./blueprint/backend
+
+# Copy and install backend dependencies
+COPY backend/package*.json ./backend/
+RUN cd ./backend && npm install
+
+# Copy backend code
+COPY backend ./backend
+
+# Copy global tsconfig file
+ADD tsconfig.base.json .
+
+# Set work dir to backend and make build
+WORKDIR /usr/src/app/backend
+RUN npm run build
+
+# Copy environment variables for backend and shared
+COPY backend/.env /usr/src/app/dist/backend/.env
+COPY blueprint/backend/.env /usr/src/app/dist/blueprint/backend/.env
+COPY blueprint/shared/.env /usr/src/app/dist/blueprint/shared/.env
+COPY blueprint/frontend/.env /usr/src/app/dist/blueprint/frontend/.env
+
+# Move to root and install any remaining dependencies
+WORKDIR /usr/src/app/backend
+RUN npm install
+
+# Expose port 4000 for the application
+EXPOSE 4000
+
+# Set final workdir to backend and start the application
+WORKDIR /usr/src/app/backend
+CMD ["npm", "start"]

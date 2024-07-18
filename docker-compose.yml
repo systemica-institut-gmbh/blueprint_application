@@ -1,0 +1,39 @@
+services:
+  frontend:
+    container_name: blueprint-application-container-frontend
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - 3000:3000
+    depends_on:
+      - backend
+    networks:
+      - node-network
+    environment:
+      - WATCHPACK_POLLING=true
+
+  backend:
+    container_name: blueprint-application-container-backend
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    ports:
+      - 4000:4000
+    depends_on:
+      - mongodb
+    environment:
+      - NODE_ENV=development
+      - DB_URL_DEVELOPMENT=mongodb://mongodb:27017/blueprint-application
+
+  mongodb:
+    container_name: blueprint-application-container-mongodb
+    image: mongo:7.0.0
+    ports:
+      - 27017:27017
+    volumes:
+      - ./data:/data/db
+
+networks:
+  node-network:
+    driver: bridge
