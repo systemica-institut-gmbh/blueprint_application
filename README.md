@@ -1,19 +1,13 @@
-# blueprint_application
+# vierwaendeeindach
 
-## Import the blueprint which would not be necessary
-
-git submodule add https://github.com/user/repo.git path/to/submodule
-
-->
-
-git submodule add https://github.com/RRFOORG/blueprint_function.git ./blueprint
-
-## Update to the latest bluerpint function
+## This is forked from blueprint_application and import submodule which should be required
 
 git submodule update --init --recursive
 
---> 
+## Run project on Docker Container
 
-git submodule update --remote ./blueprint
+docker-compose up -d
 
+## Down docker container
 
+docker-compose down

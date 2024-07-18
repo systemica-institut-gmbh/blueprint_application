@@ -1,6 +1,6 @@
 services:
   frontend:
-    container_name: blueprint-application-container-frontend
+    container_name: vierwaendeeindach-container-frontend
     build:
       context: .
       dockerfile: Dockerfile.frontend
@@ -14,7 +14,7 @@ services:
       - WATCHPACK_POLLING=true
 
   backend:
-    container_name: blueprint-application-container-backend
+    container_name: vierwaendeeindach-container-backend
     build:
       context: .
       dockerfile: Dockerfile.backend
@@ -24,10 +24,10 @@ services:
       - mongodb
     environment:
       - NODE_ENV=development
-      - DB_URL_DEVELOPMENT=mongodb://mongodb:27017/blueprint-application
+      - DB_URL_DEVELOPMENT=mongodb://mongodb:27017/vierwaendeeindach
 
   mongodb:
-    container_name: blueprint-application-container-mongodb
+    container_name: vierwaendeeindach-container-mongodb
     image: mongo:7.0.0
     ports:
       - 27017:27017
