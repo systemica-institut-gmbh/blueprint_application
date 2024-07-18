@@ -1,5 +1,5 @@
 import { loadConfig } from "@shared/utils";
-loadConfig(__dirname); // Load configurations using the utility function
+loadConfig(__dirname); // Load environment variables from .env file
 
 import express from "express";
 import path from "path";
