@@ -1,0 +1,34 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "./blueprint/shared"
+    },
+    {
+      "path": "./blueprint/backend"
+    },
+    {
+      "path": "./blueprint/frontend"
+    },
+    {
+      "path": "./blueprint/tasks"
+    },
+    {
+      "path": "./backend"
+    },
+    {
+      "path": "./frontend"
+    }
+  ],
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@shared/*": ["blueprint/shared/*"],
+      "@backend/*": ["blueprint/backend/*"],
+      "@tasks/*": ["blueprint/tasks/*"],
+      "@frontend/*": ["blueprint/frontend/*"],
+      "@blueprint/backend/*": ["blueprint/backend/*"],
+      "@blueprint/frontend/*": ["blueprint/frontend/*"],
+    }
+  }
+}

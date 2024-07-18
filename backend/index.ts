@@ -7,7 +7,7 @@ import {
   loggingMiddleware,
   authMiddleware,
 } from "@shared/middleware";
-import { seedInitialData } from "@blueprint/api/config/seedInitialDataConfig";
+import { seedInitialData } from "@blueprint/backend/api/config/seedInitialDataConfig";
 import { loadConfig } from "@shared/utils";
 
 // Load environment variables from .env file

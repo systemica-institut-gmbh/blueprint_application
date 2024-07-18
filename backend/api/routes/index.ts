@@ -1,5 +1,5 @@
 import express from "express";
-import { router as blueprintRoutes } from "@blueprint/api/routes/index";
+import { router as blueprintRoutes } from "@blueprint/backend/api/routes/index";
 import pdfRoutes from "./pdf/pdfRoutes";
 
 /**

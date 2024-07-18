@@ -1,4 +1,5 @@
 {
+  "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "target": "es6",
     "module": "commonjs",
@@ -12,8 +13,7 @@
     "baseUrl": "./",
     "paths": {
       "@shared/*": ["../blueprint/shared/*"],
-      "@blueprint/*": ["../blueprint/backend/*"],
-      "api/*": ["../backend/api/*"]
+      "@blueprint/backend*": ["../blueprint/backend/*"],
     }
   },
   "include": ["**/*.ts"],
