@@ -28,6 +28,7 @@
       "@tasks/*": ["blueprint/tasks/*"],
       "@frontend/*": ["blueprint/frontend/*"],
       "@blueprint/backend/*": ["blueprint/backend/*"],
+      "@blueprint/tasks/*": ["../blueprint/tasks/*"],
       "@blueprint/frontend/*": ["blueprint/frontend/*"],
     }
   }
