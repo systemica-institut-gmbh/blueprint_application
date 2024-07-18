@@ -1,3 +1,6 @@
+import { loadConfig } from "@shared/utils";
+loadConfig(__dirname); // Load environment variables from .env file
+
 import express from "express";
 import path from "path";
 import cors from "cors";
@@ -8,11 +11,6 @@ import {
   authMiddleware,
 } from "@shared/middleware";
 import { seedInitialData } from "@blueprint/backend/api/config/seedInitialDataConfig";
-import { loadConfig } from "@shared/utils";
-
-// Load environment variables from .env file
-loadConfig(__dirname, "..", "blueprint", "shared");
-loadConfig(__dirname);
 
 const app = express();
 
