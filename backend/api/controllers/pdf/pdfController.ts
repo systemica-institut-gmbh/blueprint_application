@@ -1,11 +1,17 @@
 import { Request, Response } from "express";
 import {
-  CustomTemplateParams,
   DefaultTemplateParams,
   PDFFormat,
 } from "@shared/interfaces/pdfInterface";
 import { pdfProcessor } from "@blueprint/backend/api/processors/pdfProcessor/pdfProcessor";
 
+/**
+ * Handles the creation and generation of a PDF document based on request data.
+ *
+ * @param {Request} req - The HTTP request object.
+ * @param {Response} res - The HTTP response object.
+ * @returns {Promise<Response>} - A Promise that resolves to the HTTP response.
+ */
 export const createPDF = async (req: Request, res: Response) => {
   try {
     // Define context variables for the PDF content
@@ -54,7 +60,7 @@ export const createPDF = async (req: Request, res: Response) => {
       },
     };
 
-    // Generate QR code for the footer
+    // Generate QR code for the footer (empty string in this example)
     const qrCodeString = "";
 
     // Define footer variables for the PDF content, including the generated QR code
@@ -69,39 +75,41 @@ export const createPDF = async (req: Request, res: Response) => {
       },
     };
 
-    // Define the output file path for the generated PDF
-    // const fileName = "test.pdf";
-
-    // Specify whether to use the default PDF template
-    const useDefaultTemplate = true;
-
     // Define parameters for generating the PDF
-    const pdfParams: DefaultTemplateParams | CustomTemplateParams = {
-      useDefaultTemplate,
-      pdfFormat: PDFFormat.Portrait, // PDF format (Portrait or Landscape)
+    const defaultTemplate: DefaultTemplateParams = {
       contextFileName: "userInvoice.html", // Filename of the HTML context template
       contextVariables, // Variables for the main content of the PDF
       headerVariables, // Variables for the header section of the PDF
       footerVariables, // Variables for the footer section of the PDF
       documentNameVariables: {
-        id: 1, // id of the YYMMDDidx so 1 means idx
-        documentTypeAbbreviation: "RE",
-        documentType: "Rechnung",
-        documentAdditionalString: "",
+        id: 1, // Unique identifier for the document
+        documentTypeAbbreviation: "RE", // Abbreviation for the document type
+        documentType: "Rechnung", // Full name of the document type
+        documentAdditionalString: "", // Any additional string for the document name
       },
     };
 
-    // Process PDF generation based on the specified parameters
-    const data = await pdfProcessor(pdfParams);
+    let returnBase64 = false; // Flag to indicate if the PDF should be returned as base64 encoded string
 
+    const pdfFormat = PDFFormat.Portrait; // Define the format of the PDF (Portrait or Landscape)
+
+    // Process PDF generation based on the specified parameters
+    const data = await pdfProcessor({
+      pdfFormat,
+      returnBase64,
+      defaultTemplate,
+    });
+
+    // Send a success response with the generated PDF data
     return res.status(200).json({
       message: "PDF generated successfully",
       data: data,
     });
   } catch (error) {
+    // Log error and send an error response if PDF generation fails
     console.error("Failed to generate PDF:", error);
     return res.status(500).json({
-      message: "PDF generated successfully",
+      message: "Failed to generate PDF",
       data: error,
     });
   }
