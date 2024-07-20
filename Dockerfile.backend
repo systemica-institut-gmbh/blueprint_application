@@ -9,19 +9,19 @@ RUN apk update && \
 # Set environment variable for Chromium path
 ENV CHROMIUM_PATH /usr/bin/chromium-browser
 
+# Copy and install blueprint tasks dependencies
+COPY blueprint/tasks/package*.json ./blueprint/tasks/
+RUN cd ./blueprint/tasks && npm install
+
+# Copy blueprint tasks code
+COPY blueprint/tasks ./blueprint/tasks
+
 # Copy and install blueprint shared dependencies
 COPY blueprint/shared/package*.json ./blueprint/shared/
 RUN cd ./blueprint/shared && npm install
 
 # Copy blueprint shared code
 COPY blueprint/shared ./blueprint/shared
-
-# Copy and install blueprint frontend dependencies
-COPY blueprint/frontend/package*.json ./blueprint/frontend/
-RUN cd ./blueprint/frontend && npm install
-
-# Copy blueprint frontend code
-COPY blueprint/frontend ./blueprint/frontend
 
 # Copy and install blueprint backend dependencies
 COPY blueprint/backend/package*.json ./blueprint/backend/
@@ -48,7 +48,7 @@ RUN npm run build
 COPY backend/.env /usr/src/app/dist/backend/.env
 COPY blueprint/backend/.env /usr/src/app/dist/blueprint/backend/.env
 COPY blueprint/shared/.env /usr/src/app/dist/blueprint/shared/.env
-COPY blueprint/frontend/.env /usr/src/app/dist/blueprint/frontend/.env
+COPY blueprint/tasks/.env /usr/src/app/dist/blueprint/tasks/.env
 
 # Move to root and install any remaining dependencies
 WORKDIR /usr/src/app/backend
