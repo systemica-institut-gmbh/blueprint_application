@@ -1,9 +1,11 @@
 import { Request, Response } from "express";
+import path from "path";
 import {
   DefaultTemplateParams,
   PDFFormat,
 } from "@shared/interfaces/pdfInterface";
 import { pdfProcessor } from "@blueprint/backend/api/processors/pdfProcessor/pdfProcessor";
+import { ensureDirectoryExists } from "@blueprint/backend/api/utils/ensureDirectoryExists";
 
 /**
  * Handles the creation and generation of a PDF document based on request data.
@@ -75,6 +77,12 @@ export const createPDF = async (req: Request, res: Response) => {
       },
     };
 
+    const outputFilePath = path.resolve(
+      process.cwd(),
+      process.env.PDF_FILE_PATH || ""
+    );
+    await ensureDirectoryExists(outputFilePath);
+
     // Define parameters for generating the PDF
     const defaultTemplate: DefaultTemplateParams = {
       contextFileName: "userInvoice.html", // Filename of the HTML context template
@@ -82,21 +90,21 @@ export const createPDF = async (req: Request, res: Response) => {
       headerVariables, // Variables for the header section of the PDF
       footerVariables, // Variables for the footer section of the PDF
       documentNameVariables: {
-        id: 1, // Unique identifier for the document
+        id: "1", // Unique identifier for the document
         documentTypeAbbreviation: "RE", // Abbreviation for the document type
         documentType: "Rechnung", // Full name of the document type
         documentAdditionalString: "", // Any additional string for the document name
       },
+      outputFilePath: outputFilePath, // Ensure the output directory exists
     };
-
-    let returnBase64 = false; // Flag to indicate if the PDF should be returned as base64 encoded string
 
     const pdfFormat = PDFFormat.Portrait; // Define the format of the PDF (Portrait or Landscape)
 
     // Process PDF generation based on the specified parameters
     const data = await pdfProcessor({
+      action: "create",
       pdfFormat,
-      returnBase64,
+      outputType: "file",
       defaultTemplate,
     });
 
