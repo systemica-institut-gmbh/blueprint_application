@@ -5,11 +5,7 @@ import express from "express";
 import path from "path";
 import cors from "cors";
 import { connectToDatabase } from "@shared/config";
-import {
-  apiLimiter,
-  loggingMiddleware,
-  authMiddleware,
-} from "@shared/middleware";
+import { apiLimiter, loggingMiddleware, authMiddleware } from "@shared/middleware";
 import { seedInitialData } from "@blueprint/backend/api/config/seedInitialDataConfig";
 
 const app = express();
@@ -44,13 +40,7 @@ app.use("*", (req, res, next) => {
 });
 
 // Use middleware to validate token and pass routes in params which you want to exclude
-app.use(
-  authMiddleware([
-    "/api/auth/register",
-    "/api/auth/login",
-    "/api/auth/createPdf",
-  ])
-);
+app.use(authMiddleware(["/api/auth/register", "/api/auth/login", "/api/auth/createPdf", "/api/cms/getAllByPageType"]));
 
 // Connect to the database
 connectToDatabase(seedInitialData)

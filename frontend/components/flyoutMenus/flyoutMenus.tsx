@@ -1,0 +1,104 @@
+import Login from "components/login/login";
+import Register from "components/register/register";
+import ForgotPassword from "components/forgotPassword/forgotPassword";
+import Search from "components/search/search";
+import React, { useContext, useRef } from "react";
+import { HeaderContext } from "context/header.context";
+import IconButton from "@blueprint/frontend/components/iconButton/iconButton";
+import Link from "next/link";
+import { themeColors } from "constants/colorCodes";
+
+/**
+ * FlyoutMenus component displays various flyout menus based on the selected menu state.
+ *
+ * @param {Object} props - Component properties.
+ * @param {Array} props.pageLinks - Array of page link objects containing text and href.
+ * @returns {JSX.Element} The rendered flyout menus component.
+ */
+const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = ({ pageLinks }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Function to handle click on container, resetting selected menu
+  const handleContainerClick = () => {
+    HeaderDispatch({
+      type: "HEADER",
+      payload: { selectedMenu: 0, isMobile: false },
+    });
+  };
+
+  // Context for managing header state and dispatching actions
+  const { state: HeaderState, dispatch: HeaderDispatch } = useContext(HeaderContext) || {
+    state: {},
+    dispatch: () => {},
+  };
+
+  // Function to render menus based on the selected menu state
+  const renderMenus = () => {
+    switch (HeaderState?.selectedMenu) {
+      case 1:
+        return <Search />;
+      case 2:
+        return <Login />;
+      case 3:
+        return <Register />;
+      case 4:
+        return <ForgotPassword />;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <>
+      {/* Mobile menu content */}
+      <div className="header-menus">
+        <div className={HeaderState?.mobileMenu || HeaderState?.isMobile ? "showMenuNav" : "hideMenuNav"}>
+          <div className="px-4 pt-2">
+            <IconButton
+              aria-label="close"
+              className="absolute top-0 right-0 px-4 py-4"
+              onClick={() => {
+                HeaderDispatch({
+                  type: "HEADER",
+                  payload: { mobileMenu: false, isMobile: false, selectedMenu: 0 },
+                });
+              }}
+            >
+              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17.875 4.125L4.125 17.875" stroke={themeColors.color3C3C3C} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M17.875 17.875L4.125 4.125" stroke={themeColors.color3C3C3C} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </IconButton>
+            <div className="pt-12">
+              {HeaderState?.mobileMenu && (
+                <ul className="flex flex-col items-start">
+                  {/* Render page links in the mobile menu */}
+                  <li className={`mb-6 text-color3C3C3C hover:text-colorD91A32`}>
+                    {pageLinks?.map((item) => (
+                      <Link key={item.href} className="text-2xl font-bold" href={item?.href}>
+                        {item.text}
+                      </Link>
+                    ))}
+                  </li>
+                </ul>
+              )}
+              {HeaderState?.isMobile && renderMenus()}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop flyout/menu content */}
+      {!HeaderState?.isMobile &&
+        (HeaderState?.selectedMenu === 1 || HeaderState?.selectedMenu === 2 || HeaderState?.selectedMenu === 3 || HeaderState?.selectedMenu === 4) && (
+          <div className="blog-modal-section" onClick={handleContainerClick}>
+            <div ref={containerRef} className={`blog-modal-container container-register`} onClick={(event) => event.stopPropagation()}>
+              <div className="w-[365px]">{renderMenus()}</div>
+            </div>
+          </div>
+        )}
+    </>
+  );
+};
+
+export default FlyoutMenus;
