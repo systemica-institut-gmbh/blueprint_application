@@ -1,13 +1,15 @@
-import Login from "components/login/login";
-import Register from "components/register/register";
-import ForgotPassword from "components/forgotPassword/forgotPassword";
-import Search from "components/search/search";
 import React, { useContext, useRef } from "react";
-import { HeaderContext } from "context/header.context";
 import IconButton from "@blueprint/frontend/components/iconButton/iconButton";
 import Link from "next/link";
 import { themeColors } from "constants/colorCodes";
-import Totp from "components/totp/totp";
+import { HeaderContext } from "context/header.context";
+import { AuthContext } from "context/auth.context";
+import { useRouter } from "next/router";
+import FlyoutLogin from "./flyoutLogin";
+import FlyoutSearch from "./flyoutSearch";
+import FlyoutRegister from "./flyoutRegister";
+import FlyoutForgotPassword from "./flyoutForgotPassword";
+import FlyoutTotp from "./flyoutTotp";
 
 /**
  * FlyoutMenus component displays various flyout menus based on the selected menu state.
@@ -17,11 +19,16 @@ import Totp from "components/totp/totp";
  * @returns {JSX.Element} The rendered flyout menus component.
  */
 const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = ({ pageLinks }) => {
+  const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Context for managing header state and dispatching actions
   const { state: HeaderState, dispatch: HeaderDispatch } = useContext(HeaderContext) || {
     state: {},
+    dispatch: () => {},
+  };
+
+  const { dispatch: AuthDispatch } = useContext(AuthContext) || {
     dispatch: () => {},
   };
 
@@ -33,19 +40,45 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
     });
   };
 
+  const setAuthandRedirects = (responseData: any) => {
+    localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-token`, responseData?.token);
+    localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`, JSON.stringify(responseData));
+
+    AuthDispatch({
+      type: "LOGIN",
+      payload: {
+        isLoggedin: true,
+        userData: responseData,
+        roleData: responseData?.roleId,
+      },
+    });
+
+    HeaderDispatch({
+      type: "INITIAL_STATE",
+    });
+
+    /* if (responseData?.userRole === 3) {
+      if (responseData?.vorname === "" || responseData?.vorname === null || responseData?.vorname === undefined) {
+        return router.push("/app/user-settings");
+      }
+      return router.push("/app/dashboard");
+    } */
+    return router.push("/app/cms");
+  };
+
   // Function to render menus based on the selected menu state
   const renderMenus = () => {
     switch (HeaderState?.selectedMenu) {
       case 1:
-        return <Search />;
+        return <FlyoutSearch setAuthandRedirects={setAuthandRedirects} />;
       case 2:
-        return <Login />;
+        return <FlyoutLogin setAuthandRedirects={setAuthandRedirects} />;
       case 3:
-        return <Register />;
+        return <FlyoutRegister setAuthandRedirects={setAuthandRedirects} />;
       case 4:
-        return <ForgotPassword />;
+        return <FlyoutForgotPassword />;
       case 5:
-        return <Totp />;
+        return <FlyoutTotp setAuthandRedirects={setAuthandRedirects} />;
       default:
         return null;
     }
