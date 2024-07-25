@@ -7,6 +7,11 @@ import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import { HeaderContext } from "context/header.context";
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
+import axiosInstance from "utils/axiosInstance";
+import { handleApiError } from "utils/apiHelpers";
+import { AxiosError } from "axios";
+import { useRouter } from "next/router";
+import { AuthContext } from "context/auth.context";
 
 /**
  * Login component renders a login form with email and password fields.
@@ -16,10 +21,62 @@ import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookFo
  * @returns {JSX.Element} - The JSX representation of the Login component.
  */
 const Login = () => {
+  const router = useRouter();
+
+  const { dispatch: AuthDispatch } = useContext(AuthContext) || {
+    dispatch: () => {},
+  };
+
+  const { dispatch: HeaderDispatch } = useContext(HeaderContext) || {
+    dispatch: () => {},
+  };
+
   // Handle form submission for the Login form
-  const handleSubmit = (data: { [key: string]: string | number }) => {
-    console.log("data login==>", data);
+  const handleSubmit = async (data: { [key: string]: string | number }) => {
     // Implement form submission logic here
+    try {
+      const response = await axiosInstance.post("/auth/login", {
+        email: data.email,
+        password: data.password,
+      });
+
+      if (response.status === 200) {
+        let responseData = response?.data?.data;
+
+        if (!responseData.tfaEnabled) {
+          localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-token`, responseData?.token);
+          localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`, JSON.stringify(responseData));
+
+          AuthDispatch({
+            type: "LOGIN",
+            payload: {
+              isLoggedin: true,
+              userData: responseData,
+              roleData: responseData?.roleId,
+            },
+          });
+
+          HeaderDispatch({
+            type: "INITIAL_STATE",
+          });
+
+          /* if (responseData?.userRole === 3) {
+            if (responseData?.vorname === "" || responseData?.vorname === null || responseData?.vorname === undefined) {
+              return router.push("/app/user-settings");
+            }
+            return router.push("/app/dashboard");
+          } */
+          return router.push("/app/cms");
+        } else {
+          HeaderDispatch({
+            type: "HEADER",
+            payload: { selectedMenu: 5 },
+          });
+        }
+      }
+    } catch (error: unknown) {
+      handleApiError(error as AxiosError, router);
+    }
   };
 
   return (

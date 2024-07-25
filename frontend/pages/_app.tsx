@@ -7,6 +7,8 @@ import Head from "next/head";
 import { ThemeProvider, createTheme } from "@mui/material";
 import { themeColors } from "constants/colorCodes";
 import { HeaderProvider } from "context/header.context";
+import { AuthProvider } from "context/auth.context";
+import { CMSProvider } from "context/cms.context";
 
 const theme = createTheme({
   palette: {
@@ -32,9 +34,13 @@ export default function App({ Component, pageProps }: AppProps) {
         <meta name="description" content={process?.env?.NEXT_PUBLIC_APP_NAME} />
         <title>{process?.env?.NEXT_PUBLIC_APP_NAME}</title>
       </Head>
-      <HeaderProvider>
-        <Component {...pageProps} />
-      </HeaderProvider>
+      <AuthProvider>
+        <HeaderProvider>
+          <CMSProvider>
+            <Component {...pageProps} />
+          </CMSProvider>
+        </HeaderProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }

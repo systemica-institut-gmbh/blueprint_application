@@ -7,6 +7,7 @@ import { HeaderContext } from "context/header.context";
 import IconButton from "@blueprint/frontend/components/iconButton/iconButton";
 import Link from "next/link";
 import { themeColors } from "constants/colorCodes";
+import Totp from "components/totp/totp";
 
 /**
  * FlyoutMenus component displays various flyout menus based on the selected menu state.
@@ -18,18 +19,18 @@ import { themeColors } from "constants/colorCodes";
 const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = ({ pageLinks }) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // Context for managing header state and dispatching actions
+  const { state: HeaderState, dispatch: HeaderDispatch } = useContext(HeaderContext) || {
+    state: {},
+    dispatch: () => {},
+  };
+
   // Function to handle click on container, resetting selected menu
   const handleContainerClick = () => {
     HeaderDispatch({
       type: "HEADER",
       payload: { selectedMenu: 0, isMobile: false },
     });
-  };
-
-  // Context for managing header state and dispatching actions
-  const { state: HeaderState, dispatch: HeaderDispatch } = useContext(HeaderContext) || {
-    state: {},
-    dispatch: () => {},
   };
 
   // Function to render menus based on the selected menu state
@@ -43,6 +44,8 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
         return <Register />;
       case 4:
         return <ForgotPassword />;
+      case 5:
+        return <Totp />;
       default:
         return null;
     }
@@ -90,7 +93,11 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
 
       {/* Desktop flyout/menu content */}
       {!HeaderState?.isMobile &&
-        (HeaderState?.selectedMenu === 1 || HeaderState?.selectedMenu === 2 || HeaderState?.selectedMenu === 3 || HeaderState?.selectedMenu === 4) && (
+        (HeaderState?.selectedMenu === 1 ||
+          HeaderState?.selectedMenu === 2 ||
+          HeaderState?.selectedMenu === 3 ||
+          HeaderState?.selectedMenu === 4 ||
+          HeaderState?.selectedMenu === 5) && (
           <div className="blog-modal-section" onClick={handleContainerClick}>
             <div ref={containerRef} className={`blog-modal-container container-register`} onClick={(event) => event.stopPropagation()}>
               <div className="w-[365px]">{renderMenus()}</div>

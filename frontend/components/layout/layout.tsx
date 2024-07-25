@@ -1,9 +1,17 @@
+import { Box } from "@mui/material";
 import Footer from "components/footer/footer";
 import Header from "components/header/header";
+import Sidebar from "components/sidebar/sidebar";
 
-const Layout: React.FC<{
-  children: React.ReactNode;
-}> = ({ children }) => {
+/**
+ * Layout component to provide a common structure with Header and Footer.
+ *
+ * @param {Object} props - Component props.
+ * @param {React.ReactNode} props.children - Child components to render within the layout.
+ *
+ * @returns {JSX.Element} The rendered layout with Header, children, and Footer.
+ */
+export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return (
     <>
       <Header />
@@ -15,4 +23,31 @@ const Layout: React.FC<{
   );
 };
 
-export default Layout;
+/**
+ * AdminLayout component to provide a common structure with Sidebar for admin pages.
+ *
+ * @param {Object} props - Component props.
+ * @param {React.ReactNode} props.children - Child components to render within the layout.
+ *
+ * @returns {JSX.Element} The rendered layout with Sidebar and main content area.
+ */
+export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  return (
+    <Box sx={{ display: "flex" }}>
+      <Sidebar />
+      <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          width: { sm: `calc(100% - ${240}px)` },
+        }}
+      >
+        <div className="header-layout">
+          <div className="app-main-content">
+            <div className="main-content">{children}</div>
+          </div>
+        </div>
+      </Box>
+    </Box>
+  );
+};
