@@ -1,4 +1,4 @@
-import { AuthAction, AuthContextType, AuthProviderProps, AuthState } from "interfaces/authInterface";
+import { AuthAction, AuthContextType, AuthProviderProps, AuthState } from "@main/shared/interfaces/contextInterface";
 import React, { createContext, useReducer, useEffect } from "react";
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);

@@ -2,7 +2,7 @@ import { AuthContext } from "context/auth.context";
 import { useRouter } from "next/router";
 import { useContext, useEffect } from "react";
 import jwt from "jsonwebtoken";
-import { TokenPayload } from "interfaces/authInterface";
+import { TokenPayload } from "@main/shared/interfaces/contextInterface";
 
 /**
  * PrivateRoute component to protect routes based on user roles.

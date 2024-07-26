@@ -14,9 +14,10 @@ import FlyoutTotp from "./flyoutTotp";
 /**
  * FlyoutMenus component displays various flyout menus based on the selected menu state.
  *
- * @param {Object} props - Component properties.
+ * @component
+ * @param {Object} props - The component properties.
  * @param {Array} props.pageLinks - Array of page link objects containing text and href.
- * @returns {JSX.Element} The rendered flyout menus component.
+ * @returns {JSX.Element} - The rendered flyout menus component.
  */
 const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = ({ pageLinks }) => {
   const router = useRouter();
@@ -32,7 +33,9 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
     dispatch: () => {},
   };
 
-  // Function to handle click on container, resetting selected menu
+  /**
+   * Handles click on the container, resetting the selected menu in the header state.
+   */
   const handleContainerClick = () => {
     HeaderDispatch({
       type: "HEADER",
@@ -40,6 +43,11 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
     });
   };
 
+  /**
+   * Sets authentication data and redirects to the appropriate page.
+   *
+   * @param {Object} responseData - The response data from authentication.
+   */
   const setAuthandRedirects = (responseData: any) => {
     localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-token`, responseData?.token);
     localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`, JSON.stringify(responseData));
@@ -57,20 +65,19 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
       type: "INITIAL_STATE",
     });
 
-    /* if (responseData?.userRole === 3) {
-      if (responseData?.vorname === "" || responseData?.vorname === null || responseData?.vorname === undefined) {
-        return router.push("/app/user-settings");
-      }
-      return router.push("/app/dashboard");
-    } */
+    // Redirect based on user role and information
     return router.push("/app/cms");
   };
 
-  // Function to render menus based on the selected menu state
+  /**
+   * Renders the appropriate flyout menu based on the selected menu state.
+   *
+   * @returns {JSX.Element | null} The rendered flyout menu component.
+   */
   const renderMenus = () => {
     switch (HeaderState?.selectedMenu) {
       case 1:
-        return <FlyoutSearch setAuthandRedirects={setAuthandRedirects} />;
+        return <FlyoutSearch />;
       case 2:
         return <FlyoutLogin setAuthandRedirects={setAuthandRedirects} />;
       case 3:

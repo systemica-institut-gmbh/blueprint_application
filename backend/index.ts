@@ -1,5 +1,7 @@
 import { loadConfig } from "@shared/utils";
-loadConfig(__dirname); // Load environment variables from .env file
+loadConfig(__dirname, "..", "blueprint", "shared");
+loadConfig(__dirname, "..", "shared");
+loadConfig(__dirname);
 
 import express from "express";
 import path from "path";

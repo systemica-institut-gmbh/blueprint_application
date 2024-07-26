@@ -3,9 +3,18 @@ import { AxiosError } from "axios";
 import { HeaderContext } from "context/header.context";
 import { useRouter } from "next/router";
 import { useContext } from "react";
-import { handleApiError } from "utils/apiHelpers";
 import axiosInstance from "utils/axiosInstance";
+import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
 
+/**
+ * FlyoutLogin component handles user login functionality.
+ * It interacts with an API to authenticate users and manage redirections.
+ *
+ * @component
+ * @param {Object} props - The component properties.
+ * @param {Function} props.setAuthandRedirects - Function to handle authentication and redirection after login.
+ * @returns {JSX.Element} - The JSX representation of the FlyoutLogin component.
+ */
 const FlyoutLogin: React.FC<{
   setAuthandRedirects: (responseData: any) => void;
 }> = ({ setAuthandRedirects }) => {
@@ -15,6 +24,15 @@ const FlyoutLogin: React.FC<{
     dispatch: () => {},
   };
 
+  /**
+   * Handles login form submission.
+   * Sends login request to the server and processes the response.
+   *
+   * @param {Object} data - Form data containing email and password.
+   * @param {string} data.email - User's email address.
+   * @param {string | number} data.password - User's password.
+   * @returns {Promise<boolean | undefined>} - Promise resolving to a boolean indicating success or failure.
+   */
   const handleLogin = async (data: { [key: string]: string | number }): Promise<boolean | undefined> => {
     try {
       const response = await axiosInstance.post("/auth/login", {
@@ -26,8 +44,10 @@ const FlyoutLogin: React.FC<{
         let responseData = response?.data?.data;
 
         if (!responseData.tfaEnabled) {
+          // Handle authentication and redirect if two-factor authentication is not enabled
           setAuthandRedirects(responseData);
         } else {
+          // Update header context for two-factor authentication
           HeaderDispatch({
             type: "HEADER",
             payload: { selectedMenu: 5 },
@@ -35,10 +55,12 @@ const FlyoutLogin: React.FC<{
         }
         return true;
       } else {
+        // Return false if response status is not 200
         return false;
       }
     } catch (error: unknown) {
-      handleApiError(error as AxiosError, router);
+      // Handle API error and redirect
+      errorResponseApiHandler(error as AxiosError, router);
       return false;
     }
   };
@@ -47,18 +69,21 @@ const FlyoutLogin: React.FC<{
     <Login
       onSubmit={handleLogin}
       passwordResetOption={{
-        text: "Ich möchte mein Passwort zurücksetzen?",
+        text: "Ich möchte mein Passwort zurücksetzen?", // Text for password reset option
         onPasswordReset: () => {
+          // Update header context for password reset
           HeaderDispatch({ type: "HEADER", payload: { selectedMenu: 4 } });
         },
       }}
       registerOption={{
-        text: "Sie haben noch kein Konto bei uns? Jetzt registrieren.",
+        text: "Sie haben noch kein Konto bei uns? Jetzt registrieren.", // Text for registration option
         onRegister: () => {
+          // Update header context for registration
           HeaderDispatch({ type: "HEADER", payload: { selectedMenu: 3 } });
         },
       }}
     />
   );
 };
+
 export default FlyoutLogin;

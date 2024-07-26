@@ -1,8 +1,10 @@
+# Use node:20-alpine as the base image
 FROM node:20-alpine
 
+# Set the working directory to /usr/src/app
 WORKDIR /usr/src/app
 
-# Install OS dependencies
+# Install OS dependencies: fonts and Chromium browser
 RUN apk update && \
     apk add --no-cache ttf-freefont chromium
 
@@ -30,6 +32,13 @@ RUN cd ./blueprint/backend && npm install
 # Copy blueprint backend code
 COPY blueprint/backend ./blueprint/backend
 
+# Copy and install shared dependencies
+COPY shared/package*.json ./shared/
+RUN cd ./shared && npm install
+
+# Copy shared code
+COPY shared ./shared
+
 # Copy and install backend dependencies
 COPY backend/package*.json ./backend/
 RUN cd ./backend && npm install
@@ -37,26 +46,27 @@ RUN cd ./backend && npm install
 # Copy backend code
 COPY backend ./backend
 
-# Copy global tsconfig file
+# Copy global TypeScript configuration file
 ADD tsconfig.base.json .
 
-# Set work dir to backend and make build
+# Set work directory to backend and build the backend application
 WORKDIR /usr/src/app/backend
 RUN npm run build
 
-# Copy environment variables for backend and shared
-COPY backend/.env /usr/src/app/dist/backend/.env
-COPY blueprint/backend/.env /usr/src/app/dist/blueprint/backend/.env
-COPY blueprint/shared/.env /usr/src/app/dist/blueprint/shared/.env
-COPY blueprint/tasks/.env /usr/src/app/dist/blueprint/tasks/.env
+# Copy environment variables to the build output directory
+COPY shared/.env /usr/src/app/backend/dist/shared/.env
+COPY backend/.env /usr/src/app/backend/dist/backend/.env
+COPY blueprint/backend/.env /usr/src/app/backend/dist/blueprint/backend/.env
+COPY blueprint/shared/.env /usr/src/app/backend/dist/blueprint/shared/.env
+COPY blueprint/tasks/.env /usr/src/app/backend/dist/blueprint/tasks/.env
 
-# Move to root and install any remaining dependencies
+# Move to backend directory and install any remaining dependencies
 WORKDIR /usr/src/app/backend
 RUN npm install
 
 # Expose port 4000 for the application
 EXPOSE 4000
 
-# Set final workdir to backend and start the application
+# Set final working directory to backend and start the application
 WORKDIR /usr/src/app/backend
 CMD ["npm", "start"]

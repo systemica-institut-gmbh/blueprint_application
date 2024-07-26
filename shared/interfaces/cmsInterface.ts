@@ -1,15 +1,3 @@
-import { ReactNode } from "react";
-
-export interface CMSAction {
-  type: string;
-  payload?: CMSState;
-}
-
-export interface CMSContextType {
-  state: CMSState;
-  dispatch: React.Dispatch<CMSAction>;
-}
-
 export interface CMSList {
   h1: string;
   h3?: string;
@@ -110,23 +98,4 @@ export interface headerListProps {
   urlTxt: string;
   displayText: string;
   orderOnHeader: number;
-}
-
-export interface CMSState {
-  list?: [];
-  isPageSetOrKit?: boolean | null;
-  pageSettings?: PageSettingValues | {};
-  pageJson?: PageJsonItem[];
-  fileToBeDelete?: { fileName: string; componentName: string }[];
-  elementModelOpen?: boolean;
-  elementModelContent?: ReactNode;
-  clickedEleIndex?: number | null;
-  clickedArrEleIndex?: number | null;
-  tempElement?: object | null;
-  headerList?: headerListProps[] | null;
-  kontaktPage?: { title: string; bodyTxt: string };
-}
-
-export interface CMSProviderProps {
-  children: ReactNode;
 }

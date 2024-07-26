@@ -2,17 +2,18 @@ import React, { SetStateAction, useCallback, useContext, useEffect, useState } f
 import { useRouter } from "next/router";
 import { AxiosError } from "axios";
 import toast from "react-hot-toast";
-import { CMSList, CMSState } from "interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import axiosInstance from "utils/axiosInstance";
-import { handleApiError } from "utils/apiHelpers";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { themeInputSizes } from "constants/inputSizes";
 import { themeColors } from "constants/colorCodes";
 import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
-import TablePagination from "@blueprint/frontend/components/TablePagination/TablePagination";
+import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
+import { CMSList } from "@main/shared/interfaces/cmsInterface";
+import { CMSState } from "@main/shared/interfaces/contextInterface";
+import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
 
 const PageList: React.FC = () => {
   const [cmsList, setCmsList] = useState<CMSList[]>([]);
@@ -42,7 +43,7 @@ const PageList: React.FC = () => {
           });
         }
       } catch (error) {
-        handleApiError(error as AxiosError, router);
+        errorResponseApiHandler(error as AxiosError, router);
       } */
     },
     [router, searchQuery]
@@ -69,7 +70,7 @@ const PageList: React.FC = () => {
         toast.custom(<Toast message={response?.data?.message} />);
       }
     } catch (error) {
-      handleApiError(error as AxiosError, router);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   };
 

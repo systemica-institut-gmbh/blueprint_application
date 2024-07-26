@@ -3,19 +3,35 @@ import { AxiosError } from "axios";
 import { HeaderContext } from "context/header.context";
 import { useRouter } from "next/router";
 import { useContext } from "react";
-import { handleApiError } from "utils/apiHelpers";
 import axiosInstance from "utils/axiosInstance";
+import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
 
+/**
+ * FlyoutRegister component handles user registration and integrates with the Register component.
+ *
+ * @component
+ * @param {Object} props - Component properties.
+ * @param {Function} props.setAuthandRedirects - Callback function to handle authentication and redirect.
+ * @returns {JSX.Element} The rendered register flyout component.
+ */
 const FlyoutRegister: React.FC<{
   setAuthandRedirects: (responseData: any) => void;
 }> = ({ setAuthandRedirects }) => {
   const router = useRouter();
+
   // Context for managing header state and dispatching actions
   const { dispatch: HeaderDispatch } = useContext(HeaderContext) || {
     dispatch: () => {},
   };
 
-  // Example of handleRegister function
+  /**
+   * Handles user registration by sending a request to the server.
+   *
+   * @param {Object} data - Registration data containing email and password.
+   * @param {string} data.email - The user's email.
+   * @param {string | number} data.password - The user's password.
+   * @returns {Promise<boolean | undefined>} - Returns true if registration is successful, otherwise false.
+   */
   const handleRegister = async (data: { [key: string]: string | number }): Promise<boolean | undefined> => {
     try {
       const response = await axiosInstance.post("/auth/register", {
@@ -31,7 +47,7 @@ const FlyoutRegister: React.FC<{
         return false;
       }
     } catch (error: unknown) {
-      handleApiError(error as AxiosError, router);
+      errorResponseApiHandler(error as AxiosError, router);
       return false;
     }
   };
@@ -39,6 +55,8 @@ const FlyoutRegister: React.FC<{
   return (
     <Register
       onSubmit={handleRegister}
+      termsCondition={true}
+      privacyPolicy={true}
       loginOption={{
         text: "Sie haben bereits ein Konto bei uns? Jetzt anmelden.",
         onLogin: () => {
@@ -48,4 +66,5 @@ const FlyoutRegister: React.FC<{
     />
   );
 };
+
 export default FlyoutRegister;
