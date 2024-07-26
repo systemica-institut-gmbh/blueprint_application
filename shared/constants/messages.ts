@@ -9,6 +9,7 @@ import { themeMessages as blueprintMessages } from "@shared/constants/messages";
 const cmsMessages = {
   /* Error messages */
   InvalidJSON: "Dies sollte JSON sein",
+  PngSVGImgAllowed: "Bitte laden Sie eine SVG, PNG, JPEG oder JPG Datei mit einer Größe von weniger als 1 MB hoch.",
 };
 
 /**
