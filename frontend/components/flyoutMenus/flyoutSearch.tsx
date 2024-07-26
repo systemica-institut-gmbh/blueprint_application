@@ -3,13 +3,17 @@ import { AxiosError } from "axios";
 import { HeaderContext } from "context/header.context";
 import { useRouter } from "next/router";
 import { useContext, useState } from "react";
-import { handleApiError } from "utils/apiHelpers";
 import axiosInstance from "utils/axiosInstance";
-import { CMSList, KitSearch, OptionType } from "interfaces/cmsInterface";
+import { CMSList, KitSearch, OptionType } from "@main/shared/interfaces/cmsInterface";
+import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
 
-const FlyoutSearch: React.FC<{
-  setAuthandRedirects: (responseData: any) => void;
-}> = ({ setAuthandRedirects }) => {
+/**
+ * FlyoutSearch component provides a search interface with autocomplete functionality.
+ *
+ * @component
+ * @returns {JSX.Element} JSX representation of the FlyoutSearch component.
+ */
+const FlyoutSearch: React.FC = () => {
   const [pageList, setPageList] = useState<CMSList[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [searchedData, setSearchedData] = useState<OptionType[]>([]);
@@ -30,7 +34,7 @@ const FlyoutSearch: React.FC<{
         setPageList(responseData);
       }
     } catch (error) {
-      handleApiError(error as AxiosError, router);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   };
 
@@ -52,6 +56,7 @@ const FlyoutSearch: React.FC<{
 
     return pageList
       .reduce((accumulator: OptionType[], item) => {
+        // Helper function to match kit items
         const matchKitItem = (kitItem: KitSearch): string | undefined => {
           if (kitItem.componentObj?.title && regex.test(kitItem.componentObj.title)) {
             return kitItem.componentObj.title;
@@ -60,6 +65,7 @@ const FlyoutSearch: React.FC<{
           return foundItem?.listItem;
         };
 
+        // Find matched text in page item
         const matchedText = [item.h1, item.h3, item.displayText].find((text) => text && regex.test(text)) || item.kit?.find((kitItem) => matchKitItem(kitItem));
 
         if (matchedText) {
@@ -71,7 +77,7 @@ const FlyoutSearch: React.FC<{
       .sort((a, b) => (a.matchedText?.length || 0) - (b.matchedText?.length || 0));
   };
 
-  /* Handles changes in the search input field. */
+  /**  Handles changes in the search input field.  Updates search term and searched data based on the input value. */
   const handleSearch: (event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) => void = (e) => {
     let searchVal = e.target.value || "";
     setSearchTerm(searchVal);
@@ -90,4 +96,5 @@ const FlyoutSearch: React.FC<{
     />
   );
 };
+
 export default FlyoutSearch;

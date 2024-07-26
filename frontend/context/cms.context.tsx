@@ -1,4 +1,4 @@
-import { CMSAction, CMSContextType, CMSProviderProps, CMSState } from "interfaces/cmsInterface";
+import { CMSAction, CMSContextType, CMSProviderProps, CMSState } from "@main/shared/interfaces/contextInterface";
 import React, { createContext, useReducer } from "react";
 
 const CMSContext = createContext<CMSContextType | undefined>(undefined);

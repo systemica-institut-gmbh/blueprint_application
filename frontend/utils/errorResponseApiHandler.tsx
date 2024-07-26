@@ -2,9 +2,9 @@ import toast from "react-hot-toast";
 import { NextRouter } from "next/router";
 import { AxiosError } from "axios";
 import Toast from "@blueprint/frontend/components/toast/toast";
-import { themeMessages } from "@shared/constants";
+import { themeMessages } from "@main/shared/constants";
 
-export const handleApiError = (error: AxiosError, router: NextRouter): void => {
+export const errorResponseApiHandler = (error: AxiosError, router: NextRouter): void => {
   console.log("error", error);
 
   if (error?.response?.status === 401 || error?.response?.status === 403) {

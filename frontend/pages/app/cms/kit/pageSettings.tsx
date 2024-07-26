@@ -1,0 +1,327 @@
+import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
+import TextInput from "@blueprint/frontend/components/textInput/textInput";
+import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
+import React, { useContext, useState } from "react";
+import { CMSContext } from "context/cms.context";
+import { useRouter } from "next/router";
+import Button from "@blueprint/frontend/components/button/button";
+import { themeMessages } from "@main/shared/constants";
+import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autocompleteChip";
+import FileUpload from "@blueprint/frontend/components/fileUpload/fileUpload";
+
+const PageSettings: React.FC = () => {
+  const {
+    register,
+    setValue,
+    watch,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useFormContext();
+  const router = useRouter();
+  const { pageId } = router.query;
+  const [pageType, setPageType] = useState<number>();
+  const [indexPage, setIndexPage] = useState<string>("");
+  const [metaKeywords, setMetakeywords] = useState<string[]>([]);
+  const [metaFileName, setMetaFileName] = useState<string>("");
+
+  const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
+    state: {},
+    dispatch: () => {},
+  };
+
+  const handleMetaPicture = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const fileInput = e.target;
+    const file = fileInput.files?.[0];
+
+    // Check if the file has an allowed extension and its size is less than or equal to 1MB
+    if (file && ["image/svg+xml", "image/png", "image/jpeg", "image/jpg"].includes(file.type) && file.size <= 1024 * 1024) {
+      // Clear any existing error on metaPicture
+      clearErrors("metaPicture");
+      setMetaFileName(file.name);
+      const files = fileInput.files;
+      if (files !== null) {
+        const fileList = Array.from(files); // Convert FileList to array of Files
+        setValue("metaPicture", fileList);
+      }
+    } else {
+      // Set an error on metaPicture
+      setError("metaPicture", {
+        type: "manual",
+        message: themeMessages?.PngSVGImgAllowed,
+      });
+      fileInput.value = ""; // Clear the file input value on error
+      setMetaFileName("");
+    }
+  };
+
+  return (
+    <>
+      <div className="flex justify-between items-center mb-10">
+        <p className="font-bold text-3xl text-color0E0E0E interFonts">Seiteneinstellungen</p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="md:col-span-1">
+          <Dropdown
+            label="Index*"
+            fullWidth
+            select={true}
+            SelectProps={{
+              native: false,
+              renderValue: (selected) => (selected === "true" ? "Ja" : "Nein"),
+            }}
+            register={register("indexPage", {
+              required: themeMessages?.RequiredField,
+            })}
+            value={indexPage === "true" ? "true" : indexPage === "false" ? "false" : ""}
+            error={!!errors.indexPage}
+            errorMessage={errors?.indexPage?.message as string}
+            onChange={(e) => {
+              const newIndexPage = e?.target?.value || ""; // default to an empty string if undefined
+              setIndexPage(newIndexPage);
+              setValue("indexPage", newIndexPage, {
+                shouldValidate: true,
+              });
+
+              CMSDispatch({
+                type: "PAGE_SETTINGS",
+                payload: {
+                  pageSettings: {
+                    ...CMSState?.pageSettings,
+                    indexPage: newIndexPage,
+                  },
+                },
+              });
+            }}
+            InputLabelProps={{
+              shrink: pageId ? true : watch("indexPage") ? true : undefined,
+            }}
+            options={[
+              { label: "Ja", value: "true" },
+              { label: "Nein", value: "false" },
+            ]}
+          />
+        </div>
+        <div className="md:col-span-1">
+          <TextInput
+            type="text"
+            label="Meta Tag"
+            fullWidth
+            multiline
+            register={register("metaTitle")}
+            error={!!errors.metaTitle}
+            errorMessage={errors?.metaTitle?.message as string}
+            onChange={(e) =>
+              setValue("metaTitle", e?.target?.value, {
+                shouldValidate: true,
+              })
+            }
+            InputLabelProps={{
+              shrink: pageId ? true : watch("metaTitle") ? true : undefined,
+            }}
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+        <div className="md:col-span-1">
+          <TextInput
+            label="Structured Data"
+            fullWidth
+            multiline
+            minRows={6}
+            placeholder={JSON.stringify(
+              {
+                "@context": "https://schema.org/",
+                "@type": "cms",
+                "name": process?.env?.NEXT_PUBLIC_APP_NAME,
+                "description": process?.env?.NEXT_PUBLIC_APP_NAME,
+              },
+              null,
+              2
+            )}
+            register={register("structuredData", {
+              validate: (value) => {
+                if (value) {
+                  try {
+                    JSON.parse(value);
+                    return true; // Valid JSON
+                  } catch (error) {
+                    return themeMessages?.InvalidJSON; // Invalid JSON
+                  }
+                } else {
+                  return true;
+                }
+              },
+            })}
+            error={!!errors.structuredData}
+            errorMessage={errors?.structuredData?.message as string}
+            onChange={(e) =>
+              setValue("structuredData", e?.target?.value, {
+                shouldValidate: true,
+              })
+            }
+            InputLabelProps={{
+              shrink: pageId ? true : watch("structuredData") ? true : undefined,
+            }}
+          />
+        </div>
+        <div className="md:col-span-1">
+          <TextInput
+            type="text"
+            label="Meta Description Tag"
+            fullWidth
+            multiline
+            minRows={6}
+            register={register("metaDesc")}
+            error={!!errors.metaDesc}
+            errorMessage={errors?.metaDesc?.message as string}
+            onChange={(e) =>
+              setValue("metaDesc", e?.target?.value, {
+                shouldValidate: true,
+              })
+            }
+            InputLabelProps={{
+              shrink: pageId ? true : watch("metaDesc") ? true : undefined,
+            }}
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 mt-4">
+        <div className="md:col-span-1">
+          <AutoCompleteChip
+            label="Meta Keywords"
+            name="metaKeywords"
+            options={[]}
+            shrink={pageId ? true : watch("metaKeywords") ? true : undefined}
+            value={metaKeywords || []}
+            onChange={(_, newInputValue) => {
+              setValue("metaKeywords", newInputValue, {
+                shouldValidate: true,
+              });
+              setMetakeywords(newInputValue ? newInputValue : []);
+            }}
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+        <div className="md:col-span-1">
+          <TextInput
+            type="text"
+            label="H1*"
+            fullWidth
+            register={register("h1", {
+              required: themeMessages?.RequiredField,
+            })}
+            error={!!errors.h1}
+            errorMessage={errors?.h1?.message as string}
+            onChange={(e) =>
+              setValue("h1", e?.target?.value, {
+                shouldValidate: true,
+              })
+            }
+            InputLabelProps={{
+              shrink: pageId ? true : watch("h1") ? true : undefined,
+            }}
+            multiline
+          />
+        </div>
+        <div className="md:col-span-1">
+          <TextInput
+            type="text"
+            label="H3*"
+            fullWidth
+            register={register("h3", {
+              required: themeMessages?.RequiredField,
+            })}
+            error={!!errors.h3}
+            errorMessage={errors?.h3?.message as string}
+            onChange={(e) =>
+              setValue("h3", e?.target?.value, {
+                shouldValidate: true,
+              })
+            }
+            InputLabelProps={{
+              shrink: pageId ? true : watch("h3") ? true : undefined,
+            }}
+            multiline
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+        <div className="md:col-span-1">
+          <Dropdown
+            label="Page Type*"
+            fullWidth
+            select={true}
+            SelectProps={{
+              native: false,
+              renderValue: (selected) => {
+                switch (selected) {
+                  case 1:
+                    return "Normal";
+                  case 2:
+                    return "Hilfe";
+                  case 3:
+                    return "Blog";
+                  default:
+                    return "";
+                }
+              },
+            }}
+            register={register("pageType", {
+              required: themeMessages?.RequiredField,
+            })}
+            value={pageType}
+            error={!!errors.pageType}
+            errorMessage={errors?.pageType?.message as string}
+            onChange={(e) => {
+              const selectedValue = parseInt(e?.target?.value, 10);
+              setPageType(selectedValue);
+              setValue(`pageType`, selectedValue, {
+                shouldValidate: true,
+              });
+            }}
+            InputLabelProps={{
+              shrink: pageId ? true : watch("pageType") ? true : undefined,
+            }}
+            options={[
+              { label: "Normal", value: 1 },
+              { label: "Hilfe", value: 2 },
+              { label: "Blog", value: 3 },
+            ]}
+          />
+        </div>
+        <div className="md:col-span-1">
+          <FileUpload
+            label="Meta Picture"
+            register={register("metaPicture")}
+            errorMessage={errors?.metaPicture?.message as string}
+            onChange={handleMetaPicture}
+            selectedFileName={metaFileName}
+          />
+        </div>
+      </div>
+
+      <div className="pt-8 grid grid-cols-12">
+        <div className="col-span-6 text-left">
+          <Button
+            type="button"
+            text="Zurück"
+            color="secondary"
+            classes="w-28"
+            // onClick={handleBack}
+          />
+        </div>
+        <div className="col-span-6 text-right">
+          <Button type="submit" text="Bestätigen" classes="w-28" />
+        </div>
+      </div>
+    </>
+  );
+};
+export default PageSettings;
