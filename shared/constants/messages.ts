@@ -5,7 +5,6 @@ import { themeMessages as blueprintMessages } from "@shared/constants/messages";
  *
  * @constant
  * @type {Object}
- * @property {string} InvalidJSON - Error message for invalid JSON input.
  */
 const cmsMessages = {
   /* Error messages */
