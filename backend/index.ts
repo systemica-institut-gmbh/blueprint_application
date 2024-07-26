@@ -1,8 +1,9 @@
 import { loadConfig } from "@shared/utils";
-// Load environment variables in the desired order
-loadConfig(__dirname, "..", "blueprint", "shared"); // Load blueprint/shared/.env second
-loadConfig(__dirname, "..", "shared"); // Load shared/.env last
-loadConfig(__dirname); // Load backend/.env first
+
+// Load .env files in the desired order
+loadConfig(__dirname); // Load backend/.env last
+loadConfig(__dirname, "..", "shared"); // Load shared/.env second
+loadConfig(__dirname, "..", "blueprint", "shared"); // Load blueprint/shared/.env first
 
 import express from "express";
 import path from "path";
