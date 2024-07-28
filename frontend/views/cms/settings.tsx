@@ -9,7 +9,7 @@ import { themeMessages } from "@main/shared/constants";
 import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autocompleteChip";
 import FileUpload from "@blueprint/frontend/components/fileUpload/fileUpload";
 
-const PageSettings: React.FC = () => {
+const Settings: React.FC = () => {
   const {
     register,
     setValue,
@@ -20,7 +20,7 @@ const PageSettings: React.FC = () => {
   } = useFormContext();
   const router = useRouter();
   const { pageId } = router.query;
-  const [pageType, setPageType] = useState<number>();
+  const [pageType, setPageType] = useState<number | undefined>(undefined);
   const [indexPage, setIndexPage] = useState<string>("");
   const [metaKeywords, setMetakeywords] = useState<string[]>([]);
   const [metaFileName, setMetaFileName] = useState<string>("");
@@ -269,14 +269,13 @@ const PageSettings: React.FC = () => {
                   case 3:
                     return "Blog";
                   default:
-                    return "";
+                    return undefined;
                 }
               },
             }}
             register={register("pageType", {
               required: themeMessages?.RequiredField,
             })}
-            value={pageType}
             error={!!errors.pageType}
             errorMessage={errors?.pageType?.message as string}
             onChange={(e) => {
@@ -294,6 +293,7 @@ const PageSettings: React.FC = () => {
               { label: "Hilfe", value: 2 },
               { label: "Blog", value: 3 },
             ]}
+            value={pageType || undefined}
           />
         </div>
         <div className="md:col-span-1">
@@ -314,7 +314,12 @@ const PageSettings: React.FC = () => {
             text="Zurück"
             color="secondary"
             classes="w-28"
-            // onClick={handleBack}
+            onClick={() => {
+              router.back();
+              CMSDispatch({
+                type: "REMOVE_PAGE_DATA",
+              });
+            }}
           />
         </div>
         <div className="col-span-6 text-right">
@@ -324,4 +329,4 @@ const PageSettings: React.FC = () => {
     </>
   );
 };
-export default PageSettings;
+export default Settings;

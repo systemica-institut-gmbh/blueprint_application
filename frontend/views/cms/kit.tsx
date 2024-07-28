@@ -1,0 +1,230 @@
+import { useContext } from "react";
+import { AxiosError } from "axios";
+import toast from "react-hot-toast";
+import { useRouter } from "next/router";
+import { PageSettingValues } from "@main/shared/interfaces/cmsInterface";
+import { CMSState } from "@main/shared/interfaces/contextInterface";
+import fileToBase64 from "@main/shared/utils/fileToBase64";
+import { themeMessages } from "@main/shared/constants";
+import Button from "@blueprint/frontend/components/button/button";
+import Toast from "@blueprint/frontend/components/toast/toast";
+import { CMSContext } from "context/cms.context";
+import axiosInstance from "utils/axiosInstance";
+import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import KitComponents from "./kitComponents";
+
+const CmsKit = () => {
+  const router = useRouter();
+  const { pageId } = router.query;
+
+  const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
+    state: {} as CMSState,
+    dispatch: () => {},
+  };
+
+  const isValidUrl = (url: string | undefined) => {
+    if (!url) return false;
+    // Regular expression to validate URL
+    const urlPattern = /^(https?:\/\/)?([\w.]+)\.([a-z]{2,})([\w\/]*)*$/;
+    return urlPattern.test(url.trim());
+  };
+
+  const isComponentValid = (component: string) =>
+    CMSState?.pageJson &&
+    CMSState.pageJson
+      .filter((item) => item?.component === component)
+      .every(
+        (item) =>
+          item?.componentArr &&
+          item.componentArr.every(
+            (row) => row && row?.title?.trim() !== "" && row?.bodyTxt?.trim() !== "" && (component !== "linkBox" || (row?.link ? isValidUrl(row?.link) : true))
+          )
+      );
+
+  const checkValidJson = () => {
+    const isLinkBoxValid = isComponentValid("linkBox");
+    const isBannerBoxValid = isComponentValid("bannerBox");
+
+    const isValueAdded =
+      CMSState?.pageJson &&
+      CMSState.pageJson
+        .filter((item) => item?.component === "H2" || item?.component === "H3" || item?.component === "H4" || item?.component === "bodyText")
+        .every((item) => item?.componentObj?.title && item.componentObj?.title.trim() !== "");
+
+    const isContactValid = CMSState?.pageJson
+      ?.filter((item) => item?.component === "contactForm")
+      .every((contactItem) => {
+        return contactItem?.componentObj?.email?.trim() !== "";
+      });
+
+    const isLinkValid = CMSState?.pageJson
+      ?.filter((item) => item?.component === "link")
+      .every((linkItem) => {
+        return (
+          linkItem?.componentObj?.linkUrl?.trim() !== "" &&
+          linkItem?.componentObj?.linkName?.trim() !== "" &&
+          isValidUrl(linkItem?.componentObj?.linkUrl?.trim())
+        );
+      });
+
+    const isDownloadValid = CMSState?.pageJson
+      ?.filter((item) => item?.component === "downloadBox")
+      .every((downloadItem) => {
+        return downloadItem?.componentObj?.file?.trim() !== "" && downloadItem?.componentObj?.fileName?.trim() !== "";
+      });
+
+    const isCredentialValid = CMSState?.pageJson
+      ?.filter((item) => item?.component === "credentialBox")
+      .every((credentialItem) => {
+        return (
+          credentialItem?.componentObj?.tagLineHeader?.trim() !== "" &&
+          credentialItem?.componentObj?.tagLineHeaderBody?.trim() !== "" &&
+          credentialItem?.componentArr?.every((row) => {
+            return (
+              row?.tagLineBody?.trim() !== "" &&
+              row?.tagLineFirma?.trim() !== "" &&
+              row?.tagLineTitle?.trim() !== "" &&
+              row?.tagLineVorname?.trim() !== "" &&
+              row?.file?.trim() !== ""
+            );
+          })
+        );
+      });
+
+    const isContactBoxValid = CMSState?.pageJson
+      ?.filter((item) => item?.component === "contactBox")
+      .every((contactBoxItem) => {
+        const email = contactBoxItem?.componentObj?.contactForm?.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        const isEmailValid = emailRegex.test(email as string);
+
+        return (
+          contactBoxItem?.componentObj?.contactBodyTxt?.trim() !== "" &&
+          contactBoxItem?.componentObj?.contactVorname?.trim() !== "" &&
+          contactBoxItem?.componentObj?.contactNumber?.trim() !== "" &&
+          isEmailValid
+        );
+      });
+    const isPictureValid = CMSState?.pageJson
+      ?.filter((item) => item?.component === "picture")
+      .every((pictureItem) => {
+        return pictureItem?.componentObj?.pictureAltTxt?.trim() !== "" && pictureItem?.componentObj?.file?.trim() !== "";
+      });
+    const isListValid = CMSState?.pageJson
+      ?.filter((item) => item?.component === "list")
+      .every((listItem) => {
+        return listItem?.componentArr?.every((row) => {
+          return row?.listItem?.trim() !== "";
+        });
+      });
+
+    return (
+      isLinkBoxValid &&
+      isBannerBoxValid &&
+      isLinkValid &&
+      isDownloadValid &&
+      isContactValid &&
+      isValueAdded &&
+      isCredentialValid &&
+      isContactBoxValid &&
+      isPictureValid &&
+      isListValid
+    );
+  };
+
+  const handleConfirm = async () => {
+    try {
+      const checkValid = checkValidJson();
+      if (checkValid) {
+        let response = null;
+        if (pageId) {
+          const payload = {
+            id: pageId ? pageId : "",
+            kit: JSON.stringify(CMSState?.pageJson),
+          };
+
+          response = await axiosInstance.post("/cms/updateKit", payload);
+        } else {
+          const pageSettings = CMSState?.pageSettings as PageSettingValues;
+          const h1Val = pageSettings?.h1 || "";
+          const titleH1 = h1Val
+            ?.trim()
+            ?.replace(/[^\w\s]/gi, "")
+            ?.replace(/\s+/g, "-");
+
+          let base64MetaPicture: string | File[] | undefined = pageSettings?.metaPicture;
+
+          if (typeof pageSettings?.metaPicture === "object" && pageSettings?.metaPicture?.length > 0) {
+            const base64Result = await fileToBase64(pageSettings.metaPicture[0]);
+            base64MetaPicture = base64Result !== null ? base64Result : undefined;
+          }
+
+          const payload = {
+            indexPage: pageSettings?.indexPage === "true" ? true : false,
+            structuredData: pageSettings?.structuredData || null,
+            metaTitle: pageSettings?.metaTitle || "",
+            metaDesc: pageSettings?.metaDesc || "",
+            metaKeywords: pageSettings?.metaKeywords || "",
+            urlTxt: titleH1,
+            h1: h1Val?.trim(),
+            h3: pageSettings?.h3 || "",
+            picture: base64MetaPicture,
+            pageType: pageSettings?.pageType || "",
+            kit: JSON.stringify(CMSState?.pageJson),
+          };
+
+          response = await axiosInstance.post("/cms/save", payload);
+        }
+        if (response?.status === 200) {
+          CMSDispatch({
+            type: "REMOVE_PAGE_DATA",
+          });
+          router.push(`/app/cms`);
+        }
+      } else {
+        toast.custom(<Toast message={themeMessages?.PageNotConfigured} />);
+      }
+    } catch (error) {
+      errorResponseApiHandler(error as AxiosError, router);
+    }
+
+    const fileToBeDelete = CMSState?.fileToBeDelete;
+    if (fileToBeDelete && fileToBeDelete.length > 0) {
+      await Promise.all(
+        fileToBeDelete?.map(async (i) => {
+          await axiosInstance.delete(`/cms/deleteFile`, {
+            data: {
+              path: `components/${i.componentName}`,
+              filename: i.fileName,
+            },
+          });
+        })
+      );
+    }
+  };
+
+  return (
+    <>
+      {CMSState?.pageSettings && "h1" in CMSState.pageSettings && (
+        <p className={`interFonts text-color0E0E0E font-extrabold text-4xl`}>{CMSState.pageSettings.h1}</p>
+      )}
+      <KitComponents />
+      <div className="pt-8 grid grid-cols-12">
+        <div className="col-span-6 text-left">
+          <Button type="button" text="Zurück" color="secondary" classes="w-28" />
+        </div>
+        <div className="col-span-6 text-right">
+          <Button
+            type="button"
+            text="Bestätigen"
+            classes="w-28 ml-6"
+            disabled={!CMSState?.pageJson || CMSState.pageJson.length === 0}
+            onClick={() => CMSState?.pageJson?.length && handleConfirm()}
+          />
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default CmsKit;

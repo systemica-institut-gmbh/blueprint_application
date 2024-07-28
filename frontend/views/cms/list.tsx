@@ -12,6 +12,7 @@ import TablePagination from "@blueprint/frontend/components/tablePagination/tabl
 import { CMSList } from "@main/shared/interfaces/cmsInterface";
 import { CMSState } from "@main/shared/interfaces/contextInterface";
 import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { PencilIcon } from "components/cms/icons/icons";
 
 const CmsList: React.FC = () => {
   const [cmsList, setCmsList] = useState<CMSList[]>([]);
@@ -262,24 +263,7 @@ const CmsList: React.FC = () => {
             >
               <div className="flex items-center">
                 <span className="pr-1 py-3">Bitte klicken, um eine neue Modul hinzuzufügen</span>
-
-                <span className="flex items-center pr-4 sm:pr-0 xs:hidden sm:block">
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                      d="M5.25 11.8125H2.625C2.50897 11.8125 2.39769 11.7664 2.31564 11.6844C2.23359 11.6023 2.1875 11.491 2.1875 11.375V8.93121C2.1875 8.87376 2.19882 8.81687 2.2208 8.76379C2.24279 8.71071 2.27502 8.66248 2.31564 8.62185L8.87814 2.05935C8.96019 1.97731 9.07147 1.93121 9.1875 1.93121C9.30353 1.93121 9.41481 1.97731 9.49686 2.05935L11.9406 4.50314C12.0227 4.58518 12.0688 4.69646 12.0688 4.81249C12.0688 4.92853 12.0227 5.03981 11.9406 5.12185L5.25 11.8125Z"
-                      stroke={editIcon ? themeColors?.colorD91A32 : "#fff"}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <path d="M7.4375 3.5L10.5 6.5625" stroke={editIcon ? themeColors?.colorD91A32 : "#fff"} strokeLinecap="round" strokeLinejoin="round" />
-                    <path
-                      d="M11.812 11.8125H5.24951L2.21484 8.77783"
-                      stroke={editIcon ? themeColors?.colorD91A32 : "#fff"}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
+                <PencilIcon color={editIcon ? themeColors?.colorD91A32 : "#fff"} />
               </div>
             </button>
           </div>

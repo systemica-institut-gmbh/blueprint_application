@@ -10,6 +10,13 @@ const cmsMessages = {
   /* Error messages */
   InvalidJSON: "Dies sollte JSON sein",
   PngSVGImgAllowed: "Bitte laden Sie eine SVG, PNG, JPEG oder JPG Datei mit einer Größe von weniger als 1 MB hoch.",
+  H1Exist: "H1 existiert bereits",
+  PageNotConfigured: "Alle Felder und Seitenkonfigurationen sollten korrekt sein",
+  LinkValidation: "Bitte geben Sie eine gültige URL ein, ohne 'https://', 'http://' oder 'www.'.",
+  PdfDocAllowed: "Bitte laden Sie eine PDF, DOC, DOCX Datei mit einer Größe von weniger als 2 MB hoch.",
+  MaxFileSize1MB: "Die maximale Dateigröße sollte 1 MB betragen",
+  MaxFileSize2MB: "Die maximale Dateigröße sollte 2 MB betragen",
+  MaxFileSize5MB: "Die maximale Dateigröße sollte 5 MB betragen",
 };
 
 /**

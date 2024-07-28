@@ -54,3 +54,30 @@ export const getAllPagesByTypeService = async (kit: object, pageType: number): P
     data: finalData,
   };
 };
+
+export const checkPageExistService = async (urlTxt: string, id?: string): Promise<Object> => {
+  {
+    const query: { urlTxt: any; isDeleted: number; _id?: { $ne: any } } = {
+      urlTxt: urlTxt,
+      isDeleted: 0,
+    };
+
+    if (id) {
+      query._id = { $ne: id }; // Exclude the record with the specified ID
+    }
+
+    const data = await Cms.findOne(query).select("-__v -_id -urlTxt -createdAt");
+
+    if (data) {
+      return {
+        status: 409,
+        message: themeMessages.H1Exist,
+      };
+    }
+
+    return {
+      status: 200,
+      message: themeMessages?.Success,
+    };
+  }
+};

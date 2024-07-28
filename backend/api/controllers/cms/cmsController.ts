@@ -1,5 +1,5 @@
 import { responseHandler } from "@shared/utils";
-import { getAllPagesByTypeService } from "api/services/cms/cmsService";
+import { checkPageExistService, getAllPagesByTypeService } from "api/services/cms/cmsService";
 import { Request, Response } from "express";
 
 /**
@@ -12,4 +12,10 @@ export const getAllPagesByType = async (req: Request, res: Response): Promise<vo
   const { kit, pageType } = req.body;
 
   await responseHandler(res, getAllPagesByTypeService, false, kit, pageType);
+};
+
+export const checkPageExist = async (req: Request, res: Response): Promise<void> => {
+  const { urlTxt, id } = req.body;
+
+  await responseHandler(res, checkPageExistService, false, urlTxt, id);
 };
