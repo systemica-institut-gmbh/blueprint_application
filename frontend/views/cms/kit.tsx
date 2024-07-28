@@ -158,9 +158,8 @@ const CmsKit = () => {
             const base64Result = await fileToBase64(pageSettings.metaPicture[0]);
             base64MetaPicture = base64Result !== null ? base64Result : undefined;
           }
-
           const payload = {
-            indexPage: pageSettings?.indexPage === "true" ? true : false,
+            indexPage: pageSettings?.indexPage,
             structuredData: pageSettings?.structuredData || null,
             metaTitle: pageSettings?.metaTitle || "",
             metaDesc: pageSettings?.metaDesc || "",
@@ -211,7 +210,18 @@ const CmsKit = () => {
       <KitComponents />
       <div className="pt-8 grid grid-cols-12">
         <div className="col-span-6 text-left">
-          <Button type="button" text="Zurück" color="secondary" classes="w-28" />
+          <Button
+            type="button"
+            text="Zurück"
+            color="secondary"
+            classes="w-28"
+            onClick={() => {
+              router.back();
+              CMSDispatch({
+                type: "REMOVE_PAGE_DATA",
+              });
+            }}
+          />
         </div>
         <div className="col-span-6 text-right">
           <Button

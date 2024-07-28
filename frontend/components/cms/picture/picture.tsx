@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { useContext } from "react";
 import toast from "react-hot-toast";
-import uploadFile from "@/public/uploadFile.svg";
 import { PageJsonItem, PictureProps } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import axiosInstance from "utils/axiosInstance";
@@ -100,7 +99,7 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
             <>
               <label htmlFor={`fileUpload_${index}_${index}`}>
                 <Image
-                  src={item.componentObj?.file ? `/public/components/picture/${item?.componentObj?.file}` : uploadFile}
+                  src={item.componentObj?.file ? `/components/picture/${item?.componentObj?.file}` : "/uploadFile.svg"}
                   alt={item?.componentObj?.pictureAltTxt ?? "picture"}
                   width={item.componentObj?.file ? 1080 : 250}
                   height={item.componentObj?.file ? 444 : 100}
@@ -121,7 +120,7 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
             </>
           ) : (
             <Image
-              src={`/public/components/picture/${item?.componentObj?.file}`}
+              src={`/components/picture/${item?.componentObj?.file}`}
               alt={item?.componentObj?.pictureAltTxt ?? "picture"}
               width={item.componentObj?.file ? 1080 : 250}
               height={item.componentObj?.file ? 444 : 100}

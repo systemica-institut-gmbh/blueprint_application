@@ -154,7 +154,7 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
               ) : (
                 row?.file && (
                   <div className="flex items-center w-[48px] h-[48px]">
-                    <Image src={`/public/components/multiContactBox/${row?.file}`} alt="logo" width={48} height={48} />
+                    <Image src={`/components/multiContactBox/${row?.file}`} alt="logo" width={48} height={48} />
                   </div>
                 )
               )}

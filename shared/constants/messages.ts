@@ -7,7 +7,6 @@ import { themeMessages as blueprintMessages } from "@shared/constants/messages";
  * @type {Object}
  */
 const cmsMessages = {
-  /* Error messages */
   InvalidJSON: "Dies sollte JSON sein",
   PngSVGImgAllowed: "Bitte laden Sie eine SVG, PNG, JPEG oder JPG Datei mit einer Größe von weniger als 1 MB hoch.",
   H1Exist: "H1 existiert bereits",
@@ -17,6 +16,9 @@ const cmsMessages = {
   MaxFileSize1MB: "Die maximale Dateigröße sollte 1 MB betragen",
   MaxFileSize2MB: "Die maximale Dateigröße sollte 2 MB betragen",
   MaxFileSize5MB: "Die maximale Dateigröße sollte 5 MB betragen",
+  PageNotFound: "Seite nicht gefunden",
+  PageSavedSuccess: "Seite erfolgreich gespeichert",
+  PageDeletedSuccess: "Seite erfolgreich gelöscht",
 };
 
 /**

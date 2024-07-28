@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { useContext } from "react";
 import toast from "react-hot-toast";
-import uploadFile from "@/public/uploadFile.svg";
 import { ContactBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import axiosInstance from "utils/axiosInstance";
@@ -196,7 +195,7 @@ const ContactBox: React.FC<ContactBoxProps> = ({ item, index, isEdit = true }) =
             <>
               <label htmlFor={`fileUpload_${index}_${index}`}>
                 <Image
-                  src={item.componentObj?.file ? `/public/components/contactBox/${item?.componentObj?.file}` : uploadFile}
+                  src={item.componentObj?.file ? `/components/contactBox/${item?.componentObj?.file}` : "/uploadFile.svg"}
                   alt="logo"
                   width={282}
                   height={307}
@@ -215,7 +214,7 @@ const ContactBox: React.FC<ContactBoxProps> = ({ item, index, isEdit = true }) =
               />
             </>
           ) : (
-            item?.componentObj?.file && <Image src={`/public/components/contactBox/${item?.componentObj?.file}`} alt="logo" width={282} height={307} />
+            item?.componentObj?.file && <Image src={`/components/contactBox/${item?.componentObj?.file}`} alt="logo" width={282} height={307} />
           )}
         </div>
       </div>

@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { useCallback, useContext, useMemo } from "react";
 import toast from "react-hot-toast";
-import uploadFile from "@/public/uploadFile.svg";
 import { BannerBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import axiosInstance from "utils/axiosInstance";
@@ -106,7 +105,7 @@ const BannerBox: React.FC<BannerBoxProps> = ({ item, index, isEdit = true, addEl
                   <div className="flex items-center w-[31px] h-[31px]">
                     <label htmlFor={`fileUpload_${index}_${itemIndex}`}>
                       <Image
-                        src={row?.file ? `/public/components/bannerBox/${row?.file}` : uploadFile}
+                        src={row?.file ? `/components/bannerBox/${row?.file}` : "/uploadFile.svg"}
                         alt="logo"
                         width={31}
                         height={31}
@@ -126,7 +125,7 @@ const BannerBox: React.FC<BannerBoxProps> = ({ item, index, isEdit = true, addEl
                     />
                   </div>
                 ) : (
-                  row?.file && <Image src={`/public/components/bannerBox/${row?.file}`} alt="logo" width={31} height={31} />
+                  row?.file && <Image src={`/components/bannerBox/${row?.file}`} alt="logo" width={31} height={31} />
                 )}
                 {isEdit ? (
                   <input

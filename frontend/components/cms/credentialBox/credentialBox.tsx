@@ -1,6 +1,5 @@
 import Image from "next/image";
 import React, { useCallback, useContext, useMemo } from "react";
-import uploadFile from "@/public/uploadFile.svg";
 import toast from "react-hot-toast";
 import { CredentialBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
@@ -153,7 +152,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                         <>
                           <label htmlFor={`fileUpload_${index}_${itemIndex}`}>
                             <Image
-                              src={row?.file ? `/public/components/credentialBox/${row?.file}` : uploadFile}
+                              src={row?.file ? `/components/credentialBox/${row?.file}` : "/uploadFile.svg"}
                               alt="logo"
                               width={273}
                               height={255}
@@ -173,9 +172,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                           />
                         </>
                       ) : (
-                        row?.file && (
-                          <Image style={{ paddingRight: 20 }} src={`/public/components/credentialBox/${row?.file}`} alt="logo" width={273} height={255} />
-                        )
+                        row?.file && <Image style={{ paddingRight: 20 }} src={`/components/credentialBox/${row?.file}`} alt="logo" width={273} height={255} />
                       )}
                     </div>
 

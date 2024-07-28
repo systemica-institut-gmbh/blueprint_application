@@ -66,7 +66,7 @@ const FlyoutSearch: React.FC = () => {
         };
 
         // Find matched text in page item
-        const matchedText = [item.h1, item.h3, item.displayText].find((text) => text && regex.test(text)) || item.kit?.find((kitItem) => matchKitItem(kitItem));
+        const matchedText = [item.h1, item.h3].find((text) => text && regex.test(text)) || item.kit?.find((kitItem) => matchKitItem(kitItem));
 
         if (matchedText) {
           accumulator.push({ ...item, matchedText: matchedText as string });

@@ -4,9 +4,23 @@ export interface CMSList {
   pageType: number;
   urlTxt: string;
   _id?: string;
-  isHome?: boolean;
-  displayText: string;
   kit?: KitSearch[];
+}
+
+export interface UpdateSettingsParams {
+  baseUrl?: string;
+  id?: string;
+  urlTxt: string;
+  picture: string;
+  indexPage: boolean;
+  structuredData?: string | null;
+  metaTitle?: string;
+  metaDesc?: string;
+  metaKeywords?: string[];
+  h1?: string;
+  h3?: string;
+  pageType: number;
+  cmsKit?: PageJsonItem[];
 }
 
 export interface OptionType {
@@ -203,4 +217,30 @@ export interface WidgetProps {
   index: number;
   isEdit?: boolean;
   closeModel?: () => void;
+}
+
+export interface CMSQuery {
+  isDeleted: number;
+  createdBy?: string | string[] | undefined;
+  $or?: { [key: string]: { $regex: string; $options: string } }[];
+}
+
+export interface CmsData {
+  _id: string;
+  indexPage: boolean;
+  structuredData: string;
+  metaTitle: string;
+  metaDesc: string;
+  metaKeywords: string[];
+  h1: string;
+  h3: string;
+  picture: string;
+  pageType: number;
+}
+
+export interface KitItem {
+  componentName: string;
+  componentArr: string | null;
+  componentObj: string | null;
+  position: number;
 }

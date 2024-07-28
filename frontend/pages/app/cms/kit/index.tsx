@@ -53,7 +53,6 @@ const Kit: React.FC = () => {
   }, [CMSState?.elementModelOpen, CMSState?.tempElement]);
 
   const handlePageSettingsSubmit: SubmitHandler<PageSettingValues> = async (data) => {
-    console.log("data", data);
     try {
       const h1Val = data.h1;
       const titleH1 = h1Val
@@ -74,7 +73,7 @@ const Kit: React.FC = () => {
         structuredData: pageSettings?.structuredData || null,
         metaTitle: pageSettings?.metaTitle || "",
         metaDesc: pageSettings?.metaDesc || "",
-        metaKeywords: pageSettings?.metaKeywords || "",
+        metaKeywords: pageSettings?.metaKeywords || null,
         urlTxt: titleH1,
         h1: h1Val?.trim(),
         h3: pageSettings?.h3 || "",

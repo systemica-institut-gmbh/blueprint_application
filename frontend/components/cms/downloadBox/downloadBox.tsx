@@ -64,7 +64,7 @@ const DownloadBox: React.FC<DownloadBoxProps> = ({ item, index, isEdit = true })
   };
 
   const handleDownload = (fileName?: string) => {
-    const fileUrl = `/public/components/downloadBox/${fileName}`;
+    const fileUrl = `/components/downloadBox/${fileName}`;
     const link = document.createElement("a");
     link.href = fileUrl;
     link.setAttribute("download", fileName ? fileName : "");
