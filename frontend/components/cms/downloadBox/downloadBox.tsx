@@ -6,7 +6,7 @@ import { themeColors } from "constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 import { useContext, useMemo, useState } from "react";
 import toast from "react-hot-toast";
-import axiosInstance from "utils/axiosInstance";
+import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import DeleteElement from "views/cms/deleteElement";
 
 const DownloadBox: React.FC<DownloadBoxProps> = ({ item, index, isEdit = true }) => {
@@ -29,15 +29,11 @@ const DownloadBox: React.FC<DownloadBoxProps> = ({ item, index, isEdit = true })
       formData.append("path", "components/downloadBox");
       formData.append("filename", `downloadBox${Date.now().toString()}`);
       formData.append("file", file);
-      const response = await axiosInstance.post(`/cms/saveFile`, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
+      const response = await saveFileService(formData);
       const fileName = response?.data?.data;
       if (response?.status === 200) {
         if (update[index]?.file) {
-          await axiosInstance.delete(`/cms/deleteFile`, {
+          await deleteFileService({
             data: {
               path: "components/downloadBox",
               filename: update[index]?.file,

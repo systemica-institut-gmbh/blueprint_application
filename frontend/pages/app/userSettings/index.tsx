@@ -5,13 +5,13 @@ import { AxiosError } from "axios";
 import { AuthContext } from "context/auth.context";
 import { UserSettingValues } from "@main/shared/interfaces/userInterface";
 import fileToBase64 from "@main/shared/utils/fileToBase64";
-import axiosInstance from "utils/axiosInstance";
 import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import { AdminLayout } from "components/layout/layout";
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import UserSettingsForm from "views/userSettings";
+import { updateUserDetailsService } from "services/user/userService";
 
 const UserSettings = () => {
   const router = useRouter();
@@ -34,7 +34,8 @@ const UserSettings = () => {
       data.primärfarbe = data.primärfarbe ? `#${data.primärfarbe}` : null;
       delete data?.confirmPassword;
       delete data?.tfaEnabled;
-      let response = await axiosInstance.post("/user/updateUserDetails", data);
+      let response = await updateUserDetailsService(data);
+
       if (response?.status === 200) {
         let responseData = response?.data?.data;
         toast.custom(<Toast message={response?.data?.message} />);

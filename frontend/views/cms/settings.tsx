@@ -6,7 +6,7 @@ import { CMSContext } from "context/cms.context";
 import { useRouter } from "next/router";
 import Button from "@blueprint/frontend/components/button/button";
 import { themeMessages } from "@main/shared/constants";
-import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autocompleteChip";
+import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autoCompleteChip";
 import FileUpload from "@blueprint/frontend/components/fileUpload/fileUpload";
 import { PageSettingValues } from "@main/shared/interfaces/cmsInterface";
 

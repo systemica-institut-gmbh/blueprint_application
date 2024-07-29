@@ -3,7 +3,6 @@ import { useContext } from "react";
 import toast from "react-hot-toast";
 import { PageJsonItem, PictureProps } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
-import axiosInstance from "utils/axiosInstance";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import PictureModel from "./pictureModel";
@@ -11,6 +10,7 @@ import { themeColors } from "constants/colorCodes";
 import DeleteElement from "views/cms/deleteElement";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import Textarea from "components/textArea/textArea";
+import { deleteFileService, saveFileService } from "services/cms/cmsService";
 
 const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeModel }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -40,15 +40,11 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
       formData.append("path", "components/picture");
       formData.append("filename", `Picture${Date.now().toString()}`);
       formData.append("file", file);
-      const response = await axiosInstance.post(`/cms/saveFile`, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
+      const response = await saveFileService(formData);
       const fileName = response?.data?.data;
       if (response?.status === 200) {
         if (update[index]?.file) {
-          await axiosInstance.delete(`/cms/deleteFile`, {
+          await deleteFileService({
             data: {
               path: "components/picture",
               filename: update[index]?.file,

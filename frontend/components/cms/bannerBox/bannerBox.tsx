@@ -3,23 +3,39 @@ import { useCallback, useContext, useMemo } from "react";
 import toast from "react-hot-toast";
 import { BannerBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
-import axiosInstance from "utils/axiosInstance";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import { themeInputSizes } from "constants/inputSizes";
 import DeleteElement from "views/cms/deleteElement";
 import Textarea from "components/textArea/textArea";
+import { deleteFileService, saveFileService } from "services/cms/cmsService";
 
+/**
+ * BannerBox component for displaying and managing a list of banner components.
+ *
+ * @param {BannerBoxProps} props - The props object containing item, index, isEdit, and addElement.
+ * @returns {JSX.Element} The rendered BannerBox component.
+ */
 const BannerBox: React.FC<BannerBoxProps> = ({ item, index, isEdit = true, addElement }) => {
+  // Retrieve the component array from the item or default to an empty array
   const componentArr = item?.componentArr || [];
+
+  // Access CMS context for state and dispatch functions
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
     dispatch: () => {},
   };
 
+  // Memoize updated pageJson state and component array
   const update = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState?.pageJson]);
   const updateComponentArr = useMemo(() => (update[index] as PageJsonItem)?.componentArr || [], [index, update]);
 
+  /**
+   * Handles the upload of an SVG file.
+   *
+   * @param {React.ChangeEvent<HTMLInputElement>} e - The change event triggered by the file input.
+   * @param {number} itemIndex - The index of the item in the component array.
+   */
   const handleSVGUpload = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>, itemIndex: number) => {
       const fileInput = e.target;
@@ -31,55 +47,70 @@ const BannerBox: React.FC<BannerBoxProps> = ({ item, index, isEdit = true, addEl
         formData.append("path", "components/bannerBox");
         formData.append("filename", `bannerBox${Date.now().toString()}`);
         formData.append("file", file);
-        const response = await axiosInstance.post(`/cms/saveFile`, formData, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        });
+
+        // Save the file and update the component array
+        const response = await saveFileService(formData);
         const fileName = response?.data?.data;
+
         if (response?.status === 200) {
+          // Delete the old file if it exists
           if (updateComponentArr[itemIndex]?.file) {
-            await axiosInstance.delete(`/cms/deleteFile`, {
+            await deleteFileService({
               data: {
                 path: "components/bannerBox",
                 filename: updateComponentArr[itemIndex]?.file,
               },
             });
           }
+
+          // Update the component array with the new file
           updateComponentArr[itemIndex] = {
             ...updateComponentArr[itemIndex],
             file: fileName || "",
           };
+
           const updatedUpdate = [...update];
           updatedUpdate[index] = {
             ...updatedUpdate[index],
             componentArr: updateComponentArr,
           };
+
           CMSDispatch({
             type: "PAGE_JSON",
             payload: { pageJson: updatedUpdate },
           });
 
-          fileInput.value = ""; // Clear the file input value after successful upload
+          // Clear the file input value after successful upload
+          fileInput.value = "";
         }
       } else {
+        // Show error toast and clear the file input value
         toast.custom(<Toast message={themeMessages?.MaxFileSize1MB} />);
-        fileInput.value = ""; // Clear the file input value on error
+        fileInput.value = "";
       }
     },
     [CMSDispatch, index, update, updateComponentArr]
   );
 
+  /**
+   * Handles changes to the component fields.
+   *
+   * @param {string} name - The name of the field to update.
+   * @param {string} value - The new value for the field.
+   * @param {number} i - The index of the item in the component array.
+   */
   const handleChange = useCallback(
     (name: string, value: string, i: number) => {
       updateComponentArr[i] = {
         ...updateComponentArr[i],
         [name]: value,
       };
+
       update[index] = {
         ...update[index],
         componentArr: updateComponentArr,
       };
+
       CMSDispatch({
         type: "PAGE_JSON",
         payload: { pageJson: update },
@@ -92,7 +123,7 @@ const BannerBox: React.FC<BannerBoxProps> = ({ item, index, isEdit = true, addEl
     <div className={`w-full bg-colorF3F3F3`}>
       {componentArr.length > 0 && (
         <div className="manage-content grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-16 py-14">
-          {componentArr?.map((row, itemIndex) => (
+          {componentArr.map((row, itemIndex) => (
             <div className="col sm:col-span-2 md:col-span-1 relative" key={itemIndex}>
               {isEdit && (
                 <div className="flex justify-end top-2 right-2 relative">

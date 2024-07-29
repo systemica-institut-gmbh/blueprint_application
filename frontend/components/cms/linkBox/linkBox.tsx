@@ -5,13 +5,13 @@ import { CMSContext } from "context/cms.context";
 import Image from "next/image";
 import { useCallback, useContext, useMemo } from "react";
 import toast from "react-hot-toast";
-import axiosInstance from "utils/axiosInstance";
 import LinkBoxModel from "./linkBoxModel";
 import { themeColors } from "constants/colorCodes";
 import { themeInputSizes } from "constants/inputSizes";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import DeleteElement from "views/cms/deleteElement";
 import Textarea from "components/textArea/textArea";
+import { deleteFileService, saveFileService } from "services/cms/cmsService";
 
 const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElement, closeModel }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -41,15 +41,11 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
         formData.append("path", "components/linkBox");
         formData.append("filename", `linkBox_${Date.now().toString()}`);
         formData.append("file", file);
-        const response = await axiosInstance.post(`/cms/saveFile`, formData, {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        });
+        const response = await saveFileService(formData);
         const fileName = response?.data?.data;
         if (response?.status === 200) {
           if (updateComponentArr[itemIndex]?.file) {
-            await axiosInstance.delete(`/cms/deleteFile`, {
+            await deleteFileService({
               data: {
                 path: "components/linkBox",
                 filename: updateComponentArr[itemIndex]?.file,

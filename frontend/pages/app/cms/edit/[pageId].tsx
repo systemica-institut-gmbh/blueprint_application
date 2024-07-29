@@ -1,11 +1,11 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect } from "react";
 import { useRouter } from "next/router";
 import { AxiosError } from "axios";
 import Kit from "../kit";
 import { CMSContext } from "context/cms.context";
-import axiosInstance from "utils/axiosInstance";
 import { KitItem, PageJsonItem, PageSettingValues } from "@main/shared/interfaces/cmsInterface";
 import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { getByIdService } from "services/cms/cmsService";
 
 const EditKit: React.FC = () => {
   const router = useRouter();
@@ -15,11 +15,10 @@ const EditKit: React.FC = () => {
     state: {},
     dispatch: () => {},
   };
-  console.log("CMSSate", CMSSate?.isPageSetOrKit);
 
   async function fetchData() {
     try {
-      const response = await axiosInstance.post(`/cms/getById`, {
+      const response = await getByIdService({
         id: pageId,
       });
       if (response?.status === 200) {

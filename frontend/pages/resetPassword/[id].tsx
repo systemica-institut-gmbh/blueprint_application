@@ -10,7 +10,7 @@ import { themeInputSizes } from "constants/inputSizes";
 import { useRouter } from "next/router";
 import { SubmitHandler, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import axiosInstance from "utils/axiosInstance";
+import { resetPasswordService } from "services/auth/authService";
 import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
 
 interface ResetPasswordProps {
@@ -33,7 +33,7 @@ const ResetPassword = () => {
 
   const onSubmit: SubmitHandler<ResetPasswordProps> = async (data) => {
     try {
-      const response = await axiosInstance.put("/password/resetPassword", {
+      const response = await resetPasswordService({
         id: id,
         newPassword: data.password,
       });

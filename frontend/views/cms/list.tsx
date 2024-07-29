@@ -3,7 +3,6 @@ import { useRouter } from "next/router";
 import { AxiosError } from "axios";
 import toast from "react-hot-toast";
 import { CMSContext } from "context/cms.context";
-import axiosInstance from "utils/axiosInstance";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { themeInputSizes } from "constants/inputSizes";
@@ -15,6 +14,7 @@ import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
 import { DeleteIcon, EditIcon, PencilIcon, SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import Button from "@blueprint/frontend/components/button/button";
 import Table from "@blueprint/frontend/components/table/table";
+import { deleteByIdService, getAllService } from "services/cms/cmsService";
 
 const CmsList: React.FC = () => {
   const [cmsList, setCmsList] = useState<CMSList[]>([]);
@@ -34,7 +34,7 @@ const CmsList: React.FC = () => {
   const fetchData = useCallback(
     async (pagenum: number) => {
       try {
-        const response = await axiosInstance.get(`/cms/getAll?page=${pagenum}&limit=${process.env.NEXT_PUBLIC_PAGINATION_LIMIT}&search=${searchQuery.trim()}`);
+        const response = await getAllService(pagenum, process.env.NEXT_PUBLIC_PAGINATION_LIMIT, searchQuery);
         const responseData = response?.data?.data;
         if (response?.status === 200) {
           setCmsList(responseData?.list);
@@ -63,7 +63,7 @@ const CmsList: React.FC = () => {
 
   const agreeModel = async () => {
     try {
-      const response = await axiosInstance.delete(`/cms/deleteById`, { data: { id: deleteId } });
+      const response = await deleteByIdService(deleteId);
       if (response?.status === 200) {
         setOpen(false);
         setDeleteId(null);

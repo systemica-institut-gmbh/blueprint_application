@@ -4,7 +4,7 @@ import { AuthContext } from "context/auth.context";
 import { HeaderContext } from "context/header.context";
 import { useRouter } from "next/router";
 import { useContext } from "react";
-import axiosInstance from "utils/axiosInstance";
+import { validateOtpService } from "services/auth/authService";
 import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
 
 /**
@@ -47,7 +47,7 @@ const FlyoutTotp: React.FC<{
       const otp = String(data?.num1) + String(data?.num2) + String(data?.num3) + String(data?.num4) + String(data?.num5) + String(data?.num6);
 
       // Send the OTP for validation
-      const response = await axiosInstance.post("/totp/validateOtp", {
+      const response = await validateOtpService({
         id: AuthState?.userData?._id,
         otp,
         isLogin: true,

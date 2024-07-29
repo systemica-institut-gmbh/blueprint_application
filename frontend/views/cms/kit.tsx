@@ -9,9 +9,9 @@ import { themeMessages } from "@main/shared/constants";
 import Button from "@blueprint/frontend/components/button/button";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { CMSContext } from "context/cms.context";
-import axiosInstance from "utils/axiosInstance";
 import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
 import KitComponents from "./kitComponents";
+import { deleteFileService, saveService, updateKitService } from "services/cms/cmsService";
 
 const CmsKit = () => {
   const router = useRouter();
@@ -143,7 +143,7 @@ const CmsKit = () => {
             kit: JSON.stringify(CMSState?.pageJson),
           };
 
-          response = await axiosInstance.post("/cms/updateKit", payload);
+          response = await updateKitService(payload);
         } else {
           const pageSettings = CMSState?.pageSettings as PageSettingValues;
           const h1Val = pageSettings?.h1 || "";
@@ -170,9 +170,9 @@ const CmsKit = () => {
             picture: base64MetaPicture,
             pageType: pageSettings?.pageType || "",
             kit: JSON.stringify(CMSState?.pageJson),
-          };
+          } as PageSettingValues;
 
-          response = await axiosInstance.post("/cms/save", payload);
+          response = await saveService(payload);
         }
         if (response?.status === 200) {
           CMSDispatch({
@@ -191,7 +191,7 @@ const CmsKit = () => {
     if (fileToBeDelete && fileToBeDelete.length > 0) {
       await Promise.all(
         fileToBeDelete?.map(async (i) => {
-          await axiosInstance.delete(`/cms/deleteFile`, {
+          await deleteFileService({
             data: {
               path: `components/${i.componentName}`,
               filename: i.fileName,

@@ -4,8 +4,8 @@ import {
   deleteFile,
   getAllPages,
   getAllPagesByType,
-  getPageByUrlTxt,
   getPageById,
+  getPageByUrlTxt,
   save,
   saveFile,
   updateKit,
@@ -15,17 +15,16 @@ import express from "express";
 
 const router = express.Router();
 
-/* cms Routes */
+/* CMS Routes */
+router.post("/save", save);
+router.get("/getAll", getAllPages);
 router.post("/getAllByPageType", getAllPagesByType);
+router.post("/getByUrlTxt", getPageByUrlTxt);
+router.post("/getById", getPageById);
 router.post("/checkPageExist", checkPageExist);
 router.post("/updateSettings", updateSettings);
 router.post("/updateKit", updateKit);
-router.post("/save", save);
-router.get("/getAll", getAllPages);
 router.delete("/deleteById", deleteById);
-router.post("/getById", getPageById);
-router.post("/getByUrlTxt", getPageByUrlTxt);
-
 router.post("/saveFile", saveFile);
 router.delete("/deleteFile", deleteFile);
 

@@ -6,12 +6,12 @@ import { AxiosError } from "axios";
 import { useRouter } from "next/router";
 import { OTP, OTPNumKey } from "@main/shared/interfaces/contextInterface";
 import { AuthContext } from "context/auth.context";
-import axiosInstance from "utils/axiosInstance";
 import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
 import { themeInputSizes } from "constants/inputSizes";
 import Button from "@blueprint/frontend/components/button/button";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
+import { disable2FAService, validateOtpService } from "services/auth/authService";
 
 const TwoFA = ({ tfaEnabled, setTfaEnabled }: { tfaEnabled: boolean; setTfaEnabled: (tfaEnabled: boolean) => void }) => {
   const router = useRouter();
@@ -73,18 +73,15 @@ const TwoFA = ({ tfaEnabled, setTfaEnabled }: { tfaEnabled: boolean; setTfaEnabl
     try {
       const id = (AuthState?.userData as { _id: string })?._id;
       let response = null;
+      let finalOtp = otp.join("");
       if (tfaEnabled) {
-        response = await axiosInstance.post("/totp/validateOtp", {
+        response = await validateOtpService({
           id: id,
-          otp: otp.join(""),
+          otp: finalOtp,
           isLogin: false,
         });
       } else {
-        response = await axiosInstance.post("/totp/disable2FA", {
-          id: id,
-          status: false,
-          otp: otp.join(""),
-        });
+        response = await disable2FAService({ id: id, status: false, otp: finalOtp });
       }
 
       if (response.status === 200) {

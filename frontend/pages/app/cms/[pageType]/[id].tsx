@@ -18,11 +18,11 @@ import Picture from "components/cms/picture/picture";
 import List from "components/cms/list/list";
 import Spacer from "components/cms/spacer/spacer";
 import Widget from "components/cms/widget/widget";
-import axiosInstance from "utils/axiosInstance";
 import H1 from "@blueprint/frontend/components/h1/h1";
 import H2 from "@blueprint/frontend/components/h2/h2";
 import H3 from "@blueprint/frontend/components/h3/h3";
 import H4 from "@blueprint/frontend/components/h4/h4";
+import { getByUrlTxtService } from "services/cms/cmsService";
 
 const Index = () => {
   const router = useRouter();
@@ -39,7 +39,7 @@ const Index = () => {
     if (validPageTypes.includes(pageType as string) && id) {
       const fetchData = async () => {
         try {
-          const response = await axiosInstance.post(`/cms/getByUrlTxt`, {
+          const response = await getByUrlTxtService({
             urlTxt: id,
           });
           const responseData = response?.data?.data;
