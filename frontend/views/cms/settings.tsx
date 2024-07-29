@@ -1,15 +1,16 @@
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
-import React, { useContext, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { CMSContext } from "context/cms.context";
 import { useRouter } from "next/router";
 import Button from "@blueprint/frontend/components/button/button";
 import { themeMessages } from "@main/shared/constants";
 import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autocompleteChip";
 import FileUpload from "@blueprint/frontend/components/fileUpload/fileUpload";
+import { PageSettingValues } from "@main/shared/interfaces/cmsInterface";
 
-const PageSettings: React.FC = () => {
+const Settings: React.FC = () => {
   const {
     register,
     setValue,
@@ -20,7 +21,7 @@ const PageSettings: React.FC = () => {
   } = useFormContext();
   const router = useRouter();
   const { pageId } = router.query;
-  const [pageType, setPageType] = useState<number>();
+  const [pageType, setPageType] = useState<number | undefined>(undefined);
   const [indexPage, setIndexPage] = useState<string>("");
   const [metaKeywords, setMetakeywords] = useState<string[]>([]);
   const [metaFileName, setMetaFileName] = useState<string>("");
@@ -29,6 +30,47 @@ const PageSettings: React.FC = () => {
     state: {},
     dispatch: () => {},
   };
+
+  useEffect(() => {
+    CMSDispatch({
+      type: "IS_PAGE_SET_OR_KIT",
+      payload: { isPageSetOrKit: true },
+    });
+    const data = CMSState?.pageSettings as PageSettingValues;
+    if (data && data?.h1) {
+      const keysToSet: (keyof PageSettingValues)[] = [
+        "indexPage",
+        "metaTitle",
+        "structuredData",
+        "metaDesc",
+        "metaKeywords",
+        "h1",
+        "h3",
+        "pageType",
+        "metaPicture",
+      ];
+      keysToSet?.forEach((key) => {
+        setValue(key, data[key]);
+        if (key === "indexPage" && data[key] !== "") {
+          setValue(key, `${data[key]}`);
+          setIndexPage(`${data[key]}`);
+        }
+        if (key === "metaKeywords") setMetakeywords(data[key] ? data[key] : []);
+        if (key === "pageType") {
+          const parsedPageType = parseInt(data[key] as string, 10);
+          setPageType(isNaN(parsedPageType) ? undefined : parsedPageType);
+        }
+        if (key === "metaPicture") {
+          const pictureData = data["picture"];
+          if (typeof pictureData === "string") {
+            const [fileName] = pictureData.split(":");
+            setMetaFileName(fileName);
+            setValue("metaPicture", fileName);
+          }
+        }
+      });
+    }
+  }, [CMSDispatch, CMSState?.pageSettings, setValue]);
 
   const handleMetaPicture = (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileInput = e.target;
@@ -269,14 +311,13 @@ const PageSettings: React.FC = () => {
                   case 3:
                     return "Blog";
                   default:
-                    return "";
+                    return undefined;
                 }
               },
             }}
             register={register("pageType", {
               required: themeMessages?.RequiredField,
             })}
-            value={pageType}
             error={!!errors.pageType}
             errorMessage={errors?.pageType?.message as string}
             onChange={(e) => {
@@ -294,6 +335,7 @@ const PageSettings: React.FC = () => {
               { label: "Hilfe", value: 2 },
               { label: "Blog", value: 3 },
             ]}
+            value={pageType || undefined}
           />
         </div>
         <div className="md:col-span-1">
@@ -314,7 +356,12 @@ const PageSettings: React.FC = () => {
             text="Zurück"
             color="secondary"
             classes="w-28"
-            // onClick={handleBack}
+            onClick={() => {
+              router.back();
+              CMSDispatch({
+                type: "REMOVE_PAGE_DATA",
+              });
+            }}
           />
         </div>
         <div className="col-span-6 text-right">
@@ -324,4 +371,4 @@ const PageSettings: React.FC = () => {
     </>
   );
 };
-export default PageSettings;
+export default Settings;

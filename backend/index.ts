@@ -44,7 +44,17 @@ app.use("*", (req, res, next) => {
 });
 
 // Use middleware to validate token and pass routes in params which you want to exclude
-app.use(authMiddleware(["/api/auth/register", "/api/auth/login", "/api/password/forgotPassword", "/api/cms/getAllByPageType", "/api/totp/validateOtp"]));
+app.use(
+  authMiddleware([
+    "/api/auth/register",
+    "/api/auth/login",
+    "/api/password/forgotPassword",
+    "/api/password/resetPassword",
+    "/api/totp/validateOtp",
+    "/api/cms/getAllByPageType",
+    "/api/cms/getByUrlTxt",
+  ])
+);
 
 // Connect to the database
 connectToDatabase(seedInitialData)

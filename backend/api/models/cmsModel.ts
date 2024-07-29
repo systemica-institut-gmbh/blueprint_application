@@ -12,10 +12,6 @@ interface ICms extends Document {
   h3: string;
   picture: string;
   pageType: number;
-  displayOnHeader: boolean;
-  displayText: string;
-  orderOnHeader: number;
-  isHome: boolean;
   isDeleted: number;
   createdAt: Date;
   updatedAt: Date;
@@ -61,23 +57,9 @@ const cmsSchema = new Schema<ICms>({
     required: true,
     default: 1, // 1 = Normal, 2 = Help, 3 = Blog
   },
-  displayOnHeader: {
-    type: Boolean,
-    default: false,
-  },
-  displayText: {
-    type: String,
-  },
-  orderOnHeader: {
-    type: Number,
-  },
   isDeleted: {
     type: Number,
     default: 0,
-  },
-  isHome: {
-    type: Boolean,
-    default: false,
   },
   createdAt: {
     type: Date,

@@ -1,0 +1,144 @@
+// AddressDetails.tsx
+import { useContext } from "react";
+import { MenuItem } from "@mui/material";
+import { AddressDetailsProps, UserSettingValues } from "@main/shared/interfaces/userInterface";
+import { AuthContext } from "context/auth.context";
+import TextInput from "@blueprint/frontend/components/textInput/textInput";
+import { themeMessages } from "@main/shared/constants";
+import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
+
+const AddressDetails: React.FC<AddressDetailsProps> = ({ setZahlungsmethode, zahlungsmethode }) => {
+  const { state: AuthState } = useContext(AuthContext) || {
+    state: { userData: { email: "" } },
+  };
+
+  const authStateUserData = AuthState?.userData as UserSettingValues;
+
+  const {
+    register,
+    setValue,
+    formState: { errors },
+  } = useFormContext();
+
+  return (
+    <>
+      <p className={`font-bold text-xl text-color0E0E0E interFonts pt-10 pb-6`}>Rechnungsanschrift</p>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div className="md:col-span-1">
+          <TextInput
+            label="Strasse und Hausnummer*"
+            fullWidth
+            register={register("strasse_und_hausnummer", {
+              required: themeMessages.RequiredField,
+            })}
+            error={!!errors.strasse_und_hausnummer}
+            errorMessage={errors?.strasse_und_hausnummer?.message as string}
+            InputLabelProps={{
+              shrink: authStateUserData?.strasse_und_hausnummer ? true : undefined,
+            }}
+            multiline
+          />
+        </div>
+        <div className="md:col-span-1">
+          <TextInput
+            type="number"
+            label="PLZ*"
+            fullWidth
+            register={register("plz", {
+              required: themeMessages.RequiredField,
+            })}
+            error={!!errors.plz}
+            errorMessage={errors?.plz?.message as string}
+            onChange={(e) => {
+              const value = e.target.value;
+              setValue &&
+                setValue("plz", parseInt(value.slice(0, 5)), {
+                  shouldValidate: true,
+                });
+            }}
+            InputLabelProps={{
+              shrink: authStateUserData?.plz ? true : undefined,
+            }}
+            multiline
+          />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+        <div className="md:col-span-1">
+          <TextInput
+            label="Ort*"
+            fullWidth
+            register={register("ort", {
+              required: themeMessages.RequiredField,
+            })}
+            error={!!errors.ort}
+            errorMessage={errors?.ort?.message as string}
+            InputLabelProps={{
+              shrink: authStateUserData?.ort ? true : undefined,
+            }}
+            multiline
+          />
+        </div>
+        <div className="md:col-span-1">
+          <TextInput
+            label="Land*"
+            fullWidth
+            register={register("land", {
+              required: themeMessages.RequiredField,
+            })}
+            error={!!errors.land}
+            errorMessage={errors?.land?.message as string}
+            InputLabelProps={{
+              shrink: authStateUserData?.land ? true : undefined,
+            }}
+            multiline
+          />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+        <div className="md:col-span-1">
+          <TextInput
+            label="Zahlungsmethode*"
+            fullWidth
+            register={register("zahlungsmethode", {
+              required: themeMessages.RequiredField,
+            })}
+            error={!!errors.zahlungsmethode}
+            errorMessage={errors?.zahlungsmethode?.message as string}
+            select={true}
+            value={zahlungsmethode}
+            onChange={(e) => {
+              setValue &&
+                setValue("zahlungsmethode", e?.target?.value || "", {
+                  shouldValidate: true,
+                });
+
+              setZahlungsmethode && setZahlungsmethode(e?.target?.value ?? null);
+            }}
+            SelectProps={{
+              native: false,
+              renderValue: (selected) => {
+                switch (selected) {
+                  case "Lastschrift":
+                    return "Lastschrift";
+                  case "Überweisung":
+                    return "Überweisung";
+                  default:
+                    return "";
+                }
+              },
+            }}
+            InputLabelProps={{
+              shrink: authStateUserData?.zahlungsmethode ? true : undefined,
+            }}
+          >
+            <MenuItem value={"Lastschrift"}>Lastschrift</MenuItem>
+            <MenuItem value={"Überweisung"}>Überweisung</MenuItem>
+          </TextInput>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default AddressDetails;

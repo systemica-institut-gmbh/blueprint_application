@@ -1,0 +1,108 @@
+import { FieldValues, SubmitHandler, useForm } from "react-hook-form";
+import { useCallback, useContext, useEffect, useMemo } from "react";
+import { CMSContext } from "context/cms.context";
+import { ModelProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
+import { themeMessages } from "@main/shared/constants";
+import TextInput from "@blueprint/frontend/components/textInput/textInput";
+import { InputAdornment } from "@mui/material";
+import Button from "@blueprint/frontend/components/button/button";
+
+const LinkBoxModel: React.FC<ModelProps> = ({ closeModel }) => {
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<{ link: string }>();
+
+  const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
+    state: {},
+    dispatch: () => {},
+  };
+
+  const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState.pageJson]);
+
+  const updateComponentArr = useMemo(() => {
+    const clickedEleIndex = CMSState?.clickedEleIndex;
+
+    if (clickedEleIndex !== null && clickedEleIndex !== undefined) {
+      return (update[clickedEleIndex] as PageJsonItem)?.componentArr || [];
+    }
+
+    return [];
+  }, [CMSState?.clickedEleIndex, update]);
+
+  useEffect(() => {
+    if (typeof CMSState?.clickedEleIndex === "number" && typeof CMSState?.clickedArrEleIndex === "number") {
+      const clickedEleIndex = CMSState.clickedEleIndex;
+      const clickedArrEleIndex = CMSState.clickedArrEleIndex;
+
+      setValue("link", update[clickedEleIndex]?.componentArr?.[clickedArrEleIndex]?.link || "");
+    }
+  }, [CMSState.clickedArrEleIndex, CMSState.clickedEleIndex, setValue, update]);
+
+  const onSubmit = useCallback(
+    (data: FieldValues) => {
+      if (CMSState.clickedEleIndex !== null && CMSState.clickedEleIndex !== undefined) {
+        const clickedArrEleIndex: number = CMSState.clickedArrEleIndex || 0;
+
+        updateComponentArr[clickedArrEleIndex] = {
+          ...updateComponentArr[clickedArrEleIndex],
+          link: data?.link,
+        };
+        update[CMSState.clickedEleIndex] = {
+          ...update[CMSState.clickedEleIndex],
+          componentArr: updateComponentArr,
+        };
+        CMSDispatch({
+          type: "PAGE_JSON",
+          payload: { pageJson: update },
+        });
+
+        closeModel && closeModel();
+      }
+    },
+    [CMSDispatch, CMSState.clickedArrEleIndex, CMSState.clickedEleIndex, closeModel, update, updateComponentArr]
+  );
+
+  return (
+    <>
+      <div className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="md:col-span-1">
+          <TextInput
+            name="link"
+            label="Link"
+            multiline
+            fullWidth
+            register={register("link", {
+              required: themeMessages?.RequiredField,
+              pattern: {
+                value: /^(?!https?:\/\/|www\.)(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/\S*)?$/,
+                message: themeMessages?.LinkValidation,
+              },
+            })}
+            error={!!errors.link}
+            errorMessage={errors?.link?.message as string}
+            onChange={(e) => {
+              setValue("link", e?.target?.value, {
+                shouldValidate: true,
+              });
+            }}
+            InputProps={{
+              startAdornment: <InputAdornment position="start">https://</InputAdornment>,
+            }}
+          />
+        </div>
+      </div>
+      <div className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="md:col-span-1">
+          <div className="pt-6">
+            <Button type="button" text="Abbrechen" color="secondary" onClick={closeModel} />
+            <Button type="button" text="Bestätigen" onClick={handleSubmit(onSubmit)} classes="ml-6" />
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+export default LinkBoxModel;

@@ -12,6 +12,8 @@ import TablePagination from "@blueprint/frontend/components/tablePagination/tabl
 import { CMSList } from "@main/shared/interfaces/cmsInterface";
 import { CMSState } from "@main/shared/interfaces/contextInterface";
 import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { PencilIcon } from "components/cms/icons/icons";
+import Button from "@blueprint/frontend/components/button/button";
 
 const CmsList: React.FC = () => {
   const [cmsList, setCmsList] = useState<CMSList[]>([]);
@@ -30,7 +32,7 @@ const CmsList: React.FC = () => {
 
   const fetchData = useCallback(
     async (pagenum: number) => {
-      /* try {
+      try {
         const response = await axiosInstance.get(`/cms/getAll?page=${pagenum}&limit=${process.env.NEXT_PUBLIC_PAGINATION_LIMIT}&search=${searchQuery.trim()}`);
         const responseData = response?.data?.data;
         if (response?.status === 200) {
@@ -42,7 +44,7 @@ const CmsList: React.FC = () => {
         }
       } catch (error) {
         errorResponseApiHandler(error as AxiosError, router);
-      } */
+      }
     },
     [router, searchQuery]
   );
@@ -204,43 +206,37 @@ const CmsList: React.FC = () => {
                                 </svg>
                               </span>
                               <span
-                                title={`${item?.isHome !== true ? "Löschen" : ""}`}
-                                className={`${item?.isHome !== true ? "cursor-pointer" : ""} flex justify-end`}
+                                title={`Löschen`}
+                                className={`cursor-pointer flex justify-end`}
                                 onClick={() => {
-                                  if (item?.isHome !== true) {
-                                    setOpen(true);
-                                    setDeleteId((item?._id || null) as SetStateAction<null>);
-                                  }
+                                  setOpen(true);
+                                  setDeleteId((item?._id || null) as SetStateAction<null>);
                                 }}
                               >
                                 <svg className="" width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                  {item?.isHome !== true && (
-                                    <>
-                                      <path
-                                        d="M26.9995 7L4.99951 7.00001"
-                                        stroke={themeColors?.colorD91A32}
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                      />
-                                      <path d="M13 13V21" stroke={themeColors?.colorD91A32} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                      <path d="M19 13V21" stroke={themeColors?.colorD91A32} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                      <path
-                                        d="M25 7V26C25 26.2652 24.8946 26.5196 24.7071 26.7071C24.5196 26.8946 24.2652 27 24 27H8C7.73478 27 7.48043 26.8946 7.29289 26.7071C7.10536 26.5196 7 26.2652 7 26V7"
-                                        stroke={themeColors?.colorD91A32}
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                      />
-                                      <path
-                                        d="M21 7V5C21 4.46957 20.7893 3.96086 20.4142 3.58579C20.0391 3.21071 19.5304 3 19 3H13C12.4696 3 11.9609 3.21071 11.5858 3.58579C11.2107 3.96086 11 4.46957 11 5V7"
-                                        stroke={themeColors?.colorD91A32}
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                      />
-                                    </>
-                                  )}
+                                  <path
+                                    d="M26.9995 7L4.99951 7.00001"
+                                    stroke={themeColors?.colorD91A32}
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
+                                  <path d="M13 13V21" stroke={themeColors?.colorD91A32} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                  <path d="M19 13V21" stroke={themeColors?.colorD91A32} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                  <path
+                                    d="M25 7V26C25 26.2652 24.8946 26.5196 24.7071 26.7071C24.5196 26.8946 24.2652 27 24 27H8C7.73478 27 7.48043 26.8946 7.29289 26.7071C7.10536 26.5196 7 26.2652 7 26V7"
+                                    stroke={themeColors?.colorD91A32}
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
+                                  <path
+                                    d="M21 7V5C21 4.46957 20.7893 3.96086 20.4142 3.58579C20.0391 3.21071 19.5304 3 19 3H13C12.4696 3 11.9609 3.21071 11.5858 3.58579C11.2107 3.96086 11 4.46957 11 5V7"
+                                    stroke={themeColors?.colorD91A32}
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                  />
                                 </svg>
                               </span>
                             </div>
@@ -262,26 +258,22 @@ const CmsList: React.FC = () => {
             >
               <div className="flex items-center">
                 <span className="pr-1 py-3">Bitte klicken, um eine neue Modul hinzuzufügen</span>
-
-                <span className="flex items-center pr-4 sm:pr-0 xs:hidden sm:block">
-                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                      d="M5.25 11.8125H2.625C2.50897 11.8125 2.39769 11.7664 2.31564 11.6844C2.23359 11.6023 2.1875 11.491 2.1875 11.375V8.93121C2.1875 8.87376 2.19882 8.81687 2.2208 8.76379C2.24279 8.71071 2.27502 8.66248 2.31564 8.62185L8.87814 2.05935C8.96019 1.97731 9.07147 1.93121 9.1875 1.93121C9.30353 1.93121 9.41481 1.97731 9.49686 2.05935L11.9406 4.50314C12.0227 4.58518 12.0688 4.69646 12.0688 4.81249C12.0688 4.92853 12.0227 5.03981 11.9406 5.12185L5.25 11.8125Z"
-                      stroke={editIcon ? themeColors?.colorD91A32 : "#fff"}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <path d="M7.4375 3.5L10.5 6.5625" stroke={editIcon ? themeColors?.colorD91A32 : "#fff"} strokeLinecap="round" strokeLinejoin="round" />
-                    <path
-                      d="M11.812 11.8125H5.24951L2.21484 8.77783"
-                      stroke={editIcon ? themeColors?.colorD91A32 : "#fff"}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </span>
+                <PencilIcon color={editIcon ? themeColors?.colorD91A32 : "#fff"} />
               </div>
             </button>
+          </div>
+        </>
+      )}
+
+      {open && (
+        <>
+          <div className={`interFonts text-color0E0E0E text-4xl font-bold pb-10`}>Aktion überprüfen</div>
+          <div className={`interFonts text-color707070 text-base font-normal`}>
+            Bitte überprüfen Sie Ihre Aktion. Die von Ihnen beabsichtigte Aktion kann nicht rückgängig gemacht werden.
+          </div>
+          <div className="pt-6">
+            <Button type="button" text="Abbrechen" color="secondary" onClick={closeModel} />
+            <Button type="button" text="Bestätigen" onClick={agreeModel} classes="ml-6" />
           </div>
         </>
       )}
