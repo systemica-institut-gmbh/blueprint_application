@@ -35,7 +35,7 @@ services:
       - ./data:/data/db
 
   redis:
-    container_name: blueprint-application-container-redis
+    container_name: vierwaendeeindach-container-redis
     image: redis:7.2.5-alpine
     restart: always
     ports:
