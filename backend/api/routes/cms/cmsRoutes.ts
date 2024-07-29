@@ -4,6 +4,7 @@ import {
   deleteFile,
   getAllPages,
   getAllPagesByType,
+  getPageByUrlTxt,
   getPageById,
   save,
   saveFile,
@@ -23,6 +24,7 @@ router.post("/save", save);
 router.get("/getAll", getAllPages);
 router.delete("/deleteById", deleteById);
 router.post("/getById", getPageById);
+router.post("/getByUrlTxt", getPageByUrlTxt);
 
 router.post("/saveFile", saveFile);
 router.delete("/deleteFile", deleteFile);

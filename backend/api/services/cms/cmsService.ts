@@ -393,3 +393,28 @@ export const getPageByIdService = async (id: string): Promise<Object> => {
     };
   }
 };
+
+export const getPageByUrlTxtService = async (urlTxt: string): Promise<Object> => {
+  const data: CmsData | null = await Cms.findOne({
+    urlTxt: urlTxt,
+    isDeleted: 0,
+  })
+    .select("-__v -urlTxt -createdAt -isDeleted")
+    .lean();
+
+  if (data !== null) {
+    const kits = await CmsKit.find({ cmsId: data._id }).select("-__v -cmsId -createdAt -_id").sort({ position: 1 }).lean();
+
+    return {
+      status: 200,
+      message: themeMessages.DataRetrivedSuccess,
+      data: { ...data, kit: kits },
+    };
+  } else {
+    return {
+      status: 200,
+      message: themeMessages.DataNotFound,
+      data: {},
+    };
+  }
+};

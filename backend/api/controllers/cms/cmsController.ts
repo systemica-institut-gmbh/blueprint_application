@@ -12,6 +12,7 @@ import {
   deleteFileService,
   getAllPagesByTypeService,
   getAllPagesService,
+  getPageByUrlTxtService,
   getPageByIdService,
   saveCmsService,
   saveFileService,
@@ -178,4 +179,10 @@ export const getPageById = async (req: Request, res: Response): Promise<void> =>
   const { id } = req.body;
 
   await responseHandler(res, getPageByIdService, false, id);
+};
+
+export const getPageByUrlTxt = async (req: Request, res: Response): Promise<void> => {
+  const { urlTxt } = req.body;
+
+  await responseHandler(res, getPageByUrlTxtService, false, urlTxt);
 };
