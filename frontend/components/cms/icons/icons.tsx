@@ -42,3 +42,18 @@ export const PencilIcon: React.FC<IconProps> = ({ color, ...rest }) => {
     </svg>
   );
 };
+
+export const LogoutIcon: React.FC<IconProps> = ({ color, ...rest }) => {
+  return (
+    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" {...rest}>
+      <path d="M5.12402 5.375L2.49971 8L5.12402 10.625" stroke={color} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M9.5 8H2.50184" stroke={color} strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M9.5 13.5H13C13.1326 13.5 13.2598 13.4473 13.3536 13.3536C13.4473 13.2598 13.5 13.1326 13.5 13V3C13.5 2.86739 13.4473 2.74021 13.3536 2.64645C13.2598 2.55268 13.1326 2.5 13 2.5H9.5"
+        stroke={color}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+};

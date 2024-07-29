@@ -150,14 +150,14 @@ const CmsList: React.FC = () => {
                             }`}
                           >
                             <div className="flex items-center">
-                              <span
-                                title="Bearbeiten"
-                                className="cursor-pointer flex justify-end w-full mr-1"
-                                onClick={() => router.push(`/app/editor/module/${item?._id}`)}
-                              >
+                              <span title="Bearbeiten" className="cursor-pointer flex justify-end w-full mr-1">
                                 <svg
                                   onClick={(e) => {
                                     e.stopPropagation(); // Stop propagation to parent onClick
+                                    CMSDispatch({
+                                      type: "IS_PAGE_SET_OR_KIT",
+                                      payload: { isPageSetOrKit: true },
+                                    });
                                     router.push(`/app/cms/edit/settings/${item?._id}`);
                                   }}
                                   width="20"
@@ -185,7 +185,13 @@ const CmsList: React.FC = () => {
                               <span
                                 title="Bearbeiten"
                                 className="cursor-pointer flex justify-end mr-1"
-                                onClick={() => router.push(`/app/cms/edit/${item?._id}`)}
+                                onClick={() => {
+                                  CMSDispatch({
+                                    type: "IS_PAGE_SET_OR_KIT",
+                                    payload: { isPageSetOrKit: false },
+                                  });
+                                  router.push(`/app/cms/edit/${item?._id}`);
+                                }}
                               >
                                 <svg id="edit" width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                                   <path
