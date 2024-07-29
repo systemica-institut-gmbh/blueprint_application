@@ -2,23 +2,33 @@ import { ContactProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface
 import { CMSContext } from "context/cms.context";
 import React, { useContext, useMemo } from "react";
 import { themeColors } from "constants/colorCodes";
-import { SettingsIcon } from "components/cms/icons/icons";
+import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import ContactModel from "./contactModel";
 import DeleteElement from "views/cms/deleteElement";
 import { ContactForm } from "./contactForm";
 
+/**
+ * Contact component for displaying and managing contact information.
+ *
+ * @param {ContactProps} props - The props object containing item, index, isEdit, and closeModel.
+ * @returns {JSX.Element} The rendered Contact component.
+ */
 const Contact: React.FC<ContactProps> = ({ item = null, index = null, isEdit = true, closeModel }) => {
+  // Access CMS context for state and dispatch functions
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
     dispatch: () => {},
   };
+
+  // Memoize updated pageJson state
   const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState?.pageJson]);
 
   return (
     <>
       <div className={`relative xs:w-full sm:w-full md:w-full lg:w-[50%] pt-${isEdit ? "8" : 0}`}>
+        {/* Render settings icon and delete element button if in edit mode */}
         {item && isEdit && (
-          <div className="flex items-center gap-2 absolute right-0 top-0 ">
+          <div className="flex items-center gap-2 absolute right-0 top-0">
             <SettingsIcon
               color={index !== null && index !== undefined && update[index]?.componentObj?.email ? themeColors?.color3C3C3C : themeColors.colorD91A32}
               className="cursor-pointer"
@@ -37,6 +47,7 @@ const Contact: React.FC<ContactProps> = ({ item = null, index = null, isEdit = t
             <DeleteElement item={item} index={index} itemIndex={index} padding={0} />
           </div>
         )}
+        {/* Render ContactForm component */}
         <ContactForm />
       </div>
     </>

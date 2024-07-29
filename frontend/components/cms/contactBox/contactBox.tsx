@@ -3,11 +3,11 @@ import { useContext } from "react";
 import toast from "react-hot-toast";
 import { ContactBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
-import axiosInstance from "utils/axiosInstance";
 import { themeMessages } from "@main/shared/constants";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import DeleteElement from "views/cms/deleteElement";
 import { themeColors } from "constants/colorCodes";
+import { deleteFileService, saveFileService } from "services/cms/cmsService";
 
 const ContactBox: React.FC<ContactBoxProps> = ({ item, index, isEdit = true }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -20,7 +20,7 @@ const ContactBox: React.FC<ContactBoxProps> = ({ item, index, isEdit = true }) =
   const handleChange = (name: string, e: React.ChangeEvent<HTMLInputElement>) => {
     update[index] = {
       ...update[index],
-      componentObj: { ...update[index].componentObj, [name]: e?.target?.value },
+      componentObj: { ...update[index].componentObj, [name]: e.target.value },
     };
 
     CMSDispatch({
@@ -28,6 +28,7 @@ const ContactBox: React.FC<ContactBoxProps> = ({ item, index, isEdit = true }) =
       payload: { pageJson: update },
     });
   };
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileInput = e.target;
     const file = fileInput.files?.[0];
@@ -35,27 +36,27 @@ const ContactBox: React.FC<ContactBoxProps> = ({ item, index, isEdit = true }) =
     if (file && file.size <= 2048 * 2048) {
       const formData = new FormData();
       formData.append("path", "components/contactBox");
-      formData.append("filename", `contactBox${Date.now().toString()}`);
+      formData.append("filename", `contactBox${Date.now()}`);
       formData.append("file", file);
-      const response = await axiosInstance.post(`/cms/saveFile`, formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
+
+      const response = await saveFileService(formData);
       const fileName = response?.data?.data;
+
       if (response?.status === 200) {
         if (update[index]?.file) {
-          await axiosInstance.delete(`/cms/deleteFile`, {
+          await deleteFileService({
             data: {
               path: "components/contactBox",
-              filename: update[index]?.file,
+              filename: update[index].file,
             },
           });
         }
+
         update[index] = {
           ...update[index],
           componentObj: { ...update[index].componentObj, file: fileName },
         };
+
         CMSDispatch({
           type: "PAGE_JSON",
           payload: { pageJson: update },
@@ -69,10 +70,7 @@ const ContactBox: React.FC<ContactBoxProps> = ({ item, index, isEdit = true }) =
     }
   };
 
-  const checkEmailValid = (value: string) => {
-    const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
-    return isValid;
-  };
+  const checkEmailValid = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
 
   return (
     <>

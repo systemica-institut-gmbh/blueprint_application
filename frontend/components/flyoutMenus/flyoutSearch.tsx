@@ -3,9 +3,9 @@ import { AxiosError } from "axios";
 import { HeaderContext } from "context/header.context";
 import { useRouter } from "next/router";
 import { useContext, useState } from "react";
-import axiosInstance from "utils/axiosInstance";
 import { CMSList, KitSearch, OptionType } from "@main/shared/interfaces/cmsInterface";
 import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { getAllByPageTypeService } from "services/cms/cmsService";
 
 /**
  * FlyoutSearch component provides a search interface with autocomplete functionality.
@@ -25,7 +25,7 @@ const FlyoutSearch: React.FC = () => {
   /* Fetches page list data when the input field is focused. */
   const handleFocus = async () => {
     try {
-      const response = await axiosInstance.post(`/cms/getAllByPageType`, {
+      const response = await getAllByPageTypeService({
         kit: 1,
         pageType: 2,
       });

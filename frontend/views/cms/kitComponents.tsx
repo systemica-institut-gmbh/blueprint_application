@@ -1,7 +1,6 @@
 import Button from "@blueprint/frontend/components/button/button";
 import { PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSState } from "@main/shared/interfaces/contextInterface";
-import { PencilIcon } from "components/cms/icons/icons";
 import { themeColors } from "constants/colorCodes";
 import { themeInputSizes } from "constants/inputSizes";
 import { CMSContext } from "context/cms.context";
@@ -25,6 +24,7 @@ import LinkTagModel from "components/cms/linkTag/linkTagModel";
 import PictureModel from "components/cms/picture/pictureModel";
 import SpacerModel from "components/cms/spacer/spacerModel";
 import WidgetModel from "components/cms/widget/widgetModel";
+import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 
 const KitComponents = () => {
   const [editIcon, setEditIcon] = useState<number | null>(null);

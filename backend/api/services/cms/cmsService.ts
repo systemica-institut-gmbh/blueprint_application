@@ -8,8 +8,8 @@ import { CmsData, CMSQuery, PageJsonItem, UpdateSettingsParams } from "@main/sha
 
 /**
  * Retrieves all CMS pages by type and includes associated kits.
- * @param {object} kit - The kit object.
- * @param {number} pageType - The type of the page.
+ * @param {object} kit - The kit object to fetch associated kits.
+ * @param {number} pageType - The type of the page to filter by.
  * @returns {Promise<Object>} The result of the retrieval operation, including pages and kits.
  */
 export const getAllPagesByTypeService = async (kit: object, pageType: number): Promise<Object> => {
@@ -59,33 +59,42 @@ export const getAllPagesByTypeService = async (kit: object, pageType: number): P
   };
 };
 
+/**
+ * Checks if a page with the specified URL text exists, excluding a specific ID if provided.
+ * @param {string} urlTxt - The URL text to check for existence.
+ * @param {string} [id] - Optional ID to exclude from the check.
+ * @returns {Promise<Object>} The result of the existence check.
+ */
 export const checkPageExistService = async (urlTxt: string, id?: string): Promise<Object> => {
-  {
-    const query: { urlTxt: any; isDeleted: number; _id?: { $ne: any } } = {
-      urlTxt: urlTxt,
-      isDeleted: 0,
-    };
+  const query: { urlTxt: any; isDeleted: number; _id?: { $ne: any } } = {
+    urlTxt: urlTxt,
+    isDeleted: 0,
+  };
 
-    if (id) {
-      query._id = { $ne: id }; // Exclude the record with the specified ID
-    }
+  if (id) {
+    query._id = { $ne: id }; // Exclude the record with the specified ID
+  }
 
-    const data = await Cms.findOne(query).select("-__v -_id -urlTxt -createdAt");
+  const data = await Cms.findOne(query).select("-__v -_id -urlTxt -createdAt");
 
-    if (data) {
-      return {
-        status: 409,
-        message: themeMessages.H1Exist,
-      };
-    }
-
+  if (data) {
     return {
-      status: 200,
-      message: themeMessages?.Success,
+      status: 409,
+      message: themeMessages.H1Exist,
     };
   }
+
+  return {
+    status: 200,
+    message: themeMessages?.Success,
+  };
 };
 
+/**
+ * Saves a file with the given filename.
+ * @param {string} filename - The name of the file to save.
+ * @returns {Promise<Object>} The result of the file saving operation.
+ */
 export const saveFileService = async (filename: string): Promise<Object> => {
   try {
     return {
@@ -101,13 +110,20 @@ export const saveFileService = async (filename: string): Promise<Object> => {
   }
 };
 
+/**
+ * Deletes a file at the specified path.
+ * @param {string} fullPath - The full path to the file to delete.
+ * @returns {Promise<Object>} The result of the file deletion operation.
+ */
 export const deleteFileService = async (fullPath: string): Promise<Object> => {
   try {
+    // Check if the file exists
     const fileExists = await fs
       .access(fullPath)
       .then(() => true)
       .catch(() => false);
 
+    // If the file exists, delete it
     if (fileExists) {
       await fs.unlink(fullPath);
     }
@@ -124,8 +140,15 @@ export const deleteFileService = async (fullPath: string): Promise<Object> => {
   }
 };
 
+/**
+ * Updates the settings for a CMS page based on the provided parameters.
+ * @param {UpdateSettingsParams} params - The parameters to update the CMS page settings.
+ * @returns {Promise<Object>} The result of the settings update operation.
+ */
 export const updateSettingsService = async (params: UpdateSettingsParams): Promise<Object> => {
   const { baseUrl, id: cmsId, urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, h1, h3, pageType } = params;
+
+  // Check if a page with the same URL text exists, excluding the current page
   let checkExist = await Cms.findOne({
     urlTxt: urlTxt,
     _id: { $ne: cmsId },
@@ -138,10 +161,12 @@ export const updateSettingsService = async (params: UpdateSettingsParams): Promi
     };
   }
 
+  // Find the page data by ID
   const pageData = await Cms.findOne({ _id: cmsId });
   if (pageData) {
     const [_, base64String] = picture?.split(":");
 
+    // Update page data with provided parameters
     let data = {
       indexPage: indexPage,
       structuredData: structuredData,
@@ -157,8 +182,10 @@ export const updateSettingsService = async (params: UpdateSettingsParams): Promi
 
     Object.assign(pageData, data);
 
+    // Save updated page data
     await pageData.save();
 
+    // Generate a list of URLs for the site map
     const pageList = await Cms.find({ isDeleted: 0 }).select("_id h1 h3 urlTxt pageType").lean();
 
     let urls: string[] = [];
@@ -195,15 +222,22 @@ export const updateSettingsService = async (params: UpdateSettingsParams): Promi
   }
 };
 
+/**
+ * Updates the kit for a CMS page.
+ * @param {string} cmsId - The ID of the CMS page to update.
+ * @param {PageJsonItem[]} cmsKit - The new kit items to associate with the page.
+ * @returns {Promise<Object>} The result of the kit update operation.
+ */
 export const updateKitService = async (cmsId: string, cmsKit: PageJsonItem[]): Promise<Object> => {
   const pageData = await Cms.findOne({ _id: cmsId });
   if (pageData) {
-    // Delete all matched
+    // Delete all existing kits associated with the page
     await CmsKit.deleteMany({ cmsId });
 
     if (cmsKit && cmsKit?.length > 0) {
       await Promise.all(
         cmsKit?.map(async (itemKit: PageJsonItem, i: number) => {
+          // Create new kit data
           const kitData = await new CmsKit({
             cmsId: cmsId,
             componentName: itemKit?.component,
@@ -229,8 +263,15 @@ export const updateKitService = async (cmsId: string, cmsKit: PageJsonItem[]): P
   }
 };
 
+/**
+ * Saves a new CMS page and associated kits.
+ * @param {UpdateSettingsParams} params - The parameters to create the new CMS page.
+ * @returns {Promise<Object>} The result of the page creation operation.
+ */
 export const saveCmsService = async (params: UpdateSettingsParams): Promise<Object> => {
   const { baseUrl, urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, h1, h3, pageType, cmsKit } = params;
+
+  // Check if a page with the same URL text already exists
   let checkExist = await Cms.findOne({ urlTxt: urlTxt });
   if (checkExist) {
     return {
@@ -244,6 +285,8 @@ export const saveCmsService = async (params: UpdateSettingsParams): Promise<Obje
     const [_, base64String] = picture?.split(":");
     pictureStr = base64String;
   }
+
+  // Create a new CMS page
   let createData = new Cms({
     indexPage: indexPage,
     structuredData: structuredData,
@@ -260,12 +303,14 @@ export const saveCmsService = async (params: UpdateSettingsParams): Promise<Obje
   await createData.save();
 
   const cmsId = createData?._id;
-  // Delete all matched
+
+  // Delete all existing kits for the new CMS page
   await CmsKit.deleteMany({ cmsId });
 
   if (cmsKit && cmsKit?.length > 0) {
     await Promise.all(
       cmsKit?.map(async (itemKit: PageJsonItem, i: number) => {
+        // Create and save new kits
         const kitData = await new CmsKit({
           cmsId: cmsId,
           componentName: itemKit?.component,
@@ -279,6 +324,7 @@ export const saveCmsService = async (params: UpdateSettingsParams): Promise<Obje
     );
   }
 
+  // Generate a list of URLs for the site map
   const pageList = await Cms.find({ isDeleted: 0 }).select("_id h1 h3 urlTxt pageType").lean();
 
   let urls: string[] = [];
@@ -309,6 +355,13 @@ export const saveCmsService = async (params: UpdateSettingsParams): Promise<Obje
   };
 };
 
+/**
+ * Retrieves a paginated list of CMS pages with optional search query.
+ * @param {number} page - The page number to retrieve.
+ * @param {number} limit - The number of items per page.
+ * @param {string} searchQuery - Optional search query to filter results.
+ * @returns {Promise<Object>} The result of the retrieval operation, including the list of pages.
+ */
 export const getAllPagesService = async (page: number, limit: number, searchQuery: string): Promise<Object> => {
   // MongoDB query
   let query: CMSQuery = {
@@ -340,6 +393,11 @@ export const getAllPagesService = async (page: number, limit: number, searchQuer
   };
 };
 
+/**
+ * Deletes a CMS page by its ID.
+ * @param {string} id - The ID of the CMS page to delete.
+ * @returns {Promise<Object>} The result of the deletion operation.
+ */
 export const deleteByIdService = async (id: string): Promise<Object> => {
   // Find and delete the CMS document by id
   const updatedCms: CmsData | null = await Cms.findOneAndUpdate(
@@ -375,10 +433,17 @@ export const deleteByIdService = async (id: string): Promise<Object> => {
   }
 };
 
+/**
+ * Retrieves a CMS page by its ID.
+ * @param {string} id - The ID of the CMS page to retrieve.
+ * @returns {Promise<Object>} The result of the retrieval operation, including the page data and associated kits.
+ */
 export const getPageByIdService = async (id: string): Promise<Object> => {
+  // Find the CMS page by ID
   const data: CmsData | null = await Cms.findOne({ _id: id, isDeleted: 0 }).select("-__v -urlTxt -createdAt -isDeleted").lean();
 
   if (data !== null) {
+    // Find associated kits for the CMS page
     const kits = await CmsKit.find({ cmsId: data._id }).select("-__v -cmsId -createdAt -_id").sort({ position: 1 }).lean();
 
     return {
@@ -394,7 +459,13 @@ export const getPageByIdService = async (id: string): Promise<Object> => {
   }
 };
 
+/**
+ * Retrieves a CMS page by its URL text.
+ * @param {string} urlTxt - The URL text of the CMS page to retrieve.
+ * @returns {Promise<Object>} The result of the retrieval operation, including the page data and associated kits.
+ */
 export const getPageByUrlTxtService = async (urlTxt: string): Promise<Object> => {
+  // Find the CMS page by URL text
   const data: CmsData | null = await Cms.findOne({
     urlTxt: urlTxt,
     isDeleted: 0,
@@ -403,6 +474,7 @@ export const getPageByUrlTxtService = async (urlTxt: string): Promise<Object> =>
     .lean();
 
   if (data !== null) {
+    // Find associated kits for the CMS page
     const kits = await CmsKit.find({ cmsId: data._id }).select("-__v -cmsId -createdAt -_id").sort({ position: 1 }).lean();
 
     return {

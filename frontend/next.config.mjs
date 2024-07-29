@@ -33,7 +33,15 @@ const nextConfig = {
   async rewrites() {
     return [
       {
+        source: "/app/user-settings",
+        destination: "/app/userSettings",
+      },
+      {
         source: "/app/cms/edit/:pageId*",
+        destination: "/app/cms/edit/:pageId*",
+      },
+      {
+        source: "/app/cms/edit/settings/:pageId*",
         destination: "/app/cms/edit/:pageId*",
       },
       {

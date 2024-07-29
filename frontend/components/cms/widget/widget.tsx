@@ -5,7 +5,7 @@ import { CMSContext } from "context/cms.context";
 import WidgetModel from "./widgetModel";
 import DeleteElement from "views/cms/deleteElement";
 import { themeColors } from "constants/colorCodes";
-import { SettingsIcon } from "components/cms/icons/icons";
+import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 
 const Widget: React.FC<WidgetProps> = ({ item, index, isEdit = true, closeModel }) => {
   const { dispatch: CMSDispatch } = useContext(CMSContext) || {

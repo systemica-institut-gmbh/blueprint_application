@@ -1,4 +1,4 @@
-import { FieldValues, SubmitHandler, useForm } from "react-hook-form";
+import { FieldValues, useForm } from "react-hook-form";
 import { useCallback, useContext, useEffect, useMemo } from "react";
 import { ModelProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
@@ -6,7 +6,14 @@ import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { themeMessages } from "@main/shared/constants";
 import Button from "@blueprint/frontend/components/button/button";
 
+/**
+ * ContactModel component for handling email updates in a modal.
+ *
+ * @param {ModelProps} props - Props containing the closeModel function.
+ * @returns {JSX.Element} The rendered ContactModel component.
+ */
 const ContactModel: React.FC<ModelProps> = ({ closeModel }) => {
+  // Initialize react-hook-form methods and validation
   const {
     register,
     handleSubmit,
@@ -14,13 +21,16 @@ const ContactModel: React.FC<ModelProps> = ({ closeModel }) => {
     formState: { errors },
   } = useForm<{ email: string }>();
 
+  // Access CMS context state and dispatch
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
     dispatch: () => {},
   };
 
+  // Create a memoized version of the page JSON state
   const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState?.pageJson]);
 
+  // Set initial form value based on CMS state
   useEffect(() => {
     let value: string = "";
     if (CMSState?.tempElement && Object.keys(CMSState?.tempElement)?.length > 0) {
@@ -31,6 +41,11 @@ const ContactModel: React.FC<ModelProps> = ({ closeModel }) => {
     setValue("email", value);
   }, [CMSState.clickedEleIndex, CMSState?.tempElement, setValue, update]);
 
+  /**
+   * Handles form submission by updating the email in the CMS state.
+   *
+   * @param {FieldValues} data - The form data.
+   */
   const onSubmit = useCallback(
     (data: FieldValues) => {
       if (CMSState.clickedEleIndex !== null && CMSState.clickedEleIndex !== undefined) {
@@ -94,4 +109,5 @@ const ContactModel: React.FC<ModelProps> = ({ closeModel }) => {
     </>
   );
 };
+
 export default ContactModel;

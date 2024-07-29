@@ -5,7 +5,7 @@ import { HeaderContext } from "context/header.context";
 import { useRouter } from "next/router";
 import { useContext } from "react";
 import toast from "react-hot-toast";
-import axiosInstance from "utils/axiosInstance";
+import { forgotPasswordService } from "services/auth/authService";
 import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
 
 /**
@@ -36,8 +36,8 @@ const FlyoutForgotPassword: React.FC = () => {
   const handleForgotPassword = async (data: { [key: string]: string | number }): Promise<boolean | undefined> => {
     try {
       // Send a POST request to the server for password reset
-      const response = await axiosInstance.post("/password/forgotPassword", {
-        email: data.email,
+      const response = await forgotPasswordService({
+        email: data.email || "",
       });
 
       // Check if the response status is OK
@@ -46,6 +46,7 @@ const FlyoutForgotPassword: React.FC = () => {
         // Display a toast message with the server's response message
         toast.custom(<Toast message={responseData?.message} />);
       }
+
       return true;
     } catch (error: unknown) {
       // Handle errors by using the errorResponseApiHandler

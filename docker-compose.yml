@@ -24,9 +24,7 @@ services:
       - mongodb
       - redis
     environment:
-      - NODE_ENV=development
       - REDIS_HOST=redis
-      - DB_URL_DEVELOPMENT=mongodb://mongodb:27017/blueprint_application
 
   mongodb:
     container_name: blueprint-application-container-mongodb

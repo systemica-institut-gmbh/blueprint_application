@@ -7,12 +7,12 @@ import PrivateRoute from "components/privateRoute/privateRoute";
 import { CMSContext } from "context/cms.context";
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
 import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
-import { PageJsonItem, PageSettingValues } from "@main/shared/interfaces/cmsInterface";
+import { PageJsonItem, PageSettingValues, UpdateSettingsParams } from "@main/shared/interfaces/cmsInterface";
 import fileToBase64 from "@main/shared/utils/fileToBase64";
-import axiosInstance from "utils/axiosInstance";
 import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
 import Settings from "views/cms/settings";
 import CmsKit from "views/cms/kit";
+import { checkPageExistService, updateSettingsService } from "services/cms/cmsService";
 
 const Kit: React.FC = () => {
   const router = useRouter();
@@ -80,9 +80,10 @@ const Kit: React.FC = () => {
         picture: base64MetaPicture || "",
         pageType: pageSettings?.pageType || "",
         id: pageId ? pageId : "",
-      };
+      } as UpdateSettingsParams;
+
       if (pageId) {
-        const response = await axiosInstance.post("/cms/updateSettings", payload);
+        const response = await updateSettingsService(payload);
         if (response?.status === 200) {
           CMSDispatch({
             type: "REMOVE_PAGE_DATA",
@@ -90,7 +91,7 @@ const Kit: React.FC = () => {
           router.push(`/app/cms`);
         }
       } else {
-        const response = await axiosInstance.post(`/cms/checkPageExist`, {
+        const response = await checkPageExistService({
           urlTxt: titleH1,
           id: pageId,
         });

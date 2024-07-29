@@ -1,22 +1,30 @@
 import { SubmitHandler, useForm } from "react-hook-form";
-import { MenuItem } from "@mui/material";
 import { useState } from "react";
 import { themeMessages } from "@main/shared/constants";
 import { ContactFormValues } from "@main/shared/interfaces/cmsInterface";
-import { themeColors } from "constants/colorCodes";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Button from "@blueprint/frontend/components/button/button";
 import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import FileUpload from "@blueprint/frontend/components/fileUpload/fileUpload";
 
+/**
+ * ContactForm component for collecting contact information and handling file uploads.
+ *
+ * @returns {JSX.Element} The rendered ContactForm component.
+ */
 export const ContactForm = () => {
   const [anlageName, setAnlageName] = useState<string>("");
 
+  /**
+   * Handles file input changes, validating the file type and size.
+   *
+   * @param {React.ChangeEvent<HTMLInputElement>} e - The file input change event.
+   */
   const handleAnlage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileInput = e.target;
     const file = fileInput.files?.[0];
 
-    // Check if the file has an allowed extension and its size is less than or equal to 1MB
+    // Check if the file has an allowed extension and its size is less than or equal to 2MB
     if (
       file &&
       ["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"].includes(file.type) &&
@@ -41,6 +49,7 @@ export const ContactForm = () => {
     }
   };
 
+  // Initialize react-hook-form methods and validation
   const {
     register,
     handleSubmit,
@@ -50,6 +59,11 @@ export const ContactForm = () => {
     formState: { errors },
   } = useForm<ContactFormValues>();
 
+  /**
+   * Handles form submission by preparing and logging form data.
+   *
+   * @param {ContactFormValues} data - The form data.
+   */
   const onSubmit: SubmitHandler<ContactFormValues> = async (data) => {
     console.log("Form data:", data);
 
@@ -63,7 +77,7 @@ export const ContactForm = () => {
     formData.append("email", data.email);
     formData.append("nachricht", data.nachricht);
 
-    // Append file
+    // Append file if present
     if (data.anlage && data.anlage.length > 0) {
       formData.append("anlage", data.anlage[0]);
     }

@@ -1,23 +1,24 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useEffect } from "react";
 import { useRouter } from "next/router";
 import { AxiosError } from "axios";
 import Kit from "../kit";
 import { CMSContext } from "context/cms.context";
-import axiosInstance from "utils/axiosInstance";
 import { KitItem, PageJsonItem, PageSettingValues } from "@main/shared/interfaces/cmsInterface";
 import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { getByIdService } from "services/cms/cmsService";
 
 const EditKit: React.FC = () => {
   const router = useRouter();
   const { pageId } = router.query;
 
-  const { dispatch: CMSDispatch } = useContext(CMSContext) || {
+  const { state: CMSSate, dispatch: CMSDispatch } = useContext(CMSContext) || {
+    state: {},
     dispatch: () => {},
   };
 
   async function fetchData() {
     try {
-      const response = await axiosInstance.post(`/cms/getById`, {
+      const response = await getByIdService({
         id: pageId,
       });
       if (response?.status === 200) {
@@ -40,22 +41,24 @@ const EditKit: React.FC = () => {
           payload: { pageSettings: setData },
         });
 
-        let kit: Array<PageJsonItem> = [];
+        if (!CMSSate?.isPageSetOrKit) {
+          let kit: Array<PageJsonItem> = [];
 
-        if (Array.isArray(pageSettings?.kit)) {
-          kit = pageSettings.kit.map(({ componentName, componentArr, componentObj }: KitItem) => {
-            return {
-              component: componentName,
-              componentArr: (componentArr && JSON.parse(componentArr)) || null,
-              componentObj: (componentObj && JSON.parse(componentObj)) || null,
-            };
+          if (Array.isArray(pageSettings?.kit)) {
+            kit = pageSettings.kit.map(({ componentName, componentArr, componentObj }: KitItem) => {
+              return {
+                component: componentName,
+                componentArr: (componentArr && JSON.parse(componentArr)) || null,
+                componentObj: (componentObj && JSON.parse(componentObj)) || null,
+              };
+            });
+          }
+
+          CMSDispatch({
+            type: "PAGE_JSON",
+            payload: { pageJson: kit },
           });
         }
-
-        CMSDispatch({
-          type: "PAGE_JSON",
-          payload: { pageJson: kit },
-        });
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError, router);
@@ -63,10 +66,6 @@ const EditKit: React.FC = () => {
   }
 
   useEffect(() => {
-    CMSDispatch({
-      type: "IS_PAGE_SET_OR_KIT",
-      payload: { isPageSetOrKit: false },
-    });
     if (pageId) {
       fetchData();
     }

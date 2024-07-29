@@ -18,7 +18,11 @@ import Picture from "components/cms/picture/picture";
 import List from "components/cms/list/list";
 import Spacer from "components/cms/spacer/spacer";
 import Widget from "components/cms/widget/widget";
-import axiosInstance from "utils/axiosInstance";
+import H1 from "@blueprint/frontend/components/h1/h1";
+import H2 from "@blueprint/frontend/components/h2/h2";
+import H3 from "@blueprint/frontend/components/h3/h3";
+import H4 from "@blueprint/frontend/components/h4/h4";
+import { getByUrlTxtService } from "services/cms/cmsService";
 
 const Index = () => {
   const router = useRouter();
@@ -35,7 +39,7 @@ const Index = () => {
     if (validPageTypes.includes(pageType as string) && id) {
       const fetchData = async () => {
         try {
-          const response = await axiosInstance.post(`/cms/getByUrlTxt`, {
+          const response = await getByUrlTxtService({
             urlTxt: id,
           });
           const responseData = response?.data?.data;
@@ -117,45 +121,49 @@ const Index = () => {
 
       {isPageExist === null && <Error />}
       {isPageExist && (
-        <div className="main-content-help">
-          <p className={`interFonts text-color0E0E0E font-extrabold text-4xl manage-content w-1/2`}>{h1Val}</p>
+        <>
+          <H1 text={h1Val || ""} className="sm:w-1/2" />
           {gapComponent("h-6")}
           {pageJson &&
             pageJson?.length > 0 &&
             pageJson?.map((item, index) => {
               const nextComp = pageJson[index + 1]?.component;
               return (
-                <div className={`${item?.component !== "credentialBox" && item?.component !== "bannerBox" ? "manage-content" : ""}`} key={index}>
-                  {item?.component === "H2" && (
-                    <p className={`interFonts text-color3C3C3C font-bold text-C28 leading-[34px] w-full sm:w-1/2 whitespace-pre-wrap`}>
-                      {item?.componentObj?.title}
-                    </p>
-                  )}
-                  {item?.component === "H3" && (
-                    <p className={`interFonts text-color707070 font-medium text-lg leading-[22px] w-full sm:w-1/2 whitespace-pre-wrap`}>
-                      {item?.componentObj?.title}
-                    </p>
-                  )}
-                  {item?.component === "H4" && (
-                    <p className={`interFonts text-color3C3C3C font-medium text-lg leading-[22px] w-full sm:w-1/2 whitespace-pre-wrap`}>
-                      {item?.componentObj?.title}
-                    </p>
-                  )}
+                <div key={index}>
+                  {item?.component === "H2" && <H2 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
+
+                  {item?.component === "H3" && <H3 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
+
+                  {item?.component === "H4" && <H4 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
+
                   {item?.component === "bodyText" && (
-                    <p className={`interFonts text-color707070 font-normal text-lg w-full sm:w-1/2 whitespace-pre-wrap`}>{item?.componentObj?.title}</p>
+                    <H4 text={item?.componentObj?.title || ""} className="sm:w-1/2 text-color707070 font-normal leading-normal" />
                   )}
+
                   {item?.component === "linkBox" && <LinkBox item={item} index={index} isEdit={false} />}
+
                   {item?.component === "multiContactBox" && <MultiContactBox item={item} index={index} isEdit={false} />}
+
                   {item?.component === "bannerBox" && <BannerBox item={item} index={index} isEdit={false} />}
+
                   {item?.component === "contactForm" && <Contact isEdit={false} />}
+
                   {item?.component === "link" && <LinkTag item={item} index={index} isEdit={false} />}
+
                   {item?.component === "downloadBox" && <DownloadBox item={item} index={index} isEdit={false} />}
+
                   {item?.component === "credentialBox" && <CredentialBox item={item} index={index} isEdit={false} />}
+
                   {item?.component === "contactBox" && <ContactBox item={item} index={index} isEdit={false} />}
+
                   {item?.component === "picture" && <Picture item={item} index={index} isEdit={false} />}
+
                   {item?.component === "list" && <List item={item} index={index} isEdit={false} />}
+
                   {item?.component === "spacer" && <Spacer item={item} index={index} isEdit={false} />}
+
                   {item?.component === "widget" && <Widget item={item} index={index} isEdit={false} />}
+
                   {nextComp !== "spacer" &&
                     gapComponent(
                       item?.component === "H2" || item?.component === "bodyText" || item?.component === "link" || item?.component === "list"
@@ -174,7 +182,7 @@ const Index = () => {
                 </div>
               );
             })}
-        </div>
+        </>
       )}
     </Layout>
   );

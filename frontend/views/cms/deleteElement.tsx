@@ -1,11 +1,11 @@
+import { CancelIcon } from "@blueprint/frontend/components/icons/icons";
 import { DeleteElementProps, fileToBeDeleteItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSState } from "@main/shared/interfaces/contextInterface";
-import { CancelIcon } from "components/cms/icons/icons";
 import { themeColors } from "constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 import { useRouter } from "next/router";
 import React, { useContext } from "react";
-import axiosInstance from "utils/axiosInstance";
+import { deleteFileService } from "services/cms/cmsService";
 
 const DeleteElement: React.FC<DeleteElementProps> = ({ item, index, itemIndex, padding = 5 }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -40,7 +40,7 @@ const DeleteElement: React.FC<DeleteElementProps> = ({ item, index, itemIndex, p
         const fileToDelete = item.componentArr?.[deleteIndex]?.file || item?.componentObj?.file;
 
         if (fileToDelete) {
-          await axiosInstance.delete(`/cms/deleteFile`, {
+          await deleteFileService({
             data: {
               path: `components/${item.component}`,
               filename: fileToDelete,

@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { SpacerProps } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
-import { SettingsIcon } from "components/cms/icons/icons";
+import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import { themeColors } from "constants/colorCodes";
 import DeleteElement from "views/cms/deleteElement";
 import SpacerModel from "./spacerModel";

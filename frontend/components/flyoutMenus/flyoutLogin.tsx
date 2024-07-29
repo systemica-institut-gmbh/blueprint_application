@@ -3,7 +3,7 @@ import { AxiosError } from "axios";
 import { HeaderContext } from "context/header.context";
 import { useRouter } from "next/router";
 import { useContext } from "react";
-import axiosInstance from "utils/axiosInstance";
+import { loginService } from "services/auth/authService";
 import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
 
 /**
@@ -35,7 +35,7 @@ const FlyoutLogin: React.FC<{
    */
   const handleLogin = async (data: { [key: string]: string | number }): Promise<boolean | undefined> => {
     try {
-      const response = await axiosInstance.post("/auth/login", {
+      const response = await loginService({
         email: data.email,
         password: data.password,
       });
