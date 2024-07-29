@@ -1,0 +1,101 @@
+import { useContext, useEffect, useRef } from "react";
+import DOMPurify from "dompurify";
+import { ComponentObject, WidgetProps } from "@main/shared/interfaces/cmsInterface";
+import { CMSContext } from "context/cms.context";
+import WidgetModel from "./widgetModel";
+import DeleteElement from "views/cms/deleteElement";
+import { themeColors } from "constants/colorCodes";
+import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
+
+const Widget: React.FC<WidgetProps> = ({ item, index, isEdit = true, closeModel }) => {
+  const { dispatch: CMSDispatch } = useContext(CMSContext) || {
+    dispatch: () => {},
+  };
+
+  const componentObj: ComponentObject = item?.componentObj || {};
+  const containerRef = useRef<HTMLDivElement>(null);
+  const sanitizedCode = DOMPurify.sanitize(componentObj?.code || "");
+
+  useEffect(() => {
+    // Access the container div
+    const container = containerRef.current;
+
+    if (container) {
+      // Create a new container element
+      const newContainer = document.createElement("div");
+      newContainer.innerHTML = componentObj?.code || "";
+
+      // Iterate through child nodes and add disable-tailwind class
+      const addDisableTailwindClass = (element: Element) => {
+        if (element.nodeType === 1) {
+          // If it's an HTML element
+          if (element.classList.length === 0) {
+            // Check if it doesn't have any classes
+            element.classList.add("disable-tailwind");
+          }
+
+          // Recursively process its child nodes
+          for (let i = 0; i < element.childNodes.length; i++) {
+            addDisableTailwindClass(element.childNodes[i] as Element);
+          }
+        }
+      };
+
+      // Add disable-tailwind class to all HTML elements in the new container
+      addDisableTailwindClass(newContainer);
+
+      // Replace container's content with the modified content
+      container.innerHTML = newContainer.innerHTML;
+
+      // Execute scripts manually
+      const scripts = container.getElementsByTagName("script");
+      for (let i = 0; i < scripts.length; i++) {
+        const script = scripts[i];
+        const scriptElement = document.createElement("script");
+        scriptElement.innerHTML = script.innerHTML;
+        script.parentNode?.replaceChild(scriptElement, script);
+      }
+
+      // Apply styles manually
+      const styles = container.getElementsByTagName("style");
+      for (let i = 0; i < styles.length; i++) {
+        const style = styles[i];
+        const styleElement = document.createElement("style");
+        styleElement.innerHTML = style.innerHTML;
+
+        // Remove existing styles
+        style.parentNode?.replaceChild(styleElement, style);
+      }
+    }
+  }, [componentObj?.code, containerRef]);
+
+  return (
+    <>
+      <div className="flex items-center justify-between">
+        <div ref={containerRef} dangerouslySetInnerHTML={{ __html: sanitizedCode }} />
+        {isEdit && (
+          <div className="flex items-center gap-2 right-2 top-2 z-10">
+            <SettingsIcon
+              color={themeColors?.color3C3C3C}
+              onClick={() => {
+                CMSDispatch({
+                  type: "ELEMENT_MODEL",
+                  payload: {
+                    elementModelOpen: true,
+                    elementModelContent: <WidgetModel closeModel={closeModel} />,
+                    clickedEleIndex: index !== null ? index : null,
+                    tempElement: {},
+                  },
+                });
+              }}
+              className="cursor-pointer"
+            />
+            <DeleteElement item={item} index={index} />
+          </div>
+        )}
+      </div>
+    </>
+  );
+};
+
+export default Widget;

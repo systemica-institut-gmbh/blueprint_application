@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "es6",
+    "module": "commonjs",
+    "strict": true,
+    "esModuleInterop": true,
+    "outDir": "../dist/shared",
+    "rootDir": "../",
+    "baseUrl": ".",
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "node",
+    "types": ["node"],
+    "declaration": true,
+    "composite": true,
+    "paths": {
+      "@shared/*": ["../blueprint/shared/*"],
+      "@main/shared/*": ["./*"]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "../blueprint/shared/**/*.ts"  // Ensure this includes the other shared directory
+  ],
+  "exclude": ["node_modules"]
+}

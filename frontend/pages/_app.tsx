@@ -6,6 +6,9 @@ import { Toaster } from "react-hot-toast";
 import Head from "next/head";
 import { ThemeProvider, createTheme } from "@mui/material";
 import { themeColors } from "constants/colorCodes";
+import { HeaderProvider } from "context/header.context";
+import { AuthProvider } from "context/auth.context";
+import { CMSProvider } from "context/cms.context";
 
 const theme = createTheme({
   palette: {
@@ -27,14 +30,17 @@ export default function App({ Component, pageProps }: AppProps) {
       <Head>
         <meta charSet="utf-8" />
         <link rel="icon" href="/favicon.svg" />
-        <meta
-          name="viewport"
-          content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
-        />
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
         <meta name="description" content={process?.env?.NEXT_PUBLIC_APP_NAME} />
         <title>{process?.env?.NEXT_PUBLIC_APP_NAME}</title>
       </Head>
-      <Component {...pageProps} />
+      <AuthProvider>
+        <HeaderProvider>
+          <CMSProvider>
+            <Component {...pageProps} />
+          </CMSProvider>
+        </HeaderProvider>
+      </AuthProvider>
     </ThemeProvider>
   );
 }

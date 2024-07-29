@@ -12,7 +12,7 @@ const nextConfig = {
       "@shared": path.resolve(basePath, "../blueprint/shared"),
       "@/*": path.resolve(basePath, "frontend/*"),
       // Ensure both projects use the same React instance
-      react: path.resolve(basePath, "node_modules/react"),
+      "react": path.resolve(basePath, "node_modules/react"),
       "react-dom": path.resolve(basePath, "node_modules/react-dom"),
       // Add more aliases as needed
     };
@@ -29,6 +29,26 @@ const nextConfig = {
     });
 
     return config;
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/app/user-settings",
+        destination: "/app/userSettings",
+      },
+      {
+        source: "/app/cms/edit/:pageId*",
+        destination: "/app/cms/edit/:pageId*",
+      },
+      {
+        source: "/app/cms/edit/settings/:pageId*",
+        destination: "/app/cms/edit/:pageId*",
+      },
+      {
+        source: "/:pageType/:id*",
+        destination: "/app/cms/:pageType/:id*",
+      },
+    ];
   },
 };
 

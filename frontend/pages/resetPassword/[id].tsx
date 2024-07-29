@@ -1,0 +1,129 @@
+import Button from "@blueprint/frontend/components/button/button";
+import { PasswordIcon } from "@blueprint/frontend/components/icons/icons";
+import TextInput from "@blueprint/frontend/components/textInput/textInput";
+import Toast from "@blueprint/frontend/components/toast/toast";
+import { themeMessages } from "@main/shared/constants";
+import { AxiosError } from "axios";
+import { Layout } from "components/layout/layout";
+import { themeColors } from "constants/colorCodes";
+import { themeInputSizes } from "constants/inputSizes";
+import { useRouter } from "next/router";
+import { SubmitHandler, useForm } from "react-hook-form";
+import toast from "react-hot-toast";
+import { resetPasswordService } from "services/auth/authService";
+import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+
+interface ResetPasswordProps {
+  password: string;
+  confirmPassword: string;
+}
+
+const ResetPassword = () => {
+  const router = useRouter();
+  const { id } = router.query;
+  const {
+    register,
+    handleSubmit,
+    watch,
+    reset,
+    formState: { errors },
+  } = useForm<ResetPasswordProps>();
+
+  const password = watch("password");
+
+  const onSubmit: SubmitHandler<ResetPasswordProps> = async (data) => {
+    try {
+      const response = await resetPasswordService({
+        id: id,
+        newPassword: data.password,
+      });
+
+      if (response.status === 200) {
+        let responseData = response?.data;
+        reset();
+        toast.custom(<Toast message={responseData?.message} />);
+        // return router.reload();
+      }
+    } catch (error: unknown) {
+      errorResponseApiHandler(error as AxiosError, router);
+    }
+  };
+
+  return (
+    <Layout>
+      <div className="main-content">
+        <div className="flex items-center justify-center">
+          <form onSubmit={handleSubmit(onSubmit)} className="w-full max-w-lg">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="col-span-2">
+                <TextInput
+                  label="Passwort"
+                  type="password"
+                  register={register("password", {
+                    required: themeMessages.RequiredField,
+                  })}
+                  error={!!errors.password}
+                  errorMessage={errors?.password?.message as string}
+                  fullWidth
+                  sx={{
+                    "& .MuiFormLabel-root": {
+                      ml: themeInputSizes.InputStyle === 1 ? 2.5 : 0,
+                      mt: themeInputSizes.InputStyle === 1 ? 0.2 : 0,
+                      fontSize: "14px !important",
+                      fontWeight: 500,
+                      fontFamily: "Inter Tight",
+                      color: themeColors.color0E0E0E,
+                    },
+                    "input": {
+                      ml: 0.5,
+                    },
+                  }}
+                  InputProps={{
+                    startAdornment: <PasswordIcon color={errors?.password ? themeColors.colorD91A32 : themeColors.color0E0E0E} />,
+                  }}
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+              <div className="col-span-2">
+                <TextInput
+                  label="Bestätige Passwort"
+                  type="password"
+                  register={register("confirmPassword", {
+                    required: themeMessages.RequiredField,
+                    validate: (value) => value === password || "Passwörter stimmen nicht überein",
+                  })}
+                  error={!!errors.confirmPassword}
+                  errorMessage={errors?.confirmPassword?.message as string}
+                  fullWidth
+                  sx={{
+                    "& .MuiFormLabel-root": {
+                      ml: themeInputSizes.InputStyle === 1 ? 2.5 : 0,
+                      mt: themeInputSizes.InputStyle === 1 ? 0.2 : 0,
+                      fontSize: "14px !important",
+                      fontWeight: 500,
+                      fontFamily: "Inter Tight",
+                      color: themeColors.color0E0E0E,
+                    },
+                    "input": {
+                      ml: 0.5,
+                    },
+                  }}
+                  InputProps={{
+                    startAdornment: <PasswordIcon color={errors?.confirmPassword ? themeColors.colorD91A32 : themeColors.color0E0E0E} />,
+                  }}
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="col-span-2">
+                <Button text="Absenden" type="submit" color="secondary" classes="w-full" />
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </Layout>
+  );
+};
+export default ResetPassword;
