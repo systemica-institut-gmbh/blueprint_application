@@ -9,7 +9,7 @@ import { themeMessages } from "@main/shared/constants";
 import PictureModel from "./pictureModel";
 import { themeColors } from "constants/colorCodes";
 import DeleteElement from "views/cms/deleteElement";
-import { SettingsIcon } from "components/cms/icons/icons";
+import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import Textarea from "components/textArea/textArea";
 
 const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeModel }) => {

@@ -2,7 +2,7 @@ import { ContactProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface
 import { CMSContext } from "context/cms.context";
 import React, { useContext, useMemo } from "react";
 import { themeColors } from "constants/colorCodes";
-import { SettingsIcon } from "components/cms/icons/icons";
+import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import ContactModel from "./contactModel";
 import DeleteElement from "views/cms/deleteElement";
 import { ContactForm } from "./contactForm";

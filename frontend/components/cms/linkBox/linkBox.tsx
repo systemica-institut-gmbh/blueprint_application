@@ -9,7 +9,7 @@ import axiosInstance from "utils/axiosInstance";
 import LinkBoxModel from "./linkBoxModel";
 import { themeColors } from "constants/colorCodes";
 import { themeInputSizes } from "constants/inputSizes";
-import { SettingsIcon } from "components/cms/icons/icons";
+import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import DeleteElement from "views/cms/deleteElement";
 import Textarea from "components/textArea/textArea";
 

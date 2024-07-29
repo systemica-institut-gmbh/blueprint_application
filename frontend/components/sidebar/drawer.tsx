@@ -1,6 +1,6 @@
 import IconButton from "@blueprint/frontend/components/iconButton/iconButton";
 import { Grid } from "@mui/material";
-import { LogoutIcon, SettingsIcon } from "components/cms/icons/icons";
+import { LogoutIcon, SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import { themeColors } from "constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 import { CMSContext } from "context/cms.context";
