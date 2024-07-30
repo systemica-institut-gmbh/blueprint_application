@@ -1,11 +1,10 @@
 import { PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSState } from "@main/shared/interfaces/contextInterface";
 import { themeColors } from "constants/colorCodes";
-import { themeInputSizes } from "constants/inputSizes";
 import { CMSContext } from "context/cms.context";
 import { useCallback, useContext, useMemo, useRef, useState } from "react";
 import DeleteElement from "./deleteElement";
-import Textarea from "components/textArea/textArea";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import LinkBox from "components/cms/linkBox/linkBox";
 import MultiContactBox from "components/cms/multiContactBox/multiContactbox";
 import BannerBox from "components/cms/bannerBox/bannerBox";
@@ -299,7 +298,7 @@ const KitComponents = () => {
             <>
               {(componentName === "H2" || componentName === "H3" || componentName === "H4" || componentName === "bodyText") && (
                 <div className="flex items-center justify-between w-full editicon">
-                  <Textarea
+                  <TextArea
                     rows={4}
                     value={item?.componentObj?.title || ""}
                     placeholder={componentName}

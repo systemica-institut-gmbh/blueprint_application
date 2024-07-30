@@ -21,6 +21,6 @@
     },
     "incremental": true
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "../blueprint/frontend/components/contact/contactForm.tsx"],
   "exclude": ["node_modules"]
 }

@@ -5,7 +5,7 @@ import { themeColors } from "constants/colorCodes";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import ContactModel from "./contactModel";
 import DeleteElement from "views/cms/deleteElement";
-import { ContactForm } from "./contactForm";
+import { ContactForm } from "../../../../blueprint/frontend/components/contactForm/contactForm";
 
 /**
  * Contact component for displaying and managing contact information.

@@ -4,7 +4,7 @@ import { ComponentObject, LinkTagProps, PageJsonItem } from "@main/shared/interf
 import { CMSContext } from "context/cms.context";
 import { themeColors } from "constants/colorCodes";
 import DeleteElement from "views/cms/deleteElement";
-import Textarea from "components/textArea/textArea";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { SettingsIcon, ChevronIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import LinkTagModel from "./linkTagModel";
 
@@ -33,7 +33,7 @@ const LinkTag: React.FC<LinkTagProps> = ({ item, index, isEdit = true, closeMode
       <div className="flex items-center justify-between editicon">
         {isEdit ? (
           <div className="flex items-center w-full">
-            <Textarea
+            <TextArea
               rows={4}
               value={componentObj?.linkName || ""}
               placeholder="Link Name"

@@ -155,16 +155,6 @@ export interface ContactProps {
   closeModel?: () => void;
 }
 
-export interface ContactFormValues {
-  anrede: string;
-  titel: string | null | undefined;
-  vorname: string;
-  nachname: string;
-  email: string;
-  anlage: File[];
-  nachricht: string;
-}
-
 export interface LinkTagProps {
   item: PageJsonItem;
   index: number;

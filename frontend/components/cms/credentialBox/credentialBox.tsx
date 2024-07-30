@@ -6,7 +6,7 @@ import { CMSContext } from "context/cms.context";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import DeleteElement from "views/cms/deleteElement";
-import Textarea from "components/textArea/textArea";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 
@@ -104,7 +104,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
             <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 w-5/6 pt-10">
               <div className="flex flex-col">
                 {isEdit ? (
-                  <Textarea
+                  <TextArea
                     value={item.componentObj?.tagLineHeader || ""}
                     placeholder="Tagline Header"
                     rows={1}
@@ -117,7 +117,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                   </p>
                 )}
                 {isEdit ? (
-                  <Textarea
+                  <TextArea
                     value={item.componentObj?.tagLineHeaderBody || ""}
                     placeholder="Tagline Header Body"
                     rows={3}
@@ -174,7 +174,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
 
                     <div className="flex flex-col w-2/3 pb-6">
                       {isEdit ? (
-                        <Textarea
+                        <TextArea
                           value={row?.tagLineTitle || ""}
                           placeholder="Tagline Title"
                           className={`text-xl bg-colorF3F3F3 font-semibold text-color3C3C3C leading-6 py-2 bg-transparent resize-none`}
@@ -188,7 +188,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                         </p>
                       )}
                       {isEdit ? (
-                        <Textarea
+                        <TextArea
                           value={row?.tagLineBody || ""}
                           placeholder="Tagline Body"
                           rows={4}
@@ -203,7 +203,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                         </p>
                       )}
                       {isEdit ? (
-                        <Textarea
+                        <TextArea
                           value={row?.tagLineVorname || ""}
                           placeholder="Tagline Vorname"
                           className={`text-base bg-colorF3F3F3 font-semibold text-colorD91A32 leading-6 py-2 bg-transparent resize-none`}
@@ -219,7 +219,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                         </p>
                       )}
                       {isEdit ? (
-                        <Textarea
+                        <TextArea
                           rows={1}
                           value={row?.tagLineFirma || ""}
                           placeholder="Tagline Firma"

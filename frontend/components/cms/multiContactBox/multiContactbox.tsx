@@ -6,9 +6,8 @@ import { MultiContactBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsI
 import { CMSContext } from "context/cms.context";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
-import { themeInputSizes } from "constants/inputSizes";
 import DeleteElement from "views/cms/deleteElement";
-import Textarea from "components/textArea/textArea";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 
@@ -158,7 +157,7 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
 
               <div className={`${row?.file ? "pt-5" : "pt-0"} pb-3`}>
                 {isEdit ? (
-                  <Textarea
+                  <TextArea
                     value={row?.title || ""}
                     placeholder="Title"
                     className={`text-lg font-semibold text-color3C3C3C leading-6 py-2 bg-transparent`}
@@ -173,7 +172,7 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
                 )}
               </div>
               {isEdit ? (
-                <Textarea
+                <TextArea
                   value={row?.bodyTxt || ""}
                   placeholder="Bodytext"
                   className={`text-lg font-normal text-color707070 leading-6 py-2 bg-transparent`}

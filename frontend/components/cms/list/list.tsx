@@ -1,6 +1,6 @@
 import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import { ListProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
-import Textarea from "components/textArea/textArea";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { themeColors } from "constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 import { useContext } from "react";
@@ -40,7 +40,7 @@ const List: React.FC<ListProps> = ({ item, index, isEdit = true, addElement }) =
               <li key={itemIndex} className="custom-li">
                 <div className="flex items-center justify-between editicon">
                   {isEdit ? (
-                    <Textarea
+                    <TextArea
                       rows={2}
                       value={row?.listItem || ""}
                       placeholder="List Item"

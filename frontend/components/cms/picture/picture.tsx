@@ -9,7 +9,7 @@ import PictureModel from "./pictureModel";
 import { themeColors } from "constants/colorCodes";
 import DeleteElement from "views/cms/deleteElement";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
-import Textarea from "components/textArea/textArea";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 
 const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeModel }) => {
@@ -125,7 +125,7 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
           )}
         </div>
         {isEdit ? (
-          <Textarea
+          <TextArea
             value={item?.componentObj?.pictureSubTxt || ""}
             placeholder="Picture SubText"
             rows={3}

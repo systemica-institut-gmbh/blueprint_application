@@ -7,10 +7,9 @@ import { useCallback, useContext, useMemo } from "react";
 import toast from "react-hot-toast";
 import LinkBoxModel from "./linkBoxModel";
 import { themeColors } from "constants/colorCodes";
-import { themeInputSizes } from "constants/inputSizes";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import DeleteElement from "views/cms/deleteElement";
-import Textarea from "components/textArea/textArea";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 
@@ -163,7 +162,7 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
 
               <div className={`${row?.file ? "pt-5" : "pt-0"} pb-3`}>
                 {isEdit ? (
-                  <Textarea
+                  <TextArea
                     rows={1}
                     value={row?.title || ""}
                     placeholder="Title"
@@ -178,7 +177,7 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
                 )}
               </div>
               {isEdit ? (
-                <Textarea
+                <TextArea
                   value={row?.bodyTxt || ""}
                   placeholder="Bodytext"
                   className={`text-lg font-normal text-color707070 leading-6 bg-transparent w-full py-2`}

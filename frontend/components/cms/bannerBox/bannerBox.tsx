@@ -6,7 +6,7 @@ import { CMSContext } from "context/cms.context";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import DeleteElement from "views/cms/deleteElement";
-import Textarea from "components/textArea/textArea";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 
@@ -172,7 +172,7 @@ const BannerBox: React.FC<BannerBoxProps> = ({ item, index, isEdit = true, addEl
                 )}
               </div>
               {isEdit ? (
-                <Textarea
+                <TextArea
                   value={row?.bodyTxt || ""}
                   placeholder="Bodytext"
                   className={`font-normal text-base text-color707070 bg-colorF3F3F3 py-1 bg-transparent`}
