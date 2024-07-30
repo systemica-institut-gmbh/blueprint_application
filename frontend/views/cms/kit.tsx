@@ -6,12 +6,13 @@ import { PageSettingValues } from "@main/shared/interfaces/cmsInterface";
 import { CMSState } from "@main/shared/interfaces/contextInterface";
 import fileToBase64 from "@main/shared/utils/fileToBase64";
 import { themeMessages } from "@main/shared/constants";
-import Button from "@blueprint/frontend/components/button/button";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { CMSContext } from "context/cms.context";
 import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
 import KitComponents from "./kitComponents";
 import { deleteFileService, saveService, updateKitService } from "services/cms/cmsService";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
 const CmsKit = () => {
   const router = useRouter();
@@ -210,10 +211,9 @@ const CmsKit = () => {
       <KitComponents />
       <div className="pt-8 grid grid-cols-12">
         <div className="col-span-6 text-left">
-          <Button
+          <ButtonSecondary
             type="button"
             text="Zurück"
-            color="secondary"
             classes="w-28"
             onClick={() => {
               router.back();
@@ -224,7 +224,7 @@ const CmsKit = () => {
           />
         </div>
         <div className="col-span-6 text-right">
-          <Button
+          <ButtonPrimary
             type="button"
             text="Bestätigen"
             classes="w-28 ml-6"

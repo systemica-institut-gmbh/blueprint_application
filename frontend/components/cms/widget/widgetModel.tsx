@@ -3,8 +3,9 @@ import { useCallback, useContext, useEffect, useMemo } from "react";
 import { ModelProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
-import Button from "@blueprint/frontend/components/button/button";
 import { themeMessages } from "@main/shared/constants";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
 const WidgetModel: React.FC<ModelProps> = ({ closeModel }) => {
   const {
@@ -92,8 +93,8 @@ const WidgetModel: React.FC<ModelProps> = ({ closeModel }) => {
       <div className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="md:col-span-1">
           <div className="pt-6">
-            <Button type="button" text="Abbrechen" color="secondary" onClick={closeModel} />
-            <Button type="button" text="Bestätigen" onClick={handleSubmit(onSubmit)} classes="ml-6" />
+            <ButtonSecondary type="button" text="Abbrechen" onClick={closeModel} />
+            <ButtonPrimary type="button" text="Bestätigen" onClick={handleSubmit(onSubmit)} classes="ml-6" />
           </div>
         </div>
       </div>

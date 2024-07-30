@@ -64,13 +64,12 @@ const List: React.FC<ListProps> = ({ item, index, isEdit = true, addElement }) =
           </ul>
           {isEdit && (
             <div
+              className={`pt-4 font-normal text-base interFonts text-color707070 items-center justify-center hover:bg-white cursor-pointer`}
               onClick={() => {
                 addElement && addElement(index, 4);
               }}
             >
-              <button type="button" className={`pt-4 font-normal text-base interFonts text-color707070 items-center justify-center hover:bg-white`}>
-                Bitte klicken, um ein neues Element hinzuzufügen.
-              </button>
+              Bitte klicken, um ein neues Element hinzuzufügen.
             </div>
           )}
         </>

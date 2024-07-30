@@ -9,6 +9,7 @@ import { themeInputSizes } from "constants/inputSizes";
 import DeleteElement from "views/cms/deleteElement";
 import Textarea from "components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
+import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 
 /**
  * BannerBox component for displaying and managing a list of banner components.
@@ -188,16 +189,11 @@ const BannerBox: React.FC<BannerBoxProps> = ({ item, index, isEdit = true, addEl
           ))}
           {isEdit && (
             <div className="col sm:col-span-2 md:col-span-1">
-              <div
-                className={`box-shadow-hover h-full px-4 py-4 border-[1px] border-dashed bg-white border-AddMoreBtnBorder cursor-pointer flex justify-center items-start mb-5 ${
-                  themeInputSizes?.InputStyle === 2 ? "rounded-md" : ""
-                }`}
+              <ButtonDotted
+                text="Bitte klicken, um ein neues Element hinzuzufügen."
                 onClick={() => addElement && addElement(index, 2)}
-              >
-                <button type="button" className={`font-normal text-base interFonts text-color707070 items-center justify-center`}>
-                  Bitte klicken, um ein neues Element hinzuzufügen.
-                </button>
-              </div>
+                containerClasses="mb-5"
+              />
             </div>
           )}
         </div>

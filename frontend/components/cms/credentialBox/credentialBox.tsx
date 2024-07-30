@@ -9,6 +9,7 @@ import DeleteElement from "views/cms/deleteElement";
 import { themeInputSizes } from "constants/inputSizes";
 import Textarea from "components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
+import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 
 export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdit = true, addElement }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -237,16 +238,11 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                 </div>
               ))}
               {isEdit && (
-                <div
-                  className={`box-shadow-hover px-4 py-4 border-[1px] border-dashed bg-white border-AddMoreBtnBorder cursor-pointer flex justify-center items-start sm:col-span-2 md:col-span-1 mb-5 ${
-                    themeInputSizes.InputStyle === 2 ? "rounded-md" : ""
-                  }`}
+                <ButtonDotted
+                  text="Bitte klicken, um ein neues Element hinzuzufügen."
                   onClick={() => addElement && addElement(index, 3)}
-                >
-                  <button type="button" className={`font-normal text-base interFonts text-color707070 items-center justify-center `}>
-                    Bitte klicken, um ein neues Element hinzuzufügen.
-                  </button>
-                </div>
+                  containerClasses={`sm:col-span-2 md:col-span-1`}
+                />
               )}
             </div>
           </>

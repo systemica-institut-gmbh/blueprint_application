@@ -12,6 +12,7 @@ import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import DeleteElement from "views/cms/deleteElement";
 import Textarea from "components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
+import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 
 const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElement, closeModel }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -193,18 +194,13 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
             </div>
           ))}
           {isEdit && (
-            <div
-              className={`box-shadow-hover min-h-[197px] h-auto border-[1px] border-dashed bg-white border-AddMoreBtnBorder p-4 cursor-pointer ${
-                themeInputSizes?.InputStyle === 2 ? "rounded-md" : ""
-              }`}
+            <ButtonDotted
+              text="Bitte klicken, um ein neues Element hinzuzufügen."
               onClick={() => {
                 typeof index === "number" && addElement && addElement(index, 2);
               }}
-            >
-              <button type="button" className={`font-normal text-base interFonts text-color707070 items-center justify-center hover:bg-white`}>
-                Bitte klicken, um ein neues Element hinzuzufügen.
-              </button>
-            </div>
+              containerClasses={`min-h-[197px] h-auto : ""}`}
+            />
           )}
         </div>
       )}

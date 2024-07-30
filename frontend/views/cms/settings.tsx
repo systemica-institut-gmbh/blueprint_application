@@ -4,11 +4,12 @@ import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import React, { useContext, useEffect, useState } from "react";
 import { CMSContext } from "context/cms.context";
 import { useRouter } from "next/router";
-import Button from "@blueprint/frontend/components/button/button";
 import { themeMessages } from "@main/shared/constants";
 import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autoCompleteChip";
 import FileUpload from "@blueprint/frontend/components/fileUpload/fileUpload";
 import { PageSettingValues } from "@main/shared/interfaces/cmsInterface";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
 const Settings: React.FC = () => {
   const {
@@ -351,10 +352,9 @@ const Settings: React.FC = () => {
 
       <div className="pt-8 grid grid-cols-12">
         <div className="col-span-6 text-left">
-          <Button
+          <ButtonSecondary
             type="button"
             text="Zurück"
-            color="secondary"
             classes="w-28"
             onClick={() => {
               router.back();
@@ -365,7 +365,7 @@ const Settings: React.FC = () => {
           />
         </div>
         <div className="col-span-6 text-right">
-          <Button type="submit" text="Bestätigen" classes="w-28" />
+          <ButtonPrimary type="submit" text="Bestätigen" classes="w-28" />
         </div>
       </div>
     </>

@@ -3,9 +3,9 @@ import { useState } from "react";
 import { themeMessages } from "@main/shared/constants";
 import { ContactFormValues } from "@main/shared/interfaces/cmsInterface";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
-import Button from "@blueprint/frontend/components/button/button";
 import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import FileUpload from "@blueprint/frontend/components/fileUpload/fileUpload";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 
 /**
  * ContactForm component for collecting contact information and handling file uploads.
@@ -179,7 +179,7 @@ export const ContactForm = () => {
           />
         </div>
         <div className="col-span-2">
-          <Button text="Absenden" color="secondary" type="submit" classes="w-full" />
+          <ButtonSecondary text="Absenden" type="submit" classes="w-full" />
         </div>
       </div>
     </form>

@@ -1,4 +1,3 @@
-import Button from "@blueprint/frontend/components/button/button";
 import { PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSState } from "@main/shared/interfaces/contextInterface";
 import { themeColors } from "constants/colorCodes";
@@ -25,6 +24,8 @@ import PictureModel from "components/cms/picture/pictureModel";
 import SpacerModel from "components/cms/spacer/spacerModel";
 import WidgetModel from "components/cms/widget/widgetModel";
 import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 
 const KitComponents = () => {
   const [editIcon, setEditIcon] = useState<number | null>(null);
@@ -213,7 +214,7 @@ const KitComponents = () => {
       <>
         <div className="pt-6">{arr.map(([elementType, label]) => renderElement(elementType, label))}</div>
         <div className="pt-6">
-          <Button type="button" text="Abbrechen" color="secondary" classes="w-28" onClick={closeModel} />
+          <ButtonSecondary type="button" text="Abbrechen" classes="w-28" onClick={closeModel} />
         </div>
       </>
     );
@@ -263,20 +264,15 @@ const KitComponents = () => {
 
   const buttonComponent = (index: number) => {
     return (
-      <button
-        type="button"
-        className={`my-[24px] bg-white w-full flex font-normal text-base interFonts text-color707070 items-center justify-center border-[1px] border-dashed border-AddMoreBtnBorder hover:border-AddMoreBtnBorderHover ${
-          themeInputSizes?.InputStyle === 2 ? "rounded-md" : ""
-        }`}
+      <ButtonDotted
+        text="Bitte klicken, um ein neues Element hinzuzufügens."
         onClick={() => addElement(index, 1)}
+        containerClasses={`my-[20px] w-full !py-3`}
+        isPencilIconVisible={true}
+        pencilIconColor={editIcon === index ? themeColors.colorD91A32 : "#fff"}
         onMouseEnter={() => setEditIcon(index >= 0 ? index : null)}
         onMouseLeave={() => setEditIcon(null)}
-      >
-        <span className="pr-1 py-3">Bitte klicken, um ein neues Element hinzuzufügen.</span>
-        <span className="flex items-center pr-4 sm:pr-0 xs:hidden sm:block">
-          {editIcon === index ? <PencilIcon color="#D91A32" /> : <PencilIcon color="#fff" />}
-        </span>
-      </button>
+      />
     );
   };
 
