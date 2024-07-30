@@ -6,7 +6,6 @@ import { CMSContext } from "context/cms.context";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import DeleteElement from "views/cms/deleteElement";
-import { themeInputSizes } from "constants/inputSizes";
 import Textarea from "components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
@@ -140,7 +139,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                 <div key={itemIndex} className={`sm:col-span-2 md:col-span-1 relative`}>
                   {isEdit && (
                     <div className="flex items-center gap-2 absolute right-0 top-[-25px]">
-                      <DeleteElement item={item} index={index} itemIndex={itemIndex} padding={0} />
+                      <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
                     </div>
                   )}
                   <div className="flex items-end flex-wrap">

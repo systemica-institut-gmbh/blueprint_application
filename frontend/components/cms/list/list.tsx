@@ -55,7 +55,7 @@ const List: React.FC<ListProps> = ({ item, index, isEdit = true, addElement }) =
                   {isEdit && (
                     <div className="flex items-center">
                       <PencilIcon color={themeColors.colorD91A32} />
-                      <DeleteElement item={item} index={index} itemIndex={itemIndex} padding={0} />
+                      <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
                     </div>
                   )}
                 </div>

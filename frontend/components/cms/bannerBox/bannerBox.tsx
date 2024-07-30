@@ -5,7 +5,6 @@ import { BannerBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsInterfa
 import { CMSContext } from "context/cms.context";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
-import { themeInputSizes } from "constants/inputSizes";
 import DeleteElement from "views/cms/deleteElement";
 import Textarea from "components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";

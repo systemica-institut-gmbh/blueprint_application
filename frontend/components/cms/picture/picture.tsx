@@ -87,7 +87,7 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
                 });
               }}
             />
-            <DeleteElement item={item} index={index} padding={0} />
+            <DeleteElement item={item} index={index} className="!pl-0" />
           </div>
         )}
         <div className="w-full pt-10">

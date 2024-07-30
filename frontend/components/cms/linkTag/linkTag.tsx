@@ -74,7 +74,7 @@ const LinkTag: React.FC<LinkTagProps> = ({ item, index, isEdit = true, closeMode
                 });
               }}
             />
-            <DeleteElement item={item} index={index} padding={0} />
+            <DeleteElement item={item} index={index} className="!pl-0" />
           </div>
         )}
       </div>

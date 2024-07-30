@@ -44,7 +44,7 @@ const Contact: React.FC<ContactProps> = ({ item = null, index = null, isEdit = t
                 });
               }}
             />
-            <DeleteElement item={item} index={index} itemIndex={index} padding={0} />
+            <DeleteElement item={item} index={index} itemIndex={index} className="!pl-0" />
           </div>
         )}
         {/* Render ContactForm component */}

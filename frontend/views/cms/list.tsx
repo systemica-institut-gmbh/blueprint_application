@@ -178,7 +178,7 @@ const CmsList: React.FC = () => {
             containerClasses={`w-full !py-3`}
             isPencilIconVisible
             pencilIconColor={editIcon ? themeColors?.colorD91A32 : "#fff"}
-            onClick={editIcon ? handleAddPage : undefined}
+            onClick={editIcon ? handleAddPage : () => {}}
             onMouseEnter={() => setEditIcon(true)}
             onMouseLeave={() => setEditIcon(false)}
           />

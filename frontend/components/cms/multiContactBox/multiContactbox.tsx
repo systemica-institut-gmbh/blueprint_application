@@ -121,7 +121,7 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
             >
               {isEdit && (
                 <div className="flex items-center gap-2 absolute right-2 top-2 z-10">
-                  <DeleteElement item={item} index={index} itemIndex={itemIndex} padding={0} />
+                  <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
                 </div>
               )}
 

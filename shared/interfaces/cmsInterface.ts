@@ -110,7 +110,7 @@ export interface DeleteElementProps {
   item?: PageJsonItem | null;
   index?: number | null;
   itemIndex?: number | null;
-  padding?: number;
+  className?: string;
 }
 
 export interface fileToBeDeleteItem {

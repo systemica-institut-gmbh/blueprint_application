@@ -126,7 +126,7 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
                       });
                     }}
                   />
-                  <DeleteElement item={item} index={index} itemIndex={itemIndex} padding={0} />
+                  <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
                 </div>
               )}
 
