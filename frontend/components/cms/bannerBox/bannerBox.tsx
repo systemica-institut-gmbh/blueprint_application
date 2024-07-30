@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { useCallback, useContext, useMemo } from "react";
 import toast from "react-hot-toast";
 import { BannerBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
@@ -6,9 +5,9 @@ import { CMSContext } from "context/cms.context";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import DeleteElement from "views/cms/deleteElement";
-import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
+import BannerBoxComp from "@blueprint/frontend/components/bannerBox/bannerBox";
 
 /**
  * BannerBox component for displaying and managing a list of banner components.
@@ -130,60 +129,14 @@ const BannerBox: React.FC<BannerBoxProps> = ({ item, index, isEdit = true, addEl
                   <DeleteElement item={item} index={index} itemIndex={itemIndex} />
                 </div>
               )}
-
-              <div className="flex items-center">
-                {isEdit ? (
-                  <div className="flex items-center w-[31px] h-[31px]">
-                    <label htmlFor={`fileUpload_${index}_${itemIndex}`}>
-                      <Image
-                        src={row?.file ? `/components/bannerBox/${row?.file}` : "/uploadFile.svg"}
-                        alt="logo"
-                        width={31}
-                        height={31}
-                        style={{
-                          cursor: "pointer",
-                          marginRight: 2,
-                        }}
-                      />
-                    </label>
-                    <input
-                      key={`file_${index}_${itemIndex}`}
-                      type="file"
-                      id={`fileUpload_${index}_${itemIndex}`}
-                      accept="image/svg+xml"
-                      style={{ display: "none" }}
-                      onChange={(e) => handleSVGUpload(e, itemIndex)}
-                    />
-                  </div>
-                ) : (
-                  row?.file && <Image src={`/components/bannerBox/${row?.file}`} alt="logo" width={31} height={31} />
-                )}
-                {isEdit ? (
-                  <input
-                    value={row?.title || ""}
-                    placeholder="Title"
-                    type="text"
-                    className={`${isEdit ? "pl-2" : ""} interFonts text-C28 w-full font-bold py-1 bg-colorF3F3F3 outline-none bg-transparent`}
-                    onChange={(e) => handleChange("title", e?.target?.value, itemIndex)}
-                    disabled={!isEdit}
-                  />
-                ) : (
-                  <p className={`interFonts text-C28 w-full font-bold py-1 bg-colorF3F3F3 outline-none bg-transparent whitespace-pre-wrap`}>{row?.title}</p>
-                )}
-              </div>
-              {isEdit ? (
-                <TextArea
-                  value={row?.bodyTxt || ""}
-                  placeholder="Bodytext"
-                  className={`font-normal text-base text-color707070 bg-colorF3F3F3 py-1 bg-transparent`}
-                  onChange={(e) => handleChange("bodyTxt", e?.target?.value, itemIndex)}
-                  disabled={!isEdit}
-                />
-              ) : (
-                <p className={`interFonts font-normal text-base w-full text-color707070 bg-colorF3F3F3 py-1 outline-none bg-transparent whitespace-pre-wrap`}>
-                  {row?.bodyTxt}
-                </p>
-              )}
+              <BannerBoxComp
+                key={itemIndex}
+                data={{ file: row.file, title: row.title, bodyTxt: row.bodyTxt }}
+                isEdit={isEdit}
+                handleTitleChange={(e) => handleChange("title", e.target.value, itemIndex)}
+                handleBodyTxtChange={(e) => handleChange("bodyTxt", e.target.value, itemIndex)}
+                handleSVGUpload={(e) => handleSVGUpload(e, itemIndex)}
+              />
             </div>
           ))}
           {isEdit && (
