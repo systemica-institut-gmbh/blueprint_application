@@ -9,7 +9,7 @@ import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookFo
 import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
 import { PageJsonItem, PageSettingValues, UpdateSettingsParams } from "@main/shared/interfaces/cmsInterface";
 import fileToBase64 from "@main/shared/utils/fileToBase64";
-import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import Settings from "views/cms/settings";
 import CmsKit from "views/cms/kit";
 import { checkPageExistService, updateSettingsService } from "services/cms/cmsService";

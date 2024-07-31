@@ -1,13 +1,16 @@
 // AddressDetails.tsx
 import { useContext } from "react";
 import { MenuItem } from "@mui/material";
-import { AddressDetailsProps, UserSettingValues } from "@main/shared/interfaces/userInterface";
+import { UserSettingValues } from "@shared/interfaces/userInterface";
 import { AuthContext } from "context/auth.context";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { themeMessages } from "@main/shared/constants";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 
-const AddressDetails: React.FC<AddressDetailsProps> = ({ setZahlungsmethode, zahlungsmethode }) => {
+const AddressDetails: React.FC<{
+  setZahlungsmethode: (value: string) => void;
+  zahlungsmethode: string;
+}> = ({ setZahlungsmethode, zahlungsmethode }) => {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: { email: "" } },
   };

@@ -6,11 +6,11 @@ import { AxiosError } from "axios";
 import { useRouter } from "next/router";
 import { OTP, OTPNumKey } from "@main/shared/interfaces/contextInterface";
 import { AuthContext } from "context/auth.context";
-import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { themeInputSizes } from "constants/inputSizes";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
-import { disable2FAService, validateOtpService } from "services/auth/authService";
+import { disable2FAService, validateOtpService } from "@blueprint/frontend/services/auth/authService";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 

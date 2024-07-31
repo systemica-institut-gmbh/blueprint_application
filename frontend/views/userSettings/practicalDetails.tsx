@@ -1,7 +1,7 @@
 // PracticalDetails.tsx
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import { useContext } from "react";
-import { PracticalDetailsProps, UserSettingValues } from "@main/shared/interfaces/userInterface";
+import { UserSettingValues } from "@shared/interfaces/userInterface";
 import { AuthContext } from "context/auth.context";
 import { themeMessages } from "@main/shared/constants";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
@@ -10,7 +10,10 @@ import { themeInputSizes } from "constants/inputSizes";
 import ColorPicker from "@blueprint/frontend/components/colorPicker/colorPicker";
 import { ColorResult } from "react-color";
 
-const PracticalDetails: React.FC<PracticalDetailsProps> = ({ logoName, setLogoName }) => {
+const PracticalDetails: React.FC<{
+  setLogoName: (value: string) => void;
+  logoName: string;
+}> = ({ logoName, setLogoName }) => {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: { email: "" } },
   };

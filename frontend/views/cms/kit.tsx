@@ -8,7 +8,7 @@ import fileToBase64 from "@main/shared/utils/fileToBase64";
 import { themeMessages } from "@main/shared/constants";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { CMSContext } from "context/cms.context";
-import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import KitComponents from "./kitComponents";
 import { deleteFileService, saveService, updateKitService } from "services/cms/cmsService";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";

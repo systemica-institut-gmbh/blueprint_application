@@ -1,5 +1,5 @@
 import { PageSettingValues, UpdateSettingsParams } from "@main/shared/interfaces/cmsInterface";
-import axiosInstance from "utils/axiosInstance";
+import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
 
 /**
  * Fetches a paginated list of items from the CMS.

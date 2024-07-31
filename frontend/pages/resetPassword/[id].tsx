@@ -10,8 +10,8 @@ import { themeInputSizes } from "constants/inputSizes";
 import { useRouter } from "next/router";
 import { SubmitHandler, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import { resetPasswordService } from "services/auth/authService";
-import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { resetPasswordService } from "@blueprint/frontend/services/auth/authService";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 
 interface ResetPasswordProps {
   password: string;

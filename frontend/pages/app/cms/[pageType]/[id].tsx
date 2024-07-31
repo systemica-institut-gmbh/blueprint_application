@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { AxiosError } from "axios";
 import { KitItem, PageJsonItem, PageSettingValues } from "@main/shared/interfaces/cmsInterface";
-import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { Layout } from "components/layout/layout";
 import Head from "next/head";
 import Error from "@blueprint/frontend/components/error/error";

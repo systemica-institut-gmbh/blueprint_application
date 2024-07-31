@@ -3,15 +3,15 @@ import { useContext, useState } from "react";
 import toast from "react-hot-toast";
 import { AxiosError } from "axios";
 import { AuthContext } from "context/auth.context";
-import { UserSettingValues } from "@main/shared/interfaces/userInterface";
+import { UserSettingValues } from "@shared/interfaces/userInterface";
 import fileToBase64 from "@main/shared/utils/fileToBase64";
-import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import { AdminLayout } from "components/layout/layout";
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import UserSettingsForm from "views/userSettings";
-import { updateUserDetailsService } from "services/user/userService";
+import { updateUserDetailsService } from "@blueprint/frontend/services/user/userService";
 
 const UserSettings = () => {
   const router = useRouter();

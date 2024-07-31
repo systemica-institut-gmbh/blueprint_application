@@ -4,7 +4,7 @@ import { HeaderContext } from "context/header.context";
 import { useRouter } from "next/router";
 import { useContext, useState } from "react";
 import { CMSList, KitSearch, OptionType } from "@main/shared/interfaces/cmsInterface";
-import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { getAllByPageTypeService } from "services/cms/cmsService";
 
 /**

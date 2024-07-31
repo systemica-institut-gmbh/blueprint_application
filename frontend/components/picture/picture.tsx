@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { useContext } from "react";
 import toast from "react-hot-toast";
 import { PageJsonItem, PictureProps } from "@main/shared/interfaces/cmsInterface";
@@ -9,7 +8,6 @@ import PictureModel from "./pictureModel";
 import { themeColors } from "constants/colorCodes";
 import DeleteElement from "views/cms/deleteElement";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
-import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import PictureComp from "@blueprint/frontend/components/picture/picture";
 
