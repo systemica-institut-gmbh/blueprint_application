@@ -1,9 +1,15 @@
 import { CMSAction, CMSContextType, CMSProviderProps, CMSState } from "@main/shared/interfaces/contextInterface";
 import React, { createContext, useReducer } from "react";
 
+/**
+ * Creates a CMS context to be used throughout the application.
+ */
 const CMSContext = createContext<CMSContextType | undefined>(undefined);
 const { Provider } = CMSContext;
 
+/**
+ * Initial state for the CMS context.
+ */
 const initialState: CMSState = {
   list: [],
   isPageSetOrKit: true, // true = page setting and false = kit
@@ -19,6 +25,13 @@ const initialState: CMSState = {
   kontaktPage: { title: "", bodyTxt: "" },
 };
 
+/**
+ * Reducer function to handle CMS state changes.
+ *
+ * @param {CMSState} state - The current state.
+ * @param {CMSAction} action - The action to be processed.
+ * @returns {CMSState} The new state after applying the action.
+ */
 const cmsReducer = (state: CMSState, action: CMSAction): CMSState => {
   switch (action?.type) {
     case "GETALL":
@@ -42,16 +55,17 @@ const cmsReducer = (state: CMSState, action: CMSAction): CMSState => {
         pageJson: action?.payload?.pageJson ?? state.pageJson,
       };
     case "REMOVE_PAGE_DATA":
+      // Reset state to initial state values for page-related data
       return {
         ...state,
-        isPageSetOrKit: initialState?.isPageSetOrKit,
-        pageSettings: initialState?.pageSettings,
-        pageJson: initialState?.pageJson,
-        fileToBeDelete: initialState?.fileToBeDelete,
-        elementModelOpen: initialState?.elementModelOpen,
-        elementModelContent: initialState?.elementModelContent,
-        clickedEleIndex: initialState?.clickedEleIndex,
-        headerList: initialState?.headerList,
+        isPageSetOrKit: initialState.isPageSetOrKit,
+        pageSettings: initialState.pageSettings,
+        pageJson: initialState.pageJson,
+        fileToBeDelete: initialState.fileToBeDelete,
+        elementModelOpen: initialState.elementModelOpen,
+        elementModelContent: initialState.elementModelContent,
+        clickedEleIndex: initialState.clickedEleIndex,
+        headerList: initialState.headerList,
       };
     case "FILE_TO_BE_DELETE":
       return {
@@ -78,15 +92,25 @@ const cmsReducer = (state: CMSState, action: CMSAction): CMSState => {
         kontaktPage: action?.payload?.kontaktPage ?? state.kontaktPage,
       };
     case "INITIAL_STATE":
+      // Reset state to initial values
       return { ...initialState };
     default:
       return state;
   }
 };
 
+/**
+ * CMSProvider component to provide CMS context to child components.
+ *
+ * @param {CMSProviderProps} props - The props for the CMSProvider component.
+ * @param {React.ReactNode} props.children - Child components to be rendered within the provider.
+ * @returns {JSX.Element} The CMSProvider component wrapping its children.
+ */
 const CMSProvider: React.FC<CMSProviderProps> = ({ children }) => {
+  // Initialize state and dispatch function using useReducer
   const [state, dispatch] = useReducer(cmsReducer, initialState);
 
+  // Provide the CMS context to child components
   return <Provider value={{ state, dispatch }}>{children}</Provider>;
 };
 

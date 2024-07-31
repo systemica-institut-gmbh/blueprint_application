@@ -7,6 +7,16 @@ import { useRouter } from "next/router";
 import React, { useContext } from "react";
 import { deleteFileService } from "services/cms/cmsService";
 
+/**
+ * DeleteElement component provides functionality to delete a file and update the CMS state.
+ *
+ * @param {DeleteElementProps} props - The props for the component.
+ * @param {fileToBeDeleteItem} props.item - The item to be deleted.
+ * @param {number} props.index - The index of the item in the page JSON array.
+ * @param {number} props.itemIndex - The index of the item within its component array.
+ * @param {string} [props.className] - Optional additional CSS classes for styling.
+ * @returns {JSX.Element} The rendered delete icon element.
+ */
 const DeleteElement: React.FC<DeleteElementProps> = ({ item, index, itemIndex, className = "" }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {} as CMSState,
@@ -16,6 +26,12 @@ const DeleteElement: React.FC<DeleteElementProps> = ({ item, index, itemIndex, c
   const router = useRouter();
   const { pageId } = router.query;
 
+  /**
+   * Handles the deletion of an item, including updating the CMS state and possibly deleting the file from the server.
+   *
+   * @param {number} deleteIndex - The index of the file to be deleted in the component array.
+   * @returns {Promise<void>}
+   */
   const handleDelete = async (deleteIndex: number) => {
     if (pageId) {
       let newElement: fileToBeDeleteItem | null = null;
@@ -27,6 +43,7 @@ const DeleteElement: React.FC<DeleteElementProps> = ({ item, index, itemIndex, c
         if (fileName) {
           newElement = { fileName, componentName: item.component };
 
+          // Dispatch action to update the list of files to be deleted
           CMSDispatch({
             type: "FILE_TO_BE_DELETE",
             payload: {
@@ -40,6 +57,7 @@ const DeleteElement: React.FC<DeleteElementProps> = ({ item, index, itemIndex, c
         const fileToDelete = item.componentArr?.[deleteIndex]?.file || item?.componentObj?.file;
 
         if (fileToDelete) {
+          // Call service to delete the file from the server
           await deleteFileService({
             data: {
               path: `components/${item.component}`,
@@ -50,6 +68,7 @@ const DeleteElement: React.FC<DeleteElementProps> = ({ item, index, itemIndex, c
       }
     }
 
+    // Update page JSON after deletion
     const updatedPageJson = CMSState?.pageJson ? [...CMSState.pageJson] : [];
     if (index !== null && index !== undefined) {
       const componentArr = item?.componentArr || [];
@@ -61,6 +80,7 @@ const DeleteElement: React.FC<DeleteElementProps> = ({ item, index, itemIndex, c
       }
     }
 
+    // Dispatch action to update the page JSON in the CMS state
     CMSDispatch({
       type: "PAGE_JSON",
       payload: { pageJson: updatedPageJson },
@@ -69,6 +89,7 @@ const DeleteElement: React.FC<DeleteElementProps> = ({ item, index, itemIndex, c
 
   return (
     <>
+      {/* Delete icon, triggers handleDelete on click */}
       <div
         className={`cursor-pointer pl-5 ${className}`}
         onClick={() => {

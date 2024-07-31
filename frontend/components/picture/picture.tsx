@@ -11,14 +11,32 @@ import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import PictureComp from "@blueprint/frontend/components/picture/picture";
 
+/**
+ * Picture component for displaying and editing picture details.
+ *
+ * @param {PictureProps} props - The properties for the Picture component.
+ * @param {object} props.item - The item containing picture data.
+ * @param {number} props.index - The index of the item in the list.
+ * @param {boolean} [props.isEdit=true] - Flag indicating if the component is in edit mode.
+ * @param {Function} [props.closeModel] - Function to close the picture model.
+ *
+ * @returns {JSX.Element} The rendered Picture component.
+ */
 const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeModel }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
     dispatch: () => {},
   };
 
+  // Get the current state of pageJson
   const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
 
+  /**
+   * Handle changes in text area inputs and update the component state.
+   *
+   * @param {string} name - The name of the field to update.
+   * @param {React.ChangeEvent<HTMLTextAreaElement>} e - The change event for the text area.
+   */
   const handleChange = (name: string, e: React.ChangeEvent<HTMLTextAreaElement>) => {
     update[index] = {
       ...update[index],
@@ -30,11 +48,18 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
       payload: { pageJson: update },
     });
   };
+
+  /**
+   * Handle file upload, validate file size, and update the component state.
+   *
+   * @param {React.ChangeEvent<HTMLInputElement>} e - The change event for the file input.
+   */
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileInput = e.target;
     const file = fileInput.files?.[0];
 
     if (file && file.size <= 5120 * 5120) {
+      // Check if file size is less than or equal to 25MB
       const formData = new FormData();
       formData.append("path", "components/picture");
       formData.append("filename", `Picture${Date.now().toString()}`);
@@ -42,6 +67,7 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
       const response = await saveFileService(formData);
       const fileName = response?.data?.data;
       if (response?.status === 200) {
+        // Delete the old file if it exists
         if (update[index]?.file) {
           await deleteFileService({
             data: {
@@ -50,6 +76,7 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
             },
           });
         }
+        // Update the component with the new file name
         update[index] = {
           ...update[index],
           componentObj: { ...update[index].componentObj, file: fileName },
@@ -62,11 +89,13 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
         fileInput.value = ""; // Clear the file input value after successful upload
       }
     } else {
+      // Show error toast if file is too large
       toast.custom(<Toast message={themeMessages?.MaxFileSize5MB} />);
       fileInput.value = ""; // Clear the file input value on error
     }
   };
 
+  // Create handler for text area change
   const createHandleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => handleChange(e.target.name, e);
 
   return (

@@ -7,13 +7,21 @@ import { UserSettingValues } from "@shared/interfaces/userInterface";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { themeMessages } from "@main/shared/constants";
 
+/**
+ * AccountDetails Component provides a form for users to update their account details.
+ * It includes fields for updating email, old password, and new password with validation.
+ *
+ * @returns {JSX.Element} The rendered component.
+ */
 const AccountDetails = () => {
+  // Fetching authentication context state
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: { email: "" } },
   };
 
   const authStateUserData = AuthState?.userData as UserSettingValues;
 
+  // Destructuring form methods and state from useFormContext
   const {
     register,
     setValue,
@@ -26,6 +34,7 @@ const AccountDetails = () => {
       <p className={`font-bold text-xl text-color0E0E0E interFonts pt-10 pb-6`}>Kontodaten</p>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="md:col-span-1">
+          {/* TextInput for email with validation */}
           <TextInput
             label="Email Ihres Nutzerkontos*"
             fullWidth
@@ -52,6 +61,7 @@ const AccountDetails = () => {
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
         <div className="md:col-span-1">
+          {/* TextInput for old password with validation */}
           <TextInput
             type="password"
             label="Altes Passwort"
@@ -59,6 +69,7 @@ const AccountDetails = () => {
             register={register("password", {
               required: getValues && getValues("newPassword") ? themeMessages.RequiredField : false,
               validate: (value) => {
+                // Password strength validation using zxcvbn
                 return value && zxcvbn(value)?.score < 3 ? themeMessages.PasswordStrong : true;
               },
             })}
@@ -73,6 +84,7 @@ const AccountDetails = () => {
           />
         </div>
         <div className="md:col-span-1">
+          {/* TextInput for new password with validation */}
           <TextInput
             type="password"
             label="Neues Passwort"
@@ -80,6 +92,7 @@ const AccountDetails = () => {
             register={register("newPassword", {
               required: getValues && getValues("password") ? themeMessages.RequiredField : false,
               validate: (value) => {
+                // Password strength validation using zxcvbn
                 return value && zxcvbn(value)?.score < 3 ? themeMessages.PasswordStrong : true;
               },
             })}

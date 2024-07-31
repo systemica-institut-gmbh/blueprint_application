@@ -10,6 +10,16 @@ import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 import { CredentialBoxHeaders } from "@blueprint/frontend/components/credentialBox/credentialBox";
 import CredentialBoxComp from "@blueprint/frontend/components/credentialBox/credentialBox";
 
+/**
+ * CredentialBox component for displaying and managing credential information.
+ *
+ * @param {CredentialBoxProps} props - The props object containing item, index, isEdit, and addElement.
+ * @param {any} [props.item] - The item to be managed or displayed.
+ * @param {number | null} [props.index] - The index of the item in the component array.
+ * @param {boolean} [props.isEdit=true] - Flag indicating whether the component is in edit mode.
+ * @param {(index: number, newItemCount: number) => void} [props.addElement] - Function to add a new element.
+ * @returns {JSX.Element} The rendered CredentialBox component.
+ */
 export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdit = true, addElement }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
@@ -18,13 +28,21 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
 
   const componentArr = item?.componentArr || [];
 
+  // Memoize updated pageJson state
   const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState.pageJson]);
 
+  // Memoize componentArr for the current item
   const updateComponentArr = useMemo(() => (update[index] as PageJsonItem)?.componentArr || [], [index, update]);
 
+  /**
+   * Handles changes to input fields.
+   *
+   * @param {string} name - The name of the field to update.
+   * @param {string} value - The new value for the field.
+   * @param {number} i - The index of the item in the component array.
+   */
   const handleChange = useCallback(
     (name: string, value: string, i: number) => {
-      console.log("name", name);
       if (name === "tagLineHeader" || name === "tagLineHeaderBody") {
         update[index] = {
           ...update[index],
@@ -52,11 +70,18 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
     [CMSDispatch, index, update, updateComponentArr]
   );
 
+  /**
+   * Handles SVG file upload.
+   *
+   * @param {React.ChangeEvent<HTMLInputElement>} e - The change event triggered by the file input.
+   * @param {number} itemIndex - The index of the item in the component array.
+   */
   const handleSVGUpload = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>, itemIndex: number) => {
       const file = e.target.files?.[0];
 
       if (file && file.type === "image/svg+xml" && file.size <= 1024 * 1024) {
+        // Check if file is SVG and <= 1MB
         const formData = new FormData();
         formData.append("path", "components/credentialBox");
         formData.append("filename", `credentialBox${Date.now()}`);
@@ -99,6 +124,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
     [CMSDispatch, index, update, updateComponentArr]
   );
 
+  // Creates a file upload handler specific to an item index
   const createHandleSVGUpload = (itemIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) => handleSVGUpload(e, itemIndex);
 
   return (

@@ -26,16 +26,27 @@ import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 
+/**
+ * Renders various CMS components and handles their interactions.
+ * Provides functionality to add, update, and delete elements.
+ */
 const KitComponents = () => {
+  // State to manage which edit icon should be shown
   const [editIcon, setEditIcon] = useState<number | null>(null);
+  // Ref to keep track of the current index for inserting new elements
   const currentIndexRef = useRef<number | null>(null);
+  // CMS context to get state and dispatch functions
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {} as CMSState,
     dispatch: () => {},
   };
 
+  // Memoized pageJson from CMS state
   const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState?.pageJson]);
 
+  /**
+   * Closes the model dialog and resets the index reference.
+   */
   const closeModel = useCallback(() => {
     CMSDispatch({
       type: "ELEMENT_MODEL",
@@ -50,6 +61,10 @@ const KitComponents = () => {
     currentIndexRef.current = 0;
   }, [CMSDispatch]);
 
+  /**
+   * Handles the click event to add a new element based on its type.
+   * @param {string} elementType - Type of the element to be added.
+   */
   const handleElementClick = useCallback(
     (elementType: string) => {
       console.log("elementType", elementType);
@@ -153,6 +168,7 @@ const KitComponents = () => {
         };
       }
 
+      // Define mappings for element models to be displayed
       if (newElement) {
         const elementModelMappings = {
           contactForm: <ContactModel closeModel={closeModel} />,
@@ -161,6 +177,8 @@ const KitComponents = () => {
           spacer: <SpacerModel closeModel={closeModel} />,
           widget: <WidgetModel closeModel={closeModel} />,
         };
+
+        // Show model dialog for specific element types
         if (elementType === "contactForm" || elementType === "link" || elementType === "picture" || elementType === "spacer" || elementType === "widget") {
           let elementModelContent = elementModelMappings[elementType];
           CMSDispatch({
@@ -171,6 +189,7 @@ const KitComponents = () => {
             },
           });
         } else {
+          // Insert the new element at the current index
           if (currentIndexRef.current !== null && currentIndexRef.current !== undefined) {
             update.splice(currentIndexRef.current, 0, newElement);
             CMSDispatch({
@@ -185,12 +204,18 @@ const KitComponents = () => {
     [CMSDispatch, closeModel, update]
   );
 
+  /**
+   * Renders a list of clickable elements to add.
+   * @returns {React.ReactNode} - The rendered list of elements.
+   */
   const elements = useCallback((): React.ReactNode => {
     const renderElement = (elementType: string, label: string) => (
       <p key={elementType} className={`interFonts text-colorD91A32 text-base font-medium pb-3 cursor-pointer`} onClick={() => handleElementClick(elementType)}>
         {label}
       </p>
     );
+
+    // Array of element types and their display labels
     const arr = [
       ["H2", "H2 Überschrift"], // first is element indicator and second is display text
       ["H3", "H3 Überschrift"],
@@ -219,6 +244,11 @@ const KitComponents = () => {
     );
   }, [closeModel, handleElementClick]);
 
+  /**
+   * Adds a new element to the pageJson at the specified index.
+   * @param {number} index - Index where the new element will be added.
+   * @param {number} value - Determines the type of new component to be added.
+   */
   const addElement = (index: number, value: number) => {
     CMSDispatch({
       type: "ELEMENT_MODEL",
@@ -230,6 +260,7 @@ const KitComponents = () => {
     });
     currentIndexRef.current = index;
 
+    // Handle adding new elements for specific types
     if (value === 2 || value === 3 || value === 4) {
       CMSDispatch({
         type: "ELEMENT_MODEL",

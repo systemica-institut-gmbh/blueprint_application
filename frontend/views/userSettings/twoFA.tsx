@@ -14,14 +14,25 @@ import { disable2FAService, validateOtpService } from "@blueprint/frontend/servi
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 
+/**
+ * TwoFA Component handles Two-Factor Authentication (2FA) activation and deactivation.
+ * It provides a form for entering OTP codes and displays recovery codes upon successful 2FA activation.
+ *
+ * @param {boolean} tfaEnabled - Indicates if 2FA is currently enabled.
+ * @param {(tfaEnabled: boolean) => void} setTfaEnabled - Callback to set the 2FA enabled state.
+ * @returns {JSX.Element} The rendered component.
+ */
 const TwoFA = ({ tfaEnabled, setTfaEnabled }: { tfaEnabled: boolean; setTfaEnabled: (tfaEnabled: boolean) => void }) => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [otp, setOtp] = useState<string[]>(Array(6).fill(""));
 
+  // Function to open the modal
   const handleOpen = () => {
     setOpen(true);
   };
+
+  // Function to close the modal and clear recovery codes
   const handleClose = () => {
     setOpen(false);
     setRecoveryCodes([]);
@@ -54,12 +65,14 @@ const TwoFA = ({ tfaEnabled, setTfaEnabled }: { tfaEnabled: boolean; setTfaEnabl
 
   const qrCodeImageUrl = (AuthState?.userData as { qrCodeImageUrl: string })?.qrCodeImageUrl;
 
+  // Function to focus the next input field
   const focusNextInput = (index: number) => {
     if (index < inputRefs.length - 1) {
       inputRefs[index + 1].current?.focus();
     }
   };
 
+  // Function to handle OTP change and focus management
   const handleOtpChange = (index: number, value: string) => {
     const updatedOtp = [...otp];
     updatedOtp[index] = value;
@@ -70,6 +83,7 @@ const TwoFA = ({ tfaEnabled, setTfaEnabled }: { tfaEnabled: boolean; setTfaEnabl
     }
   };
 
+  // Function to handle form submission
   const onSubmit: SubmitHandler<OTP> = useCallback(async () => {
     try {
       const id = (AuthState?.userData as { _id: string })?._id;

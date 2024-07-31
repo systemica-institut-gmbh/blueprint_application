@@ -6,16 +6,32 @@ import { CMSContext } from "context/cms.context";
 import { useContext } from "react";
 import DeleteElement from "views/cms/deleteElement";
 
+/**
+ * List component renders a list of items with edit functionality.
+ *
+ * @param {ListProps} props - The properties for the List component.
+ * @param {object} props.item - The item containing the list data.
+ * @param {number} props.index - The index of the item in the list.
+ * @param {boolean} [props.isEdit=true] - Flag indicating if the component is in edit mode.
+ * @param {Function} [props.addElement] - Function to add a new list element.
+ *
+ * @returns {JSX.Element} The rendered List component.
+ */
 const List: React.FC<ListProps> = ({ item, index, isEdit = true, addElement }) => {
+  // Retrieve CMS context state and dispatch
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
     dispatch: () => {},
   };
 
+  // Get the component array from the item
   const componentArr = item?.componentArr || [];
+  // Clone pageJson for updates
   const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
+  // Get the component array for the current item
   const updateComponentArr = (update[index] as PageJsonItem)?.componentArr || [];
 
+  // Handle change in list item value
   const handleChange = (name: string, value: string, i: number) => {
     updateComponentArr[i] = {
       ...updateComponentArr[i],

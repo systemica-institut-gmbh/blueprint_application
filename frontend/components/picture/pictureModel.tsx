@@ -7,7 +7,16 @@ import { themeMessages } from "@main/shared/constants";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
+/**
+ * PictureModel component for displaying and editing picture metadata.
+ *
+ * @param {ModelProps} props - The properties for the PictureModel component.
+ * @param {Function} props.closeModel - Function to close the picture model.
+ *
+ * @returns {JSX.Element} The rendered PictureModel component.
+ */
 const PictureModel: React.FC<ModelProps> = ({ closeModel }) => {
+  // Initialize form methods from react-hook-form
   const {
     register,
     handleSubmit,
@@ -15,13 +24,16 @@ const PictureModel: React.FC<ModelProps> = ({ closeModel }) => {
     formState: { errors },
   } = useForm<{ pictureAltTxt: string }>();
 
+  // Access CMS state and dispatch function from context
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
     dispatch: () => {},
   };
 
+  // Memoized pageJson state to avoid unnecessary re-renders
   const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState?.pageJson]);
 
+  // Effect to set the initial value for the form field based on context state
   useEffect(() => {
     let pictureAltTxt: string = "";
     if (CMSState?.tempElement && Object.keys(CMSState?.tempElement)?.length > 0) {
@@ -32,6 +44,11 @@ const PictureModel: React.FC<ModelProps> = ({ closeModel }) => {
     setValue("pictureAltTxt", pictureAltTxt);
   }, [CMSState.clickedEleIndex, CMSState?.tempElement, setValue, update]);
 
+  /**
+   * Handle form submission and update CMS state with new picture metadata.
+   *
+   * @param {FieldValues} data - The form data to be processed.
+   */
   const onSubmit = useCallback(
     (data: FieldValues) => {
       if (CMSState.clickedEleIndex !== null && CMSState.clickedEleIndex !== undefined) {
@@ -98,4 +115,5 @@ const PictureModel: React.FC<ModelProps> = ({ closeModel }) => {
     </>
   );
 };
+
 export default PictureModel;

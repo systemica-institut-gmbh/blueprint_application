@@ -7,22 +7,37 @@ import { CMSContext } from "context/cms.context";
 import { useRouter } from "next/router";
 import { useContext, useState } from "react";
 
+/**
+ * SidebarDrawer component renders a sidebar with navigation options and user profile information.
+ * @returns {JSX.Element} The rendered SidebarDrawer component.
+ */
 const SidebarDrawer = () => {
+  // Router instance for navigation
   const router = useRouter();
-  const [itemHover, setItemHover] = useState("");
+
+  // State to manage the hover state of sidebar items
+  const [itemHover, setItemHover] = useState<string>("");
+
+  // Contexts for CMS and authentication
   const { dispatch: CMSDispatch } = useContext(CMSContext) || { dispatch: () => {} };
   const { state: AuthState } = useContext(AuthContext) || { state: { userData: null, roleData: null } };
 
+  // Destructure user data from the authentication state
   const { vorname, nachname } = AuthState?.userData as { vorname: string; nachname: string };
   const roleData = AuthState?.roleData;
   const userId = "";
 
+  /**
+   * Get user initials or role name if user data is not available.
+   * @returns {string} The initials or role name.
+   */
   const getInitials = () => {
     return vorname && nachname
       ? (vorname.charAt(0).toUpperCase() || "") + (nachname.charAt(0).toUpperCase() || "")
       : roleData?.roleName?.charAt(0)?.toUpperCase() || "";
   };
 
+  // Sidebar options with their respective configurations
   const sidebarOptions = [
     {
       icon: (
@@ -128,6 +143,7 @@ const SidebarDrawer = () => {
       path: ["/app/user-settings"],
     },
   ];
+
   return (
     <>
       <Grid className="overflow-hidden m-1">

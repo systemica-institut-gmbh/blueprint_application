@@ -8,6 +8,14 @@ import { themeMessages } from "@main/shared/constants";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
+/**
+ * LinkTagModel component provides a form to update or add a link URL.
+ *
+ * @param {ModelProps} props - The properties for the LinkTagModel component.
+ * @param {Function} [props.closeModel] - Function to close the model.
+ *
+ * @returns {JSX.Element} The rendered LinkTagModel component.
+ */
 const LinkTagModel: React.FC<ModelProps> = ({ closeModel }) => {
   const {
     register,
@@ -16,27 +24,34 @@ const LinkTagModel: React.FC<ModelProps> = ({ closeModel }) => {
     formState: { errors },
   } = useForm<{ linkUrl: string }>();
 
+  // Retrieve CMS context state and dispatch
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
     dispatch: () => {},
   };
 
+  // Clone pageJson for updates
   const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState?.pageJson]);
 
   useEffect(() => {
     let value: string = "";
+
     if (CMSState?.tempElement && Object.keys(CMSState?.tempElement)?.length > 0) {
+      // Set value from tempElement if available
       value = (CMSState?.tempElement as PageJsonItem)?.componentObj?.linkUrl || "";
     } else if (typeof CMSState?.clickedEleIndex === "number") {
+      // Set value from clicked element if available
       value = update[CMSState.clickedEleIndex]?.componentObj?.linkUrl || "";
     }
+
     setValue("linkUrl", value);
   }, [CMSState.clickedEleIndex, CMSState?.tempElement, setValue, update]);
 
-  const onSubmit = useCallback(
-    (data: FieldValues) => {
+  const onSubmit: SubmitHandler<FieldValues> = useCallback(
+    (data) => {
       if (CMSState.clickedEleIndex !== null && CMSState.clickedEleIndex !== undefined) {
         const clickedEleIndex: number = CMSState.clickedEleIndex;
+
         if (CMSState?.tempElement && Object.keys(CMSState?.tempElement)?.length > 0) {
           let updateLink: PageJsonItem = CMSState?.tempElement as PageJsonItem;
           if (updateLink) {
@@ -51,6 +66,7 @@ const LinkTagModel: React.FC<ModelProps> = ({ closeModel }) => {
             });
           }
         } else {
+          // Update the clicked element with the new link URL
           update[clickedEleIndex].componentObj = {
             ...update[clickedEleIndex].componentObj,
             linkUrl: data?.linkUrl,
@@ -60,6 +76,7 @@ const LinkTagModel: React.FC<ModelProps> = ({ closeModel }) => {
             payload: { pageJson: update },
           });
         }
+
         closeModel && closeModel();
       }
     },
@@ -85,6 +102,7 @@ const LinkTagModel: React.FC<ModelProps> = ({ closeModel }) => {
             error={!!errors.linkUrl}
             errorMessage={errors?.linkUrl?.message as string}
             onChange={(e) => {
+              // Update the form value on input change
               setValue("linkUrl", e?.target?.value, {
                 shouldValidate: true,
               });
@@ -107,4 +125,5 @@ const LinkTagModel: React.FC<ModelProps> = ({ closeModel }) => {
     </>
   );
 };
+
 export default LinkTagModel;

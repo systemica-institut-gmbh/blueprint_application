@@ -14,46 +14,69 @@ import Settings from "views/cms/settings";
 import CmsKit from "views/cms/kit";
 import { checkPageExistService, updateSettingsService } from "services/cms/cmsService";
 
+/**
+ * Kit component for managing and displaying CMS settings and elements.
+ *
+ * @returns {JSX.Element} The rendered Kit component.
+ */
 const Kit: React.FC = () => {
   const router = useRouter();
   const { pageId } = router.query;
   const [actionTitle, setActionTitle] = useState("Neues Element");
   const [confirmationText, setConfirmationText] = useState("Bitte wählen Sie das neue Element.");
 
+  // Extract context state and dispatch function from CMSContext.
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
     dispatch: () => {},
   };
 
   useEffect(() => {
+    // Update actionTitle and confirmationText based on the component type.
     if (CMSState?.elementModelOpen === true) {
       let componentType = (CMSState?.tempElement as PageJsonItem)?.component;
-      if (componentType === "contactForm") {
-        setActionTitle("Contact Element");
-        setConfirmationText("Bitte geben Sie die email des Empfängers ein, der eine E-Mail erhalten soll.");
-      } else if (componentType === "linkBox") {
-        setActionTitle("Link Element");
-        setConfirmationText("Bitte fügen Sie den Link zur Eingabe hinzu.");
-      } else if (componentType === "link") {
-        setActionTitle("Link Element");
-        setConfirmationText("Bitte geben Sie den Link ein.");
-      } else if (componentType === "picture") {
-        setActionTitle("Picture Element");
-        setConfirmationText("Bitte geben Sie den Alternativtext für das Bild ein");
-      } else if (componentType === "spacer") {
-        setActionTitle("Spacer Element");
-        setConfirmationText("Bitte fügen Sie die Höhe in Pixel hinzu");
-      } else if (componentType === "widget") {
-        setActionTitle("Widget Element");
-        setConfirmationText(
-          "Bitte geben Sie entsprechenden HTML Code an. Javascript Code muss in <script></script> und CSS in <style></style> tags gewrapped sein."
-        );
+      switch (componentType) {
+        case "contactForm":
+          setActionTitle("Contact Element");
+          setConfirmationText("Bitte geben Sie die email des Empfängers ein, der eine E-Mail erhalten soll.");
+          break;
+        case "linkBox":
+          setActionTitle("Link Element");
+          setConfirmationText("Bitte fügen Sie den Link zur Eingabe hinzu.");
+          break;
+        case "link":
+          setActionTitle("Link Element");
+          setConfirmationText("Bitte geben Sie den Link ein.");
+          break;
+        case "picture":
+          setActionTitle("Picture Element");
+          setConfirmationText("Bitte geben Sie den Alternativtext für das Bild ein");
+          break;
+        case "spacer":
+          setActionTitle("Spacer Element");
+          setConfirmationText("Bitte fügen Sie die Höhe in Pixel hinzu");
+          break;
+        case "widget":
+          setActionTitle("Widget Element");
+          setConfirmationText(
+            "Bitte geben Sie entsprechenden HTML Code an. Javascript Code muss in <script></script> und CSS in <style></style> tags gewrapped sein."
+          );
+          break;
+        default:
+          // Default case if no matching component type is found.
+          setActionTitle("Neues Element");
+          setConfirmationText("Bitte wählen Sie das neue Element.");
       }
     }
   }, [CMSState?.elementModelOpen, CMSState?.tempElement]);
 
+  /**
+   * Handles form submission for page settings.
+   * @param {PageSettingValues} data - The form data.
+   */
   const handlePageSettingsSubmit: SubmitHandler<PageSettingValues> = async (data) => {
     try {
+      // Process and clean H1 value for URL.
       const h1Val = data.h1;
       const titleH1 = h1Val
         ?.trim()
@@ -63,11 +86,13 @@ const Kit: React.FC = () => {
       const pageSettings = data as PageSettingValues;
       let base64MetaPicture: string | File[] | undefined = pageSettings?.metaPicture;
 
+      // Convert metaPicture to base64 if it's an object and not empty.
       if (typeof pageSettings?.metaPicture === "object" && pageSettings?.metaPicture?.length > 0) {
         const base64Result = await fileToBase64(pageSettings.metaPicture[0]);
         base64MetaPicture = base64Result !== null ? base64Result : undefined;
       }
 
+      // Prepare payload for API call.
       const payload = {
         indexPage: pageSettings?.indexPage === "true" ? true : false,
         structuredData: pageSettings?.structuredData || null,
@@ -83,6 +108,7 @@ const Kit: React.FC = () => {
       } as UpdateSettingsParams;
 
       if (pageId) {
+        // Update settings if pageId is present.
         const response = await updateSettingsService(payload);
         if (response?.status === 200) {
           CMSDispatch({
@@ -91,6 +117,7 @@ const Kit: React.FC = () => {
           router.push(`/app/cms`);
         }
       } else {
+        // Check if the page exists if pageId is not present.
         const response = await checkPageExistService({
           urlTxt: titleH1,
           id: pageId,
@@ -109,6 +136,7 @@ const Kit: React.FC = () => {
         }
       }
     } catch (error) {
+      // Handle errors with errorResponseApiHandler.
       errorResponseApiHandler(error as AxiosError, router);
     }
   };

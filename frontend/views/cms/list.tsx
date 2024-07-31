@@ -17,6 +17,14 @@ import ButtonSecondary from "@blueprint/frontend/components/button/buttonSeconda
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 
+/**
+ * CmsList Component
+ *
+ * Renders a list of CMS items with options to edit, delete, or add new items.
+ * Handles fetching data, searching, pagination, and deletion of CMS items.
+ *
+ * @returns {JSX.Element} The rendered component.
+ */
 const CmsList: React.FC = () => {
   const [cmsList, setCmsList] = useState<CMSList[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -32,6 +40,10 @@ const CmsList: React.FC = () => {
     dispatch: () => {},
   };
 
+  /**
+   * Fetches CMS list data with pagination and search query.
+   * @param {number} pagenum - The page number to fetch.
+   */
   const fetchData = useCallback(
     async (pagenum: number) => {
       try {
@@ -56,12 +68,14 @@ const CmsList: React.FC = () => {
     fetchData(1);
   }, [CMSDispatch, fetchData, router]);
 
+  // Navigates to the page for adding a new CMS item.
   const handleAddPage = () => {
     CMSDispatch({ type: "REMOVE_PAGE_DATA" });
     CMSDispatch({ type: "IS_PAGE_SET_OR_KIT", payload: { isPageSetOrKit: true } });
     router.push("/app/cms/kit");
   };
 
+  // Confirms and processes the deletion of a CMS item.
   const agreeModel = async () => {
     try {
       const response = await deleteByIdService(deleteId);
@@ -76,11 +90,13 @@ const CmsList: React.FC = () => {
     }
   };
 
+  // Closes the confirmation modal without performing any action.
   const closeModel = () => {
     setOpen(false);
     setDeleteId(null);
   };
 
+  // Column definitions for the CMS table
   const columns = [
     {
       header: "H1",

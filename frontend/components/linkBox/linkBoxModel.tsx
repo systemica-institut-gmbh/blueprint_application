@@ -8,7 +8,16 @@ import { InputAdornment } from "@mui/material";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
+/**
+ * LinkBoxModel component for editing link details in a modal.
+ *
+ * @param {ModelProps} props - The properties for the LinkBoxModel component.
+ * @param {Function} props.closeModel - Function to close the modal.
+ *
+ * @returns {JSX.Element} The rendered LinkBoxModel component.
+ */
 const LinkBoxModel: React.FC<ModelProps> = ({ closeModel }) => {
+  // React Hook Form methods for handling form state and validation.
   const {
     register,
     handleSubmit,
@@ -16,13 +25,16 @@ const LinkBoxModel: React.FC<ModelProps> = ({ closeModel }) => {
     formState: { errors },
   } = useForm<{ link: string }>();
 
+  // CMS context containing state and dispatch functions.
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
     dispatch: () => {},
   };
 
+  // Memoized array for updating page JSON.
   const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState.pageJson]);
 
+  // Memoized array of components to update.
   const updateComponentArr = useMemo(() => {
     const clickedEleIndex = CMSState?.clickedEleIndex;
 
@@ -33,6 +45,7 @@ const LinkBoxModel: React.FC<ModelProps> = ({ closeModel }) => {
     return [];
   }, [CMSState?.clickedEleIndex, update]);
 
+  // Sets initial form values when the component mounts or the selected element changes.
   useEffect(() => {
     if (typeof CMSState?.clickedEleIndex === "number" && typeof CMSState?.clickedArrEleIndex === "number") {
       const clickedEleIndex = CMSState.clickedEleIndex;
@@ -42,6 +55,7 @@ const LinkBoxModel: React.FC<ModelProps> = ({ closeModel }) => {
     }
   }, [CMSState.clickedArrEleIndex, CMSState.clickedEleIndex, setValue, update]);
 
+  // Handles form submission, updating the component array and dispatching changes.
   const onSubmit = useCallback(
     (data: FieldValues) => {
       if (CMSState.clickedEleIndex !== null && CMSState.clickedEleIndex !== undefined) {
@@ -106,4 +120,5 @@ const LinkBoxModel: React.FC<ModelProps> = ({ closeModel }) => {
     </>
   );
 };
+
 export default LinkBoxModel;

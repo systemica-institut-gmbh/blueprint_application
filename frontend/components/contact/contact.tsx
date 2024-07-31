@@ -11,6 +11,10 @@ import { ContactForm } from "@blueprint/frontend/components/contactForm/contactF
  * Contact component for displaying and managing contact information.
  *
  * @param {ContactProps} props - The props object containing item, index, isEdit, and closeModel.
+ * @param {any} [props.item=null] - The item to be managed or displayed.
+ * @param {number | null} [props.index=null] - The index of the item in the component array.
+ * @param {boolean} [props.isEdit=true] - Flag indicating whether the component is in edit mode.
+ * @param {() => void} [props.closeModel] - Function to close the contact model.
  * @returns {JSX.Element} The rendered Contact component.
  */
 const Contact: React.FC<ContactProps> = ({ item = null, index = null, isEdit = true, closeModel }) => {

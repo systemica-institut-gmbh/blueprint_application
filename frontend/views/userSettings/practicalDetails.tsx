@@ -1,4 +1,3 @@
-// PracticalDetails.tsx
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import { useContext } from "react";
 import { UserSettingValues } from "@shared/interfaces/userInterface";
@@ -10,6 +9,16 @@ import { themeInputSizes } from "constants/inputSizes";
 import ColorPicker from "@blueprint/frontend/components/colorPicker/colorPicker";
 import { ColorResult } from "react-color";
 
+/**
+ * The PracticalDetails component renders a form section for practical details and customization.
+ * It includes fields for practice title, practice description, logo upload, and primary color selection.
+ * It uses the context to get the current user data and the form context for handling form inputs.
+ *
+ * @param {Object} props - The component props.
+ * @param {string} props.logoName - The current logo file name.
+ * @param {Function} props.setLogoName - Function to set the logo file name.
+ * @returns {JSX.Element} The rendered PracticalDetails component.
+ */
 const PracticalDetails: React.FC<{
   setLogoName: (value: string) => void;
   logoName: string;
@@ -29,6 +38,13 @@ const PracticalDetails: React.FC<{
     formState: { errors },
   } = useFormContext();
 
+  /**
+   * Handles the logo file input change event.
+   * Validates the file type and size, sets the logo name, and updates the form value.
+   * Sets an error if the file is invalid and clears the input value.
+   *
+   * @param {React.ChangeEvent<HTMLInputElement>} e - The change event for the file input.
+   */
   const handleLogo = (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileInput = e.target;
     const file = fileInput.files?.[0];
@@ -53,6 +69,7 @@ const PracticalDetails: React.FC<{
       setLogoName("");
     }
   };
+
   return (
     <>
       <p className={`font-bold text-xl text-color0E0E0E interFonts pt-10 pb-6`}>Praxisangaben und Personalisierung</p>

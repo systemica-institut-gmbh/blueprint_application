@@ -9,21 +9,36 @@ import { themeColors } from "constants/colorCodes";
 import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import SidebarDrawer from "./drawer";
 
+/**
+ * Sidebar component that displays a responsive sidebar for navigation.
+ * Includes a mobile AppBar with a menu icon and a login button.
+ * Handles drawer opening and closing for mobile and desktop views.
+ */
 const Sidebar = () => {
+  // Width of the drawer
   const drawerWidth = 240;
+
+  // Router instance for navigation
   const router = useRouter();
+
+  // State for mobile drawer open/closed
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Context for CMS state
   const { state: CMSState } = useContext(CMSContext) || { state: { isPageSetOrKit: "" } };
 
+  /**
+   * Toggles the mobile drawer open/closed state.
+   */
   const handleDrawerToggle = () => {
     setMobileOpen(!mobileOpen);
   };
 
   return (
     <>
+      {/* Mobile app header */}
       <div className="sm:hidden">
-        <AppBar // Mobile app header
+        <AppBar
           position="fixed"
           sx={{
             width: { sm: `calc(100% - ${drawerWidth}px)` },
@@ -34,12 +49,15 @@ const Sidebar = () => {
           }}
         >
           <Toolbar>
+            {/* Button to open the drawer on mobile */}
             <ButtonIcon aria-label="open drawer" onClick={handleDrawerToggle} className="mr-3 sm:hidden pt-1 text-color3C3C3C">
               <MenuIcon />
             </ButtonIcon>
+            {/* Logo link */}
             <Link href={"/"} className="sm:hidden">
               <Image src={"/logo.svg"} alt="Logo" width={67} height={20} />
             </Link>
+            {/* Login button */}
             <ButtonIcon aria-label="Login" className="ml-auto sm:hidden" onClick={() => router.push("/app/logout")}>
               <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
@@ -63,8 +81,10 @@ const Sidebar = () => {
         </AppBar>
       </div>
 
+      {/* Drawer for navigation */}
       {(CMSState?.isPageSetOrKit === null || CMSState?.isPageSetOrKit || mobileOpen) && (
         <Box component="nav" sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }} aria-label="mailbox folders">
+          {/* Mobile drawer */}
           <Drawer
             variant="temporary"
             open={mobileOpen}
@@ -74,6 +94,7 @@ const Sidebar = () => {
           >
             <SidebarDrawer />
           </Drawer>
+          {/* drawer for larger screens */}
           <Drawer
             variant="permanent"
             sx={{ "display": { xs: "none", sm: "block" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width: drawerWidth } }}
