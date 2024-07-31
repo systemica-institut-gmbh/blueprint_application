@@ -1,12 +1,11 @@
 import { useContext } from "react";
-import Link from "next/link";
 import { ComponentObject, LinkTagProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import { themeColors } from "constants/colorCodes";
 import DeleteElement from "views/cms/deleteElement";
-import TextArea from "@blueprint/frontend/components/textArea/textArea";
-import { SettingsIcon, ChevronIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
+import { SettingsIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import LinkTagModel from "./linkTagModel";
+import LinkTagComp from "@blueprint/frontend/components/linkTag/linkTag";
 
 const LinkTag: React.FC<LinkTagProps> = ({ item, index, isEdit = true, closeModel }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -28,34 +27,16 @@ const LinkTag: React.FC<LinkTagProps> = ({ item, index, isEdit = true, closeMode
     });
   };
 
+  const createHandleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => handleChange(e.target.name, e);
+
   return (
     <>
       <div className="flex items-center justify-between editicon">
-        {isEdit ? (
-          <div className="flex items-center w-full">
-            <TextArea
-              rows={4}
-              value={componentObj?.linkName || ""}
-              placeholder="Link Name"
-              className={`text-color3C3C3C text-lg font-medium py-2 bg-transparent sm:w-1/2 mr-2`}
-              onChange={(e) => handleChange("linkName", e)}
-            />
-          </div>
-        ) : (
-          <Link
-            target="_blank"
-            href={`${item?.componentObj?.linkUrl?.startsWith("http") ? item?.componentObj?.linkUrl : `https://${item?.componentObj?.linkUrl}`}`}
-            passHref
-            className="w-full"
-          >
-            <div className="flex items-center w-full sm:w-1/2">
-              <span className={`text-color3C3C3C text-lg interFonts font-medium`}>{item?.componentObj?.linkName}</span>
-              <span className="ml-1.5">
-                <ChevronIcon color={themeColors?.colorD91A32} />
-              </span>
-            </div>
-          </Link>
-        )}
+        <LinkTagComp
+          data={{ linkName: componentObj?.linkName, linkUrl: item?.componentObj?.linkUrl, linkNameHref: item?.componentObj?.linkName }}
+          isEdit={isEdit}
+          handleChange={createHandleChange}
+        />
         {isEdit && (
           <div className="flex items-center gap-2 right-2 top-2 z-10">
             <PencilIcon color={themeColors?.colorD91A32} />

@@ -10,7 +10,7 @@ import DeleteElement from "views/cms/deleteElement";
 import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
-import FileUploadButton from "@blueprint/frontend/components/fileUpload/fileUploadButton";
+import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
 
 const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit = true, addElement }) => {
   const router = useRouter();
@@ -99,6 +99,8 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
 
   const createHandleSVGUpload = (itemIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) => handleSVGUpload(e, itemIndex);
 
+  const createHandleChange = (itemIndex: number) => (e: React.ChangeEvent<HTMLTextAreaElement>) => handleChange(e.target.name, e.target.value, itemIndex);
+
   return (
     <>
       {componentArr.length > 0 && (
@@ -128,53 +130,13 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
                 </div>
               )}
 
-              {isEdit ? (
-                <div className="flex items-center w-[48px] h-[48px]">
-                  <FileUploadButton
-                    src={row?.file ? `/components/multiContactBox/${row?.file}` : ""}
-                    handleFileUpload={createHandleSVGUpload(itemIndex)}
-                    width={48}
-                    height={48}
-                  />
-                </div>
-              ) : (
-                row?.file && (
-                  <div className="flex items-center w-[48px] h-[48px]">
-                    <Image src={`/components/multiContactBox/${row?.file}`} alt="logo" width={48} height={48} />
-                  </div>
-                )
-              )}
-
-              <div className={`${row?.file ? "pt-5" : "pt-0"} pb-3`}>
-                {isEdit ? (
-                  <TextArea
-                    value={row?.title || ""}
-                    placeholder="Title"
-                    className={`text-lg font-semibold text-color3C3C3C leading-6 py-2 bg-transparent`}
-                    onChange={(e) => handleChange("title", e?.target?.value, itemIndex)}
-                    disabled={!isEdit}
-                    rows={1}
-                  />
-                ) : (
-                  <p className={`interFonts text-lg font-semibold text-color3C3C3C leading-6 py-2 outline-none w-full bg-transparent whitespace-pre-wrap`}>
-                    {row?.title}
-                  </p>
-                )}
-              </div>
-              {isEdit ? (
-                <TextArea
-                  value={row?.bodyTxt || ""}
-                  placeholder="Bodytext"
-                  className={`text-lg font-normal text-color707070 leading-6 py-2 bg-transparent`}
-                  onChange={(e) => handleChange("bodyTxt", e.target.value, itemIndex)}
-                  disabled={!isEdit}
-                  rows={2}
-                />
-              ) : (
-                <p className={`interFonts text-lg font-normal text-color707070 leading-6 py-2 outline-none w-full bg-transparent whitespace-pre-wrap`}>
-                  {row?.bodyTxt}
-                </p>
-              )}
+              <LinkBoxComp
+                key={`linkBox${itemIndex}`}
+                data={{ link: row?.link, file: row?.file ? `/components/multiContactBox/${row?.file}` : "", title: row?.title, bodyTxt: row?.bodyTxt }}
+                isEdit={isEdit}
+                handleSVGUpload={createHandleSVGUpload(itemIndex)}
+                handleChange={createHandleChange(itemIndex)}
+              />
             </div>
           ))}
           {isEdit && (

@@ -2,17 +2,15 @@ import Toast from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import { LinkBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
-import Image from "next/image";
 import { useCallback, useContext, useMemo } from "react";
 import toast from "react-hot-toast";
 import LinkBoxModel from "./linkBoxModel";
 import { themeColors } from "constants/colorCodes";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import DeleteElement from "views/cms/deleteElement";
-import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
-import FileUploadButton from "@blueprint/frontend/components/fileUpload/fileUploadButton";
+import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
 
 const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElement, closeModel }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -100,6 +98,8 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
 
   const createHandleSVGUpload = (itemIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) => handleSVGUpload(e, itemIndex);
 
+  const createHandleChange = (itemIndex: number) => (e: React.ChangeEvent<HTMLTextAreaElement>) => handleChange(e.target.name, e.target.value, itemIndex);
+
   return (
     <>
       {componentArr.length > 0 && (
@@ -131,54 +131,13 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
                   <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
                 </div>
               )}
-
-              {isEdit ? (
-                <div className="flex items-center w-[48px] h-[48px]">
-                  <FileUploadButton
-                    src={row?.file ? `/components/linkBox/${row?.file}` : ""}
-                    handleFileUpload={createHandleSVGUpload(itemIndex)}
-                    width={48}
-                    height={48}
-                  />
-                </div>
-              ) : (
-                row?.file && (
-                  <div className="flex items-center w-[48px] h-[48px]">
-                    <Image src={`/components/linkBox/${row?.file}`} alt="logo" width={48} height={48} />
-                  </div>
-                )
-              )}
-
-              <div className={`${row?.file ? "pt-5" : "pt-0"} pb-3`}>
-                {isEdit ? (
-                  <TextArea
-                    rows={1}
-                    value={row?.title || ""}
-                    placeholder="Title"
-                    className={`text-lg font-semibold text-color3C3C3C leading-6 bg-transparent w-full py-2`}
-                    onChange={(e) => handleChange("title", e?.target?.value, itemIndex)}
-                    disabled={!isEdit}
-                  />
-                ) : (
-                  <p className={`interFonts text-lg font-semibold text-color3C3C3C leading-6 py-2 outline-none w-full bg-transparent whitespace-pre-wrap`}>
-                    {row?.title}
-                  </p>
-                )}
-              </div>
-              {isEdit ? (
-                <TextArea
-                  value={row?.bodyTxt || ""}
-                  placeholder="Bodytext"
-                  className={`text-lg font-normal text-color707070 leading-6 bg-transparent w-full py-2`}
-                  onChange={(e) => handleChange("bodyTxt", e.target.value, itemIndex)}
-                  disabled={!isEdit}
-                  rows={2}
-                />
-              ) : (
-                <p className={`interFonts text-lg font-normal text-color707070 leading-6 py-2 outline-none w-full bg-transparent whitespace-pre-wrap`}>
-                  {row?.bodyTxt}
-                </p>
-              )}
+              <LinkBoxComp
+                key={`linkBox${itemIndex}`}
+                data={{ link: row?.link, file: row?.file ? `/components/linkBox/${row?.file}` : "", title: row?.title, bodyTxt: row?.bodyTxt }}
+                isEdit={isEdit}
+                handleSVGUpload={createHandleSVGUpload(itemIndex)}
+                handleChange={createHandleChange(itemIndex)}
+              />
             </div>
           ))}
           {isEdit && (

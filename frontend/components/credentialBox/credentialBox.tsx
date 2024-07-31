@@ -1,4 +1,3 @@
-import Image from "next/image";
 import React, { useCallback, useContext, useMemo } from "react";
 import toast from "react-hot-toast";
 import { CredentialBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
@@ -6,10 +5,10 @@ import { CMSContext } from "context/cms.context";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import DeleteElement from "views/cms/deleteElement";
-import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
-import FileUploadButton from "@blueprint/frontend/components/fileUpload/fileUploadButton";
+import { CredentialBoxHeaders } from "@blueprint/frontend/components/credentialBox/credentialBox";
+import CredentialBoxComp from "@blueprint/frontend/components/credentialBox/credentialBox";
 
 export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdit = true, addElement }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -25,6 +24,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
 
   const handleChange = useCallback(
     (name: string, value: string, i: number) => {
+      console.log("name", name);
       if (name === "tagLineHeader" || name === "tagLineHeaderBody") {
         update[index] = {
           ...update[index],
@@ -54,17 +54,17 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
 
   const handleSVGUpload = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>, itemIndex: number) => {
-      const fileInput = e.target;
-      const file = fileInput.files?.[0];
+      const file = e.target.files?.[0];
 
-      // Check if the file is an SVG and its size is less than or equal to 1MB
       if (file && file.type === "image/svg+xml" && file.size <= 1024 * 1024) {
         const formData = new FormData();
         formData.append("path", "components/credentialBox");
-        formData.append("filename", `credentialBox${Date.now().toString()}`);
+        formData.append("filename", `credentialBox${Date.now()}`);
         formData.append("file", file);
+
         const response = await saveFileService(formData);
         const fileName = response?.data?.data;
+
         if (response?.status === 200) {
           if (updateComponentArr[itemIndex]?.file) {
             await deleteFileService({
@@ -74,6 +74,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
               },
             });
           }
+
           updateComponentArr[itemIndex] = {
             ...updateComponentArr[itemIndex],
             file: fileName || "",
@@ -82,16 +83,17 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
             ...update[index],
             componentArr: updateComponentArr,
           };
+
           CMSDispatch({
             type: "PAGE_JSON",
             payload: { pageJson: update },
           });
 
-          fileInput.value = ""; // Clear the file input value after successful upload
+          e.target.value = ""; // Clear the file input value
         }
       } else {
         toast.custom(<Toast message={themeMessages?.MaxFileSize1MB} />);
-        fileInput.value = ""; // Clear the file input value on error
+        e.target.value = ""; // Clear the file input value on error
       }
     },
     [CMSDispatch, index, update, updateComponentArr]
@@ -100,134 +102,46 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
   const createHandleSVGUpload = (itemIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) => handleSVGUpload(e, itemIndex);
 
   return (
-    <div className={`w-full bg-colorF3F3F3`}>
+    <div className="w-full bg-colorF3F3F3">
       <div className="manage-content">
         {componentArr.length > 0 && (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 w-5/6 pt-10">
-              <div className="flex flex-col">
-                {isEdit ? (
-                  <TextArea
-                    value={item.componentObj?.tagLineHeader || ""}
-                    placeholder="Tagline Header"
-                    rows={1}
-                    className={`text-C28 bg-colorF3F3F3 font-bold text-color3C3C3C leading-[33.88px] py-2 bg-transparent resize-none`}
-                    onChange={(e) => handleChange("tagLineHeader", e?.target?.value, index)}
-                  />
-                ) : (
-                  <p className={`interFonts text-C28 bg-colorF3F3F3 font-bold text-color3C3C3C leading-[33.88px] py-2 outline-none whitespace-pre-wrap`}>
-                    {item?.componentObj?.tagLineHeader}
-                  </p>
-                )}
-                {isEdit ? (
-                  <TextArea
-                    value={item.componentObj?.tagLineHeaderBody || ""}
-                    placeholder="Tagline Header Body"
-                    rows={3}
-                    className={`text-base bg-colorF3F3F3 font-normal resize:none text-color707070 leading-6 py-2 bg-transparent resize-none`}
-                    onChange={(e) => handleChange("tagLineHeaderBody", e?.target?.value, index)}
-                    disabled={!isEdit}
-                  />
-                ) : (
-                  <p
-                    className={`interFonts text-base bg-colorF3F3F3 font-normal resize:none text-color707070 leading-6 py-2 outline-none md:w-1/2 whitespace-pre-wrap`}
-                  >
-                    {item?.componentObj?.tagLineHeaderBody}
-                  </p>
-                )}
-              </div>
-            </div>
+            <CredentialBoxHeaders
+              data={{
+                tagLineHeader: item.componentObj?.tagLineHeader,
+                tagLineHeaderBody: item.componentObj?.tagLineHeaderBody,
+              }}
+              isEdit={isEdit}
+              handleChange={(name, value) => handleChange(name, value, index)}
+            />
+
             <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-12">
-              {componentArr?.map((row, itemIndex) => (
-                <div key={itemIndex} className={`sm:col-span-2 md:col-span-1 relative`}>
+              {componentArr.map((row, itemIndex) => (
+                <div key={itemIndex} className="sm:col-span-2 md:col-span-1 relative">
                   {isEdit && (
                     <div className="flex items-center gap-2 absolute right-0 top-[-25px]">
                       <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
                     </div>
                   )}
-                  <div className="flex items-end flex-wrap">
-                    <div className="w-1/3">
-                      {isEdit ? (
-                        <FileUploadButton
-                          src={row?.file ? `/components/credentialBox/${row?.file}` : ""}
-                          handleFileUpload={createHandleSVGUpload(itemIndex)}
-                          width={273}
-                          height={255}
-                        />
-                      ) : (
-                        row?.file && <Image style={{ paddingRight: 20 }} src={`/components/credentialBox/${row?.file}`} alt="logo" width={273} height={255} />
-                      )}
-                    </div>
-
-                    <div className="flex flex-col w-2/3 pb-6">
-                      {isEdit ? (
-                        <TextArea
-                          value={row?.tagLineTitle || ""}
-                          placeholder="Tagline Title"
-                          className={`text-xl bg-colorF3F3F3 font-semibold text-color3C3C3C leading-6 py-2 bg-transparent resize-none`}
-                          onChange={(e) => handleChange("tagLineTitle", e?.target?.value, itemIndex)}
-                          disabled={!isEdit}
-                          rows={1}
-                        />
-                      ) : (
-                        <p className={`interFonts text-xl bg-colorF3F3F3 font-semibold text-color3C3C3C leading-6 py-2 outline-none w-full`}>
-                          {row?.tagLineTitle}
-                        </p>
-                      )}
-                      {isEdit ? (
-                        <TextArea
-                          value={row?.tagLineBody || ""}
-                          placeholder="Tagline Body"
-                          rows={4}
-                          className={`text-base bg-colorF3F3F3 font-normal text-color707070 leading-6 py-2 bg-transparent resize-none`}
-                          onChange={(e) => handleChange("tagLineBody", e?.target?.value, itemIndex)}
-                        />
-                      ) : (
-                        <p
-                          className={`interFonts text-base bg-colorF3F3F3 font-normal resize:none text-color707070 leading-6 py-2 outline-none break-words max-w-80 whitespace-pre-wrap`}
-                        >
-                          {row?.tagLineBody}
-                        </p>
-                      )}
-                      {isEdit ? (
-                        <TextArea
-                          value={row?.tagLineVorname || ""}
-                          placeholder="Tagline Vorname"
-                          className={`text-base bg-colorF3F3F3 font-semibold text-colorD91A32 leading-6 py-2 bg-transparent resize-none`}
-                          onChange={(e) => handleChange("tagLineVorname", e?.target?.value, itemIndex)}
-                          disabled={!isEdit}
-                          rows={1}
-                        />
-                      ) : (
-                        <p
-                          className={`interFonts text-base bg-colorF3F3F3 font-semibold text-colorD91A32 leading-6 py-2 outline-none w-full whitespace-pre-wrap`}
-                        >
-                          {row?.tagLineVorname}
-                        </p>
-                      )}
-                      {isEdit ? (
-                        <TextArea
-                          rows={1}
-                          value={row?.tagLineFirma || ""}
-                          placeholder="Tagline Firma"
-                          className={`text-base bg-colorF3F3F3 font-semibold text-color707070 leading-6 py-2 bg-transparent resize-none`}
-                          onChange={(e) => handleChange("tagLineFirma", e?.target?.value, itemIndex)}
-                          disabled={!isEdit}
-                        />
-                      ) : (
-                        <p className={`interFonts text-base bg-colorF3F3F3 font-semibold text-color707070 leading-6  outline-none w-full whitespace-pre-wrap`}>
-                          {row?.tagLineFirma}
-                        </p>
-                      )}
-                    </div>
-                  </div>
+                  <CredentialBoxComp
+                    data={{
+                      tagLineTitle: row?.tagLineTitle,
+                      tagLineBody: row?.tagLineBody,
+                      tagLineVorname: row?.tagLineVorname,
+                      tagLineFirma: row?.tagLineFirma,
+                      file: row?.file,
+                    }}
+                    isEdit={isEdit}
+                    handleChange={(e) => handleChange(e.target.name, e.target.value, itemIndex)}
+                    handleFileUpload={createHandleSVGUpload(itemIndex)}
+                  />
                 </div>
               ))}
               {isEdit && (
                 <ButtonDotted
                   text="Bitte klicken, um ein neues Element hinzuzufügen."
                   onClick={() => addElement && addElement(index, 3)}
-                  containerClasses={`sm:col-span-2 md:col-span-1`}
+                  containerClasses="sm:col-span-2 md:col-span-1"
                 />
               )}
             </div>

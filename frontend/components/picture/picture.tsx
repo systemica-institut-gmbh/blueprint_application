@@ -11,7 +11,7 @@ import DeleteElement from "views/cms/deleteElement";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
-import FileUploadButton from "@blueprint/frontend/components/fileUpload/fileUploadButton";
+import PictureComp from "@blueprint/frontend/components/picture/picture";
 
 const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeModel }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -68,6 +68,9 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
       fileInput.value = ""; // Clear the file input value on error
     }
   };
+
+  const createHandleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => handleChange(e.target.name, e);
+
   return (
     <>
       <div className="w-full relative">
@@ -91,39 +94,17 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
             <DeleteElement item={item} index={index} className="!pl-0" />
           </div>
         )}
-        <div className="w-full pt-10">
-          {isEdit ? (
-            <FileUploadButton
-              src={item.componentObj?.file ? `/components/picture/${item?.componentObj?.file}` : ""}
-              handleFileUpload={handleFileUpload}
-              width={item.componentObj?.file ? 1080 : 250}
-              height={item.componentObj?.file ? 444 : 100}
-            />
-          ) : (
-            <Image
-              src={`/components/picture/${item?.componentObj?.file}`}
-              alt={item?.componentObj?.pictureAltTxt ?? "picture"}
-              width={item.componentObj?.file ? 1080 : 250}
-              height={item.componentObj?.file ? 444 : 100}
-              layout={item.componentObj?.file ? `responsive` : `intrinsic`}
-            />
-          )}
-        </div>
-        {isEdit ? (
-          <TextArea
-            value={item?.componentObj?.pictureSubTxt || ""}
-            placeholder="Picture SubText"
-            rows={3}
-            className="pt-10 text-sm font-semibold resize:none text-color989898 leading-[18px] py-4 w-1/2"
-            onChange={(e) => handleChange("pictureSubTxt", e)}
-          />
-        ) : (
-          item?.componentObj?.pictureSubTxt !== "" && (
-            <p className="pt-10 interFonts text-sm font-semibold resize:none text-color989898 leading-[18px] py-4 outline-none whitespace-pre-wrap">
-              {item?.componentObj?.pictureSubTxt}
-            </p>
-          )
-        )}
+
+        <PictureComp
+          data={{
+            file: item.componentObj?.file ? `/components/picture/${item?.componentObj?.file}` : "",
+            pictureAltTxt: item?.componentObj?.pictureAltTxt || "",
+            pictureSubTxt: item?.componentObj?.pictureSubTxt || "",
+          }}
+          isEdit={isEdit}
+          handleChange={createHandleChange}
+          handleFileUpload={handleFileUpload}
+        />
       </div>
     </>
   );
