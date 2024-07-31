@@ -12,9 +12,11 @@ import { CMSList } from "@main/shared/interfaces/cmsInterface";
 import { CMSState } from "@main/shared/interfaces/contextInterface";
 import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
 import { DeleteIcon, EditIcon, PencilIcon, SettingsIcon } from "@blueprint/frontend/components/icons/icons";
-import Button from "@blueprint/frontend/components/button/button";
 import Table from "@blueprint/frontend/components/table/table";
 import { deleteByIdService, getAllService } from "services/cms/cmsService";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
+import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 
 const CmsList: React.FC = () => {
   const [cmsList, setCmsList] = useState<CMSList[]>([]);
@@ -171,19 +173,15 @@ const CmsList: React.FC = () => {
             <Table data={cmsList} columns={columns} />
           </div>
 
-          <div onMouseEnter={() => setEditIcon(true)} onMouseLeave={() => setEditIcon(false)} onClick={editIcon ? handleAddPage : undefined}>
-            <button
-              type="button"
-              className={`bg-white w-full flex font-normal text-base interFonts text-color707070 items-center justify-center border-[1px] border-dashed border-AddMoreBtnBorder hover:border-AddMoreBtnBorderHover ${
-                themeInputSizes?.InputStyle === 2 ? "rounded-md" : ""
-              }`}
-            >
-              <div className="flex items-center">
-                <span className="pr-1 py-3">Bitte klicken, um eine neue Modul hinzuzufügen</span>
-                <PencilIcon color={editIcon ? themeColors?.colorD91A32 : "#fff"} />
-              </div>
-            </button>
-          </div>
+          <ButtonDotted
+            text="Bitte klicken, um eine neue Modul hinzuzufügen"
+            containerClasses={`w-full !py-3`}
+            isPencilIconVisible
+            pencilIconColor={editIcon ? themeColors?.colorD91A32 : "#fff"}
+            onClick={editIcon ? handleAddPage : () => {}}
+            onMouseEnter={() => setEditIcon(true)}
+            onMouseLeave={() => setEditIcon(false)}
+          />
         </>
       )}
 
@@ -194,8 +192,8 @@ const CmsList: React.FC = () => {
             Bitte überprüfen Sie Ihre Aktion. Die von Ihnen beabsichtigte Aktion kann nicht rückgängig gemacht werden.
           </div>
           <div className="pt-6">
-            <Button type="button" text="Abbrechen" color="secondary" onClick={closeModel} />
-            <Button type="button" text="Bestätigen" onClick={agreeModel} classes="ml-6" />
+            <ButtonSecondary type="button" text="Abbrechen" onClick={closeModel} />
+            <ButtonPrimary type="button" text="Bestätigen" onClick={agreeModel} classes="ml-6" />
           </div>
         </>
       )}

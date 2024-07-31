@@ -4,7 +4,8 @@ import { ModelProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { themeMessages } from "@main/shared/constants";
-import Button from "@blueprint/frontend/components/button/button";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
 /**
  * ContactModel component for handling email updates in a modal.
@@ -103,8 +104,8 @@ const ContactModel: React.FC<ModelProps> = ({ closeModel }) => {
       </div>
       {errors?.email && <p className="validationErr text-sm text-colorD91A32">{errors?.email?.message as string}</p>}
       <div className="pt-6">
-        <Button type="button" text="Abbrechen" color="secondary" onClick={closeModel} />
-        <Button type="button" text="Bestätigen" onClick={handleSubmit(onSubmit)} />
+        <ButtonSecondary type="button" text="Abbrechen" onClick={closeModel} />
+        <ButtonPrimary type="button" text="Bestätigen" onClick={handleSubmit(onSubmit)} />
       </div>
     </>
   );

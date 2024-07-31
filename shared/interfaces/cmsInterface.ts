@@ -110,7 +110,7 @@ export interface DeleteElementProps {
   item?: PageJsonItem | null;
   index?: number | null;
   itemIndex?: number | null;
-  padding?: number;
+  className?: string;
 }
 
 export interface fileToBeDeleteItem {
@@ -153,16 +153,6 @@ export interface ContactProps {
   index?: number | null;
   isEdit?: boolean;
   closeModel?: () => void;
-}
-
-export interface ContactFormValues {
-  anrede: string;
-  titel: string | null | undefined;
-  vorname: string;
-  nachname: string;
-  email: string;
-  anlage: File[];
-  nachricht: string;
 }
 
 export interface LinkTagProps {

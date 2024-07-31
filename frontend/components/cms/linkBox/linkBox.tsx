@@ -7,11 +7,11 @@ import { useCallback, useContext, useMemo } from "react";
 import toast from "react-hot-toast";
 import LinkBoxModel from "./linkBoxModel";
 import { themeColors } from "constants/colorCodes";
-import { themeInputSizes } from "constants/inputSizes";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import DeleteElement from "views/cms/deleteElement";
-import Textarea from "components/textArea/textArea";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
+import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 
 const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElement, closeModel }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -125,7 +125,7 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
                       });
                     }}
                   />
-                  <DeleteElement item={item} index={index} itemIndex={itemIndex} padding={0} />
+                  <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
                 </div>
               )}
 
@@ -162,7 +162,7 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
 
               <div className={`${row?.file ? "pt-5" : "pt-0"} pb-3`}>
                 {isEdit ? (
-                  <Textarea
+                  <TextArea
                     rows={1}
                     value={row?.title || ""}
                     placeholder="Title"
@@ -177,7 +177,7 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
                 )}
               </div>
               {isEdit ? (
-                <Textarea
+                <TextArea
                   value={row?.bodyTxt || ""}
                   placeholder="Bodytext"
                   className={`text-lg font-normal text-color707070 leading-6 bg-transparent w-full py-2`}
@@ -193,18 +193,13 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
             </div>
           ))}
           {isEdit && (
-            <div
-              className={`box-shadow-hover min-h-[197px] h-auto border-[1px] border-dashed bg-white border-AddMoreBtnBorder p-4 cursor-pointer ${
-                themeInputSizes?.InputStyle === 2 ? "rounded-md" : ""
-              }`}
+            <ButtonDotted
+              text="Bitte klicken, um ein neues Element hinzuzufügen."
               onClick={() => {
                 typeof index === "number" && addElement && addElement(index, 2);
               }}
-            >
-              <button type="button" className={`font-normal text-base interFonts text-color707070 items-center justify-center hover:bg-white`}>
-                Bitte klicken, um ein neues Element hinzuzufügen.
-              </button>
-            </div>
+              containerClasses={`min-h-[197px] h-auto : ""}`}
+            />
           )}
         </div>
       )}

@@ -7,7 +7,7 @@ import { useRouter } from "next/router";
 import React, { useContext } from "react";
 import { deleteFileService } from "services/cms/cmsService";
 
-const DeleteElement: React.FC<DeleteElementProps> = ({ item, index, itemIndex, padding = 5 }) => {
+const DeleteElement: React.FC<DeleteElementProps> = ({ item, index, itemIndex, className = "" }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {} as CMSState,
     dispatch: () => {},
@@ -70,7 +70,7 @@ const DeleteElement: React.FC<DeleteElementProps> = ({ item, index, itemIndex, p
   return (
     <>
       <div
-        className={`cursor-pointer pl-${(padding !== null || padding !== undefined) && padding}`}
+        className={`cursor-pointer pl-5 ${className}`}
         onClick={() => {
           index !== null && index !== undefined && handleDelete(itemIndex !== null && itemIndex !== undefined ? itemIndex : index);
         }}

@@ -1,5 +1,4 @@
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
-import Button from "@blueprint/frontend/components/button/button";
 import PersonalDetails from "./personalDetails";
 import PracticalDetails from "./practicalDetails";
 import AddressDetails from "./addressDetails";
@@ -9,6 +8,8 @@ import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "context/auth.context";
 import { UserSettingValues } from "@main/shared/interfaces/userInterface";
 import TwoFA from "./twoFA";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
 const UserSettingsForm: React.FC<{
   zahlungsmethode: string;
@@ -92,10 +93,10 @@ const UserSettingsForm: React.FC<{
       <TwoFA tfaEnabled={tfaEnabled} setTfaEnabled={setTfaEnabled} />
       <div className="pt-8 grid grid-cols-12">
         <div className="col-span-6 text-left">
-          <Button type="button" text="Zurück" color="secondary" onClick={handleBack} />
+          <ButtonSecondary type="button" text="Zurück" onClick={handleBack} />
         </div>
         <div className="col-span-6 text-right">
-          <Button type="submit" text="Bestätigen" />
+          <ButtonPrimary type="submit" text="Bestätigen" />
         </div>
       </div>
     </>

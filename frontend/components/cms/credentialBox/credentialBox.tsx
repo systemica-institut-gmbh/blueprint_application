@@ -6,9 +6,9 @@ import { CMSContext } from "context/cms.context";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import DeleteElement from "views/cms/deleteElement";
-import { themeInputSizes } from "constants/inputSizes";
-import Textarea from "components/textArea/textArea";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
+import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 
 export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdit = true, addElement }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -104,7 +104,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
             <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 w-5/6 pt-10">
               <div className="flex flex-col">
                 {isEdit ? (
-                  <Textarea
+                  <TextArea
                     value={item.componentObj?.tagLineHeader || ""}
                     placeholder="Tagline Header"
                     rows={1}
@@ -117,7 +117,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                   </p>
                 )}
                 {isEdit ? (
-                  <Textarea
+                  <TextArea
                     value={item.componentObj?.tagLineHeaderBody || ""}
                     placeholder="Tagline Header Body"
                     rows={3}
@@ -139,7 +139,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                 <div key={itemIndex} className={`sm:col-span-2 md:col-span-1 relative`}>
                   {isEdit && (
                     <div className="flex items-center gap-2 absolute right-0 top-[-25px]">
-                      <DeleteElement item={item} index={index} itemIndex={itemIndex} padding={0} />
+                      <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
                     </div>
                   )}
                   <div className="flex items-end flex-wrap">
@@ -174,7 +174,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
 
                     <div className="flex flex-col w-2/3 pb-6">
                       {isEdit ? (
-                        <Textarea
+                        <TextArea
                           value={row?.tagLineTitle || ""}
                           placeholder="Tagline Title"
                           className={`text-xl bg-colorF3F3F3 font-semibold text-color3C3C3C leading-6 py-2 bg-transparent resize-none`}
@@ -188,7 +188,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                         </p>
                       )}
                       {isEdit ? (
-                        <Textarea
+                        <TextArea
                           value={row?.tagLineBody || ""}
                           placeholder="Tagline Body"
                           rows={4}
@@ -203,7 +203,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                         </p>
                       )}
                       {isEdit ? (
-                        <Textarea
+                        <TextArea
                           value={row?.tagLineVorname || ""}
                           placeholder="Tagline Vorname"
                           className={`text-base bg-colorF3F3F3 font-semibold text-colorD91A32 leading-6 py-2 bg-transparent resize-none`}
@@ -219,7 +219,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                         </p>
                       )}
                       {isEdit ? (
-                        <Textarea
+                        <TextArea
                           rows={1}
                           value={row?.tagLineFirma || ""}
                           placeholder="Tagline Firma"
@@ -237,16 +237,11 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                 </div>
               ))}
               {isEdit && (
-                <div
-                  className={`box-shadow-hover px-4 py-4 border-[1px] border-dashed bg-white border-AddMoreBtnBorder cursor-pointer flex justify-center items-start sm:col-span-2 md:col-span-1 mb-5 ${
-                    themeInputSizes.InputStyle === 2 ? "rounded-md" : ""
-                  }`}
+                <ButtonDotted
+                  text="Bitte klicken, um ein neues Element hinzuzufügen."
                   onClick={() => addElement && addElement(index, 3)}
-                >
-                  <button type="button" className={`font-normal text-base interFonts text-color707070 items-center justify-center `}>
-                    Bitte klicken, um ein neues Element hinzuzufügen.
-                  </button>
-                </div>
+                  containerClasses={`sm:col-span-2 md:col-span-1`}
+                />
               )}
             </div>
           </>

@@ -6,10 +6,10 @@ import { MultiContactBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsI
 import { CMSContext } from "context/cms.context";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
-import { themeInputSizes } from "constants/inputSizes";
 import DeleteElement from "views/cms/deleteElement";
-import Textarea from "components/textArea/textArea";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
+import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 
 const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit = true, addElement }) => {
   const router = useRouter();
@@ -120,7 +120,7 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
             >
               {isEdit && (
                 <div className="flex items-center gap-2 absolute right-2 top-2 z-10">
-                  <DeleteElement item={item} index={index} itemIndex={itemIndex} padding={0} />
+                  <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
                 </div>
               )}
 
@@ -157,7 +157,7 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
 
               <div className={`${row?.file ? "pt-5" : "pt-0"} pb-3`}>
                 {isEdit ? (
-                  <Textarea
+                  <TextArea
                     value={row?.title || ""}
                     placeholder="Title"
                     className={`text-lg font-semibold text-color3C3C3C leading-6 py-2 bg-transparent`}
@@ -172,7 +172,7 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
                 )}
               </div>
               {isEdit ? (
-                <Textarea
+                <TextArea
                   value={row?.bodyTxt || ""}
                   placeholder="Bodytext"
                   className={`text-lg font-normal text-color707070 leading-6 py-2 bg-transparent`}
@@ -188,18 +188,13 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
             </div>
           ))}
           {isEdit && (
-            <div
-              className={`box-shadow-hover min-h-[197px] h-auto border-[1px] border-dashed bg-white border-AddMoreBtnBorder p-4 cursor-pointer ${
-                themeInputSizes?.InputStyle === 2 ? "rounded-md" : ""
-              }`}
+            <ButtonDotted
+              text="Bitte klicken, um ein neues Element hinzuzufügen."
               onClick={() => {
                 typeof index === "number" && addElement && addElement(index, 2);
               }}
-            >
-              <button type="button" className={`font-normal text-base interFonts text-color707070 items-center justify-center hover:bg-white`}>
-                Bitte klicken, um ein neues Element hinzuzufügen.
-              </button>
-            </div>
+              containerClasses={`min-h-[197px] h-auto`}
+            />
           )}
         </div>
       )}

@@ -1,6 +1,6 @@
 import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import { ListProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
-import Textarea from "components/textArea/textArea";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { themeColors } from "constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 import { useContext } from "react";
@@ -40,7 +40,7 @@ const List: React.FC<ListProps> = ({ item, index, isEdit = true, addElement }) =
               <li key={itemIndex} className="custom-li">
                 <div className="flex items-center justify-between editicon">
                   {isEdit ? (
-                    <Textarea
+                    <TextArea
                       rows={2}
                       value={row?.listItem || ""}
                       placeholder="List Item"
@@ -55,7 +55,7 @@ const List: React.FC<ListProps> = ({ item, index, isEdit = true, addElement }) =
                   {isEdit && (
                     <div className="flex items-center">
                       <PencilIcon color={themeColors.colorD91A32} />
-                      <DeleteElement item={item} index={index} itemIndex={itemIndex} padding={0} />
+                      <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
                     </div>
                   )}
                 </div>
@@ -64,13 +64,12 @@ const List: React.FC<ListProps> = ({ item, index, isEdit = true, addElement }) =
           </ul>
           {isEdit && (
             <div
+              className={`pt-4 font-normal text-base interFonts text-color707070 items-center justify-center hover:bg-white cursor-pointer`}
               onClick={() => {
                 addElement && addElement(index, 4);
               }}
             >
-              <button type="button" className={`pt-4 font-normal text-base interFonts text-color707070 items-center justify-center hover:bg-white`}>
-                Bitte klicken, um ein neues Element hinzuzufügen.
-              </button>
+              Bitte klicken, um ein neues Element hinzuzufügen.
             </div>
           )}
         </>

@@ -8,10 +8,11 @@ import { OTP, OTPNumKey } from "@main/shared/interfaces/contextInterface";
 import { AuthContext } from "context/auth.context";
 import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
 import { themeInputSizes } from "constants/inputSizes";
-import Button from "@blueprint/frontend/components/button/button";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
 import { disable2FAService, validateOtpService } from "services/auth/authService";
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 
 const TwoFA = ({ tfaEnabled, setTfaEnabled }: { tfaEnabled: boolean; setTfaEnabled: (tfaEnabled: boolean) => void }) => {
   const router = useRouter();
@@ -191,7 +192,7 @@ const TwoFA = ({ tfaEnabled, setTfaEnabled }: { tfaEnabled: boolean; setTfaEnabl
               </div>
               <div className="row w-full flex ">
                 <div className="col col-6 items-end w-full text-right">
-                  <Button text="Bestätigen" onClick={handleClose} classes="mt-4 w-28 px-5 py-2" />
+                  <ButtonPrimary text="Bestätigen" onClick={handleClose} classes="mt-4 w-28 px-5 py-2" />
                 </div>
               </div>
             </div>
@@ -264,9 +265,8 @@ const TwoFA = ({ tfaEnabled, setTfaEnabled }: { tfaEnabled: boolean; setTfaEnabl
 
                 <div className="row w-full flex justify-between">
                   <div className="col col-6">
-                    <Button
+                    <ButtonSecondary
                       text="Abbrechen"
-                      color="secondary"
                       type="button"
                       onClick={() => {
                         handleClose();
@@ -275,7 +275,7 @@ const TwoFA = ({ tfaEnabled, setTfaEnabled }: { tfaEnabled: boolean; setTfaEnabl
                     />
                   </div>
                   <div className="col col-6">
-                    <Button text="Bestätigen" type="submit" />
+                    <ButtonPrimary text="Bestätigen" type="submit" />
                   </div>
                 </div>
               </>

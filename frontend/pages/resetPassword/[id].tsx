@@ -1,4 +1,4 @@
-import Button from "@blueprint/frontend/components/button/button";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import { PasswordIcon } from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Toast from "@blueprint/frontend/components/toast/toast";
@@ -117,7 +117,7 @@ const ResetPassword = () => {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="col-span-2">
-                <Button text="Absenden" type="submit" color="secondary" classes="w-full" />
+                <ButtonSecondary text="Absenden" type="submit" classes="w-full" />
               </div>
             </div>
           </form>
