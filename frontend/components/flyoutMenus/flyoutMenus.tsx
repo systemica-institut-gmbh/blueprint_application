@@ -1,5 +1,5 @@
 import React, { useContext, useRef } from "react";
-import IconButton from "@blueprint/frontend/components/iconButton/iconButton";
+import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import Link from "next/link";
 import { themeColors } from "constants/colorCodes";
 import { HeaderContext } from "context/header.context";
@@ -10,6 +10,7 @@ import FlyoutSearch from "./flyoutSearch";
 import FlyoutRegister from "./flyoutRegister";
 import FlyoutForgotPassword from "./flyoutForgotPassword";
 import FlyoutTotp from "./flyoutTotp";
+import { CancelIcon } from "@blueprint/frontend/components/icons/icons";
 
 /**
  * FlyoutMenus component displays various flyout menus based on the selected menu state.
@@ -97,7 +98,7 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
       <div className="header-menus">
         <div className={HeaderState?.mobileMenu || HeaderState?.isMobile ? "showMenuNav" : "hideMenuNav"}>
           <div className="px-4 pt-2">
-            <IconButton
+            <ButtonIcon
               aria-label="close"
               className="absolute top-0 right-0 px-4 py-4"
               onClick={() => {
@@ -107,11 +108,8 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
                 });
               }}
             >
-              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M17.875 4.125L4.125 17.875" stroke={themeColors.color3C3C3C} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M17.875 17.875L4.125 4.125" stroke={themeColors.color3C3C3C} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </IconButton>
+              <CancelIcon color={themeColors.color3C3C3C} />
+            </ButtonIcon>
             <div className="pt-12">
               {HeaderState?.mobileMenu && (
                 <ul className="flex flex-col items-start">

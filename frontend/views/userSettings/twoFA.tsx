@@ -6,21 +6,33 @@ import { AxiosError } from "axios";
 import { useRouter } from "next/router";
 import { OTP, OTPNumKey } from "@main/shared/interfaces/contextInterface";
 import { AuthContext } from "context/auth.context";
-import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { themeInputSizes } from "constants/inputSizes";
-import Button from "@blueprint/frontend/components/button/button";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
-import { disable2FAService, validateOtpService } from "services/auth/authService";
+import { disable2FAService, validateOtpService } from "@blueprint/frontend/services/auth/authService";
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 
+/**
+ * TwoFA Component handles Two-Factor Authentication (2FA) activation and deactivation.
+ * It provides a form for entering OTP codes and displays recovery codes upon successful 2FA activation.
+ *
+ * @param {boolean} tfaEnabled - Indicates if 2FA is currently enabled.
+ * @param {(tfaEnabled: boolean) => void} setTfaEnabled - Callback to set the 2FA enabled state.
+ * @returns {JSX.Element} The rendered component.
+ */
 const TwoFA = ({ tfaEnabled, setTfaEnabled }: { tfaEnabled: boolean; setTfaEnabled: (tfaEnabled: boolean) => void }) => {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [otp, setOtp] = useState<string[]>(Array(6).fill(""));
 
+  // Function to open the modal
   const handleOpen = () => {
     setOpen(true);
   };
+
+  // Function to close the modal and clear recovery codes
   const handleClose = () => {
     setOpen(false);
     setRecoveryCodes([]);
@@ -53,12 +65,14 @@ const TwoFA = ({ tfaEnabled, setTfaEnabled }: { tfaEnabled: boolean; setTfaEnabl
 
   const qrCodeImageUrl = (AuthState?.userData as { qrCodeImageUrl: string })?.qrCodeImageUrl;
 
+  // Function to focus the next input field
   const focusNextInput = (index: number) => {
     if (index < inputRefs.length - 1) {
       inputRefs[index + 1].current?.focus();
     }
   };
 
+  // Function to handle OTP change and focus management
   const handleOtpChange = (index: number, value: string) => {
     const updatedOtp = [...otp];
     updatedOtp[index] = value;
@@ -69,6 +83,7 @@ const TwoFA = ({ tfaEnabled, setTfaEnabled }: { tfaEnabled: boolean; setTfaEnabl
     }
   };
 
+  // Function to handle form submission
   const onSubmit: SubmitHandler<OTP> = useCallback(async () => {
     try {
       const id = (AuthState?.userData as { _id: string })?._id;
@@ -191,7 +206,7 @@ const TwoFA = ({ tfaEnabled, setTfaEnabled }: { tfaEnabled: boolean; setTfaEnabl
               </div>
               <div className="row w-full flex ">
                 <div className="col col-6 items-end w-full text-right">
-                  <Button text="Bestätigen" onClick={handleClose} classes="mt-4 w-28 px-5 py-2" />
+                  <ButtonPrimary text="Bestätigen" onClick={handleClose} classes="mt-4 w-28 px-5 py-2" />
                 </div>
               </div>
             </div>
@@ -264,9 +279,8 @@ const TwoFA = ({ tfaEnabled, setTfaEnabled }: { tfaEnabled: boolean; setTfaEnabl
 
                 <div className="row w-full flex justify-between">
                   <div className="col col-6">
-                    <Button
+                    <ButtonSecondary
                       text="Abbrechen"
-                      color="secondary"
                       type="button"
                       onClick={() => {
                         handleClose();
@@ -275,7 +289,7 @@ const TwoFA = ({ tfaEnabled, setTfaEnabled }: { tfaEnabled: boolean; setTfaEnabl
                     />
                   </div>
                   <div className="col col-6">
-                    <Button text="Bestätigen" type="submit" />
+                    <ButtonPrimary text="Bestätigen" type="submit" />
                   </div>
                 </div>
               </>

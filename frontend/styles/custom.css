@@ -190,6 +190,7 @@ header::before {
   position: relative;
   margin-right: auto;
   margin-left: auto;
+  padding: 0px 15px;
 }
 
 .disable-tailwind {

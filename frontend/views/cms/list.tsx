@@ -5,17 +5,26 @@ import toast from "react-hot-toast";
 import { CMSContext } from "context/cms.context";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
-import { themeInputSizes } from "constants/inputSizes";
 import { themeColors } from "constants/colorCodes";
 import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
 import { CMSList } from "@main/shared/interfaces/cmsInterface";
 import { CMSState } from "@main/shared/interfaces/contextInterface";
-import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { DeleteIcon, EditIcon, PencilIcon, SettingsIcon } from "@blueprint/frontend/components/icons/icons";
-import Button from "@blueprint/frontend/components/button/button";
 import Table from "@blueprint/frontend/components/table/table";
 import { deleteByIdService, getAllService } from "services/cms/cmsService";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
+import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 
+/**
+ * CmsList Component
+ *
+ * Renders a list of CMS items with options to edit, delete, or add new items.
+ * Handles fetching data, searching, pagination, and deletion of CMS items.
+ *
+ * @returns {JSX.Element} The rendered component.
+ */
 const CmsList: React.FC = () => {
   const [cmsList, setCmsList] = useState<CMSList[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -31,6 +40,10 @@ const CmsList: React.FC = () => {
     dispatch: () => {},
   };
 
+  /**
+   * Fetches CMS list data with pagination and search query.
+   * @param {number} pagenum - The page number to fetch.
+   */
   const fetchData = useCallback(
     async (pagenum: number) => {
       try {
@@ -55,12 +68,14 @@ const CmsList: React.FC = () => {
     fetchData(1);
   }, [CMSDispatch, fetchData, router]);
 
+  // Navigates to the page for adding a new CMS item.
   const handleAddPage = () => {
     CMSDispatch({ type: "REMOVE_PAGE_DATA" });
     CMSDispatch({ type: "IS_PAGE_SET_OR_KIT", payload: { isPageSetOrKit: true } });
     router.push("/app/cms/kit");
   };
 
+  // Confirms and processes the deletion of a CMS item.
   const agreeModel = async () => {
     try {
       const response = await deleteByIdService(deleteId);
@@ -75,11 +90,13 @@ const CmsList: React.FC = () => {
     }
   };
 
+  // Closes the confirmation modal without performing any action.
   const closeModel = () => {
     setOpen(false);
     setDeleteId(null);
   };
 
+  // Column definitions for the CMS table
   const columns = [
     {
       header: "H1",
@@ -171,19 +188,15 @@ const CmsList: React.FC = () => {
             <Table data={cmsList} columns={columns} />
           </div>
 
-          <div onMouseEnter={() => setEditIcon(true)} onMouseLeave={() => setEditIcon(false)} onClick={editIcon ? handleAddPage : undefined}>
-            <button
-              type="button"
-              className={`bg-white w-full flex font-normal text-base interFonts text-color707070 items-center justify-center border-[1px] border-dashed border-AddMoreBtnBorder hover:border-AddMoreBtnBorderHover ${
-                themeInputSizes?.InputStyle === 2 ? "rounded-md" : ""
-              }`}
-            >
-              <div className="flex items-center">
-                <span className="pr-1 py-3">Bitte klicken, um eine neue Modul hinzuzufügen</span>
-                <PencilIcon color={editIcon ? themeColors?.colorD91A32 : "#fff"} />
-              </div>
-            </button>
-          </div>
+          <ButtonDotted
+            text="Bitte klicken, um eine neue Modul hinzuzufügen"
+            containerClasses={`w-full !py-3`}
+            isPencilIconVisible
+            pencilIconColor={editIcon ? themeColors?.colorD91A32 : "#fff"}
+            onClick={editIcon ? handleAddPage : () => {}}
+            onMouseEnter={() => setEditIcon(true)}
+            onMouseLeave={() => setEditIcon(false)}
+          />
         </>
       )}
 
@@ -194,8 +207,8 @@ const CmsList: React.FC = () => {
             Bitte überprüfen Sie Ihre Aktion. Die von Ihnen beabsichtigte Aktion kann nicht rückgängig gemacht werden.
           </div>
           <div className="pt-6">
-            <Button type="button" text="Abbrechen" color="secondary" onClick={closeModel} />
-            <Button type="button" text="Bestätigen" onClick={agreeModel} classes="ml-6" />
+            <ButtonSecondary type="button" text="Abbrechen" onClick={closeModel} />
+            <ButtonPrimary type="button" text="Bestätigen" onClick={agreeModel} classes="ml-6" />
           </div>
         </>
       )}

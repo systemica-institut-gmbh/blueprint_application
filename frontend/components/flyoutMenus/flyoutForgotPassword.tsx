@@ -5,8 +5,8 @@ import { HeaderContext } from "context/header.context";
 import { useRouter } from "next/router";
 import { useContext } from "react";
 import toast from "react-hot-toast";
-import { forgotPasswordService } from "services/auth/authService";
-import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { forgotPasswordService } from "@blueprint/frontend/services/auth/authService";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 
 /**
  * FlyoutForgotPassword component for handling the forgot password functionality.

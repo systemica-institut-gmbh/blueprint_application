@@ -1,4 +1,4 @@
-import Button from "@blueprint/frontend/components/button/button";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import { PasswordIcon } from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Toast from "@blueprint/frontend/components/toast/toast";
@@ -10,17 +10,29 @@ import { themeInputSizes } from "constants/inputSizes";
 import { useRouter } from "next/router";
 import { SubmitHandler, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import { resetPasswordService } from "services/auth/authService";
-import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { resetPasswordService } from "@blueprint/frontend/services/auth/authService";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 
+/**
+ * Interface for the form data required to reset the password.
+ */
 interface ResetPasswordProps {
   password: string;
   confirmPassword: string;
 }
 
+/**
+ * ResetPassword component that provides a form for users to reset their password.
+ *
+ * This component handles form submission for resetting the password, displays errors,
+ * and provides user feedback via toast notifications.
+ *
+ * @returns {JSX.Element} The rendered component.
+ */
 const ResetPassword = () => {
   const router = useRouter();
   const { id } = router.query;
+
   const {
     register,
     handleSubmit,
@@ -29,19 +41,29 @@ const ResetPassword = () => {
     formState: { errors },
   } = useForm<ResetPasswordProps>();
 
+  // Watch the password field to validate confirmation password
   const password = watch("password");
 
+  /**
+   * Handles form submission to reset the user's password.
+   *
+   * @param {ResetPasswordProps} data - The form data.
+   * @returns {Promise<void>} Resolves when the password reset process is complete.
+   */
   const onSubmit: SubmitHandler<ResetPasswordProps> = async (data) => {
     try {
+      // Call the service to reset the password
       const response = await resetPasswordService({
         id: id,
         newPassword: data.password,
       });
 
       if (response.status === 200) {
+        // Reset form fields and show success message
         let responseData = response?.data;
         reset();
         toast.custom(<Toast message={responseData?.message} />);
+        // Optionally, reload the page or redirect
         // return router.reload();
       }
     } catch (error: unknown) {
@@ -117,7 +139,7 @@ const ResetPassword = () => {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="col-span-2">
-                <Button text="Absenden" type="submit" color="secondary" classes="w-full" />
+                <ButtonSecondary text="Absenden" type="submit" classes="w-full" />
               </div>
             </div>
           </form>
@@ -126,4 +148,5 @@ const ResetPassword = () => {
     </Layout>
   );
 };
+
 export default ResetPassword;

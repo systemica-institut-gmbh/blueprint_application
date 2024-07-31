@@ -1,11 +1,17 @@
-// PersonalDetails.tsx
 import { useContext } from "react";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import { AuthContext } from "context/auth.context";
-import { UserSettingValues } from "@main/shared/interfaces/userInterface";
+import { UserSettingValues } from "@shared/interfaces/userInterface";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { themeMessages } from "@main/shared/constants";
 
+/**
+ * The PersonalDetails component renders a form section for personal information.
+ * It includes fields for title, first name, last name, phone number, website, and job title.
+ * It uses the context to get the current user data and the form context for handling form inputs.
+ *
+ * @returns {JSX.Element} The rendered PersonalDetails component.
+ */
 const PersonalDetails = () => {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: { email: "" } },

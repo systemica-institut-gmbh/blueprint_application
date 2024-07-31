@@ -4,56 +4,68 @@ import { AxiosError } from "axios";
 import Kit from "../kit";
 import { CMSContext } from "context/cms.context";
 import { KitItem, PageJsonItem, PageSettingValues } from "@main/shared/interfaces/cmsInterface";
-import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { getByIdService } from "services/cms/cmsService";
 
+/**
+ * EditKit component for fetching and displaying CMS page data.
+ *
+ * @returns {JSX.Element} The rendered Kit component.
+ */
 const EditKit: React.FC = () => {
   const router = useRouter();
   const { pageId } = router.query;
 
+  // Extract context state and dispatch function from CMSContext.
   const { state: CMSSate, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
     dispatch: () => {},
   };
 
+  /**
+   * Fetches page data by ID and updates CMS context state.
+   * Handles error responses with errorResponseApiHandler.
+   */
   async function fetchData() {
     try {
-      const response = await getByIdService({
-        id: pageId,
-      });
+      // Fetch page data using service function.
+      const response = await getByIdService({ id: pageId });
+
       if (response?.status === 200) {
         const pageSettings = response?.data?.data as PageSettingValues;
 
+        // Prepare data to set in CMS context.
         const setData = {
-          indexPage: pageSettings?.indexPage,
+          indexPage: pageSettings?.indexPage || false,
           structuredData: pageSettings?.structuredData || null,
           metaTitle: pageSettings?.metaTitle || "",
           metaDesc: pageSettings?.metaDesc || "",
-          metaKeywords: pageSettings?.metaKeywords || "",
+          metaKeywords: pageSettings?.metaKeywords || [],
           picture: pageSettings?.picture || "",
-          h1: pageSettings?.h1?.trim(),
+          h1: pageSettings?.h1?.trim() || "",
           h3: pageSettings?.h3 || "",
           pageType: pageSettings?.pageType || "",
         };
 
+        // Dispatch action to update page settings in context.
         CMSDispatch({
           type: "PAGE_SETTINGS",
           payload: { pageSettings: setData },
         });
 
+        // Check if page JSON is already set; if not, process and set it.
         if (!CMSSate?.isPageSetOrKit) {
-          let kit: Array<PageJsonItem> = [];
+          let kit: PageJsonItem[] = [];
 
           if (Array.isArray(pageSettings?.kit)) {
-            kit = pageSettings.kit.map(({ componentName, componentArr, componentObj }: KitItem) => {
-              return {
-                component: componentName,
-                componentArr: (componentArr && JSON.parse(componentArr)) || null,
-                componentObj: (componentObj && JSON.parse(componentObj)) || null,
-              };
-            });
+            kit = pageSettings.kit.map(({ componentName, componentArr, componentObj }: KitItem) => ({
+              component: componentName,
+              componentArr: componentArr ? JSON.parse(componentArr) : null,
+              componentObj: componentObj ? JSON.parse(componentObj) : null,
+            }));
           }
 
+          // Dispatch action to update page JSON in context.
           CMSDispatch({
             type: "PAGE_JSON",
             payload: { pageJson: kit },
@@ -61,16 +73,19 @@ const EditKit: React.FC = () => {
         }
       }
     } catch (error) {
+      // Handle any errors with the errorResponseApiHandler.
       errorResponseApiHandler(error as AxiosError, router);
     }
   }
 
   useEffect(() => {
+    // Fetch data when pageId changes.
     if (pageId) {
       fetchData();
     }
-  }, [CMSDispatch, pageId, router]);
+  }, [pageId, router]);
 
+  // Render the Kit component.
   return <Kit />;
 };
 

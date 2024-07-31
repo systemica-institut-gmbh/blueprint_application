@@ -4,12 +4,19 @@ import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import React, { useContext, useEffect, useState } from "react";
 import { CMSContext } from "context/cms.context";
 import { useRouter } from "next/router";
-import Button from "@blueprint/frontend/components/button/button";
 import { themeMessages } from "@main/shared/constants";
 import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autoCompleteChip";
 import FileUpload from "@blueprint/frontend/components/fileUpload/fileUpload";
 import { PageSettingValues } from "@main/shared/interfaces/cmsInterface";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
+/**
+ * The Settings component provides a form for configuring various page settings.
+ * It integrates with a form context and CMS context to manage and update settings.
+ *
+ * @returns {JSX.Element} The rendered Settings component.
+ */
 const Settings: React.FC = () => {
   const {
     register,
@@ -31,6 +38,7 @@ const Settings: React.FC = () => {
     dispatch: () => {},
   };
 
+  // Initializes form values and page settings based on CMS context data.
   useEffect(() => {
     CMSDispatch({
       type: "IS_PAGE_SET_OR_KIT",
@@ -72,6 +80,7 @@ const Settings: React.FC = () => {
     }
   }, [CMSDispatch, CMSState?.pageSettings, setValue]);
 
+  // Handles file input changes for the meta picture, including validation.
   const handleMetaPicture = (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileInput = e.target;
     const file = fileInput.files?.[0];
@@ -351,10 +360,9 @@ const Settings: React.FC = () => {
 
       <div className="pt-8 grid grid-cols-12">
         <div className="col-span-6 text-left">
-          <Button
+          <ButtonSecondary
             type="button"
             text="Zurück"
-            color="secondary"
             classes="w-28"
             onClick={() => {
               router.back();
@@ -365,7 +373,7 @@ const Settings: React.FC = () => {
           />
         </div>
         <div className="col-span-6 text-right">
-          <Button type="submit" text="Bestätigen" classes="w-28" />
+          <ButtonPrimary type="submit" text="Bestätigen" classes="w-28" />
         </div>
       </div>
     </>

@@ -3,7 +3,7 @@ import { useContext, useState } from "react";
 import Image from "next/image";
 import { HeaderContext } from "context/header.context";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
-import IconButton from "@blueprint/frontend/components/iconButton/iconButton";
+import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import FlyoutMenus from "components/flyoutMenus/flyoutMenus";
 
 /**
@@ -42,7 +42,7 @@ const Header: React.FC = () => {
         >
           <div className="wrap flex justify-between h-52 items-center">
             <div className="title flex">
-              <IconButton
+              <ButtonIcon
                 aria-label="menu"
                 className="p-0 mr-3 block lg:hidden"
                 onClick={() => {
@@ -58,7 +58,7 @@ const Header: React.FC = () => {
                   <rect y="6" width="18" height="3" fill={themeColors.color3C3C3C} />
                   <rect y="12" width="18" height="3" fill={themeColors.color3C3C3C} />
                 </svg>
-              </IconButton>
+              </ButtonIcon>
 
               <Link href={"/"}>
                 <Image src={"/logo.svg"} width={67} height={20} alt="logo" />
@@ -85,7 +85,7 @@ const Header: React.FC = () => {
               <div className="flex xs:hidden sm:block">
                 <div className="flex flex-row justify-between">
                   {help === 1 && (
-                    <IconButton
+                    <ButtonIcon
                       aria-label="Help"
                       className="p-0 mr-4 flex"
                       onClick={() => {
@@ -113,9 +113,9 @@ const Header: React.FC = () => {
                         />
                       </svg>
                       <p className={`text-lg ${hoveredBtn.hilfe ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>Hilfe</p>
-                    </IconButton>
+                    </ButtonIcon>
                   )}
-                  <IconButton
+                  <ButtonIcon
                     aria-label="Login"
                     className="p-0 flex"
                     onClick={() => {
@@ -149,14 +149,14 @@ const Header: React.FC = () => {
                       />
                     </svg>
                     <p className={`text-lg ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>Anmelden</p>
-                  </IconButton>
+                  </ButtonIcon>
                 </div>
               </div>
 
               {/* Mobile options */}
               <div className="flex xs:flex-wrap sm:hidden">
                 {help === 1 && (
-                  <IconButton
+                  <ButtonIcon
                     aria-label="Search"
                     className="pr-7 flex"
                     onClick={() => {
@@ -175,9 +175,9 @@ const Header: React.FC = () => {
                         fill={themeColors.color3C3C3C}
                       />
                     </svg>
-                  </IconButton>
+                  </ButtonIcon>
                 )}
-                <IconButton
+                <ButtonIcon
                   aria-label="Login"
                   className="flex"
                   onClick={() => {
@@ -211,7 +211,7 @@ const Header: React.FC = () => {
                       strokeLinejoin="round"
                     />
                   </svg>
-                </IconButton>
+                </ButtonIcon>
               </div>
             </div>
           </div>

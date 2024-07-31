@@ -3,8 +3,8 @@ import { themeFontSizes as blueprintInputSizes } from "../../blueprint/frontend/
 
 // Define your custom input sizes here. You can override blueprintInputSizes by declaring the same key/name.
 const customSizes = {
-  // Example: Override 'textAreaMaxRows' size with a different value
-  // textAreaMaxRows: "8",
+  // Example: Override 'lg' size with a different value
+  // lg: "18px",
 };
 
 // Combine blueprintInputSizes and customSizes to create themeFontSizes

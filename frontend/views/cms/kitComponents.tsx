@@ -1,41 +1,52 @@
-import Button from "@blueprint/frontend/components/button/button";
 import { PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSState } from "@main/shared/interfaces/contextInterface";
 import { themeColors } from "constants/colorCodes";
-import { themeInputSizes } from "constants/inputSizes";
 import { CMSContext } from "context/cms.context";
 import { useCallback, useContext, useMemo, useRef, useState } from "react";
 import DeleteElement from "./deleteElement";
-import Textarea from "components/textArea/textArea";
-import LinkBox from "components/cms/linkBox/linkBox";
-import MultiContactBox from "components/cms/multiContactBox/multiContactbox";
-import BannerBox from "components/cms/bannerBox/bannerBox";
-import Contact from "components/cms/contact/contact";
-import LinkTag from "components/cms/linkTag/linkTag";
-import DownloadBox from "components/cms/downloadBox/downloadBox";
-import CredentialBox from "components/cms/credentialBox/credentialBox";
-import ContactBox from "components/cms/contactBox/contactBox";
-import Picture from "components/cms/picture/picture";
-import List from "components/cms/list/list";
-import Spacer from "components/cms/spacer/spacer";
-import Widget from "components/cms/widget/widget";
-import ContactModel from "components/cms/contact/contactModel";
-import LinkTagModel from "components/cms/linkTag/linkTagModel";
-import PictureModel from "components/cms/picture/pictureModel";
-import SpacerModel from "components/cms/spacer/spacerModel";
-import WidgetModel from "components/cms/widget/widgetModel";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
+import LinkBox from "components/linkBox/linkBox";
+import MultiContactBox from "components/multiContactBox/multiContactbox";
+import BannerBox from "components/bannerBox/bannerBox";
+import Contact from "components/contact/contact";
+import LinkTag from "components/linkTag/linkTag";
+import DownloadBox from "components/downloadBox/downloadBox";
+import CredentialBox from "components/credentialBox/credentialBox";
+import ContactBox from "components/contactBox/contactBox";
+import Picture from "components/picture/picture";
+import List from "components/list/list";
+import Spacer from "components/spacer/spacer";
+import Widget from "components/widget/widget";
+import ContactModel from "components/contact/contactModel";
+import LinkTagModel from "components/linkTag/linkTagModel";
+import PictureModel from "components/picture/pictureModel";
+import SpacerModel from "components/spacer/spacerModel";
+import WidgetModel from "components/widget/widgetModel";
 import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
 
+/**
+ * Renders various CMS components and handles their interactions.
+ * Provides functionality to add, update, and delete elements.
+ */
 const KitComponents = () => {
+  // State to manage which edit icon should be shown
   const [editIcon, setEditIcon] = useState<number | null>(null);
+  // Ref to keep track of the current index for inserting new elements
   const currentIndexRef = useRef<number | null>(null);
+  // CMS context to get state and dispatch functions
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {} as CMSState,
     dispatch: () => {},
   };
 
+  // Memoized pageJson from CMS state
   const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState?.pageJson]);
 
+  /**
+   * Closes the model dialog and resets the index reference.
+   */
   const closeModel = useCallback(() => {
     CMSDispatch({
       type: "ELEMENT_MODEL",
@@ -50,6 +61,10 @@ const KitComponents = () => {
     currentIndexRef.current = 0;
   }, [CMSDispatch]);
 
+  /**
+   * Handles the click event to add a new element based on its type.
+   * @param {string} elementType - Type of the element to be added.
+   */
   const handleElementClick = useCallback(
     (elementType: string) => {
       console.log("elementType", elementType);
@@ -153,6 +168,7 @@ const KitComponents = () => {
         };
       }
 
+      // Define mappings for element models to be displayed
       if (newElement) {
         const elementModelMappings = {
           contactForm: <ContactModel closeModel={closeModel} />,
@@ -161,6 +177,8 @@ const KitComponents = () => {
           spacer: <SpacerModel closeModel={closeModel} />,
           widget: <WidgetModel closeModel={closeModel} />,
         };
+
+        // Show model dialog for specific element types
         if (elementType === "contactForm" || elementType === "link" || elementType === "picture" || elementType === "spacer" || elementType === "widget") {
           let elementModelContent = elementModelMappings[elementType];
           CMSDispatch({
@@ -171,6 +189,7 @@ const KitComponents = () => {
             },
           });
         } else {
+          // Insert the new element at the current index
           if (currentIndexRef.current !== null && currentIndexRef.current !== undefined) {
             update.splice(currentIndexRef.current, 0, newElement);
             CMSDispatch({
@@ -185,12 +204,18 @@ const KitComponents = () => {
     [CMSDispatch, closeModel, update]
   );
 
+  /**
+   * Renders a list of clickable elements to add.
+   * @returns {React.ReactNode} - The rendered list of elements.
+   */
   const elements = useCallback((): React.ReactNode => {
     const renderElement = (elementType: string, label: string) => (
       <p key={elementType} className={`interFonts text-colorD91A32 text-base font-medium pb-3 cursor-pointer`} onClick={() => handleElementClick(elementType)}>
         {label}
       </p>
     );
+
+    // Array of element types and their display labels
     const arr = [
       ["H2", "H2 Überschrift"], // first is element indicator and second is display text
       ["H3", "H3 Überschrift"],
@@ -213,12 +238,17 @@ const KitComponents = () => {
       <>
         <div className="pt-6">{arr.map(([elementType, label]) => renderElement(elementType, label))}</div>
         <div className="pt-6">
-          <Button type="button" text="Abbrechen" color="secondary" classes="w-28" onClick={closeModel} />
+          <ButtonSecondary type="button" text="Abbrechen" classes="w-28" onClick={closeModel} />
         </div>
       </>
     );
   }, [closeModel, handleElementClick]);
 
+  /**
+   * Adds a new element to the pageJson at the specified index.
+   * @param {number} index - Index where the new element will be added.
+   * @param {number} value - Determines the type of new component to be added.
+   */
   const addElement = (index: number, value: number) => {
     CMSDispatch({
       type: "ELEMENT_MODEL",
@@ -230,6 +260,7 @@ const KitComponents = () => {
     });
     currentIndexRef.current = index;
 
+    // Handle adding new elements for specific types
     if (value === 2 || value === 3 || value === 4) {
       CMSDispatch({
         type: "ELEMENT_MODEL",
@@ -263,20 +294,15 @@ const KitComponents = () => {
 
   const buttonComponent = (index: number) => {
     return (
-      <button
-        type="button"
-        className={`my-[24px] bg-white w-full flex font-normal text-base interFonts text-color707070 items-center justify-center border-[1px] border-dashed border-AddMoreBtnBorder hover:border-AddMoreBtnBorderHover ${
-          themeInputSizes?.InputStyle === 2 ? "rounded-md" : ""
-        }`}
+      <ButtonDotted
+        text="Bitte klicken, um ein neues Element hinzuzufügens."
         onClick={() => addElement(index, 1)}
+        containerClasses={`my-[20px] w-full !py-3`}
+        isPencilIconVisible={true}
+        pencilIconColor={editIcon === index ? themeColors.colorD91A32 : "#fff"}
         onMouseEnter={() => setEditIcon(index >= 0 ? index : null)}
         onMouseLeave={() => setEditIcon(null)}
-      >
-        <span className="pr-1 py-3">Bitte klicken, um ein neues Element hinzuzufügen.</span>
-        <span className="flex items-center pr-4 sm:pr-0 xs:hidden sm:block">
-          {editIcon === index ? <PencilIcon color="#D91A32" /> : <PencilIcon color="#fff" />}
-        </span>
-      </button>
+      />
     );
   };
 
@@ -303,7 +329,7 @@ const KitComponents = () => {
             <>
               {(componentName === "H2" || componentName === "H3" || componentName === "H4" || componentName === "bodyText") && (
                 <div className="flex items-center justify-between w-full editicon">
-                  <Textarea
+                  <TextArea
                     rows={4}
                     value={item?.componentObj?.title || ""}
                     placeholder={componentName}
