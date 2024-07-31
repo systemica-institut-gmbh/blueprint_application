@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/router";
 import { CMSContext } from "context/cms.context";
 import { themeColors } from "constants/colorCodes";
-import IconButton from "@blueprint/frontend/components/iconButton/iconButton";
+import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import SidebarDrawer from "./drawer";
 
 const Sidebar = () => {
@@ -34,13 +34,13 @@ const Sidebar = () => {
           }}
         >
           <Toolbar>
-            <IconButton aria-label="open drawer" onClick={handleDrawerToggle} className="mr-3 sm:hidden pt-1 text-color3C3C3C">
+            <ButtonIcon aria-label="open drawer" onClick={handleDrawerToggle} className="mr-3 sm:hidden pt-1 text-color3C3C3C">
               <MenuIcon />
-            </IconButton>
+            </ButtonIcon>
             <Link href={"/"} className="sm:hidden">
               <Image src={"/logo.svg"} alt="Logo" width={67} height={20} />
             </Link>
-            <IconButton aria-label="Login" className="ml-auto sm:hidden" onClick={() => router.push("/app/logout")}>
+            <ButtonIcon aria-label="Login" className="ml-auto sm:hidden" onClick={() => router.push("/app/logout")}>
               <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
                   d="M8.32617 8.73438L4.06166 13L8.32617 17.2656"
@@ -58,7 +58,7 @@ const Sidebar = () => {
                   strokeLinejoin="round"
                 />
               </svg>
-            </IconButton>
+            </ButtonIcon>
           </Toolbar>
         </AppBar>
       </div>

@@ -1,4 +1,4 @@
-import IconButton from "@blueprint/frontend/components/iconButton/iconButton";
+import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import { Grid } from "@mui/material";
 import { LogoutIcon, SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import { themeColors } from "constants/colorCodes";
@@ -142,14 +142,14 @@ const SidebarDrawer = () => {
               {vorname && nachname ? `${vorname} ${nachname}` : roleData?.roleName}
             </p>
             {userId && <p className={`text-color707070 interFonts font-normal text-base`}>{userId}</p>}
-            <IconButton className="pt-1" onClick={() => router.push("/app/user-settings")}>
+            <ButtonIcon className="pt-1" onClick={() => router.push("/app/user-settings")}>
               <SettingsIcon width="18" height="18" className="mr-1" color={themeColors?.colorD91A32} />
               <span className={`text-colorD91A32 interFonts text-base font-normal`}>Profil</span>
-            </IconButton>
-            <IconButton className="pt-1" onClick={() => router.push("/app/logout")}>
+            </ButtonIcon>
+            <ButtonIcon className="pt-1" onClick={() => router.push("/app/logout")}>
               <LogoutIcon color={themeColors?.colorD91A32} className="mr-1" />
               <span className={`text-colorD91A32 interFonts text-base font-normal`}>Abmelden</span>
-            </IconButton>
+            </ButtonIcon>
           </Grid>
         </div>
       </Grid>
