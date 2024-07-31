@@ -3,8 +3,8 @@ import { AxiosError } from "axios";
 import { HeaderContext } from "context/header.context";
 import { useRouter } from "next/router";
 import { useContext } from "react";
-import { loginService } from "services/auth/authService";
-import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { loginService } from "@blueprint/frontend/services/auth/authService";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 
 /**
  * FlyoutLogin component handles user login functionality.

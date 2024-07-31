@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { useContext } from "react";
 import toast from "react-hot-toast";
 import { PageJsonItem, PictureProps } from "@main/shared/interfaces/cmsInterface";
@@ -9,17 +8,35 @@ import PictureModel from "./pictureModel";
 import { themeColors } from "constants/colorCodes";
 import DeleteElement from "views/cms/deleteElement";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
-import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
+import PictureComp from "@blueprint/frontend/components/picture/picture";
 
+/**
+ * Picture component for displaying and editing picture details.
+ *
+ * @param {PictureProps} props - The properties for the Picture component.
+ * @param {object} props.item - The item containing picture data.
+ * @param {number} props.index - The index of the item in the list.
+ * @param {boolean} [props.isEdit=true] - Flag indicating if the component is in edit mode.
+ * @param {Function} [props.closeModel] - Function to close the picture model.
+ *
+ * @returns {JSX.Element} The rendered Picture component.
+ */
 const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeModel }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
     dispatch: () => {},
   };
 
+  // Get the current state of pageJson
   const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
 
+  /**
+   * Handle changes in text area inputs and update the component state.
+   *
+   * @param {string} name - The name of the field to update.
+   * @param {React.ChangeEvent<HTMLTextAreaElement>} e - The change event for the text area.
+   */
   const handleChange = (name: string, e: React.ChangeEvent<HTMLTextAreaElement>) => {
     update[index] = {
       ...update[index],
@@ -31,11 +48,18 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
       payload: { pageJson: update },
     });
   };
+
+  /**
+   * Handle file upload, validate file size, and update the component state.
+   *
+   * @param {React.ChangeEvent<HTMLInputElement>} e - The change event for the file input.
+   */
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileInput = e.target;
     const file = fileInput.files?.[0];
 
     if (file && file.size <= 5120 * 5120) {
+      // Check if file size is less than or equal to 25MB
       const formData = new FormData();
       formData.append("path", "components/picture");
       formData.append("filename", `Picture${Date.now().toString()}`);
@@ -43,6 +67,7 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
       const response = await saveFileService(formData);
       const fileName = response?.data?.data;
       if (response?.status === 200) {
+        // Delete the old file if it exists
         if (update[index]?.file) {
           await deleteFileService({
             data: {
@@ -51,6 +76,7 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
             },
           });
         }
+        // Update the component with the new file name
         update[index] = {
           ...update[index],
           componentObj: { ...update[index].componentObj, file: fileName },
@@ -63,10 +89,15 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
         fileInput.value = ""; // Clear the file input value after successful upload
       }
     } else {
+      // Show error toast if file is too large
       toast.custom(<Toast message={themeMessages?.MaxFileSize5MB} />);
       fileInput.value = ""; // Clear the file input value on error
     }
   };
+
+  // Create handler for text area change
+  const createHandleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => handleChange(e.target.name, e);
+
   return (
     <>
       <div className="w-full relative">
@@ -90,55 +121,17 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
             <DeleteElement item={item} index={index} className="!pl-0" />
           </div>
         )}
-        <div className="w-full pt-10">
-          {isEdit ? (
-            <>
-              <label htmlFor={`fileUpload_${index}_${index}`}>
-                <Image
-                  src={item.componentObj?.file ? `/components/picture/${item?.componentObj?.file}` : "/uploadFile.svg"}
-                  alt={item?.componentObj?.pictureAltTxt ?? "picture"}
-                  width={item.componentObj?.file ? 1080 : 250}
-                  height={item.componentObj?.file ? 444 : 100}
-                  layout={item.componentObj?.file ? `responsive` : `intrinsic`}
-                  style={{
-                    cursor: "pointer",
-                  }}
-                />
-              </label>
-              <input
-                key={`file_${index}_${item}`}
-                type="file"
-                id={`fileUpload_${index}_${index}`}
-                accept="image/png, image/jpeg, image/jpg, image/svg+xml"
-                style={{ display: "none" }}
-                onChange={(e) => handleFileUpload(e)}
-              />
-            </>
-          ) : (
-            <Image
-              src={`/components/picture/${item?.componentObj?.file}`}
-              alt={item?.componentObj?.pictureAltTxt ?? "picture"}
-              width={item.componentObj?.file ? 1080 : 250}
-              height={item.componentObj?.file ? 444 : 100}
-              layout={item.componentObj?.file ? `responsive` : `intrinsic`}
-            />
-          )}
-        </div>
-        {isEdit ? (
-          <TextArea
-            value={item?.componentObj?.pictureSubTxt || ""}
-            placeholder="Picture SubText"
-            rows={3}
-            className="pt-10 text-sm font-semibold resize:none text-color989898 leading-[18px] py-4 w-1/2"
-            onChange={(e) => handleChange("pictureSubTxt", e)}
-          />
-        ) : (
-          item?.componentObj?.pictureSubTxt !== "" && (
-            <p className="pt-10 interFonts text-sm font-semibold resize:none text-color989898 leading-[18px] py-4 outline-none whitespace-pre-wrap">
-              {item?.componentObj?.pictureSubTxt}
-            </p>
-          )
-        )}
+
+        <PictureComp
+          data={{
+            file: item.componentObj?.file ? `/components/picture/${item?.componentObj?.file}` : "",
+            pictureAltTxt: item?.componentObj?.pictureAltTxt || "",
+            pictureSubTxt: item?.componentObj?.pictureSubTxt || "",
+          }}
+          isEdit={isEdit}
+          handleChange={createHandleChange}
+          handleFileUpload={handleFileUpload}
+        />
       </div>
     </>
   );

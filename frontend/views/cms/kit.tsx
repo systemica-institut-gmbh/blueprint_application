@@ -8,12 +8,18 @@ import fileToBase64 from "@main/shared/utils/fileToBase64";
 import { themeMessages } from "@main/shared/constants";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { CMSContext } from "context/cms.context";
-import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import KitComponents from "./kitComponents";
 import { deleteFileService, saveService, updateKitService } from "services/cms/cmsService";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
+/**
+ * CmsKit component handles the CMS kit operations, including validating the page data,
+ * updating or saving the kit, and managing file deletions.
+ *
+ * @returns {JSX.Element} The rendered component with page settings, KitComponents, and action buttons.
+ */
 const CmsKit = () => {
   const router = useRouter();
   const { pageId } = router.query;
@@ -23,6 +29,12 @@ const CmsKit = () => {
     dispatch: () => {},
   };
 
+  /**
+   * Validates the URL format.
+   *
+   * @param {string | undefined} url - The URL to be validated.
+   * @returns {boolean} True if the URL is valid, otherwise false.
+   */
   const isValidUrl = (url: string | undefined) => {
     if (!url) return false;
     // Regular expression to validate URL
@@ -30,6 +42,12 @@ const CmsKit = () => {
     return urlPattern.test(url.trim());
   };
 
+  /**
+   * Checks if a component and its items are valid.
+   *
+   * @param {string} component - The component to be checked.
+   * @returns {boolean} True if the component is valid, otherwise false.
+   */
   const isComponentValid = (component: string) =>
     CMSState?.pageJson &&
     CMSState.pageJson
@@ -42,6 +60,11 @@ const CmsKit = () => {
           )
       );
 
+  /**
+   * Validates the entire page JSON based on various components and fields.
+   *
+   * @returns {boolean} True if the entire page JSON is valid, otherwise false.
+   */
   const checkValidJson = () => {
     const isLinkBoxValid = isComponentValid("linkBox");
     const isBannerBoxValid = isComponentValid("bannerBox");
@@ -133,12 +156,19 @@ const CmsKit = () => {
     );
   };
 
+  /**
+   * Handles the confirmation action, which involves validating the page data,
+   * updating or saving the kit, and deleting any files marked for deletion.
+   *
+   * @returns {Promise<void>}
+   */
   const handleConfirm = async () => {
     try {
       const checkValid = checkValidJson();
       if (checkValid) {
         let response = null;
         if (pageId) {
+          // Update the kit with the current page JSON
           const payload = {
             id: pageId ? pageId : "",
             kit: JSON.stringify(CMSState?.pageJson),
@@ -146,6 +176,7 @@ const CmsKit = () => {
 
           response = await updateKitService(payload);
         } else {
+          // Save a new kit with page settings
           const pageSettings = CMSState?.pageSettings as PageSettingValues;
           const h1Val = pageSettings?.h1 || "";
           const titleH1 = h1Val
@@ -176,9 +207,7 @@ const CmsKit = () => {
           response = await saveService(payload);
         }
         if (response?.status === 200) {
-          CMSDispatch({
-            type: "REMOVE_PAGE_DATA",
-          });
+          CMSDispatch({ type: "REMOVE_PAGE_DATA" });
           router.push(`/app/cms`);
         }
       } else {
@@ -188,16 +217,12 @@ const CmsKit = () => {
       errorResponseApiHandler(error as AxiosError, router);
     }
 
+    // Delete files marked for deletion
     const fileToBeDelete = CMSState?.fileToBeDelete;
     if (fileToBeDelete && fileToBeDelete.length > 0) {
       await Promise.all(
         fileToBeDelete?.map(async (i) => {
-          await deleteFileService({
-            data: {
-              path: `components/${i.componentName}`,
-              filename: i.fileName,
-            },
-          });
+          await deleteFileService({ data: { path: `components/${i.componentName}`, filename: i.fileName } });
         })
       );
     }
@@ -217,9 +242,7 @@ const CmsKit = () => {
             classes="w-28"
             onClick={() => {
               router.back();
-              CMSDispatch({
-                type: "REMOVE_PAGE_DATA",
-              });
+              CMSDispatch({ type: "REMOVE_PAGE_DATA" });
             }}
           />
         </div>

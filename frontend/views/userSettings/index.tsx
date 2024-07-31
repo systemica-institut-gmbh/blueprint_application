@@ -6,11 +6,21 @@ import AccountDetails from "./accountDetails";
 import { useRouter } from "next/router";
 import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "context/auth.context";
-import { UserSettingValues } from "@main/shared/interfaces/userInterface";
+import { UserSettingValues } from "@shared/interfaces/userInterface";
 import TwoFA from "./twoFA";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
+/**
+ * The UserSettingsForm component renders a form for updating user settings.
+ * It includes sections for personal details, practical details, address details,
+ * account details, and two-factor authentication settings.
+ *
+ * @param {Object} props - The component props.
+ * @param {string} props.zahlungsmethode - The current payment method.
+ * @param {React.Dispatch<React.SetStateAction<string>>} props.setZahlungsmethode - Function to update the payment method state.
+ * @returns {JSX.Element} The rendered UserSettingsForm component.
+ */
 const UserSettingsForm: React.FC<{
   zahlungsmethode: string;
   setZahlungsmethode: React.Dispatch<React.SetStateAction<string>>;
@@ -27,10 +37,17 @@ const UserSettingsForm: React.FC<{
 
   const authStateUserData = AuthState?.userData as UserSettingValues;
 
+  /**
+   * Navigates back to the previous page.
+   */
   const handleBack = () => {
-    return router.back();
+    router.back();
   };
 
+  /**
+   * Initializes form values and component state based on the current user settings.
+   * This includes updating form fields and state values for logo, payment method, and 2FA.
+   */
   useEffect(() => {
     const fieldsToUpdate = {
       titel: authStateUserData.titel,
@@ -54,8 +71,8 @@ const UserSettingsForm: React.FC<{
           : authStateUserData.primärfarbe,
     };
 
+    // Update form fields with user settings
     Object.entries(fieldsToUpdate).forEach(([field, value]) => {
-      // Ensure that the field name matches the actual field name in the form
       if (field in authStateUserData) {
         setValue(field as keyof typeof authStateUserData, value, {
           shouldValidate: true,
@@ -63,14 +80,17 @@ const UserSettingsForm: React.FC<{
       }
     });
 
+    // Update payment method state
     if (authStateUserData?.zahlungsmethode !== undefined && authStateUserData?.zahlungsmethode !== null) {
-      setZahlungsmethode && setZahlungsmethode(authStateUserData.zahlungsmethode ?? null);
+      setZahlungsmethode && setZahlungsmethode(authStateUserData.zahlungsmethode ?? "");
     }
 
+    // Update 2FA state
     if (authStateUserData?.tfaEnabled !== undefined && authStateUserData?.tfaEnabled !== null) {
       setTfaEnabled && setTfaEnabled(authStateUserData.tfaEnabled ?? false);
     }
 
+    // Update logo name if available
     if (authStateUserData?.logo !== undefined && authStateUserData?.logo !== null) {
       if (typeof authStateUserData.logo === "string") {
         const [logoStr] = authStateUserData?.logo?.split(":");
@@ -81,16 +101,22 @@ const UserSettingsForm: React.FC<{
 
   return (
     <>
-      {/* Persönliche Angaben */}
+      {/* Personal Details Section */}
       <PersonalDetails />
-      {/* Praxisangaben und Personalisierung */}
+
+      {/* Practical Details and Personalization Section */}
       <PracticalDetails logoName={logoName} setLogoName={setLogoName} />
-      {/* Rechnungsanschrift */}
+
+      {/* Address Details Section */}
       <AddressDetails setZahlungsmethode={setZahlungsmethode} zahlungsmethode={zahlungsmethode} />
-      {/* Kontodaten */}
+
+      {/* Account Details Section */}
       <AccountDetails />
-      {/* 2FA */}
+
+      {/* Two-Factor Authentication Section */}
       <TwoFA tfaEnabled={tfaEnabled} setTfaEnabled={setTfaEnabled} />
+
+      {/* Footer with navigation buttons */}
       <div className="pt-8 grid grid-cols-12">
         <div className="col-span-6 text-left">
           <ButtonSecondary type="button" text="Zurück" onClick={handleBack} />

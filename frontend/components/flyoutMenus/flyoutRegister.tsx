@@ -3,8 +3,8 @@ import { AxiosError } from "axios";
 import { HeaderContext } from "context/header.context";
 import { useRouter } from "next/router";
 import { useContext } from "react";
-import { registerService } from "services/auth/authService";
-import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { registerService } from "@blueprint/frontend/services/auth/authService";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 
 /**
  * FlyoutRegister component handles user registration and integrates with the Register component.

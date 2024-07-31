@@ -2,27 +2,42 @@ import Toast from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import { LinkBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
-import Image from "next/image";
 import { useCallback, useContext, useMemo } from "react";
 import toast from "react-hot-toast";
 import LinkBoxModel from "./linkBoxModel";
 import { themeColors } from "constants/colorCodes";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import DeleteElement from "views/cms/deleteElement";
-import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
+import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
 
+/**
+ * LinkBox component displays a grid of link boxes and allows editing or adding new boxes.
+ *
+ * @param {LinkBoxProps} props - The properties for the LinkBox component.
+ * @param {object} props.item - The item data to be displayed.
+ * @param {number} props.index - The index of the item in the list.
+ * @param {boolean} [props.isEdit=true] - Flag indicating whether the component is in edit mode.
+ * @param {Function} [props.addElement] - Function to add a new element.
+ * @param {Function} [props.closeModel] - Function to close the model dialog.
+ *
+ * @returns {JSX.Element} The rendered LinkBox component.
+ */
 const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElement, closeModel }) => {
+  // Context for managing CMS state and dispatching actions.
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
     dispatch: () => {},
   };
 
+  // Array of components to display, derived from the item prop.
   const componentArr = item?.componentArr || [];
 
+  // Memoized array for updating page JSON.
   const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState.pageJson]);
 
+  //  Memoized array of components to update.
   const updateComponentArr = useMemo(() => {
     if (typeof index === "number") {
       return (update[index] as PageJsonItem)?.componentArr || [];
@@ -30,10 +45,15 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
     return [];
   }, [index, update]);
 
+  /**
+   * Handles the SVG file upload, saving the file and updating the component array.
+   *
+   * @param {React.ChangeEvent<HTMLInputElement>} e - The file input change event.
+   * @param {number} itemIndex - The index of the item being updated.
+   */
   const handleSVGUpload = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>, itemIndex: number) => {
-      const fileInput = e.target;
-      const file = fileInput.files?.[0];
+      const file = e.target?.files?.[0];
 
       // Check if the file is an SVG and its size is less than or equal to 1MB
       if (file && file.type === "image/svg+xml" && file.size <= 1024 * 1024) {
@@ -46,56 +66,58 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
         if (response?.status === 200) {
           if (updateComponentArr[itemIndex]?.file) {
             await deleteFileService({
-              data: {
-                path: "components/linkBox",
-                filename: updateComponentArr[itemIndex]?.file,
-              },
+              data: { path: "components/linkBox", filename: updateComponentArr[itemIndex]?.file },
             });
           }
-          updateComponentArr[itemIndex] = {
-            ...updateComponentArr[itemIndex],
-            file: fileName || "",
-          };
+          updateComponentArr[itemIndex] = { ...updateComponentArr[itemIndex], file: fileName || "" };
           if (typeof index === "number") {
-            update[index] = {
-              ...update[index],
-              componentArr: updateComponentArr,
-            };
-            CMSDispatch({
-              type: "PAGE_JSON",
-              payload: { pageJson: update },
-            });
+            update[index] = { ...update[index], componentArr: updateComponentArr };
+            CMSDispatch({ type: "PAGE_JSON", payload: { pageJson: update } });
           }
 
-          fileInput.value = ""; // Clear the file input value after successful upload
+          e.target.value = ""; // Clear the file input value after successful upload
         }
       } else {
         toast.custom(<Toast message={themeMessages.MaxFileSize1MB} />);
-        fileInput.value = ""; // Clear the file input value on error
+        e.target.value = ""; // Clear the file input value on error
       }
     },
     [CMSDispatch, index, update, updateComponentArr]
   );
 
+  /**
+   * Handles changes to the component properties.
+   *
+   * @param {string} name - The name of the property to update.
+   * @param {string} value - The new value for the property.
+   * @param {number} i - The index of the item being updated.
+   */
   const handleChange = useCallback(
     (name: string, value: string, i: number) => {
       if (typeof index === "number") {
-        updateComponentArr[i] = {
-          ...updateComponentArr[i],
-          [name]: value,
-        };
-        update[index] = {
-          ...update[index],
-          componentArr: updateComponentArr,
-        };
-        CMSDispatch({
-          type: "PAGE_JSON",
-          payload: { pageJson: update },
-        });
+        updateComponentArr[i] = { ...updateComponentArr[i], [name]: value };
+        update[index] = { ...update[index], componentArr: updateComponentArr };
+        CMSDispatch({ type: "PAGE_JSON", payload: { pageJson: update } });
       }
     },
     [CMSDispatch, index, update, updateComponentArr]
   );
+
+  /**
+   * Creates a handler for SVG file uploads.
+   *
+   * @param {number} itemIndex - The index of the item being updated.
+   * @returns {Function} The event handler function.
+   */
+  const createHandleSVGUpload = (itemIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) => handleSVGUpload(e, itemIndex);
+
+  /**
+   * Creates a handler for changes to text areas.
+   *
+   * @param {number} itemIndex - The index of the item being updated.
+   * @returns {Function} The event handler function.
+   */
+  const createHandleChange = (itemIndex: number) => (e: React.ChangeEvent<HTMLTextAreaElement>) => handleChange(e.target.name, e.target.value, itemIndex);
 
   return (
     <>
@@ -128,68 +150,13 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
                   <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
                 </div>
               )}
-
-              {isEdit ? (
-                <div className="flex items-center w-[48px] h-[48px]">
-                  <label htmlFor={`fileUpload_${index}_${itemIndex}`}>
-                    <Image
-                      src={row?.file ? `/components/linkBox/${row?.file}` : "/uploadFile.svg"}
-                      alt="logo"
-                      width={48}
-                      height={48}
-                      style={{
-                        cursor: "pointer",
-                      }}
-                    />
-                  </label>
-                  <input
-                    className="w-full"
-                    key={`file_${index}_${itemIndex}`}
-                    type="file"
-                    id={`fileUpload_${index}_${itemIndex}`}
-                    accept="image/svg+xml"
-                    style={{ display: "none" }}
-                    onChange={(e) => handleSVGUpload(e, itemIndex)}
-                  />
-                </div>
-              ) : (
-                row?.file && (
-                  <div className="flex items-center w-[48px] h-[48px]">
-                    <Image src={`/components/linkBox/${row?.file}`} alt="logo" width={48} height={48} />
-                  </div>
-                )
-              )}
-
-              <div className={`${row?.file ? "pt-5" : "pt-0"} pb-3`}>
-                {isEdit ? (
-                  <TextArea
-                    rows={1}
-                    value={row?.title || ""}
-                    placeholder="Title"
-                    className={`text-lg font-semibold text-color3C3C3C leading-6 bg-transparent w-full py-2`}
-                    onChange={(e) => handleChange("title", e?.target?.value, itemIndex)}
-                    disabled={!isEdit}
-                  />
-                ) : (
-                  <p className={`interFonts text-lg font-semibold text-color3C3C3C leading-6 py-2 outline-none w-full bg-transparent whitespace-pre-wrap`}>
-                    {row?.title}
-                  </p>
-                )}
-              </div>
-              {isEdit ? (
-                <TextArea
-                  value={row?.bodyTxt || ""}
-                  placeholder="Bodytext"
-                  className={`text-lg font-normal text-color707070 leading-6 bg-transparent w-full py-2`}
-                  onChange={(e) => handleChange("bodyTxt", e.target.value, itemIndex)}
-                  disabled={!isEdit}
-                  rows={2}
-                />
-              ) : (
-                <p className={`interFonts text-lg font-normal text-color707070 leading-6 py-2 outline-none w-full bg-transparent whitespace-pre-wrap`}>
-                  {row?.bodyTxt}
-                </p>
-              )}
+              <LinkBoxComp
+                key={`linkBox${itemIndex}`}
+                data={{ link: row?.link, file: row?.file ? `/components/linkBox/${row?.file}` : "", title: row?.title, bodyTxt: row?.bodyTxt }}
+                isEdit={isEdit}
+                handleSVGUpload={createHandleSVGUpload(itemIndex)}
+                handleChange={createHandleChange(itemIndex)}
+              />
             </div>
           ))}
           {isEdit && (

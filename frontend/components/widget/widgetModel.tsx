@@ -7,7 +7,14 @@ import { themeMessages } from "@main/shared/constants";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
+/**
+ * `WidgetModel` component provides a form for editing the embed code of a widget.
+ *
+ * @param {ModelProps} props - The properties passed to the component.
+ * @param {function} props.closeModel - Function to close the model dialog.
+ */
 const WidgetModel: React.FC<ModelProps> = ({ closeModel }) => {
+  // Initialize form methods from react-hook-form
   const {
     register,
     handleSubmit,
@@ -15,15 +22,18 @@ const WidgetModel: React.FC<ModelProps> = ({ closeModel }) => {
     formState: { errors },
   } = useForm<{ code: string }>();
 
+  // Access CMS state and dispatch function from context
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
     dispatch: () => {},
   };
 
+  // Create a memoized copy of the pageJson for updates
   const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState?.pageJson]);
 
   useEffect(() => {
     let value: string = "";
+    // Set value from tempElement if available, otherwise from clickedEleIndex
     if (CMSState?.tempElement && Object.keys(CMSState?.tempElement)?.length > 0) {
       value = (CMSState?.tempElement as PageJsonItem)?.componentObj?.code || "";
     } else if (typeof CMSState?.clickedEleIndex === "number") {
@@ -36,6 +46,7 @@ const WidgetModel: React.FC<ModelProps> = ({ closeModel }) => {
     (data: FieldValues) => {
       if (CMSState.clickedEleIndex !== null && CMSState.clickedEleIndex !== undefined) {
         const clickedEleIndex: number = CMSState.clickedEleIndex;
+
         if (CMSState?.tempElement && Object.keys(CMSState?.tempElement)?.length > 0) {
           let updateLink: PageJsonItem = CMSState?.tempElement as PageJsonItem;
           if (updateLink) {
@@ -69,6 +80,7 @@ const WidgetModel: React.FC<ModelProps> = ({ closeModel }) => {
     <>
       <div className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="md:col-span-1">
+          {/* Text input for embed code */}
           <TextInput
             name="code"
             label="Embed Code"
@@ -93,6 +105,7 @@ const WidgetModel: React.FC<ModelProps> = ({ closeModel }) => {
       <div className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="md:col-span-1">
           <div className="pt-6">
+            {/* Buttons for canceling or confirming the form */}
             <ButtonSecondary type="button" text="Abbrechen" onClick={closeModel} />
             <ButtonPrimary type="button" text="Bestätigen" onClick={handleSubmit(onSubmit)} classes="ml-6" />
           </div>
@@ -101,4 +114,5 @@ const WidgetModel: React.FC<ModelProps> = ({ closeModel }) => {
     </>
   );
 };
+
 export default WidgetModel;

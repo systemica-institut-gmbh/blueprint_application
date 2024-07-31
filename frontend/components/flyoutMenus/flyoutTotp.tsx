@@ -4,8 +4,8 @@ import { AuthContext } from "context/auth.context";
 import { HeaderContext } from "context/header.context";
 import { useRouter } from "next/router";
 import { useContext } from "react";
-import { validateOtpService } from "services/auth/authService";
-import { errorResponseApiHandler } from "utils/errorResponseApiHandler";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { validateOtpService } from "@blueprint/frontend/services/auth/authService";
 
 /**
  * FlyoutTotp component handles the input and validation of a TOTP (Time-based One-Time Password).

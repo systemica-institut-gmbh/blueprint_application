@@ -1,30 +1,46 @@
-import { DownloadIcon, PinIcon } from "@blueprint/frontend/components/icons/icons";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
-import { DownloadBoxProps } from "@main/shared/interfaces/cmsInterface";
-import { themeColors } from "constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 import { useContext, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import DeleteElement from "views/cms/deleteElement";
+import DownloadBoxComp from "@blueprint/frontend/components/downloadBox/downloadBox";
+import { DownloadBoxProps } from "@main/shared/interfaces/cmsInterface";
 
+/**
+ * DownloadBox component for displaying and managing file uploads and downloads.
+ *
+ * @param {DownloadBoxProps} props - The props object containing item, index, and isEdit.
+ * @param {any} [props.item] - The item to be managed or displayed.
+ * @param {number | null} [props.index] - The index of the item in the component array.
+ * @param {boolean} [props.isEdit=true] - Flag indicating whether the component is in edit mode.
+ * @returns {JSX.Element} The rendered DownloadBox component.
+ */
 const DownloadBox: React.FC<DownloadBoxProps> = ({ item, index, isEdit = true }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
     dispatch: () => {},
   };
-  const [selectedFileName, setSelectedFileName] = useState<string | null | undefined>(CMSState?.pageJson?.[index]?.componentObj?.fileName ?? "Upload File");
 
+  const [selectedFileName, setSelectedFileName] = useState<string>(CMSState?.pageJson?.[index]?.componentObj?.fileName ?? "Upload File");
+
+  // Memoize updated pageJson state
   const update = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState?.pageJson]);
 
+  /**
+   * Handles file upload and updates the component state.
+   *
+   * @param {React.ChangeEvent<HTMLInputElement>} e - The change event triggered by the file input.
+   */
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0]?.name;
-    setSelectedFileName(selectedFile);
+    setSelectedFileName(selectedFile || "Upload File");
     const fileInput = e.target;
     const file = fileInput.files?.[0];
 
     if (file && file.size <= 2048 * 2048) {
+      // Check if file size <= 2MB
       const formData = new FormData();
       formData.append("path", "components/downloadBox");
       formData.append("filename", `downloadBox${Date.now().toString()}`);
@@ -32,11 +48,11 @@ const DownloadBox: React.FC<DownloadBoxProps> = ({ item, index, isEdit = true })
       const response = await saveFileService(formData);
       const fileName = response?.data?.data;
       if (response?.status === 200) {
-        if (update[index]?.file) {
+        if (update[index]?.componentObj?.file) {
           await deleteFileService({
             data: {
               path: "components/downloadBox",
-              filename: update[index]?.file,
+              filename: update[index]?.componentObj?.file,
             },
           });
         }
@@ -44,7 +60,7 @@ const DownloadBox: React.FC<DownloadBoxProps> = ({ item, index, isEdit = true })
           ...update[index],
           componentObj: {
             file: fileName || "",
-            fileName: selectedFile || "",
+            fileName: selectedFile || "Upload File",
           },
         };
         CMSDispatch({
@@ -60,47 +76,31 @@ const DownloadBox: React.FC<DownloadBoxProps> = ({ item, index, isEdit = true })
     }
   };
 
+  /**
+   * Handles file download by creating a temporary link and triggering a download.
+   *
+   * @param {string} [fileName] - The name of the file to download.
+   */
   const handleDownload = (fileName?: string) => {
     const fileUrl = `/components/downloadBox/${fileName}`;
     const link = document.createElement("a");
     link.href = fileUrl;
-    link.setAttribute("download", fileName ? fileName : "");
+    link.setAttribute("download", fileName || "");
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
   return (
-    <>
-      <div className="w-full flex items-center justify-between">
-        <div
-          className={`flex items-center xs:w-[360px] sm:w-[500px] md:w-[550px] lg:w-[650px] h-[48px] border-[1px] bg-white border-colorD6D8DC justify-between px-3`}
-        >
-          <div className="flex items-center">
-            <label htmlFor={`fileUpload_${index}_${index}`} className="cursor-pointer">
-              <PinIcon color={themeColors.color0E0E0E} />
-            </label>
-            {isEdit && (
-              <input
-                className="w-full"
-                key={`file_${index}_${index}`}
-                type="file"
-                id={`fileUpload_${index}_${index}`}
-                style={{ display: "none" }}
-                onChange={(e) => handleFileUpload(e)}
-              />
-            )}
-            <span className={`text-color3C3C3C text-lg font-normal interFonts ml-3`}>{isEdit ? selectedFileName : item?.componentObj?.fileName}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="logo-right cursor-pointer" onClick={() => !isEdit && handleDownload(item?.componentObj?.file)}>
-              <DownloadIcon color={themeColors.color707070} />
-            </div>
-          </div>
-        </div>
-        {isEdit && <DeleteElement item={item} index={index} itemIndex={index} />}
-      </div>
-    </>
+    <div className="w-full flex items-center justify-between">
+      <DownloadBoxComp
+        fileName={isEdit ? selectedFileName : item?.componentObj?.fileName || "Upload File"}
+        isEdit={isEdit}
+        handleFileUpload={handleFileUpload}
+        handleDownload={handleDownload}
+      />
+      {isEdit && <DeleteElement item={item} index={index} itemIndex={index} />}
+    </div>
   );
 };
 

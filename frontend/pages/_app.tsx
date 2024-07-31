@@ -10,6 +10,9 @@ import { HeaderProvider } from "context/header.context";
 import { AuthProvider } from "context/auth.context";
 import { CMSProvider } from "context/cms.context";
 
+/**
+ * Custom theme configuration for Material-UI.
+ */
 const theme = createTheme({
   palette: {
     primary: {
@@ -23,6 +26,14 @@ const theme = createTheme({
   },
 });
 
+/**
+ * The main App component that wraps around all pages.
+ *
+ * This component sets up global styles, theme, and context providers for the application.
+ *
+ * @param {AppProps} props - The properties passed to the component.
+ * @returns {JSX.Element} The rendered App component.
+ */
 export default function App({ Component, pageProps }: AppProps) {
   return (
     <ThemeProvider theme={theme}>

@@ -11,6 +11,12 @@ import { PageSettingValues } from "@main/shared/interfaces/cmsInterface";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
+/**
+ * The Settings component provides a form for configuring various page settings.
+ * It integrates with a form context and CMS context to manage and update settings.
+ *
+ * @returns {JSX.Element} The rendered Settings component.
+ */
 const Settings: React.FC = () => {
   const {
     register,
@@ -32,6 +38,7 @@ const Settings: React.FC = () => {
     dispatch: () => {},
   };
 
+  // Initializes form values and page settings based on CMS context data.
   useEffect(() => {
     CMSDispatch({
       type: "IS_PAGE_SET_OR_KIT",
@@ -73,6 +80,7 @@ const Settings: React.FC = () => {
     }
   }, [CMSDispatch, CMSState?.pageSettings, setValue]);
 
+  // Handles file input changes for the meta picture, including validation.
   const handleMetaPicture = (e: React.ChangeEvent<HTMLInputElement>) => {
     const fileInput = e.target;
     const file = fileInput.files?.[0];

@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { useCallback, useContext, useMemo } from "react";
 import toast from "react-hot-toast";
 import { useRouter } from "next/router";
@@ -7,10 +6,21 @@ import { CMSContext } from "context/cms.context";
 import Toast from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import DeleteElement from "views/cms/deleteElement";
-import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
+import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
 
+/**
+ * MultiContactBox component displays a list of contact items with edit functionality.
+ *
+ * @param {MultiContactBoxProps} props - The properties for the MultiContactBox component.
+ * @param {object} props.item - The item containing the list of contact components.
+ * @param {number} props.index - The index of the item in the list.
+ * @param {boolean} [props.isEdit=true] - Flag indicating if the component is in edit mode.
+ * @param {Function} [props.addElement] - Function to add a new contact item.
+ *
+ * @returns {JSX.Element} The rendered MultiContactBox component.
+ */
 const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit = true, addElement }) => {
   const router = useRouter();
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -18,10 +28,13 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
     dispatch: () => {},
   };
 
+  // Get the component array from the item
   const componentArr = item?.componentArr || [];
 
+  // Memoize the pageJson state
   const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState.pageJson]);
 
+  // Memoize the component array for the current index
   const updateComponentArr = useMemo(() => {
     if (typeof index === "number") {
       return (update[index] as PageJsonItem)?.componentArr || [];
@@ -29,6 +42,12 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
     return [];
   }, [index, update]);
 
+  /**
+   * Handle the SVG file upload and update the state.
+   *
+   * @param {React.ChangeEvent<HTMLInputElement>} e - The change event for the file input.
+   * @param {number} itemIndex - The index of the item in the component array.
+   */
   const handleSVGUpload = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>, itemIndex: number) => {
       const fileInput = e.target;
@@ -43,6 +62,7 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
         const response = await saveFileService(formData);
         const fileName = response?.data?.data;
         if (response?.status === 200) {
+          // Delete the old file if it exists
           if (updateComponentArr[itemIndex]?.file) {
             await deleteFileService({
               data: {
@@ -51,6 +71,7 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
               },
             });
           }
+          // Update the component array with the new file name
           updateComponentArr[itemIndex] = {
             ...updateComponentArr[itemIndex],
             file: fileName || "",
@@ -69,6 +90,7 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
           fileInput.value = ""; // Clear the file input value after successful upload
         }
       } else {
+        // Show error toast for invalid file
         toast.custom(<Toast message={themeMessages?.MaxFileSize1MB} />);
         fileInput.value = ""; // Clear the file input value on error
       }
@@ -76,6 +98,13 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
     [CMSDispatch, index, update, updateComponentArr]
   );
 
+  /**
+   * Handle change in text area value and update the state.
+   *
+   * @param {string} name - The name of the field to update.
+   * @param {string} value - The new value for the field.
+   * @param {number} i - The index of the item in the component array.
+   */
   const handleChange = useCallback(
     (name: string, value: string, i: number) => {
       if (typeof index === "number") {
@@ -95,6 +124,11 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
     },
     [CMSDispatch, index, update, updateComponentArr]
   );
+
+  // Create handlers for SVG upload and text area change
+  const createHandleSVGUpload = (itemIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) => handleSVGUpload(e, itemIndex);
+  const createHandleChange = (itemIndex: number) => (e: React.ChangeEvent<HTMLTextAreaElement>) => handleChange(e.target.name, e.target.value, itemIndex);
+
   return (
     <>
       {componentArr.length > 0 && (
@@ -124,67 +158,13 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
                 </div>
               )}
 
-              {isEdit ? (
-                <div className="flex items-center w-[48px] h-[48px]">
-                  <label htmlFor={`fileUpload_${index}_${itemIndex}`}>
-                    <Image
-                      src={row?.file ? `/components/multiContactBox/${row?.file}` : "/uploadFile.svg"}
-                      alt="logo"
-                      width={48}
-                      height={48}
-                      style={{
-                        cursor: "pointer",
-                      }}
-                    />
-                  </label>
-                  <input
-                    className="w-full"
-                    key={`file_${index}_${itemIndex}`}
-                    type="file"
-                    id={`fileUpload_${index}_${itemIndex}`}
-                    accept="image/svg+xml"
-                    style={{ display: "none" }}
-                    onChange={(e) => handleSVGUpload(e, itemIndex)}
-                  />
-                </div>
-              ) : (
-                row?.file && (
-                  <div className="flex items-center w-[48px] h-[48px]">
-                    <Image src={`/components/multiContactBox/${row?.file}`} alt="logo" width={48} height={48} />
-                  </div>
-                )
-              )}
-
-              <div className={`${row?.file ? "pt-5" : "pt-0"} pb-3`}>
-                {isEdit ? (
-                  <TextArea
-                    value={row?.title || ""}
-                    placeholder="Title"
-                    className={`text-lg font-semibold text-color3C3C3C leading-6 py-2 bg-transparent`}
-                    onChange={(e) => handleChange("title", e?.target?.value, itemIndex)}
-                    disabled={!isEdit}
-                    rows={1}
-                  />
-                ) : (
-                  <p className={`interFonts text-lg font-semibold text-color3C3C3C leading-6 py-2 outline-none w-full bg-transparent whitespace-pre-wrap`}>
-                    {row?.title}
-                  </p>
-                )}
-              </div>
-              {isEdit ? (
-                <TextArea
-                  value={row?.bodyTxt || ""}
-                  placeholder="Bodytext"
-                  className={`text-lg font-normal text-color707070 leading-6 py-2 bg-transparent`}
-                  onChange={(e) => handleChange("bodyTxt", e.target.value, itemIndex)}
-                  disabled={!isEdit}
-                  rows={2}
-                />
-              ) : (
-                <p className={`interFonts text-lg font-normal text-color707070 leading-6 py-2 outline-none w-full bg-transparent whitespace-pre-wrap`}>
-                  {row?.bodyTxt}
-                </p>
-              )}
+              <LinkBoxComp
+                key={`linkBox${itemIndex}`}
+                data={{ link: row?.link, file: row?.file ? `/components/multiContactBox/${row?.file}` : "", title: row?.title, bodyTxt: row?.bodyTxt }}
+                isEdit={isEdit}
+                handleSVGUpload={createHandleSVGUpload(itemIndex)}
+                handleChange={createHandleChange(itemIndex)}
+              />
             </div>
           ))}
           {isEdit && (

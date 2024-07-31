@@ -1,4 +1,4 @@
-import IconButton from "@blueprint/frontend/components/iconButton/iconButton";
+import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import { Grid } from "@mui/material";
 import { LogoutIcon, SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import { themeColors } from "constants/colorCodes";
@@ -7,22 +7,37 @@ import { CMSContext } from "context/cms.context";
 import { useRouter } from "next/router";
 import { useContext, useState } from "react";
 
+/**
+ * SidebarDrawer component renders a sidebar with navigation options and user profile information.
+ * @returns {JSX.Element} The rendered SidebarDrawer component.
+ */
 const SidebarDrawer = () => {
+  // Router instance for navigation
   const router = useRouter();
-  const [itemHover, setItemHover] = useState("");
+
+  // State to manage the hover state of sidebar items
+  const [itemHover, setItemHover] = useState<string>("");
+
+  // Contexts for CMS and authentication
   const { dispatch: CMSDispatch } = useContext(CMSContext) || { dispatch: () => {} };
   const { state: AuthState } = useContext(AuthContext) || { state: { userData: null, roleData: null } };
 
+  // Destructure user data from the authentication state
   const { vorname, nachname } = AuthState?.userData as { vorname: string; nachname: string };
   const roleData = AuthState?.roleData;
   const userId = "";
 
+  /**
+   * Get user initials or role name if user data is not available.
+   * @returns {string} The initials or role name.
+   */
   const getInitials = () => {
     return vorname && nachname
       ? (vorname.charAt(0).toUpperCase() || "") + (nachname.charAt(0).toUpperCase() || "")
       : roleData?.roleName?.charAt(0)?.toUpperCase() || "";
   };
 
+  // Sidebar options with their respective configurations
   const sidebarOptions = [
     {
       icon: (
@@ -128,6 +143,7 @@ const SidebarDrawer = () => {
       path: ["/app/user-settings"],
     },
   ];
+
   return (
     <>
       <Grid className="overflow-hidden m-1">
@@ -142,14 +158,14 @@ const SidebarDrawer = () => {
               {vorname && nachname ? `${vorname} ${nachname}` : roleData?.roleName}
             </p>
             {userId && <p className={`text-color707070 interFonts font-normal text-base`}>{userId}</p>}
-            <IconButton className="pt-1" onClick={() => router.push("/app/user-settings")}>
+            <ButtonIcon className="pt-1" onClick={() => router.push("/app/user-settings")}>
               <SettingsIcon width="18" height="18" className="mr-1" color={themeColors?.colorD91A32} />
               <span className={`text-colorD91A32 interFonts text-base font-normal`}>Profil</span>
-            </IconButton>
-            <IconButton className="pt-1" onClick={() => router.push("/app/logout")}>
+            </ButtonIcon>
+            <ButtonIcon className="pt-1" onClick={() => router.push("/app/logout")}>
               <LogoutIcon color={themeColors?.colorD91A32} className="mr-1" />
               <span className={`text-colorD91A32 interFonts text-base font-normal`}>Abmelden</span>
-            </IconButton>
+            </ButtonIcon>
           </Grid>
         </div>
       </Grid>

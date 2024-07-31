@@ -1,61 +1,59 @@
 import { useContext } from "react";
-import Link from "next/link";
 import { ComponentObject, LinkTagProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import { themeColors } from "constants/colorCodes";
 import DeleteElement from "views/cms/deleteElement";
-import TextArea from "@blueprint/frontend/components/textArea/textArea";
-import { SettingsIcon, ChevronIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
+import { SettingsIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import LinkTagModel from "./linkTagModel";
+import LinkTagComp from "@blueprint/frontend/components/linkTag/linkTag";
 
+/**
+ * LinkTag component displays a link tag with edit and delete options.
+ *
+ * @param {LinkTagProps} props - The properties for the LinkTag component.
+ * @param {object} props.item - The item containing link tag data.
+ * @param {number} props.index - The index of the item in the list.
+ * @param {boolean} [props.isEdit=true] - Flag indicating if the component is in edit mode.
+ * @param {Function} [props.closeModel] - Function to close the model.
+ *
+ * @returns {JSX.Element} The rendered LinkTag component.
+ */
 const LinkTag: React.FC<LinkTagProps> = ({ item, index, isEdit = true, closeModel }) => {
+  // Retrieve CMS context state and dispatch
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
     dispatch: () => {},
   };
 
+  // Extract component object from item and clone pageJson for updates
   const componentObj: ComponentObject = item?.componentObj || {};
   const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
 
+  // Handle change event for text area inputs
   const handleChange = (name: string, e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    // Update the componentObj with new values
     update[index] = {
       ...update[index],
       componentObj: { ...update[index].componentObj, [name]: e?.target?.value },
     };
+    // Dispatch the updated pageJson to CMS context
     CMSDispatch({
       type: "PAGE_JSON",
       payload: { pageJson: update },
     });
   };
 
+  // Create a handler function for change events with pre-set name
+  const createHandleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => handleChange(e.target.name, e);
+
   return (
     <>
       <div className="flex items-center justify-between editicon">
-        {isEdit ? (
-          <div className="flex items-center w-full">
-            <TextArea
-              rows={4}
-              value={componentObj?.linkName || ""}
-              placeholder="Link Name"
-              className={`text-color3C3C3C text-lg font-medium py-2 bg-transparent sm:w-1/2 mr-2`}
-              onChange={(e) => handleChange("linkName", e)}
-            />
-          </div>
-        ) : (
-          <Link
-            target="_blank"
-            href={`${item?.componentObj?.linkUrl?.startsWith("http") ? item?.componentObj?.linkUrl : `https://${item?.componentObj?.linkUrl}`}`}
-            passHref
-            className="w-full"
-          >
-            <div className="flex items-center w-full sm:w-1/2">
-              <span className={`text-color3C3C3C text-lg interFonts font-medium`}>{item?.componentObj?.linkName}</span>
-              <span className="ml-1.5">
-                <ChevronIcon color={themeColors?.colorD91A32} />
-              </span>
-            </div>
-          </Link>
-        )}
+        <LinkTagComp
+          data={{ linkName: componentObj?.linkName, linkUrl: item?.componentObj?.linkUrl, linkNameHref: item?.componentObj?.linkName }}
+          isEdit={isEdit}
+          handleChange={createHandleChange}
+        />
         {isEdit && (
           <div className="flex items-center gap-2 right-2 top-2 z-10">
             <PencilIcon color={themeColors?.colorD91A32} />
@@ -63,6 +61,7 @@ const LinkTag: React.FC<LinkTagProps> = ({ item, index, isEdit = true, closeMode
               color={index !== null && index !== undefined && update[index]?.componentObj?.linkUrl ? themeColors?.color3C3C3C : themeColors?.colorD91A32}
               className="cursor-pointer"
               onClick={() => {
+                // Dispatch action to open the element model with LinkTagModel content
                 CMSDispatch({
                   type: "ELEMENT_MODEL",
                   payload: {
@@ -74,6 +73,7 @@ const LinkTag: React.FC<LinkTagProps> = ({ item, index, isEdit = true, closeMode
                 });
               }}
             />
+            {/* Render delete button */}
             <DeleteElement item={item} index={index} className="!pl-0" />
           </div>
         )}

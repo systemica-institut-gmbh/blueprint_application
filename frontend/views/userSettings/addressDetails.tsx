@@ -1,19 +1,33 @@
 // AddressDetails.tsx
 import { useContext } from "react";
 import { MenuItem } from "@mui/material";
-import { AddressDetailsProps, UserSettingValues } from "@main/shared/interfaces/userInterface";
+import { UserSettingValues } from "@shared/interfaces/userInterface";
 import { AuthContext } from "context/auth.context";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { themeMessages } from "@main/shared/constants";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 
-const AddressDetails: React.FC<AddressDetailsProps> = ({ setZahlungsmethode, zahlungsmethode }) => {
+/**
+ * AddressDetails Component renders a form to input and update address and payment details.
+ * It includes fields for street address, postal code, city, country, and payment method.
+ *
+ * @param {Object} props - The component props.
+ * @param {Function} props.setZahlungsmethode - Callback to set the payment method.
+ * @param {string} props.zahlungsmethode - Current payment method.
+ * @returns {JSX.Element} The rendered component.
+ */
+const AddressDetails: React.FC<{
+  setZahlungsmethode: (value: string) => void;
+  zahlungsmethode: string;
+}> = ({ setZahlungsmethode, zahlungsmethode }) => {
+  // Fetching authentication context state
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: { email: "" } },
   };
 
   const authStateUserData = AuthState?.userData as UserSettingValues;
 
+  // Destructuring form methods and state from useFormContext
   const {
     register,
     setValue,
@@ -25,6 +39,7 @@ const AddressDetails: React.FC<AddressDetailsProps> = ({ setZahlungsmethode, zah
       <p className={`font-bold text-xl text-color0E0E0E interFonts pt-10 pb-6`}>Rechnungsanschrift</p>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="md:col-span-1">
+          {/* TextInput for street address with validation */}
           <TextInput
             label="Strasse und Hausnummer*"
             fullWidth
@@ -40,6 +55,7 @@ const AddressDetails: React.FC<AddressDetailsProps> = ({ setZahlungsmethode, zah
           />
         </div>
         <div className="md:col-span-1">
+          {/* TextInput for postal code with validation */}
           <TextInput
             type="number"
             label="PLZ*"
@@ -65,6 +81,7 @@ const AddressDetails: React.FC<AddressDetailsProps> = ({ setZahlungsmethode, zah
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
         <div className="md:col-span-1">
+          {/* TextInput for city with validation */}
           <TextInput
             label="Ort*"
             fullWidth
@@ -80,6 +97,7 @@ const AddressDetails: React.FC<AddressDetailsProps> = ({ setZahlungsmethode, zah
           />
         </div>
         <div className="md:col-span-1">
+          {/* TextInput for country with validation */}
           <TextInput
             label="Land*"
             fullWidth
@@ -97,6 +115,7 @@ const AddressDetails: React.FC<AddressDetailsProps> = ({ setZahlungsmethode, zah
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
         <div className="md:col-span-1">
+          {/* TextInput for payment method with select options */}
           <TextInput
             label="Zahlungsmethode*"
             fullWidth
