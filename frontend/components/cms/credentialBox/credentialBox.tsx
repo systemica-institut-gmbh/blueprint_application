@@ -9,6 +9,7 @@ import DeleteElement from "views/cms/deleteElement";
 import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
+import FileUploadButton from "@blueprint/frontend/components/fileUpload/fileUploadButton";
 
 export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdit = true, addElement }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -96,6 +97,8 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
     [CMSDispatch, index, update, updateComponentArr]
   );
 
+  const createHandleSVGUpload = (itemIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) => handleSVGUpload(e, itemIndex);
+
   return (
     <div className={`w-full bg-colorF3F3F3`}>
       <div className="manage-content">
@@ -145,28 +148,12 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                   <div className="flex items-end flex-wrap">
                     <div className="w-1/3">
                       {isEdit ? (
-                        <>
-                          <label htmlFor={`fileUpload_${index}_${itemIndex}`}>
-                            <Image
-                              src={row?.file ? `/components/credentialBox/${row?.file}` : "/uploadFile.svg"}
-                              alt="logo"
-                              width={273}
-                              height={255}
-                              style={{
-                                cursor: "pointer",
-                                paddingRight: 20,
-                              }}
-                            />
-                          </label>
-                          <input
-                            key={`file_${index}_${itemIndex}`}
-                            type="file"
-                            id={`fileUpload_${index}_${itemIndex}`}
-                            accept="image/svg+xml"
-                            style={{ display: "none" }}
-                            onChange={(e) => handleSVGUpload(e, itemIndex)}
-                          />
-                        </>
+                        <FileUploadButton
+                          src={row?.file ? `/components/credentialBox/${row?.file}` : ""}
+                          handleFileUpload={createHandleSVGUpload(itemIndex)}
+                          width={273}
+                          height={255}
+                        />
                       ) : (
                         row?.file && <Image style={{ paddingRight: 20 }} src={`/components/credentialBox/${row?.file}`} alt="logo" width={273} height={255} />
                       )}

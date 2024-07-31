@@ -12,6 +12,7 @@ import DeleteElement from "views/cms/deleteElement";
 import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
+import FileUploadButton from "@blueprint/frontend/components/fileUpload/fileUploadButton";
 
 const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElement, closeModel }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -97,6 +98,8 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
     [CMSDispatch, index, update, updateComponentArr]
   );
 
+  const createHandleSVGUpload = (itemIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) => handleSVGUpload(e, itemIndex);
+
   return (
     <>
       {componentArr.length > 0 && (
@@ -131,25 +134,11 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
 
               {isEdit ? (
                 <div className="flex items-center w-[48px] h-[48px]">
-                  <label htmlFor={`fileUpload_${index}_${itemIndex}`}>
-                    <Image
-                      src={row?.file ? `/components/linkBox/${row?.file}` : "/uploadFile.svg"}
-                      alt="logo"
-                      width={48}
-                      height={48}
-                      style={{
-                        cursor: "pointer",
-                      }}
-                    />
-                  </label>
-                  <input
-                    className="w-full"
-                    key={`file_${index}_${itemIndex}`}
-                    type="file"
-                    id={`fileUpload_${index}_${itemIndex}`}
-                    accept="image/svg+xml"
-                    style={{ display: "none" }}
-                    onChange={(e) => handleSVGUpload(e, itemIndex)}
+                  <FileUploadButton
+                    src={row?.file ? `/components/linkBox/${row?.file}` : ""}
+                    handleFileUpload={createHandleSVGUpload(itemIndex)}
+                    width={48}
+                    height={48}
                   />
                 </div>
               ) : (

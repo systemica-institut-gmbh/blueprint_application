@@ -11,6 +11,7 @@ import DeleteElement from "views/cms/deleteElement";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
+import FileUploadButton from "@blueprint/frontend/components/fileUpload/fileUploadButton";
 
 const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeModel }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -92,28 +93,12 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
         )}
         <div className="w-full pt-10">
           {isEdit ? (
-            <>
-              <label htmlFor={`fileUpload_${index}_${index}`}>
-                <Image
-                  src={item.componentObj?.file ? `/components/picture/${item?.componentObj?.file}` : "/uploadFile.svg"}
-                  alt={item?.componentObj?.pictureAltTxt ?? "picture"}
-                  width={item.componentObj?.file ? 1080 : 250}
-                  height={item.componentObj?.file ? 444 : 100}
-                  layout={item.componentObj?.file ? `responsive` : `intrinsic`}
-                  style={{
-                    cursor: "pointer",
-                  }}
-                />
-              </label>
-              <input
-                key={`file_${index}_${item}`}
-                type="file"
-                id={`fileUpload_${index}_${index}`}
-                accept="image/png, image/jpeg, image/jpg, image/svg+xml"
-                style={{ display: "none" }}
-                onChange={(e) => handleFileUpload(e)}
-              />
-            </>
+            <FileUploadButton
+              src={item.componentObj?.file ? `/components/picture/${item?.componentObj?.file}` : ""}
+              handleFileUpload={handleFileUpload}
+              width={item.componentObj?.file ? 1080 : 250}
+              height={item.componentObj?.file ? 444 : 100}
+            />
           ) : (
             <Image
               src={`/components/picture/${item?.componentObj?.file}`}

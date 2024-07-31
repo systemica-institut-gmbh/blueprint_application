@@ -8,6 +8,7 @@ import Toast from "@blueprint/frontend/components/toast/toast";
 import DeleteElement from "views/cms/deleteElement";
 import { themeColors } from "constants/colorCodes";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
+import FileUploadButton from "@blueprint/frontend/components/fileUpload/fileUploadButton";
 
 const ContactBox: React.FC<ContactBoxProps> = ({ item, index, isEdit = true }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -190,27 +191,12 @@ const ContactBox: React.FC<ContactBoxProps> = ({ item, index, isEdit = true }) =
         </div>
         <div className="col sm:col-span-2 md:col-span-1 pr-2grid grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 pl-2 mt-2">
           {isEdit ? (
-            <>
-              <label htmlFor={`fileUpload_${index}_${index}`}>
-                <Image
-                  src={item.componentObj?.file ? `/components/contactBox/${item?.componentObj?.file}` : "/uploadFile.svg"}
-                  alt="logo"
-                  width={282}
-                  height={307}
-                  style={{
-                    cursor: "pointer",
-                  }}
-                />
-              </label>
-              <input
-                key={`file_${index}_${item}`}
-                type="file"
-                id={`fileUpload_${index}_${index}`}
-                accept="image/svg+xml"
-                style={{ display: "none" }}
-                onChange={(e) => handleFileUpload(e)}
-              />
-            </>
+            <FileUploadButton
+              src={item.componentObj?.file ? `/components/contactBox/${item?.componentObj?.file}` : ""}
+              handleFileUpload={handleFileUpload}
+              width={282}
+              height={307}
+            />
           ) : (
             item?.componentObj?.file && <Image src={`/components/contactBox/${item?.componentObj?.file}`} alt="logo" width={282} height={307} />
           )}
