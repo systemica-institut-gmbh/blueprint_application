@@ -105,7 +105,7 @@ const ContactModel: React.FC<ModelProps> = ({ closeModel }) => {
       {errors?.email && <p className="validationErr text-sm text-colorD91A32">{errors?.email?.message as string}</p>}
       <div className="pt-6">
         <ButtonSecondary type="button" text="Abbrechen" onClick={closeModel} />
-        <ButtonPrimary type="button" text="Bestätigen" onClick={handleSubmit(onSubmit)} />
+        <ButtonPrimary type="button" text="Bestätigen" onClick={handleSubmit(onSubmit)} classes="ml-6" />
       </div>
     </>
   );
