@@ -1,5 +1,5 @@
 {
-  "name": "blueprint",
+  "name": "vierwaendeeindach",
   "version": "1.0.0",
   "main": "dist/backend/index.js",
   "scripts": {
@@ -10,7 +10,7 @@
   },
   "keywords": [
     "cms",
-    "blueprint"
+    "vierwaendeeindach"
   ],
   "author": "RRFOORG",
   "license": "ISC",

@@ -75,13 +75,13 @@ const FlyoutLogin: React.FC<{
           HeaderDispatch({ type: "HEADER", payload: { selectedMenu: 4 } });
         },
       }}
-      registerOption={{
-        text: "Sie haben noch kein Konto bei uns? Jetzt registrieren.", // Text for registration option
-        onRegister: () => {
-          // Update header context for registration
-          HeaderDispatch({ type: "HEADER", payload: { selectedMenu: 3 } });
-        },
-      }}
+      // registerOption={{
+      //   text: "Sie haben noch kein Konto bei uns? Jetzt registrieren.", // Text for registration option
+      //   onRegister: () => {
+      //     // Update header context for registration
+      //     HeaderDispatch({ type: "HEADER", payload: { selectedMenu: 3 } });
+      //   },
+      // }}
     />
   );
 };

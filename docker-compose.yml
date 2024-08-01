@@ -1,6 +1,6 @@
 services:
   frontend:
-    container_name: blueprint-application-container-frontend
+    container_name: vierwaendeeindach-container-frontend
     build:
       context: .
       dockerfile: Dockerfile.frontend
@@ -14,7 +14,7 @@ services:
       - WATCHPACK_POLLING=true
 
   backend:
-    container_name: blueprint-application-container-backend
+    container_name: vierwaendeeindach-container-backend
     build:
       context: .
       dockerfile: Dockerfile.backend
@@ -22,24 +22,24 @@ services:
       - 4000:4000
     depends_on:
       - mongodb
-      - redis
+      # - redis
     environment:
       - REDIS_HOST=redis
 
   mongodb:
-    container_name: blueprint-application-container-mongodb
+    container_name: vierwaendeeindach-container-mongodb
     image: mongo:7.0.0
     ports:
       - 27017:27017
     volumes:
       - ./data:/data/db
 
-  redis:
-    container_name: blueprint-application-container-redis
-    image: redis:7.2.5-alpine
-    restart: always
-    ports:
-      - 6379:6379
+  # redis:
+  #   container_name: vierwaendeeindach-container-redis
+  #   image: redis:7.2.5-alpine
+  #   restart: always
+  #   ports:
+  #     - 6379:6379
 
 networks:
   node-network:
