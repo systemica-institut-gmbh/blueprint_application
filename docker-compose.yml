@@ -22,7 +22,7 @@ services:
       - 4000:4000
     depends_on:
       - mongodb
-      - redis
+      # - redis
     environment:
       - REDIS_HOST=redis
 
@@ -34,12 +34,12 @@ services:
     volumes:
       - ./data:/data/db
 
-  redis:
-    container_name: vierwaendeeindach-container-redis
-    image: redis:7.2.5-alpine
-    restart: always
-    ports:
-      - 6379:6379
+  # redis:
+  #   container_name: vierwaendeeindach-container-redis
+  #   image: redis:7.2.5-alpine
+  #   restart: always
+  #   ports:
+  #     - 6379:6379
 
 networks:
   node-network:
