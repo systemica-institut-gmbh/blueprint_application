@@ -1,9 +1,8 @@
-import Toast from "@blueprint/frontend/components/toast/toast";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import { LinkBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import { useCallback, useContext, useMemo } from "react";
-import toast from "react-hot-toast";
 import LinkBoxModel from "./linkBoxModel";
 import { themeColors } from "constants/colorCodes";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";

@@ -1,9 +1,8 @@
 import { useCallback, useContext, useMemo } from "react";
-import toast from "react-hot-toast";
 import { useRouter } from "next/router";
 import { MultiContactBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
-import Toast from "@blueprint/frontend/components/toast/toast";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import DeleteElement from "views/cms/deleteElement";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";

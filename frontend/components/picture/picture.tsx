@@ -1,8 +1,7 @@
 import { useContext } from "react";
-import toast from "react-hot-toast";
 import { PageJsonItem, PictureProps } from "@main/shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
-import Toast from "@blueprint/frontend/components/toast/toast";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import PictureModel from "./pictureModel";
 import { themeColors } from "constants/colorCodes";

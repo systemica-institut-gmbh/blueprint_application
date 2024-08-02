@@ -1,9 +1,8 @@
 import React, { SetStateAction, useCallback, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { AxiosError } from "axios";
-import toast from "react-hot-toast";
 import { CMSContext } from "context/cms.context";
-import Toast from "@blueprint/frontend/components/toast/toast";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { themeColors } from "constants/colorCodes";
 import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";

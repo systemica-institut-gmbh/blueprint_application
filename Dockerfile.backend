@@ -6,45 +6,23 @@ WORKDIR /usr/src/app
 
 # Install OS dependencies: fonts and Chromium browser
 RUN apk update && \
-    apk add --no-cache ttf-freefont chromium
+    apk add --no-cache ttf-freefont chromium git
+
+# Copy the entire project to the working directory
+COPY . .
+
+# Initialize and update submodules
+RUN git submodule update --init --recursive
 
 # Set environment variable for Chromium path
 ENV CHROMIUM_PATH /usr/bin/chromium-browser
 
-# Copy and install blueprint tasks dependencies
-COPY blueprint/tasks/package*.json ./blueprint/tasks/
+# Install dependencies for each part of the project
 RUN cd ./blueprint/tasks && npm install
-
-# Copy blueprint tasks code
-COPY blueprint/tasks ./blueprint/tasks
-
-# Copy and install blueprint shared dependencies
-COPY blueprint/shared/package*.json ./blueprint/shared/
 RUN cd ./blueprint/shared && npm install
-
-# Copy blueprint shared code
-COPY blueprint/shared ./blueprint/shared
-
-# Copy and install blueprint backend dependencies
-COPY blueprint/backend/package*.json ./blueprint/backend/
 RUN cd ./blueprint/backend && npm install
-
-# Copy blueprint backend code
-COPY blueprint/backend ./blueprint/backend
-
-# Copy and install shared dependencies
-COPY shared/package*.json ./shared/
 RUN cd ./shared && npm install
-
-# Copy shared code
-COPY shared ./shared
-
-# Copy and install backend dependencies
-COPY backend/package*.json ./backend/
 RUN cd ./backend && npm install
-
-# Copy backend code
-COPY backend ./backend
 
 # Copy global TypeScript configuration file
 ADD tsconfig.base.json .

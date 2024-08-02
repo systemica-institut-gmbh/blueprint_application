@@ -1,10 +1,9 @@
 import ForgotPassword from "@blueprint/frontend/components/forgotPassword/forgotPassword";
-import Toast from "@blueprint/frontend/components/toast/toast";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { AxiosError } from "axios";
 import { HeaderContext } from "context/header.context";
 import { useRouter } from "next/router";
 import { useContext } from "react";
-import toast from "react-hot-toast";
 import { forgotPasswordService } from "@blueprint/frontend/services/auth/authService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 

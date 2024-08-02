@@ -5,79 +5,67 @@ FROM node:20-alpine AS base
 FROM base AS deps
 
 # Install libc6-compat for compatibility with certain libraries
-RUN apk add --no-cache libc6-compat
+RUN apk add --no-cache libc6-compat git
 
-# Set the working directory to /app
-WORKDIR /app
+# Set the working directory to /usr/src/app
+WORKDIR /usr/src/app
 
-# Copy and install blueprint shared dependencies
-COPY blueprint/shared/package*.json ./blueprint/shared/
-RUN cd ./blueprint/shared && npm install
+# Copy the entire project to the working directory
+COPY . .
 
-# Copy blueprint shared code
-COPY blueprint/shared ./blueprint/shared
+# Initialize and update submodules
+RUN git submodule update --init --recursive
 
-# Copy and install shared dependencies
-COPY shared/package*.json ./shared/
-RUN cd ./shared && npm install
+# Install dependencies for blueprint shared
+RUN cd blueprint/shared && npm install
 
-# Copy shared code
-COPY shared ./shared
+# Install dependencies for shared
+RUN cd shared && npm install
 
-# Copy and install blueprint frontend dependencies
-COPY blueprint/frontend/package*.json ./blueprint/frontend/
-RUN cd ./blueprint/frontend && npm install
+# Install dependencies for blueprint frontend
+RUN cd blueprint/frontend && npm install
 
-# Copy blueprint frontend code
-COPY blueprint/frontend ./blueprint/frontend
-
-# Copy and install frontend dependencies
-COPY frontend/package*.json ./frontend/
-RUN cd ./frontend && npm install
+# Install dependencies for frontend
+RUN cd frontend && npm install
 
 # Stage for building the application
 FROM base AS builder
 
-# Set the working directory to /app
-WORKDIR /app
+# Set the working directory to /usr/src/app
+WORKDIR /usr/src/app
 
-# Copy node_modules from the deps stage to avoid reinstalling
-COPY --from=deps /app/shared/node_modules ./shared/node_modules
-COPY --from=deps /app/frontend/node_modules ./frontend/node_modules
-COPY --from=deps /app/blueprint/shared/node_modules ./blueprint/shared/node_modules
-COPY --from=deps /app/blueprint/frontend/node_modules ./blueprint/frontend/node_modules
-
-# Copy all source files into the builder stage
-COPY shared ./shared
-COPY frontend ./frontend
-COPY blueprint/shared ./blueprint/shared
-COPY blueprint/frontend ./blueprint/frontend
+# Copy all source files from the deps stage
+COPY --from=deps /usr/src/app/shared ./shared
+COPY --from=deps /usr/src/app/blueprint/shared ./blueprint/shared
+COPY --from=deps /usr/src/app/blueprint/frontend ./blueprint/frontend
+COPY --from=deps /usr/src/app/frontend ./frontend
 
 # Copy global TypeScript configuration file
-ADD tsconfig.base.json .
+COPY tsconfig.base.json .
 
 # Change working directory to frontend and build the project
-WORKDIR /app/frontend
+WORKDIR /usr/src/app/frontend
 RUN npm run build
 
 # Production image, copy all the files and set up the application
 FROM base AS runner
 
-# Set the working directory to /app
-WORKDIR /app
+# Set the working directory to /usr/src/app
+WORKDIR /usr/src/app
 
 # Copy built frontend files and blueprint code from the builder stage
-COPY --from=builder /app/frontend ./
-COPY --from=builder /app/blueprint ./blueprint
+COPY --from=builder /usr/src/app/frontend ./
+COPY --from=builder /usr/src/app/blueprint ./blueprint
 
 # Copy environment files from the relevant directories
-COPY shared/.env ./shared/.env
-COPY frontend/.env ./frontend/.env
-COPY blueprint/shared/.env ./blueprint/shared/.env
-COPY blueprint/frontend/.env ./blueprint/frontend/.env
+COPY --from=deps /usr/src/app/shared/.env ./shared/.env
+COPY --from=deps /usr/src/app/frontend/.env ./frontend/.env
+COPY --from=deps /usr/src/app/blueprint/shared/.env ./blueprint/shared/.env
+COPY --from=deps /usr/src/app/blueprint/frontend/.env ./blueprint/frontend/.env
 
 # Set the port on which the application will listen
 ENV PORT 3000
+
 # Expose port 3000
 EXPOSE 3000
 

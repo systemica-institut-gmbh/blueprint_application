@@ -22,7 +22,6 @@
     "react-color": "^2.19.3",
     "react-dom": "^18.2.0",
     "react-hook-form": "^7.34.0",
-    "react-hot-toast": "^2.4.1",
     "zxcvbn": "^4.4.2"
   },
   "devDependencies": {

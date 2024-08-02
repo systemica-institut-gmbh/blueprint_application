@@ -1,6 +1,5 @@
 import { useRouter } from "next/router";
 import { useContext, useState } from "react";
-import toast from "react-hot-toast";
 import { AxiosError } from "axios";
 import { AuthContext } from "context/auth.context";
 import { UserSettingValues } from "@shared/interfaces/userInterface";
@@ -9,7 +8,7 @@ import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponse
 import PrivateRoute from "components/privateRoute/privateRoute";
 import { AdminLayout } from "components/layout/layout";
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
-import Toast from "@blueprint/frontend/components/toast/toast";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import UserSettingsForm from "views/userSettings";
 import { updateUserDetailsService } from "@blueprint/frontend/services/user/userService";
 

@@ -75,7 +75,6 @@ const AddressDetails: React.FC<{
             InputLabelProps={{
               shrink: authStateUserData?.plz ? true : undefined,
             }}
-            multiline
           />
         </div>
       </div>

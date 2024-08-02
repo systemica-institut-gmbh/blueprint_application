@@ -1,8 +1,7 @@
-import Toast from "@blueprint/frontend/components/toast/toast";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import { CMSContext } from "context/cms.context";
 import { useContext, useMemo, useState } from "react";
-import toast from "react-hot-toast";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import DeleteElement from "views/cms/deleteElement";
 import DownloadBoxComp from "@blueprint/frontend/components/downloadBox/downloadBox";

@@ -1,7 +1,7 @@
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import { PasswordIcon } from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
-import Toast from "@blueprint/frontend/components/toast/toast";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import { AxiosError } from "axios";
 import { Layout } from "components/layout/layout";
@@ -9,7 +9,6 @@ import { themeColors } from "constants/colorCodes";
 import { themeInputSizes } from "constants/inputSizes";
 import { useRouter } from "next/router";
 import { SubmitHandler, useForm } from "react-hook-form";
-import toast from "react-hot-toast";
 import { resetPasswordService } from "@blueprint/frontend/services/auth/authService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 

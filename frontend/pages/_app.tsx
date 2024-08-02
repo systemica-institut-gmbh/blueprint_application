@@ -2,7 +2,7 @@ import "../../blueprint/frontend/styles/globals.css";
 import "../../blueprint/frontend/styles/custom.css";
 import "../styles/custom.css";
 import type { AppProps } from "next/app";
-import { Toaster } from "react-hot-toast";
+import { Toaster } from "@blueprint/frontend/components/toast/toast";
 import Head from "next/head";
 import { ThemeProvider, createTheme } from "@mui/material";
 import { themeColors } from "constants/colorCodes";
