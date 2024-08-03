@@ -16,6 +16,9 @@ COPY . .
 # Initialize and update submodules
 RUN git submodule update --init --recursive
 
+# Read the commit hash from file and checkout the specific commit
+RUN cd blueprint && git checkout $(cat ../submoduleVersionHash.txt)
+
 # Install dependencies for blueprint shared
 RUN cd blueprint/shared && npm install
 
