@@ -69,7 +69,7 @@ const FlyoutLogin: React.FC<{
     <Login
       onSubmit={handleLogin}
       passwordResetOption={{
-        text: "Ich möchte mein Passwort zurücksetzen?", // Text for password reset option
+        text: "Sie haben Ihr Passwort vergessen?", // Text for password reset option
         onPasswordReset: () => {
           // Update header context for password reset
           HeaderDispatch({ type: "HEADER", payload: { selectedMenu: 4 } });

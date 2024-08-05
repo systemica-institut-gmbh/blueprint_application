@@ -14,7 +14,7 @@ import Table from "@blueprint/frontend/components/table/table";
 import { deleteByIdService, getAllService } from "services/cms/cmsService";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
-import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
+import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 
 /**
  * CmsList Component
@@ -174,20 +174,22 @@ const CmsList: React.FC = () => {
             <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} fullWidth />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
-            <TablePagination
-              count={page?.total || 0} // Replace with your total count
-              page={(page?.pagenum || 1) - 1}
-              rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
-              onPageChange={fetchData}
-            />
-          </div>
+          {page?.total > 0 && (
+            <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
+              <TablePagination
+                count={page?.total || 0} // Replace with your total count
+                page={(page?.pagenum || 1) - 1}
+                rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
+                onPageChange={fetchData}
+              />
+            </div>
+          )}
 
           <div className="grid grid-cols-1 lg:grid-cols-1">
             <Table data={cmsList} columns={columns} />
           </div>
 
-          <ButtonDotted
+          <ButtonDashed
             text="Bitte klicken, um eine neue Modul hinzuzufügen"
             containerClasses={`w-full !py-3`}
             isPencilIconVisible

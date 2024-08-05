@@ -6,7 +6,7 @@ import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@main/shared/constants";
 import DeleteElement from "views/cms/deleteElement";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
-import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
+import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
 
 /**
@@ -167,7 +167,7 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
             </div>
           ))}
           {isEdit && (
-            <ButtonDotted
+            <ButtonDashed
               text="Bitte klicken, um ein neues Element hinzuzufügen."
               onClick={() => {
                 typeof index === "number" && addElement && addElement(index, 2);

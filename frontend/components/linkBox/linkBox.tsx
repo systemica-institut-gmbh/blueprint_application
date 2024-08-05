@@ -8,7 +8,7 @@ import { themeColors } from "constants/colorCodes";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import DeleteElement from "views/cms/deleteElement";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
-import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
+import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
 
 /**
@@ -159,7 +159,7 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
             </div>
           ))}
           {isEdit && (
-            <ButtonDotted
+            <ButtonDashed
               text="Bitte klicken, um ein neues Element hinzuzufügen."
               onClick={() => {
                 typeof index === "number" && addElement && addElement(index, 2);

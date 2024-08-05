@@ -24,7 +24,7 @@ import SpacerModel from "components/spacer/spacerModel";
 import WidgetModel from "components/widget/widgetModel";
 import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
-import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
+import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 
 /**
  * Renders various CMS components and handles their interactions.
@@ -294,7 +294,7 @@ const KitComponents = () => {
 
   const buttonComponent = (index: number) => {
     return (
-      <ButtonDotted
+      <ButtonDashed
         text="Bitte klicken, um ein neues Element hinzuzufügens."
         onClick={() => addElement(index, 1)}
         containerClasses={`my-[20px] w-full !py-3`}
