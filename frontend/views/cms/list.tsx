@@ -15,6 +15,7 @@ import { deleteByIdService, getAllService } from "services/cms/cmsService";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
+import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 
 /**
  * CmsList Component
@@ -162,6 +163,7 @@ const CmsList: React.FC = () => {
 
   return (
     <>
+      <Breadcrumbs breadcrumbs={["Webadmin"]} />
       {!open && (
         <>
           <div className="flex items-center justify-between mb-3">

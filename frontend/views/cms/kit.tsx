@@ -12,6 +12,7 @@ import KitComponents from "./kitComponents";
 import { deleteFileService, saveService, updateKitService } from "services/cms/cmsService";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
+import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 
 /**
  * CmsKit component handles the CMS kit operations, including validating the page data,
@@ -230,7 +231,10 @@ const CmsKit = () => {
   return (
     <>
       {CMSState?.pageSettings && "h1" in CMSState.pageSettings && (
-        <p className={`interFonts text-color0E0E0E font-extrabold text-4xl`}>{CMSState.pageSettings.h1}</p>
+        <>
+          <Breadcrumbs breadcrumbs={[CMSState.pageSettings.h1]} />
+          <p className={`interFonts text-color0E0E0E font-extrabold text-4xl`}>{CMSState.pageSettings.h1}</p>
+        </>
       )}
       <KitComponents />
       <div className="pt-8 grid grid-cols-12">

@@ -11,6 +11,7 @@ import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookFo
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import UserSettingsForm from "views/userSettings";
 import { updateUserDetailsService } from "@blueprint/frontend/services/user/userService";
+import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 
 /**
  * UserSettings component for managing user settings.
@@ -79,6 +80,7 @@ const UserSettings = () => {
   return (
     <PrivateRoute allowedRoles={[1, 2, 3] /* Super user, Admin, and User can access */}>
       <AdminLayout>
+        <Breadcrumbs breadcrumbs={["Kontoeinstellungen"]} />
         {/* Title for the settings page */}
         <div className="flex justify-between items-center xs:mb-4 sm:mb-7">
           <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts w-full`}>Kontoeinstellungen</p>
