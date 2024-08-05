@@ -1,3 +1,4 @@
+import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
 
@@ -10,6 +11,7 @@ const Dashboard = () => {
   return (
     <PrivateRoute allowedRoles={[3] /* User role can access this route */}>
       <AdminLayout>
+        <Breadcrumbs breadcrumbs={["Übersicht"]} />
         {/* Container for the dashboard title */}
         <div className="flex justify-between items-center xs:mb-4 sm:mb-7">
           {/* Title of the dashboard */}

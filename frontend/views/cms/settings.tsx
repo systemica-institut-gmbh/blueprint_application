@@ -10,6 +10,7 @@ import FileUpload from "@blueprint/frontend/components/fileUpload/fileUpload";
 import { PageSettingValues } from "@shared/interfaces/cmsInterface";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
+import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 
 /**
  * The Settings component provides a form for configuring various page settings.
@@ -108,6 +109,7 @@ const Settings: React.FC = () => {
 
   return (
     <>
+      <Breadcrumbs breadcrumbs={["Seiteneinstellungen"]} />
       <div className="flex justify-between items-center mb-10">
         <p className="font-bold text-3xl text-color0E0E0E interFonts">Seiteneinstellungen</p>
       </div>
