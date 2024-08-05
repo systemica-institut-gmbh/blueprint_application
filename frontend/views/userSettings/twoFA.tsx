@@ -4,7 +4,7 @@ import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AxiosError } from "axios";
 import { useRouter } from "next/router";
-import { OTP, OTPNumKey } from "@main/shared/interfaces/contextInterface";
+import { OTP, OTPNumKey } from "@shared/interfaces/contextInterface";
 import { AuthContext } from "context/auth.context";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { themeInputSizes } from "constants/inputSizes";

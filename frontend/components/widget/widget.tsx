@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef } from "react";
 import DOMPurify from "dompurify";
-import { ComponentObject, WidgetProps } from "@main/shared/interfaces/cmsInterface";
+import { ComponentObject, WidgetProps } from "@shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import WidgetModel from "./widgetModel";
 import DeleteElement from "views/cms/deleteElement";

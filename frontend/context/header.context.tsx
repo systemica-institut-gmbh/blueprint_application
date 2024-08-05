@@ -1,4 +1,4 @@
-import { HeaderAction, HeaderContextType, HeaderProviderProps, HeaderState } from "@main/shared/interfaces/contextInterface";
+import { HeaderAction, HeaderContextType, HeaderProviderProps, HeaderState } from "@shared/interfaces/contextInterface";
 import React, { createContext, useReducer } from "react";
 
 /**

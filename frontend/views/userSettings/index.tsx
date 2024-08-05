@@ -6,7 +6,7 @@ import AccountDetails from "./accountDetails";
 import { useRouter } from "next/router";
 import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "context/auth.context";
-import { UserSettingValues } from "@shared/interfaces/userInterface";
+import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import TwoFA from "./twoFA";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";

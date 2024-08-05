@@ -1,8 +1,8 @@
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import { useContext } from "react";
-import { UserSettingValues } from "@shared/interfaces/userInterface";
+import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import { AuthContext } from "context/auth.context";
-import { themeMessages } from "@main/shared/constants";
+import { themeMessages } from "@shared/constants";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import FileUpload from "@blueprint/frontend/components/fileUpload/fileUpload";
 import { themeInputSizes } from "constants/inputSizes";

@@ -12,11 +12,11 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@main/shared/*": ["shared/*"],
-      "@shared/*": ["blueprint/shared/*"],
+      "@shared/*": ["shared/*"],
       "@backend/*": ["blueprint/backend/*"],
       "@tasks/*": ["blueprint/tasks/*"],
       "@frontend/*": ["blueprint/frontend/*"],
+      "@blueprint/shared/*": ["blueprint/shared/*"],
       "@blueprint/backend/*": ["blueprint/backend/*"],
       "@blueprint/tasks/*": ["blueprint/tasks/*"],
       "@blueprint/frontend/*": ["blueprint/frontend/*"]

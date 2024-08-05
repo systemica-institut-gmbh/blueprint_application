@@ -2,7 +2,7 @@ import ButtonSecondary from "@blueprint/frontend/components/button/buttonSeconda
 import { PasswordIcon } from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { themeMessages } from "@main/shared/constants";
+import { themeMessages } from "@shared/constants";
 import { AxiosError } from "axios";
 import { Layout } from "components/layout/layout";
 import { themeColors } from "constants/colorCodes";

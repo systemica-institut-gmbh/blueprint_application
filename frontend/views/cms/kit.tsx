@@ -1,10 +1,10 @@
 import { useContext } from "react";
 import { AxiosError } from "axios";
 import { useRouter } from "next/router";
-import { PageSettingValues } from "@main/shared/interfaces/cmsInterface";
-import { CMSState } from "@main/shared/interfaces/contextInterface";
-import fileToBase64 from "@main/shared/utils/fileToBase64";
-import { themeMessages } from "@main/shared/constants";
+import { PageSettingValues } from "@shared/interfaces/cmsInterface";
+import { CMSState } from "@shared/interfaces/contextInterface";
+import fileToBase64 from "@shared/utils/fileToBase64";
+import { themeMessages } from "@shared/constants";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { CMSContext } from "context/cms.context";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";

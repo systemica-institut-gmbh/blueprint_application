@@ -1,10 +1,10 @@
-import { themeMessages } from "@main/shared/constants";
+import { themeMessages } from "@shared/constants";
 import CmsKit from "api/models/cmskitModel";
 import Cms from "api/models/cmsModel";
 import fs from "fs/promises";
 import { createSiteMap } from "@blueprint/backend/api/utils/createSitemap";
 import { createRobotsTxt } from "@blueprint/backend/api/utils/createRobotsTxt";
-import { CmsData, CMSQuery, PageJsonItem, UpdateSettingsParams } from "@main/shared/interfaces/cmsInterface";
+import { CmsData, CMSQuery, PageJsonItem, UpdateSettingsParams } from "@shared/interfaces/cmsInterface";
 
 /**
  * Retrieves all CMS pages by type and includes associated kits.

@@ -1,6 +1,6 @@
 // models/cmskitModel.ts
 import { Schema } from "mongoose";
-import { mongoose } from "@shared/config";
+import { mongoose } from "@blueprint/shared/config";
 
 interface ICmsKit extends Document {
   cmsId: object;

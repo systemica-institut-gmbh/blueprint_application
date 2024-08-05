@@ -1,6 +1,6 @@
 import { CancelIcon } from "@blueprint/frontend/components/icons/icons";
-import { DeleteElementProps, fileToBeDeleteItem } from "@main/shared/interfaces/cmsInterface";
-import { CMSState } from "@main/shared/interfaces/contextInterface";
+import { DeleteElementProps, fileToBeDeleteItem } from "@shared/interfaces/cmsInterface";
+import { CMSState } from "@shared/interfaces/contextInterface";
 import { themeColors } from "constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 import { useRouter } from "next/router";

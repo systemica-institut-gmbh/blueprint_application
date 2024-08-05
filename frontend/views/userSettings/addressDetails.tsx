@@ -1,10 +1,10 @@
 // AddressDetails.tsx
 import { useContext } from "react";
 import { MenuItem } from "@mui/material";
-import { UserSettingValues } from "@shared/interfaces/userInterface";
+import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import { AuthContext } from "context/auth.context";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
-import { themeMessages } from "@main/shared/constants";
+import { themeMessages } from "@shared/constants";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 
 /**

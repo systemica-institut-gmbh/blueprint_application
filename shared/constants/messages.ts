@@ -1,4 +1,4 @@
-import { themeMessages as blueprintMessages } from "@shared/constants/messages";
+import { themeMessages as blueprintMessages } from "@blueprint/shared/constants/messages";
 
 /**
  * Object containing CMS-specific messages to override or extend the existing theme messages.

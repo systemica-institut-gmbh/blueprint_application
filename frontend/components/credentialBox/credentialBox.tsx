@@ -1,8 +1,8 @@
 import React, { useCallback, useContext, useMemo } from "react";
-import { CredentialBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
+import { CredentialBoxProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { themeMessages } from "@main/shared/constants";
+import { themeMessages } from "@shared/constants";
 import DeleteElement from "views/cms/deleteElement";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";

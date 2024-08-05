@@ -9,7 +9,7 @@ const nextConfig = {
     config.resolve.alias = {
       ...config.resolve.alias,
       "@blueprint/frontend": path.resolve(basePath, "../blueprint/frontend"),
-      "@shared": path.resolve(basePath, "../blueprint/shared"),
+      "@blueprint/shared": path.resolve(basePath, "../blueprint/shared"),
       "@/*": path.resolve(basePath, "frontend/*"),
       // Ensure both projects use the same React instance
       "react": path.resolve(basePath, "node_modules/react"),

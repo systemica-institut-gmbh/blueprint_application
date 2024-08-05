@@ -4,10 +4,10 @@ import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import React, { useContext, useEffect, useState } from "react";
 import { CMSContext } from "context/cms.context";
 import { useRouter } from "next/router";
-import { themeMessages } from "@main/shared/constants";
+import { themeMessages } from "@shared/constants";
 import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autoCompleteChip";
 import FileUpload from "@blueprint/frontend/components/fileUpload/fileUpload";
-import { PageSettingValues } from "@main/shared/interfaces/cmsInterface";
+import { PageSettingValues } from "@shared/interfaces/cmsInterface";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 

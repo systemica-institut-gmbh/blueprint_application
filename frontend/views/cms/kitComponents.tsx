@@ -1,5 +1,5 @@
-import { PageJsonItem } from "@main/shared/interfaces/cmsInterface";
-import { CMSState } from "@main/shared/interfaces/contextInterface";
+import { PageJsonItem } from "@shared/interfaces/cmsInterface";
+import { CMSState } from "@shared/interfaces/contextInterface";
 import { themeColors } from "constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 import { useCallback, useContext, useMemo, useRef, useState } from "react";
