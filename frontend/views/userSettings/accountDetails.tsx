@@ -3,9 +3,9 @@ import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm
 import { useContext } from "react";
 import zxcvbn from "zxcvbn";
 import { AuthContext } from "context/auth.context";
-import { UserSettingValues } from "@shared/interfaces/userInterface";
+import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
-import { themeMessages } from "@main/shared/constants";
+import { themeMessages } from "@shared/constants";
 
 /**
  * AccountDetails Component provides a form for users to update their account details.

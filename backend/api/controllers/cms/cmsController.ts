@@ -1,10 +1,10 @@
 import path from "path";
 import Joi from "joi";
 import { Request, Response } from "express";
-import { themeMessages } from "@main/shared/constants";
-import { uploadFileMiddleware } from "@shared/middleware";
-import { responseHandler } from "@shared/utils";
-import { PageJsonItem, UpdateSettingsParams } from "@main/shared/interfaces/cmsInterface";
+import { themeMessages } from "@shared/constants";
+import { uploadFileMiddleware } from "@blueprint/shared/middleware";
+import { responseHandler } from "@blueprint/shared/utils";
+import { PageJsonItem, UpdateSettingsParams } from "@shared/interfaces/cmsInterface";
 import { getBaseUrl } from "@blueprint/backend/api/utils/baseUrl";
 import {
   checkPageExistService,

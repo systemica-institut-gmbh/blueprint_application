@@ -1,4 +1,4 @@
-import { PageSettingValues, UpdateSettingsParams } from "@main/shared/interfaces/cmsInterface";
+import { PageSettingValues, UpdateSettingsParams } from "@shared/interfaces/cmsInterface";
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
 
 /**

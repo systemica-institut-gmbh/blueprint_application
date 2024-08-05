@@ -3,7 +3,7 @@ import { useRouter } from "next/router";
 import { AxiosError } from "axios";
 import Kit from "../kit";
 import { CMSContext } from "context/cms.context";
-import { KitItem, PageJsonItem, PageSettingValues } from "@main/shared/interfaces/cmsInterface";
+import { KitItem, PageJsonItem, PageSettingValues } from "@shared/interfaces/cmsInterface";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { getByIdService } from "services/cms/cmsService";
 

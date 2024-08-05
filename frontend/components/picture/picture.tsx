@@ -1,8 +1,8 @@
 import { useContext } from "react";
-import { PageJsonItem, PictureProps } from "@main/shared/interfaces/cmsInterface";
+import { PageJsonItem, PictureProps } from "@shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { themeMessages } from "@main/shared/constants";
+import { themeMessages } from "@shared/constants";
 import PictureModel from "./pictureModel";
 import { themeColors } from "constants/colorCodes";
 import DeleteElement from "views/cms/deleteElement";

@@ -12,8 +12,8 @@
     "types": ["node", "express"],
     "baseUrl": "./",
     "paths": {
-      "@main/shared/*": ["../shared/*"],
-      "@shared/*": ["../blueprint/shared/*"],
+      "@shared/*": ["../shared/*"],
+      "@blueprint/shared/*": ["../blueprint/shared/*"],
       "@blueprint/backend/*": ["../blueprint/backend/*"],
       "@blueprint/tasks/*": ["../blueprint/tasks/*"]
     }

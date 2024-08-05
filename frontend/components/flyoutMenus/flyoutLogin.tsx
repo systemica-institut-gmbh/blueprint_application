@@ -5,6 +5,7 @@ import { useRouter } from "next/router";
 import { useContext } from "react";
 import { loginService } from "@blueprint/frontend/services/auth/authService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { AuthContext } from "context/auth.context";
 
 /**
  * FlyoutLogin component handles user login functionality.
@@ -21,6 +22,10 @@ const FlyoutLogin: React.FC<{
   const router = useRouter();
   // Context for managing header state and dispatching actions
   const { dispatch: HeaderDispatch } = useContext(HeaderContext) || {
+    dispatch: () => {},
+  };
+
+  const { dispatch: AuthDispatch } = useContext(AuthContext) || {
     dispatch: () => {},
   };
 
@@ -42,11 +47,18 @@ const FlyoutLogin: React.FC<{
 
       if (response.status === 200) {
         let responseData = response?.data?.data;
-
         if (!responseData.tfaEnabled) {
           // Handle authentication and redirect if two-factor authentication is not enabled
           setAuthandRedirects(responseData);
         } else {
+          AuthDispatch({
+            type: "LOGIN",
+            payload: {
+              isLoggedin: true,
+              userData: responseData,
+              roleData: responseData?.roleId,
+            },
+          });
           // Update header context for two-factor authentication
           HeaderDispatch({
             type: "HEADER",
@@ -69,7 +81,7 @@ const FlyoutLogin: React.FC<{
     <Login
       onSubmit={handleLogin}
       passwordResetOption={{
-        text: "Ich möchte mein Passwort zurücksetzen?", // Text for password reset option
+        text: "Sie haben Ihr Passwort vergessen?", // Text for password reset option
         onPasswordReset: () => {
           // Update header context for password reset
           HeaderDispatch({ type: "HEADER", payload: { selectedMenu: 4 } });

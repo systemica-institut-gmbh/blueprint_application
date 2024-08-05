@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { SpacerProps } from "@main/shared/interfaces/cmsInterface";
+import { SpacerProps } from "@shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import { themeColors } from "constants/colorCodes";

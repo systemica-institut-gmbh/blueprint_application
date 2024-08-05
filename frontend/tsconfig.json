@@ -16,8 +16,8 @@
     "paths": {
       "@/*": ["/*"],
       "@blueprint/frontend/*": ["../blueprint/frontend/*"],
-      "@shared/*": ["../blueprint/shared/*"],
-      "@main/shared/*": ["../shared/*"]
+      "@blueprint/shared/*": ["../blueprint/shared/*"],
+      "@shared/*": ["../shared/*"]
     },
     "incremental": true
   },

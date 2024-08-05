@@ -1,8 +1,8 @@
 import { FieldValues, useForm } from "react-hook-form";
 import { useCallback, useContext, useEffect, useMemo } from "react";
 import { CMSContext } from "context/cms.context";
-import { ModelProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
-import { themeMessages } from "@main/shared/constants";
+import { ModelProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
+import { themeMessages } from "@shared/constants";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { InputAdornment } from "@mui/material";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";

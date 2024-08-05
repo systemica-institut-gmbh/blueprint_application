@@ -1,11 +1,11 @@
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { themeMessages } from "@main/shared/constants";
+import { themeMessages } from "@shared/constants";
 import { CMSContext } from "context/cms.context";
 import { useContext, useMemo, useState } from "react";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import DeleteElement from "views/cms/deleteElement";
 import DownloadBoxComp from "@blueprint/frontend/components/downloadBox/downloadBox";
-import { DownloadBoxProps } from "@main/shared/interfaces/cmsInterface";
+import { DownloadBoxProps } from "@shared/interfaces/cmsInterface";
 
 /**
  * DownloadBox component for displaying and managing file uploads and downloads.

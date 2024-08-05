@@ -1,11 +1,11 @@
 import React, { useCallback, useContext, useMemo } from "react";
-import { CredentialBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
+import { CredentialBoxProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { themeMessages } from "@main/shared/constants";
+import { themeMessages } from "@shared/constants";
 import DeleteElement from "views/cms/deleteElement";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
-import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
+import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import { CredentialBoxHeaders } from "@blueprint/frontend/components/credentialBox/credentialBox";
 import CredentialBoxComp from "@blueprint/frontend/components/credentialBox/credentialBox";
 
@@ -163,7 +163,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                 </div>
               ))}
               {isEdit && (
-                <ButtonDotted
+                <ButtonDashed
                   text="Bitte klicken, um ein neues Element hinzuzufügen."
                   onClick={() => addElement && addElement(index, 3)}
                   containerClasses="sm:col-span-2 md:col-span-1"

@@ -1,5 +1,5 @@
 import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
-import { ListProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
+import { ListProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
 import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { themeColors } from "constants/colorCodes";
 import { CMSContext } from "context/cms.context";

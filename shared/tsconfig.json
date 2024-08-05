@@ -14,8 +14,8 @@
     "declaration": true,
     "composite": true,
     "paths": {
-      "@shared/*": ["../blueprint/shared/*"],
-      "@main/shared/*": ["./*"]
+      "@blueprint/shared/*": ["../blueprint/shared/*"],
+      "@shared/*": ["./*"]
     }
   },
   "include": [

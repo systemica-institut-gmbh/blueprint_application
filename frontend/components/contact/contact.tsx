@@ -1,4 +1,4 @@
-import { ContactProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
+import { ContactProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import React, { useContext, useMemo } from "react";
 import { themeColors } from "constants/colorCodes";

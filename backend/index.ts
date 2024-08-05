@@ -1,4 +1,4 @@
-import { loadConfig } from "@shared/utils";
+import { loadConfig } from "@blueprint/shared/utils";
 
 // Load .env files in the desired order
 loadConfig(__dirname); // Load backend/.env last
@@ -8,8 +8,8 @@ loadConfig(__dirname, "..", "blueprint", "shared"); // Load blueprint/shared/.en
 import express from "express";
 import path from "path";
 import cors from "cors";
-import { connectToDatabase } from "@shared/config";
-import { apiLimiter, loggingMiddleware, authMiddleware } from "@shared/middleware";
+import { connectToDatabase } from "@blueprint/shared/config";
+import { apiLimiter, loggingMiddleware, authMiddleware } from "@blueprint/shared/middleware";
 import { seedInitialData } from "@blueprint/backend/api/config/seedInitialDataConfig";
 
 const app = express();

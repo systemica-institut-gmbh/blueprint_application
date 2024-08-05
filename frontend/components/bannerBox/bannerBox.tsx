@@ -1,11 +1,11 @@
 import { useCallback, useContext, useMemo } from "react";
-import { BannerBoxProps, PageJsonItem } from "@main/shared/interfaces/cmsInterface";
+import { BannerBoxProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { themeMessages } from "@main/shared/constants";
+import { themeMessages } from "@shared/constants";
 import DeleteElement from "views/cms/deleteElement";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
-import ButtonDotted from "@blueprint/frontend/components/button/buttonDotted";
+import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import BannerBoxComp from "@blueprint/frontend/components/bannerBox/bannerBox";
 
 /**
@@ -140,7 +140,7 @@ const BannerBox: React.FC<BannerBoxProps> = ({ item, index, isEdit = true, addEl
           ))}
           {isEdit && (
             <div className="col sm:col-span-2 md:col-span-1">
-              <ButtonDotted
+              <ButtonDashed
                 text="Bitte klicken, um ein neues Element hinzuzufügen."
                 onClick={() => addElement && addElement(index, 2)}
                 containerClasses="mb-5"
