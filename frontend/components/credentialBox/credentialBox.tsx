@@ -127,8 +127,8 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
   const createHandleSVGUpload = (itemIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) => handleSVGUpload(e, itemIndex);
 
   return (
-    <div className="w-full bg-colorF3F3F3">
-      <div className="manage-content">
+    <div className="bg-full-width bg-colorF3F3F3">
+      <div className="box-container">
         {componentArr.length > 0 && (
           <>
             <CredentialBoxHeaders

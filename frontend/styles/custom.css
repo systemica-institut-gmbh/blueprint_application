@@ -330,6 +330,16 @@ header::before {
   display: none !important;
 }
 
+.bg-full-width {
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+}
+
+.box-container {
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
 /* Extra small devices (phones, 600px and down) */
 @media (min-width: 280px) and (max-width: 319px) {
   .d-header > .wrap .content {

@@ -140,14 +140,13 @@ const Index = () => {
       {isPageExist === null && <Error />}
       {isPageExist && (
         <>
-          <H1 text={h1Val || ""} className="sm:w-1/2" />
-          {gapComponent("h-6")}
           {pageJson &&
             pageJson?.length > 0 &&
             pageJson?.map((item, index) => {
               const nextComp = pageJson[index + 1]?.component;
               return (
                 <div key={index}>
+                  {item?.component === "H1" && <H1 text={item?.componentObj?.title || ""} className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4" />}
                   {item?.component === "H2" && <H2 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
                   {item?.component === "H3" && <H3 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
                   {item?.component === "H4" && <H4 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
@@ -169,7 +168,11 @@ const Index = () => {
 
                   {nextComp !== "spacer" &&
                     gapComponent(
-                      item?.component === "H2" || item?.component === "bodyText" || item?.component === "link" || item?.component === "list"
+                      item?.component === "H1" ||
+                        item?.component === "H2" ||
+                        item?.component === "bodyText" ||
+                        item?.component === "link" ||
+                        item?.component === "list"
                         ? "h-6"
                         : item?.component === "H3" ||
                           item?.component === "contactBox" ||
