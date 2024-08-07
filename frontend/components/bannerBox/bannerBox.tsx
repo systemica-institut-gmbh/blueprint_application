@@ -118,37 +118,39 @@ const BannerBox: React.FC<BannerBoxProps> = ({ item, index, isEdit = true, addEl
   );
 
   return (
-    <div className={`w-full bg-colorF3F3F3`}>
-      {componentArr.length > 0 && (
-        <div className="manage-content grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-16 py-14">
-          {componentArr.map((row, itemIndex) => (
-            <div className="col sm:col-span-2 md:col-span-1 relative" key={itemIndex}>
-              {isEdit && (
-                <div className="flex justify-end top-2 right-2 relative">
-                  <DeleteElement item={item} index={index} itemIndex={itemIndex} />
-                </div>
-              )}
-              <BannerBoxComp
-                key={itemIndex}
-                data={{ file: row.file, title: row.title, bodyTxt: row.bodyTxt }}
-                isEdit={isEdit}
-                handleTitleChange={(e) => handleChange("title", e.target.value, itemIndex)}
-                handleBodyTxtChange={(e) => handleChange("bodyTxt", e.target.value, itemIndex)}
-                handleSVGUpload={(e) => handleSVGUpload(e, itemIndex)}
-              />
-            </div>
-          ))}
-          {isEdit && (
-            <div className="col sm:col-span-2 md:col-span-1">
-              <ButtonDashed
-                text="Bitte klicken, um ein neues Element hinzuzufügen."
-                onClick={() => addElement && addElement(index, 2)}
-                containerClasses="mb-5"
-              />
-            </div>
-          )}
-        </div>
-      )}
+    <div className="bg-full-width bg-colorF3F3F3">
+      <div className="box-container">
+        {componentArr.length > 0 && (
+          <div className="manage-content grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-16 py-14">
+            {componentArr.map((row, itemIndex) => (
+              <div className="col sm:col-span-2 md:col-span-1 relative" key={itemIndex}>
+                {isEdit && (
+                  <div className="flex justify-end top-2 right-2 relative">
+                    <DeleteElement item={item} index={index} itemIndex={itemIndex} />
+                  </div>
+                )}
+                <BannerBoxComp
+                  key={itemIndex}
+                  data={{ file: row.file, title: row.title, bodyTxt: row.bodyTxt }}
+                  isEdit={isEdit}
+                  handleTitleChange={(e) => handleChange("title", e.target.value, itemIndex)}
+                  handleBodyTxtChange={(e) => handleChange("bodyTxt", e.target.value, itemIndex)}
+                  handleSVGUpload={(e) => handleSVGUpload(e, itemIndex)}
+                />
+              </div>
+            ))}
+            {isEdit && (
+              <div className="col sm:col-span-2 md:col-span-1">
+                <ButtonDashed
+                  text="Bitte klicken, um ein neues Element hinzuzufügen."
+                  onClick={() => addElement && addElement(index, 2)}
+                  containerClasses="mb-5"
+                />
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 };
