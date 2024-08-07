@@ -1,5 +1,4 @@
 import { PageJsonItem, PageSettingValues } from "@shared/interfaces/cmsInterface";
-import { Layout } from "components/layout/layout";
 import Head from "next/head";
 import Error from "@blueprint/frontend/components/error/error";
 import LinkBox from "components/linkBox/linkBox";
@@ -43,7 +42,7 @@ const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist
   const isEdit = false;
 
   return (
-    <Layout>
+    <>
       <Head>
         {pageSettings?.metaTitle && <title>{pageSettings?.metaTitle}</title>}
         {pageSettings?.metaTitle && <meta name="title" content={pageSettings?.metaTitle}></meta>}
@@ -75,7 +74,7 @@ const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist
               const nextComp = pageJson[index + 1]?.component;
               return (
                 <div key={index}>
-                  {item?.component === "H1" && <H1 text={item?.componentObj?.title || ""} className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4" />}
+                  {item?.component === "H1" && <H1 text={item?.componentObj?.title || ""} className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4 pb-4" />}
                   {item?.component === "H2" && <H2 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
                   {item?.component === "H3" && <H3 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
                   {item?.component === "H4" && <H4 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
@@ -119,7 +118,7 @@ const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist
             })}
         </>
       )}
-    </Layout>
+    </>
   );
 };
 

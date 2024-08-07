@@ -146,20 +146,7 @@ export const deleteFileService = async (fullPath: string): Promise<Object> => {
  * @returns {Promise<Object>} The result of the settings update operation.
  */
 export const updateSettingsService = async (params: UpdateSettingsParams): Promise<Object> => {
-  const { baseUrl, id: cmsId, urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, h1, h3, pageType } = params;
-
-  // Check if a page with the same URL text exists, excluding the current page
-  let checkExist = await Cms.findOne({
-    urlTxt: urlTxt,
-    _id: { $ne: cmsId },
-  });
-
-  if (checkExist) {
-    return {
-      status: 409,
-      message: themeMessages.H1Exist,
-    };
-  }
+  const { baseUrl, id: cmsId, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, h1, h3, pageType } = params;
 
   // Find the page data by ID
   const pageData = await Cms.findOne({ _id: cmsId });
@@ -173,7 +160,6 @@ export const updateSettingsService = async (params: UpdateSettingsParams): Promi
       metaTitle: metaTitle,
       metaDesc: metaDesc,
       metaKeywords: metaKeywords,
-      urlTxt: urlTxt,
       h1: h1,
       h3: h3,
       picture: base64String ? picture : pageData?.picture,

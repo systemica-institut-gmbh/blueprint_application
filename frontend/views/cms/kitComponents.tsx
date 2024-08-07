@@ -336,14 +336,16 @@ const KitComponents = () => {
                     placeholder={componentName}
                     className={`py-1 ${
                       componentName === "bodyText"
-                        ? `text-lg font-normal text-color707070 sm:w-1/2`
+                        ? `text-lg font-normal leading-[30px] text-color707070 sm:w-1/2`
                         : componentName === "H1"
                         ? `text-4xl font-extrabold leading-[44px] text-color0E0E0E xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4`
                         : componentName === "H2"
                         ? `text-C28 font-bold leading-[34px] text-color3C3C3C sm:w-1/2`
                         : componentName === "H3"
                         ? `text-lg font-medium leading-[22px] text-color707070 sm:w-1/2`
-                        : `text-lg font-medium leading-[22px] text-color3C3C3C sm:w-1/2`
+                        : componentName === "H4"
+                        ? `text-lg font-medium leading-[22px] text-color3C3C3C sm:w-1/2`
+                        : ""
                     }`}
                     onChange={(e) => handleChange("title", e, index)}
                   />

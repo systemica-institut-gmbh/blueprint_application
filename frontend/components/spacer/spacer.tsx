@@ -49,7 +49,7 @@ const Spacer: React.FC<SpacerProps> = ({ item, index, isEdit = true, closeModel 
               className="cursor-pointer"
             />
             {/* Delete element button */}
-            <DeleteElement item={item} index={index} />
+            <DeleteElement item={item} index={index} className="!pl-0" />
           </div>
         )}
       </div>

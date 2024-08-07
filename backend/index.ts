@@ -10,7 +10,7 @@ import path from "path";
 import cors from "cors";
 import { connectToDatabase } from "@blueprint/shared/config";
 import { apiLimiter, loggingMiddleware, authMiddleware } from "@blueprint/shared/middleware";
-import { seedInitialData } from "@blueprint/backend/api/config/seedInitialDataConfig";
+import { seedInitialData } from "api/config/seedInitialDataConfig";
 
 const app = express();
 
@@ -53,6 +53,7 @@ app.use(
     "/api/totp/validateOtp",
     "/api/cms/getAllByPageType",
     "/api/cms/getByUrlTxt",
+    "/api/cms/getHomePage",
   ])
 );
 
