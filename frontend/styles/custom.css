@@ -366,6 +366,10 @@ header::before {
     padding: 0px 15px;
   }
 
+  .app-main-content .box-container {
+    padding: 0px 15px;
+  }
+
   .manage-content {
     padding: 0px 15px;
   }
@@ -409,6 +413,10 @@ header::before {
   .main-content,
   .footerContents,
   .mobile-header {
+    padding: 0px 15px;
+  }
+
+  .app-main-content .box-container {
     padding: 0px 15px;
   }
 
@@ -476,6 +484,10 @@ header::before {
   .footerContents,
   .mobile-header {
     padding: 0px 15px;
+  }
+
+  .app-main-content .box-container {
+    padding: 0px 45px;
   }
 
   .manage-content {
@@ -564,6 +576,10 @@ header::before {
     padding: 0px 15px;
   }
 
+  .app-main-content .box-container {
+    padding: 0px 65px;
+  }
+
   .manage-content {
     padding: 0px 15px;
   }
@@ -612,6 +628,10 @@ header::before {
     padding: 0px 15px;
   }
 
+  .app-main-content .box-container {
+    padding: 0px 40px;
+  }
+
   .model-box {
     padding-left: 15px;
     padding-right: 15px;
@@ -622,6 +642,10 @@ header::before {
 @media (min-width: 1281px) and (max-width: 1699px) {
   .app-main-content {
     padding: 20px 100px 20px 100px !important;
+  }
+
+  .app-main-content .box-container {
+    padding: 0px 40px;
   }
 
   .header-layout {

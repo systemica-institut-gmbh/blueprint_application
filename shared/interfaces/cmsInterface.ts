@@ -16,7 +16,7 @@ export interface UpdateSettingsParams {
   structuredData?: string | null;
   metaTitle?: string;
   metaDesc?: string;
-  metaKeywords?: string[];
+  metaKeywords?: string[] | null;
   h1?: string;
   h3?: string;
   pageType: number;
@@ -50,7 +50,7 @@ export interface PageSettingValues {
   structuredData: string | null;
   metaTitle: string;
   metaDesc: string;
-  metaKeywords: string[];
+  metaKeywords: string[] | null;
   h1: string;
   h3: string;
   metaPicture?: File[] | string | undefined;
@@ -221,7 +221,7 @@ export interface CmsData {
   structuredData: string;
   metaTitle: string;
   metaDesc: string;
-  metaKeywords: string[];
+  metaKeywords: string[] | null;
   h1: string;
   h3: string;
   picture: string;

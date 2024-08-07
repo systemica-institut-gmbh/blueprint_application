@@ -6,7 +6,7 @@ interface ICms extends Document {
   structuredData: string | null;
   metaTitle: string;
   metaDesc: string;
-  metaKeywords: string[];
+  metaKeywords: string[] | null;
   urlTxt: string;
   h1: string;
   h3: string;
@@ -37,6 +37,7 @@ const cmsSchema = new Schema<ICms>({
   },
   metaKeywords: {
     type: [String],
+    default: null,
   },
   urlTxt: {
     type: String,

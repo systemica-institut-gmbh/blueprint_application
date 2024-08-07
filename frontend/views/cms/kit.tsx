@@ -195,7 +195,7 @@ const CmsKit = () => {
             structuredData: pageSettings?.structuredData || null,
             metaTitle: pageSettings?.metaTitle || "",
             metaDesc: pageSettings?.metaDesc || "",
-            metaKeywords: pageSettings?.metaKeywords || "",
+            metaKeywords: pageSettings?.metaKeywords || null,
             urlTxt: titleH1,
             h1: h1Val?.trim(),
             h3: pageSettings?.h3 || "",
