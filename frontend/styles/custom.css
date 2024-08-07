@@ -128,16 +128,6 @@ header::before {
   height: 100%;
 }
 
-.footer .footer-content {
-  display: flex;
-  height: 100%;
-  position: relative;
-  justify-content: space-between;
-  max-width: 1320px;
-  width: 100%;
-  margin: auto;
-}
-
 .main-content {
   justify-content: space-between;
   align-items: flex-start;
@@ -147,35 +137,12 @@ header::before {
   position: relative;
   margin-right: auto;
   margin-left: auto;
-  min-height: calc(100vh - 590px);
+  min-height: calc(100vh - 480px);
 }
 
 .main-content-help {
   height: 100%;
-  min-height: calc(100vh - 590px);
-}
-
-.landing-main {
-  min-height: calc(100vh - 625px);
-}
-
-.radius4 {
-  border-radius: 4px;
-}
-
-.login-form {
-  display: flex;
-  justify-content: center;
-  min-height: unset;
-  width: 365px;
-  background: #fff;
-  height: 345px;
-}
-
-.app-container {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
+  min-height: calc(100vh - 480px);
 }
 
 .box-shadow-hover:hover {
@@ -290,14 +257,6 @@ header::before {
   height: 440px;
 }
 
-.border_bottom_red {
-  border-bottom: 1px solid #d91a32;
-}
-
-.border_bottom_red_hover:hover {
-  border-bottom: 1px solid #d91a32;
-}
-
 .tooltip {
   position: relative;
 }
@@ -351,11 +310,6 @@ header::before {
     padding: 0 15px;
   }
 
-  .footer .footer-content {
-    justify-content: space-between;
-    padding: 0 15px;
-  }
-
   .app-main-content {
     padding: 0px 0px 0px 0px !important;
   }
@@ -398,11 +352,6 @@ header::before {
   }
 
   .d-header-landing > .wrap {
-    padding: 0 15px;
-  }
-
-  .footer .footer-content {
-    justify-content: space-between;
     padding: 0 15px;
   }
 
@@ -471,11 +420,6 @@ header::before {
     padding: 0 15px;
   }
 
-  .footer .footer-content {
-    justify-content: space-between;
-    padding: 0 15px;
-  }
-
   .app-main-content {
     padding: 20px 30px 20px 30px !important;
   }
@@ -503,10 +447,6 @@ header::before {
     padding-left: 15px;
     padding-right: 15px;
     padding-top: 56px;
-  }
-
-  .login-form {
-    width: 395px;
   }
 
   @media (min-width: 481px) and (max-width: 530px) {
@@ -561,11 +501,6 @@ header::before {
     padding: 0 15px;
   }
 
-  .footer .footer-content {
-    justify-content: space-between;
-    padding: 0 15px;
-  }
-
   .app-main-content {
     padding: 20px 50px 20px 50px !important;
   }
@@ -594,10 +529,6 @@ header::before {
     padding-right: 15px;
     padding-top: 56px;
   }
-
-  .login-form {
-    width: 393px;
-  }
 }
 
 @media (min-width: 1025px) and (max-width: 1280px) {
@@ -606,11 +537,6 @@ header::before {
   }
 
   .d-header-landing > .wrap {
-    padding: 0 15px;
-  }
-
-  .footer .footer-content {
-    justify-content: space-between;
     padding: 0 15px;
   }
 
@@ -660,17 +586,6 @@ header::before {
   }
 }
 
-@keyframes blink {
-  0%,
-  100% {
-    opacity: 0;
-  }
-
-  50% {
-    opacity: 1;
-  }
-}
-
 .hideMenuNav {
   display: none;
 }
@@ -693,6 +608,17 @@ header::before {
 @media (max-width: 640px) {
   .main-header {
     display: none;
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
   }
 }
 
