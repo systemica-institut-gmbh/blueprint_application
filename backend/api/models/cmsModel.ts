@@ -12,6 +12,7 @@ interface ICms extends Document {
   h3: string;
   picture: string;
   pageType: number;
+  isHome: boolean;
   isDeleted: number;
   createdAt: Date;
   updatedAt: Date;
@@ -56,6 +57,10 @@ const cmsSchema = new Schema<ICms>({
     type: Number,
     required: true,
     default: 1, // 1 = Normal, 2 = Help, 3 = Blog
+  },
+  isHome: {
+    type: Boolean,
+    default: false,
   },
   isDeleted: {
     type: Number,
