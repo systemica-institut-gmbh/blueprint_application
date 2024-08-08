@@ -119,7 +119,7 @@ const BannerBox: React.FC<BannerBoxProps> = ({ item, index, isEdit = true, addEl
 
   return (
     <div className="bg-full-width bg-colorF3F3F3">
-      <div className="box-container">
+      <div className={`${isEdit ? "box-container" : ""} main-content min-h-auto`}>
         {componentArr.length > 0 && (
           <div className="manage-content grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-16 py-14">
             {componentArr.map((row, itemIndex) => (

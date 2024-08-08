@@ -77,7 +77,7 @@ export const saveFile = async (req: Request, res: Response): Promise<void> => {
  * @returns {Promise<void>}
  */
 export const deleteFile = async (req: Request, res: Response): Promise<void> => {
-  const { filename, path: filePath } = req.body;
+  const { filename, path: filePath } = req.body?.data;
 
   if (!filename || !filePath) {
     res.status(400).json({ error: themeMessages.ValidationError });

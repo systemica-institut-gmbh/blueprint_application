@@ -128,7 +128,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
 
   return (
     <div className="bg-full-width bg-colorF3F3F3">
-      <div className="box-container">
+      <div className={`${isEdit ? "box-container" : ""} main-content min-h-auto`}>
         {componentArr.length > 0 && (
           <>
             <CredentialBoxHeaders

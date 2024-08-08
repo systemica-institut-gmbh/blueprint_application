@@ -299,6 +299,10 @@ header::before {
   margin: 0 auto;
 }
 
+.min-h-auto {
+  min-height: auto;
+}
+
 /* Extra small devices (phones, 600px and down) */
 @media (min-width: 280px) and (max-width: 319px) {
   .d-header > .wrap .content {
