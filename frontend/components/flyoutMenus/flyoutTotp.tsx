@@ -6,14 +6,18 @@ import { useRouter } from "next/router";
 import { useContext } from "react";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { validateOtpService } from "@blueprint/frontend/services/auth/authService";
+import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
+import { SubmitHandler } from "react-hook-form";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
 /**
- * FlyoutTotp component handles the input and validation of a TOTP (Time-based One-Time Password).
+ * FlyoutTotp component handles the input and validation of a TOTP (Time-based One-Time Password) for 2FA (Two-Factor Authentication).
  *
- * @param {Object} props - Component props.
- * @param {(responseData: any) => void} props.setAuthandRedirects - Function to handle authentication and redirect.
+ * @param {Object} props - Component properties.
+ * @param {(responseData: any) => void} props.setAuthandRedirects - Callback function to handle authentication and redirect based on the response data.
  * @component
- * @returns {JSX.Element} JSX representation of the FlyoutTotp component.
+ * @returns {JSX.Element} The rendered `FlyoutTotp` component.
  */
 const FlyoutTotp: React.FC<{
   setAuthandRedirects: (responseData: any) => void;
@@ -30,21 +34,16 @@ const FlyoutTotp: React.FC<{
   };
 
   /**
-   * Handles the submission of the TOTP input. Validates the OTP and processes the response.
+   * Handles the submission of the TOTP form.
    *
-   * @param {Object} data - The OTP input data with six numerical fields.
-   * @param {string | number} data.num1 - First digit of the OTP.
-   * @param {string | number} data.num2 - Second digit of the OTP.
-   * @param {string | number} data.num3 - Third digit of the OTP.
-   * @param {string | number} data.num4 - Fourth digit of the OTP.
-   * @param {string | number} data.num5 - Fifth digit of the OTP.
-   * @param {string | number} data.num6 - Sixth digit of the OTP.
-   * @returns {Promise<boolean | undefined>} - Returns true if the OTP is valid, otherwise false.
+   * @param {Object} data - The form data containing the OTP code.
+   * @param {string} data.appCode - The OTP code entered by the user.
+   * @returns {Promise<boolean>} Resolves to true if the submission is successful, false otherwise.
    */
-  const handleTotpSubmit = async (data: { [key: string]: string | number }): Promise<boolean | undefined> => {
+  const handleTotpSubmit: SubmitHandler<{ appCode: string }> = async (data) => {
     try {
-      // Combine the OTP digits into a single string
-      const otp = String(data?.num1) + String(data?.num2) + String(data?.num3) + String(data?.num4) + String(data?.num5) + String(data?.num6);
+      // Extract OTP code from form data
+      const otp = data?.appCode;
 
       // Send the OTP for validation
       const response = await validateOtpService({
@@ -67,16 +66,33 @@ const FlyoutTotp: React.FC<{
   };
 
   return (
-    <TotpInput
-      onSubmit={handleTotpSubmit}
-      onCancel={() => {
-        // Dispatch an action to update the header state on cancel
-        HeaderDispatch({
-          type: "HEADER",
-          payload: { selectedMenu: 2 },
-        });
-      }}
-    />
+    <HookFormProvider onSubmit={handleTotpSubmit}>
+      <div className="row w-full">
+        <div className="col col-12">
+          <label className="text-xl font-medium items-center flex text-color0E0E0E">Geben Sie Ihren Code ein, um 2FA zu aktivieren</label>
+        </div>
+        <div className="col col-12 mt-6">
+          <TotpInput />
+        </div>
+        <div className="pt-8 grid grid-cols-12">
+          <div className="col-span-6 text-left">
+            <ButtonSecondary
+              text="Abbrechen"
+              onClick={() => {
+                HeaderDispatch({
+                  type: "HEADER",
+                  payload: { selectedMenu: 2 },
+                });
+              }}
+            />
+          </div>
+
+          <div className="col-span-6 text-right">
+            <ButtonPrimary type="submit" text="Bestätigen" />
+          </div>
+        </div>
+      </div>
+    </HookFormProvider>
   );
 };
 

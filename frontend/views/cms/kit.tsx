@@ -230,7 +230,7 @@ const CmsKit = () => {
 
   return (
     <>
-      {CMSState?.pageSettings && "h1" in CMSState.pageSettings && <Breadcrumbs breadcrumbs={[CMSState.pageSettings.h1]} />}
+      {CMSState?.pageSettings && "h1" in CMSState.pageSettings && <Breadcrumbs breadcrumbs={[{ href: "", text: CMSState.pageSettings.h1 }]} />}
       <KitComponents />
       <div className="pt-8 grid grid-cols-12">
         <div className="col-span-6 text-left">

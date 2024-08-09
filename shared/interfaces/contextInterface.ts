@@ -19,17 +19,6 @@ export interface AuthProviderProps {
   children: ReactNode;
 }
 
-export interface OTP {
-  num1: number | null;
-  num2: number | null;
-  num3: number | null;
-  num4: number | null;
-  num5: number | null;
-  num6: number | null;
-}
-
-export type OTPNumKey = "num1" | "num2" | "num3" | "num4" | "num5" | "num6";
-
 export interface TokenPayload {
   exp: number;
 }

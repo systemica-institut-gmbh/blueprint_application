@@ -11,7 +11,7 @@ const Dashboard = () => {
   return (
     <PrivateRoute allowedRoles={[3] /* User role can access this route */}>
       <AdminLayout>
-        <Breadcrumbs breadcrumbs={["Übersicht"]} />
+        <Breadcrumbs breadcrumbs={[{ href: "", text: "Übersicht" }]} />
         {/* Container for the dashboard title */}
         <div className="flex justify-between items-center xs:mb-4 sm:mb-7">
           {/* Title of the dashboard */}
