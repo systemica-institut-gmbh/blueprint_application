@@ -37,6 +37,14 @@ const nextConfig = {
         destination: "/app/userSettings",
       },
       {
+        source: "/app/user-settings/kontakDaten",
+        destination: "/app/userSettings/kontakDaten",
+      },
+      {
+        source: "/app/user-settings/security",
+        destination: "/app/userSettings/security",
+      },
+      {
         source: "/app/cms/edit/:pageId*",
         destination: "/app/cms/edit/:pageId*",
       },

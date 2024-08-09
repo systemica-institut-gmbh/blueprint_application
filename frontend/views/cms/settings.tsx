@@ -109,7 +109,7 @@ const Settings: React.FC = () => {
 
   return (
     <>
-      <Breadcrumbs breadcrumbs={["Seiteneinstellungen"]} />
+      <Breadcrumbs breadcrumbs={[{ href: "", text: "Seiteneinstellungen" }]} />
       <div className="flex justify-between items-center mb-10">
         <p className="font-bold text-3xl text-color0E0E0E interFonts">Seiteneinstellungen</p>
       </div>

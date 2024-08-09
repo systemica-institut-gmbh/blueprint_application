@@ -2,26 +2,24 @@ import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm
 import PersonalDetails from "./personalDetails";
 import PracticalDetails from "./practicalDetails";
 import AddressDetails from "./addressDetails";
-import AccountDetails from "./accountDetails";
 import { useRouter } from "next/router";
 import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "context/auth.context";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
-import TwoFA from "./twoFA";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
 /**
- * The UserSettingsForm component renders a form for updating user settings.
+ * `KontakDatenForm` component renders a form for updating user contact information and settings.
  * It includes sections for personal details, practical details, address details,
- * account details, and two-factor authentication settings.
+ * and provides options for updating payment method and logo.
  *
  * @param {Object} props - The component props.
  * @param {string} props.zahlungsmethode - The current payment method.
  * @param {React.Dispatch<React.SetStateAction<string>>} props.setZahlungsmethode - Function to update the payment method state.
- * @returns {JSX.Element} The rendered UserSettingsForm component.
+ * @returns {JSX.Element} The rendered `KontakDatenForm` component with sections for updating user settings.
  */
-const UserSettingsForm: React.FC<{
+const KontakDatenForm: React.FC<{
   zahlungsmethode: string;
   setZahlungsmethode: React.Dispatch<React.SetStateAction<string>>;
 }> = ({ zahlungsmethode, setZahlungsmethode }) => {
@@ -110,12 +108,6 @@ const UserSettingsForm: React.FC<{
       {/* Address Details Section */}
       <AddressDetails setZahlungsmethode={setZahlungsmethode} zahlungsmethode={zahlungsmethode} />
 
-      {/* Account Details Section */}
-      <AccountDetails />
-
-      {/* Two-Factor Authentication Section */}
-      <TwoFA tfaEnabled={tfaEnabled} setTfaEnabled={setTfaEnabled} />
-
       {/* Footer with navigation buttons */}
       <div className="pt-8 grid grid-cols-12">
         <div className="col-span-6 text-left">
@@ -129,4 +121,4 @@ const UserSettingsForm: React.FC<{
   );
 };
 
-export default UserSettingsForm;
+export default KontakDatenForm;

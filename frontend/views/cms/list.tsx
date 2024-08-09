@@ -1,4 +1,4 @@
-import React, { SetStateAction, useCallback, useContext, useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { AxiosError } from "axios";
 import { CMSContext } from "context/cms.context";
@@ -163,7 +163,7 @@ const CmsList: React.FC = () => {
 
   return (
     <>
-      <Breadcrumbs breadcrumbs={["Webadmin"]} />
+      <Breadcrumbs breadcrumbs={[{ href: "", text: "Webadmin" }]} />
       {!open && (
         <>
           <div className="flex items-center justify-between mb-3">
