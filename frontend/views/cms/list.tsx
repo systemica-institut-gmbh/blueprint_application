@@ -30,8 +30,10 @@ const CmsList: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [open, setOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [editIcon, setEditIcon] = useState<boolean>(false);
+  const [pencilIcon, setPencilIcon] = useState<boolean>(false);
   const [settingsIcon, setSettingsIcon] = useState<string | null>(null);
+  const [editIcon, setEditIcon] = useState<string | null>(null);
+  const [deleteIcon, setDeleteIcon] = useState<string | null>(null);
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
 
   const { dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -64,6 +66,10 @@ const CmsList: React.FC = () => {
 
   useEffect(() => {
     fetchData();
+    CMSDispatch({
+      type: "IS_PAGE_SET_OR_KIT",
+      payload: { isPageSetOrKit: true },
+    });
   }, [fetchData]);
 
   // Navigates to the page for adding a new CMS item.
@@ -99,7 +105,7 @@ const CmsList: React.FC = () => {
     {
       header: "H1",
       key: "h1",
-      thClassName: "whitespace-nowrap cursor-pointer",
+      thClassName: "whitespace-nowrap",
       tdClassName: "w-[80%]",
       render: (item: any) => (
         <div
@@ -109,6 +115,7 @@ const CmsList: React.FC = () => {
               window.open(url, "_blank");
             }
           }}
+          className="cursor-pointer text-color707070 hover:text-colorD91A32"
         >
           {item.h1}
         </div>
@@ -137,7 +144,7 @@ const CmsList: React.FC = () => {
           </span>
           <span title="Edit" className="cursor-pointer flex justify-end mr-1">
             <EditIcon
-              color={themeColors?.color707070}
+              color={editIcon === item?._id ? themeColors?.colorD91A32 : themeColors?.color707070}
               onClick={() => {
                 CMSDispatch({
                   type: "IS_PAGE_SET_OR_KIT",
@@ -145,15 +152,19 @@ const CmsList: React.FC = () => {
                 });
                 router.push(`/app/cms/edit/${item?._id}`);
               }}
+              onMouseEnter={() => setEditIcon(item?._id || "")}
+              onMouseLeave={() => setEditIcon(null)}
             />
           </span>
           <span title={`Löschen`} className={`cursor-pointer flex justify-end`}>
             <DeleteIcon
-              color={themeColors?.colorD91A32}
+              color={deleteIcon === item?._id ? themeColors?.colorD91A32 : themeColors?.color707070}
               onClick={() => {
                 setOpen(true);
                 setDeleteId(item?._id || null);
               }}
+              onMouseEnter={() => setDeleteIcon(item?._id || "")}
+              onMouseLeave={() => setDeleteIcon(null)}
             />
           </span>
         </div>
@@ -166,7 +177,7 @@ const CmsList: React.FC = () => {
       <Breadcrumbs breadcrumbs={[{ href: "", text: "Webadmin" }]} />
       {!open && (
         <>
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between">
             <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}>Webadmin</p>
             <div className="xs:hidden sm:block">
               <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} />
@@ -177,7 +188,7 @@ const CmsList: React.FC = () => {
           </div>
 
           {page?.total > 0 && (
-            <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
+            <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-10px]">
               <TablePagination
                 count={page?.total || 0}
                 page={(page?.pagenum || 1) - 1}
@@ -195,10 +206,10 @@ const CmsList: React.FC = () => {
             text="Bitte klicken, um eine neue Modul hinzuzufügen"
             containerClasses={`w-full !py-3`}
             isPencilIconVisible
-            pencilIconColor={editIcon ? themeColors?.colorD91A32 : "#fff"}
-            onClick={editIcon ? handleAddPage : () => {}}
-            onMouseEnter={() => setEditIcon(true)}
-            onMouseLeave={() => setEditIcon(false)}
+            pencilIconColor={pencilIcon ? themeColors?.colorD91A32 : "#fff"}
+            onClick={pencilIcon ? handleAddPage : () => {}}
+            onMouseEnter={() => setPencilIcon(true)}
+            onMouseLeave={() => setPencilIcon(false)}
           />
         </>
       )}

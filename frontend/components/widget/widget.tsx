@@ -84,11 +84,10 @@ const Widget: React.FC<WidgetProps> = ({ item, index, isEdit = true, closeModel 
 
   return (
     <>
-      <div className="flex items-start justify-between">
-        {/* Container for widget content */}
+      <div className="relative">
         <div className="w-full" ref={containerRef} dangerouslySetInnerHTML={{ __html: sanitizedCode }} />
         {isEdit && (
-          <div className="flex items-center gap-2 right-2 top-2 z-10">
+          <div className="absolute flex items-center gap-2 right-2 top-2 z-10">
             {/* Settings icon for opening widget model */}
             <SettingsIcon
               color={themeColors?.color3C3C3C}

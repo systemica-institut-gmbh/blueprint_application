@@ -46,7 +46,7 @@ const Breadcrumbs: React.FC<{ breadcrumbs: (string | { href?: string; text: Reac
   ];
 
   return (
-    <div className="xs:pt-4 sm:pt-8 pb-5">
+    <div className="xs:pt-10 sm:pt-8 pb-5">
       <BluePrintBreadCrumbs breadcrumbs={[...mergedBreadCrumbs, ...breadcrumbs]} />
     </div>
   );

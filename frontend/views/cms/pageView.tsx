@@ -44,7 +44,7 @@ const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist
   return (
     <>
       <Head>
-        {pageSettings?.metaTitle && <title>{pageSettings?.metaTitle}</title>}
+        <title>{`${process?.env?.NEXT_PUBLIC_APP_NAME} - ${pageSettings?.h1}`}</title>
         {pageSettings?.metaTitle && <meta name="title" content={pageSettings?.metaTitle}></meta>}
         {pageSettings?.metaDesc && <meta name="description" content={pageSettings?.metaDesc} />}
         {pageSettings?.metaKeywords && <meta name="keywords" content={pageSettings?.metaKeywords.join(", ")} />}
@@ -94,7 +94,8 @@ const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist
                   {item?.component === "spacer" && <Spacer item={item} index={index} isEdit={isEdit} />}
                   {item?.component === "widget" && <Widget item={item} index={index} isEdit={isEdit} />}
 
-                  {nextComp !== "spacer" &&
+                  {nextComp &&
+                    nextComp !== "spacer" &&
                     gapComponent(
                       item?.component === "H1" ||
                         item?.component === "H2" ||
