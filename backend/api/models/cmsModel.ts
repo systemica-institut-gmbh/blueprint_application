@@ -6,12 +6,13 @@ interface ICms extends Document {
   structuredData: string | null;
   metaTitle: string;
   metaDesc: string;
-  metaKeywords: string[];
+  metaKeywords: string[] | null;
   urlTxt: string;
   h1: string;
   h3: string;
   picture: string;
   pageType: number;
+  isHome: boolean;
   isDeleted: number;
   createdAt: Date;
   updatedAt: Date;
@@ -36,6 +37,7 @@ const cmsSchema = new Schema<ICms>({
   },
   metaKeywords: {
     type: [String],
+    default: null,
   },
   urlTxt: {
     type: String,
@@ -56,6 +58,10 @@ const cmsSchema = new Schema<ICms>({
     type: Number,
     required: true,
     default: 1, // 1 = Normal, 2 = Help, 3 = Blog
+  },
+  isHome: {
+    type: Boolean,
+    default: false,
   },
   isDeleted: {
     type: Number,

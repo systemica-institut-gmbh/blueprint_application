@@ -1,16 +1,16 @@
 import React, { useContext, useRef } from "react";
-import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
+import { useRouter } from "next/router";
 import Link from "next/link";
+import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
+import { CancelIcon } from "@blueprint/frontend/components/icons/icons";
 import { themeColors } from "constants/colorCodes";
 import { HeaderContext } from "context/header.context";
 import { AuthContext } from "context/auth.context";
-import { useRouter } from "next/router";
 import FlyoutLogin from "./flyoutLogin";
 import FlyoutSearch from "./flyoutSearch";
 import FlyoutRegister from "./flyoutRegister";
 import FlyoutForgotPassword from "./flyoutForgotPassword";
 import FlyoutTotp from "./flyoutTotp";
-import { CancelIcon } from "@blueprint/frontend/components/icons/icons";
 
 /**
  * FlyoutMenus component displays various flyout menus based on the selected menu state.
@@ -114,12 +114,39 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
               {HeaderState?.mobileMenu && (
                 <ul className="flex flex-col items-start">
                   {/* Render page links in the mobile menu */}
-                  <li className={`mb-6 text-color3C3C3C hover:text-colorD91A32`}>
-                    {pageLinks?.map((item) => (
-                      <Link key={item.href} className="text-2xl font-bold" href={item?.href}>
+                  {pageLinks?.map((item) => (
+                    <li key={item.href} className={`mb-2 interFonts leading-[39px] font-bold text-[32px] text-color3C3C3C hover:text-colorD91A32`}>
+                      <Link className="text-2xl font-bold" href={item?.href}>
                         {item.text}
                       </Link>
-                    ))}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {HeaderState?.selectedMenu == 0 && (
+                <ul className="flex flex-col items-start">
+                  <li
+                    className={`mt-7 mb-6 interFonts leading-[39px] font-bold text-[32px] text-color707070 hover:text-colorD91A32`}
+                    onClick={() => {
+                      HeaderDispatch({
+                        type: "HEADER",
+                        payload: { mobileMenu: false, isMobile: true, selectedMenu: 1 },
+                      });
+                    }}
+                  >
+                    Hilfe
+                  </li>
+                  <li
+                    className={`mb-6 interFonts leading-[39px] font-bold text-[32px] text-color707070 hover:text-colorD91A32`}
+                    onClick={() => {
+                      HeaderDispatch({
+                        type: "HEADER",
+                        payload: { mobileMenu: false, isMobile: true, selectedMenu: 2 },
+                      });
+                    }}
+                  >
+                    Anmelden
                   </li>
                 </ul>
               )}

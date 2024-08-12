@@ -70,7 +70,7 @@ const KitComponents = () => {
       console.log("elementType", elementType);
       let newElement: PageJsonItem | null = null;
 
-      if (["H2", "H3", "H4", "bodyText"].includes(elementType)) {
+      if (["H1", "H2", "H3", "H4", "bodyText"].includes(elementType)) {
         newElement = {
           component: elementType,
           componentObj: {
@@ -217,7 +217,8 @@ const KitComponents = () => {
 
     // Array of element types and their display labels
     const arr = [
-      ["H2", "H2 Überschrift"], // first is element indicator and second is display text
+      ["H1", "H1 Überschrift"], // first is element indicator and second is display text
+      ["H2", "H2 Überschrift"],
       ["H3", "H3 Überschrift"],
       ["H4", "H4 Überschrift"],
       ["bodyText", "Bodytext"],
@@ -327,20 +328,24 @@ const KitComponents = () => {
           const componentName = item?.component;
           return (
             <>
-              {(componentName === "H2" || componentName === "H3" || componentName === "H4" || componentName === "bodyText") && (
+              {(componentName === "H1" || componentName === "H2" || componentName === "H3" || componentName === "H4" || componentName === "bodyText") && (
                 <div className="flex items-center justify-between w-full editicon">
                   <TextArea
                     rows={4}
                     value={item?.componentObj?.title || ""}
                     placeholder={componentName}
-                    className={`py-1 sm:w-1/2 ${
+                    className={`py-1 ${
                       componentName === "bodyText"
-                        ? `lg font-normal text-color707070`
+                        ? `text-lg font-normal leading-[30px] text-color707070 sm:w-1/2`
+                        : componentName === "H1"
+                        ? `text-4xl font-extrabold leading-[44px] text-color0E0E0E xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4`
                         : componentName === "H2"
-                        ? `C28 font-bold leading-[34px] text-color3C3C3C`
+                        ? `text-C28 font-bold leading-[34px] text-color3C3C3C sm:w-1/2`
                         : componentName === "H3"
-                        ? `lg font-medium leading-[22px] text-color707070`
-                        : `lg font-medium leading-[22px] text-color3C3C3C`
+                        ? `text-lg font-medium leading-[22px] text-color707070 sm:w-1/2`
+                        : componentName === "H4"
+                        ? `text-lg font-medium leading-[22px] text-color3C3C3C sm:w-1/2`
+                        : ""
                     }`}
                     onChange={(e) => handleChange("title", e, index)}
                   />

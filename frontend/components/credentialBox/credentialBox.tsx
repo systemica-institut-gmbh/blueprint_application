@@ -127,8 +127,8 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
   const createHandleSVGUpload = (itemIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) => handleSVGUpload(e, itemIndex);
 
   return (
-    <div className="w-full bg-colorF3F3F3">
-      <div className="manage-content">
+    <div className="bg-full-width bg-colorF3F3F3">
+      <div className={`${isEdit ? "box-container" : ""} main-content min-h-auto`}>
         {componentArr.length > 0 && (
           <>
             <CredentialBoxHeaders
@@ -140,7 +140,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
               handleChange={(name, value) => handleChange(name, value, index)}
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-12">
+            <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-2">
               {componentArr.map((row, itemIndex) => (
                 <div key={itemIndex} className="sm:col-span-2 md:col-span-1 relative">
                   {isEdit && (

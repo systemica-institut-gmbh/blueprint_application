@@ -1,95 +1,65 @@
-import { useRouter } from "next/router";
-import { useContext, useState } from "react";
-import { AxiosError } from "axios";
-import { AuthContext } from "context/auth.context";
-import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
-import fileToBase64 from "@shared/utils/fileToBase64";
-import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import { AdminLayout } from "components/layout/layout";
-import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
-import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import UserSettingsForm from "views/userSettings";
-import { updateUserDetailsService } from "@blueprint/frontend/services/user/userService";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
+import { useRouter } from "next/router";
+import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
 
 /**
- * UserSettings component for managing user settings.
+ * `UserSettings` component provides a user interface for managing user settings.
+ * It displays options for managing contact data and security settings,
+ * and is protected by authentication and authorization.
  *
- * @returns {JSX.Element} The rendered UserSettings component with form functionality.
+ * @component
+ * @returns {JSX.Element} The rendered `UserSettings` component with navigation and settings options.
  */
 const UserSettings = () => {
   const router = useRouter();
-  const [zahlungsmethode, setZahlungsmethode] = useState<string>("");
 
-  const { state: AuthState, dispatch: AuthDispatch } = useContext(AuthContext) || {
-    state: { userData: { email: "" } },
-    dispatch: () => {},
-  };
+  const settings = [
+    {
+      link: "/app/user-settings/kontakdaten",
+      file: "/kontakdaten.svg",
+      title: "Kontakdaten",
+      bodyTxt: "Sind Ihre persönlichen Daten noch aktuell?",
+    },
+    {
+      link: "/app/user-settings/change-login",
+      file: "/lock.svg",
+      title: "Log-in ändern",
+      bodyTxt: "Möchten Sie Ihre E-Mail-Adresse und Ihr Passwort beim Anmelden ändern?",
+    },
+    {
+      link: "/app/user-settings/2fa",
+      file: "/key.svg",
+      title: "2-Faktor-Authentifizierung",
+      bodyTxt: "Möchten Sie Ihre 2FA beim Anmelden ändern?",
+    },
+  ];
 
-  const authStateUserData = AuthState?.userData as UserSettingValues;
-
-  /**
-   * Handles the form submission for user settings.
-   *
-   * @param {UserSettingValues} data - The form data to be submitted.
-   * @returns {Promise<void>} Resolves when the data is successfully updated.
-   */
-  const onSubmit = async (data: UserSettingValues) => {
-    try {
-      // Convert logo file to base64 if it's a file object
-      let base64MetaPicture: File[] | null | undefined | string = authStateUserData?.logo;
-      if (typeof data?.logo === "object" && data?.logo !== null) {
-        base64MetaPicture = await fileToBase64(data?.logo && data?.logo[0]);
-      }
-
-      // Update data with new values
-      data.logo = base64MetaPicture;
-      data._id = authStateUserData?._id;
-      data.zahlungsmethode = zahlungsmethode;
-      data.primärfarbe = data.primärfarbe ? `#${data.primärfarbe}` : null;
-      delete data?.confirmPassword;
-      delete data?.tfaEnabled;
-
-      // Send the updated data to the server
-      let response = await updateUserDetailsService(data);
-
-      if (response?.status === 200) {
-        let responseData = response?.data?.data;
-
-        // Display success message and update local storage
-        toast.custom(<Toast message={response?.data?.message} />);
-        localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`, JSON.stringify(responseData));
-
-        // Dispatch action to update authentication state
-        AuthDispatch({
-          type: "LOGIN",
-          payload: {
-            isLoggedin: true,
-            userData: responseData,
-            roleData: responseData?.roleId,
-          },
-        });
-      }
-    } catch (error) {
-      // Handle and display errors
-      errorResponseApiHandler(error as AxiosError, router);
-    }
+  const handleClick = (link: string) => {
+    router.push(link);
   };
 
   return (
     <PrivateRoute allowedRoles={[1, 2, 3] /* Super user, Admin, and User can access */}>
       <AdminLayout>
-        <Breadcrumbs breadcrumbs={["Kontoeinstellungen"]} />
+        <Breadcrumbs breadcrumbs={[{ href: "", text: "Kontoeinstellungen" }]} />
         {/* Title for the settings page */}
         <div className="flex justify-between items-center xs:mb-4 sm:mb-7">
           <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts w-full`}>Kontoeinstellungen</p>
         </div>
 
-        {/* Form for user settings */}
-        <HookFormProvider onSubmit={onSubmit}>
-          <UserSettingsForm zahlungsmethode={zahlungsmethode} setZahlungsmethode={setZahlungsmethode} />
-        </HookFormProvider>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {settings.map((item, index) => (
+            <div
+              key={index}
+              className="box-shadow-hover min-h-[197px] h-auto border-[1px] bg-white border-AddMoreBtnBorder p-4 relative cursor-pointer"
+              onClick={() => handleClick(item.link)}
+            >
+              <LinkBoxComp data={{ file: item.file, title: item.title, bodyTxt: item.bodyTxt }} />
+            </div>
+          ))}
+        </div>
       </AdminLayout>
     </PrivateRoute>
   );

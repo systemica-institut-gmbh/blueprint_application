@@ -195,7 +195,7 @@ const CmsKit = () => {
             structuredData: pageSettings?.structuredData || null,
             metaTitle: pageSettings?.metaTitle || "",
             metaDesc: pageSettings?.metaDesc || "",
-            metaKeywords: pageSettings?.metaKeywords || "",
+            metaKeywords: pageSettings?.metaKeywords || null,
             urlTxt: titleH1,
             h1: h1Val?.trim(),
             h3: pageSettings?.h3 || "",
@@ -230,12 +230,7 @@ const CmsKit = () => {
 
   return (
     <>
-      {CMSState?.pageSettings && "h1" in CMSState.pageSettings && (
-        <>
-          <Breadcrumbs breadcrumbs={[CMSState.pageSettings.h1]} />
-          <p className={`interFonts text-color0E0E0E font-extrabold text-4xl`}>{CMSState.pageSettings.h1}</p>
-        </>
-      )}
+      {CMSState?.pageSettings && "h1" in CMSState.pageSettings && <Breadcrumbs breadcrumbs={[{ href: "", text: CMSState.pageSettings.h1 }]} />}
       <KitComponents />
       <div className="pt-8 grid grid-cols-12">
         <div className="col-span-6 text-left">

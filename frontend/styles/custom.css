@@ -70,7 +70,7 @@ header::before {
 }
 
 .wrap {
-  max-width: 1320px;
+  max-width: 1120px;
   margin-right: auto;
   margin-left: auto;
 }
@@ -128,54 +128,21 @@ header::before {
   height: 100%;
 }
 
-.footer .footer-content {
-  display: flex;
-  height: 100%;
-  position: relative;
-  justify-content: space-between;
-  max-width: 1320px;
-  width: 100%;
-  margin: auto;
-}
-
 .main-content {
   justify-content: space-between;
   align-items: flex-start;
-  max-width: 1320px;
+  max-width: 1120px;
   width: 100%;
   height: 100%;
   position: relative;
   margin-right: auto;
   margin-left: auto;
-  min-height: calc(100vh - 590px);
+  min-height: calc(100vh - 480px);
 }
 
 .main-content-help {
   height: 100%;
-  min-height: calc(100vh - 590px);
-}
-
-.landing-main {
-  min-height: calc(100vh - 625px);
-}
-
-.radius4 {
-  border-radius: 4px;
-}
-
-.login-form {
-  display: flex;
-  justify-content: center;
-  min-height: unset;
-  width: 365px;
-  background: #fff;
-  height: 345px;
-}
-
-.app-container {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
+  min-height: calc(100vh - 480px);
 }
 
 .box-shadow-hover:hover {
@@ -185,7 +152,7 @@ header::before {
 .manage-content {
   justify-content: space-between;
   align-items: flex-start;
-  max-width: 1320px;
+  max-width: 1120px;
   width: 100%;
   position: relative;
   margin-right: auto;
@@ -207,11 +174,6 @@ header::before {
   font-weight: 700;
   line-height: 30px;
   letter-spacing: 0px;
-}
-
-.header-layout {
-  padding-top: 85px;
-  padding-bottom: 20px;
 }
 
 .custom-ul {
@@ -290,14 +252,6 @@ header::before {
   height: 440px;
 }
 
-.border_bottom_red {
-  border-bottom: 1px solid #d91a32;
-}
-
-.border_bottom_red_hover:hover {
-  border-bottom: 1px solid #d91a32;
-}
-
 .tooltip {
   position: relative;
 }
@@ -330,6 +284,24 @@ header::before {
   display: none !important;
 }
 
+.bg-full-width {
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+}
+
+.box-container {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.min-h-auto {
+  min-height: auto;
+}
+
+.app-main-content {
+  padding: 125px 30px 40px 30px !important;
+}
+
 /* Extra small devices (phones, 600px and down) */
 @media (min-width: 280px) and (max-width: 319px) {
   .d-header > .wrap .content {
@@ -338,11 +310,6 @@ header::before {
   }
 
   .d-header-landing > .wrap {
-    padding: 0 15px;
-  }
-
-  .footer .footer-content {
-    justify-content: space-between;
     padding: 0 15px;
   }
 
@@ -356,13 +323,12 @@ header::before {
     padding: 0px 15px;
   }
 
-  .manage-content {
+  .app-main-content .box-container {
     padding: 0px 15px;
   }
 
-  .header-layout {
-    padding-top: 65px;
-    padding-bottom: 20px;
+  .manage-content {
+    padding: 0px 15px;
   }
 
   .model-box {
@@ -387,11 +353,6 @@ header::before {
     padding: 0 15px;
   }
 
-  .footer .footer-content {
-    justify-content: space-between;
-    padding: 0 15px;
-  }
-
   .app-main-content {
     padding: 0px 0px 0px 0px !important;
   }
@@ -402,13 +363,12 @@ header::before {
     padding: 0px 15px;
   }
 
-  .manage-content {
+  .app-main-content .box-container {
     padding: 0px 15px;
   }
 
-  .header-layout {
-    padding-top: 65px;
-    padding-bottom: 20px;
+  .manage-content {
+    padding: 0px 15px;
   }
 
   .model-box {
@@ -453,13 +413,8 @@ header::before {
     padding: 0 15px;
   }
 
-  .footer .footer-content {
-    justify-content: space-between;
-    padding: 0 15px;
-  }
-
   .app-main-content {
-    padding: 20px 30px 20px 30px !important;
+    padding: 125px 15px 40px 15px !important;
   }
 
   .main-content,
@@ -468,23 +423,18 @@ header::before {
     padding: 0px 15px;
   }
 
-  .manage-content {
-    padding: 0px 15px;
+  .app-main-content .box-container {
+    padding: 0px 45px;
   }
 
-  .header-layout {
-    padding-top: 70px;
-    padding-bottom: 20px;
+  .manage-content {
+    padding: 0px 15px;
   }
 
   .model-box {
     padding-left: 15px;
     padding-right: 15px;
     padding-top: 56px;
-  }
-
-  .login-form {
-    width: 395px;
   }
 
   @media (min-width: 481px) and (max-width: 530px) {
@@ -539,13 +489,8 @@ header::before {
     padding: 0 15px;
   }
 
-  .footer .footer-content {
-    justify-content: space-between;
-    padding: 0 15px;
-  }
-
   .app-main-content {
-    padding: 20px 50px 20px 50px !important;
+    padding: 125px 35px 50px 35px !important;
   }
 
   .main-content,
@@ -554,23 +499,18 @@ header::before {
     padding: 0px 15px;
   }
 
-  .manage-content {
-    padding: 0px 15px;
+  .app-main-content .box-container {
+    padding: 0px 65px;
   }
 
-  .header-layout {
-    padding-top: 70px;
-    padding-bottom: 20px;
+  .manage-content {
+    padding: 0px 15px;
   }
 
   .model-box {
     padding-left: 15px;
     padding-right: 15px;
     padding-top: 56px;
-  }
-
-  .login-form {
-    width: 393px;
   }
 }
 
@@ -583,13 +523,8 @@ header::before {
     padding: 0 15px;
   }
 
-  .footer .footer-content {
-    justify-content: space-between;
-    padding: 0 15px;
-  }
-
   .app-main-content {
-    padding: 50px 80px 50px 80px !important;
+    padding: 135px 80px 80px 80px !important;
   }
 
   .main-content,
@@ -602,6 +537,10 @@ header::before {
     padding: 0px 15px;
   }
 
+  .app-main-content .box-container {
+    padding: 0px 40px;
+  }
+
   .model-box {
     padding-left: 15px;
     padding-right: 15px;
@@ -611,29 +550,17 @@ header::before {
 
 @media (min-width: 1281px) and (max-width: 1699px) {
   .app-main-content {
-    padding: 20px 100px 20px 100px !important;
+    padding: 125px 100px 100px 100px !important;
   }
 
-  .header-layout {
-    padding-top: 70px;
-    padding-bottom: 20px;
+  .app-main-content .box-container {
+    padding: 0px 0px;
   }
 }
 
 @media (min-width: 1700px) and (max-width: 2000px) {
   .app-main-content {
-    padding: 20px 150px 20px 150px !important;
-  }
-}
-
-@keyframes blink {
-  0%,
-  100% {
-    opacity: 0;
-  }
-
-  50% {
-    opacity: 1;
+    padding: 70px 150px 150px 150px !important;
   }
 }
 
@@ -659,6 +586,17 @@ header::before {
 @media (max-width: 640px) {
   .main-header {
     display: none;
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
   }
 }
 

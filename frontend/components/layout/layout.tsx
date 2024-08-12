@@ -15,7 +15,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   return (
     <>
       <Header />
-      <div className="flex pt-20 pb-10 sm:pt-40 md:pt-40 lg:pt-40">
+      <div className="flex pt-20 sm:pt-40 md:pt-40 lg:pt-40">
         <div className="main-content">{children}</div>
       </div>
       <Footer />
@@ -42,10 +42,8 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
           width: { sm: `calc(100% - ${240}px)` },
         }}
       >
-        <div className="header-layout">
-          <div className="app-main-content">
-            <div className="main-content">{children}</div>
-          </div>
+        <div className="app-main-content">
+          <div className="main-content">{children}</div>
         </div>
       </Box>
     </Box>

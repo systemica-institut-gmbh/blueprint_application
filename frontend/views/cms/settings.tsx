@@ -31,7 +31,7 @@ const Settings: React.FC = () => {
   const { pageId } = router.query;
   const [pageType, setPageType] = useState<number | undefined>(undefined);
   const [indexPage, setIndexPage] = useState<string>("");
-  const [metaKeywords, setMetakeywords] = useState<string[]>([]);
+  const [metaKeywords, setMetakeywords] = useState<string[] | null>(null);
   const [metaFileName, setMetaFileName] = useState<string>("");
 
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -64,7 +64,7 @@ const Settings: React.FC = () => {
           setValue(key, `${data[key]}`);
           setIndexPage(`${data[key]}`);
         }
-        if (key === "metaKeywords") setMetakeywords(data[key] ? data[key] : []);
+        if (key === "metaKeywords") setMetakeywords(data[key] ? data[key] : null);
         if (key === "pageType") {
           const parsedPageType = parseInt(data[key] as string, 10);
           setPageType(isNaN(parsedPageType) ? undefined : parsedPageType);
@@ -109,7 +109,7 @@ const Settings: React.FC = () => {
 
   return (
     <>
-      <Breadcrumbs breadcrumbs={["Seiteneinstellungen"]} />
+      <Breadcrumbs breadcrumbs={[{ href: "", text: "Seiteneinstellungen" }]} />
       <div className="flex justify-between items-center mb-10">
         <p className="font-bold text-3xl text-color0E0E0E interFonts">Seiteneinstellungen</p>
       </div>

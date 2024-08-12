@@ -5,17 +5,13 @@ loadConfig(__dirname); // Load backend/.env last
 loadConfig(__dirname, '..', 'shared'); // Load shared/.env second
 loadConfig(__dirname, '..', 'blueprint', 'shared'); // Load blueprint/shared/.env first
 
-import express from 'express';
-import path from 'path';
-import cors from 'cors';
-import cookieParser from 'cookie-parser';
-import { connectToDatabase } from '@blueprint/shared/config';
-import {
-  apiLimiter,
-  loggingMiddleware,
-  authMiddleware,
-} from '@blueprint/shared/middleware';
-import { seedInitialData } from '@blueprint/backend/api/config/seedInitialDataConfig';
+import express from "express";
+import path from "path";
+import cors from "cors";
+import { connectToDatabase } from "@blueprint/shared/config";
+import { apiLimiter, loggingMiddleware, authMiddleware } from "@blueprint/shared/middleware";
+import { seedInitialData } from "api/config/seedInitialDataConfig";
+import cookieParser from "cookie-parser";
 
 const app = express();
 
@@ -57,13 +53,14 @@ app.use('*', (req, res, next) => {
 // Use middleware to validate token and pass routes in params which you want to exclude
 app.use(
   authMiddleware([
-    '/api/auth/register',
-    '/api/auth/login',
-    '/api/password/forgotPassword',
-    '/api/password/resetPassword',
-    '/api/totp/validateOtp',
-    '/api/cms/getAllByPageType',
-    '/api/cms/getByUrlTxt',
+    "/api/auth/register",
+    "/api/auth/login",
+    "/api/password/forgotPassword",
+    "/api/password/resetPassword",
+    "/api/totp/validateOtp",
+    "/api/cms/getAllByPageType",
+    "/api/cms/getByUrlTxt",
+    "/api/cms/getHomePage",
   ])
 );
 

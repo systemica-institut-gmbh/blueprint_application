@@ -40,7 +40,7 @@ const EditKit: React.FC = () => {
           structuredData: pageSettings?.structuredData || null,
           metaTitle: pageSettings?.metaTitle || "",
           metaDesc: pageSettings?.metaDesc || "",
-          metaKeywords: pageSettings?.metaKeywords || [],
+          metaKeywords: pageSettings?.metaKeywords || null,
           picture: pageSettings?.picture || "",
           h1: pageSettings?.h1?.trim() || "",
           h3: pageSettings?.h3 || "",
