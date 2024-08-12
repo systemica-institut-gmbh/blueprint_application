@@ -8,6 +8,7 @@ import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import { CredentialBoxHeaders } from "@blueprint/frontend/components/credentialBox/credentialBox";
 import CredentialBoxComp from "@blueprint/frontend/components/credentialBox/credentialBox";
+import useWindowSize from "@blueprint/frontend/hooks/useWindowSize";
 
 /**
  * CredentialBox component for displaying and managing credential information.
@@ -33,13 +34,10 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
   // Memoize componentArr for the current item
   const updateComponentArr = useMemo(() => (update[index] as PageJsonItem)?.componentArr || [], [index, update]);
 
-  /**
-   * Handles changes to input fields.
-   *
-   * @param {string} name - The name of the field to update.
-   * @param {string} value - The new value for the field.
-   * @param {number} i - The index of the item in the component array.
-   */
+  const { width } = useWindowSize();
+  const isMobile = width < 769; // Example breakpoint for mobile
+
+  // Handles changes to input fields.
   const handleChange = useCallback(
     (name: string, value: string, i: number) => {
       if (name === "tagLineHeader" || name === "tagLineHeaderBody") {
@@ -69,12 +67,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
     [CMSDispatch, index, update, updateComponentArr]
   );
 
-  /**
-   * Handles SVG file upload.
-   *
-   * @param {React.ChangeEvent<HTMLInputElement>} e - The change event triggered by the file input.
-   * @param {number} itemIndex - The index of the item in the component array.
-   */
+  // Handles SVG file upload.
   const handleSVGUpload = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>, itemIndex: number) => {
       const file = e.target.files?.[0];
@@ -128,7 +121,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
 
   return (
     <div className="bg-full-width bg-colorF3F3F3">
-      <div className={`${isEdit ? "box-container" : ""} main-content min-h-auto`}>
+      <div className={`${isEdit ? "box-container " : ""}main-content min-h-auto`}>
         {componentArr.length > 0 && (
           <>
             <CredentialBoxHeaders
@@ -141,7 +134,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-2">
-              {componentArr.map((row, itemIndex) => (
+              {componentArr.slice(0, isMobile ? 1 : componentArr.length).map((row, itemIndex) => (
                 <div key={itemIndex} className="sm:col-span-2 md:col-span-1 relative">
                   {isEdit && (
                     <div className="flex items-center gap-2 absolute right-0 top-[-25px]">
@@ -152,8 +145,8 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                     data={{
                       tagLineTitle: row?.tagLineTitle,
                       tagLineBody: row?.tagLineBody,
-                      tagLineVorname: row?.tagLineVorname,
-                      tagLineFirma: row?.tagLineFirma,
+                      tagLineVorname: isMobile ? "" : row?.tagLineVorname,
+                      tagLineFirma: isMobile ? "" : row?.tagLineFirma,
                       file: row?.file,
                     }}
                     isEdit={isEdit}
