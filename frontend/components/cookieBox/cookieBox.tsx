@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { hasCookie, getCookies } from 'cookies-next';
+import { hasCookie } from 'cookies-next';
 
 import CookieBoxComp from '@blueprint/frontend/components/cookieBox/cookieBox';
 import { themeColors } from 'constants/colorCodes';
@@ -19,41 +19,18 @@ const SAMPLE_COOKIES = [
   },
 ];
 
-/**
- * CookieBox component for displaying and managing cookie consent.
- *
- * @returns {JSX.Element} The rendered CookieBox component.
- */
-
-const CookieBox: React.FC = (): JSX.Element => {
-  const [isVisible, setIsVisible] = React.useState(true);
-  const [isDismissed, setIsDismissed] = React.useState(false);
-
-  // cancel cookie box if user has already accepted cookies
-  React.useEffect(() => {
-    if (hasCookie('cookieConsent')) {
-      setIsVisible(false);
-      setIsDismissed(true);
-    }
-  }, [isVisible, isDismissed]);
-
-  const cookies = getCookies();
-  console.log('All cookies:', cookies);
-
-  const title = 'Cookie Consent';
-  const themeColor = themeColors.PrimaryBtnColor;
-
-  const userOptionsButtons = [
+const cookieBoxData = {
+  title: 'Cookie Consent',
+  themeColor: themeColors.PrimaryBtnColor,
+  userOptionsButtons: [
     { text: 'Accept All', id: 'accept' },
     { text: 'Reject', id: 'reject' },
-  ];
-
-  const footerLinks = [
+  ],
+  footerLinks: [
     { text: 'Privacy Policy', href: '/privacy-policy' },
     { text: 'Cookie Policy', href: '/cookie-policy' },
-  ];
-
-  const textContent = (
+  ],
+  textContent: (
     <>
       <p>
         Lorem ipsum dolor sit amet consectetur adipisicing elit. Quae
@@ -76,12 +53,36 @@ const CookieBox: React.FC = (): JSX.Element => {
         adipisci!
       </p>
     </>
-  );
+  ),
+};
 
+/**
+ * CookieBox component for displaying and managing cookie consent.
+ *
+ * @returns {JSX.Element} The rendered CookieBox component.
+ */
+
+const CookieBox: React.FC = (): JSX.Element => {
+  const [isVisible, setIsVisible] = React.useState(false);
+  const [isDismissed, setIsDismissed] = React.useState(false);
+
+  // load the cookie box after a second
+  React.useEffect(() => {
+    setTimeout(() => {
+      setIsVisible(true);
+    }, 1000);
+  }, []);
+
+  // cancel cookie box if user has already accepted cookies
+  React.useEffect(() => {
+    if (hasCookie('cookieConsent')) {
+      setIsVisible(false);
+      setIsDismissed(true);
+    }
+  }, [isVisible, isDismissed]);
+
+  // called when a user selects an option
   const onCookieAcceptance = async (buttonId: string) => {
-    console.log('Cookie acceptance:', buttonId);
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL;
-
     try {
       if (buttonId === 'accept') {
         // set necessary cookies
@@ -98,7 +99,7 @@ const CookieBox: React.FC = (): JSX.Element => {
       // slow down the dismissal animation
       setTimeout(() => {
         setIsDismissed(true);
-      }, 400);
+      }, 500);
     } catch (error) {
       console.error('Error in cookie acceptance:', error);
     }
@@ -106,15 +107,15 @@ const CookieBox: React.FC = (): JSX.Element => {
 
   return (
     <CookieBoxComp
-      title={title}
-      textContent={textContent}
-      userOptionsButtons={userOptionsButtons}
+      title={cookieBoxData.title}
+      textContent={cookieBoxData.textContent}
+      userOptionsButtons={cookieBoxData.userOptionsButtons}
       onCookieAcceptance={onCookieAcceptance}
       isVisible={isVisible}
       isDismissed={isDismissed}
-      footerLinks={footerLinks}
-      themeColor={themeColor}
-    />
+      footerLinks={cookieBoxData.footerLinks}
+      themeColor={cookieBoxData.themeColor}
+      />
   );
 };
 
