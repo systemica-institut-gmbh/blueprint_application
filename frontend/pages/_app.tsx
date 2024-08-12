@@ -9,6 +9,7 @@ import { themeColors } from "constants/colorCodes";
 import { HeaderProvider } from "context/header.context";
 import { AuthProvider } from "context/auth.context";
 import { CMSProvider } from "context/cms.context";
+import CookieBox from "components/cookieBox/cookieBox";
 
 /**
  * Custom theme configuration for Material-UI.
@@ -38,6 +39,7 @@ export default function App({ Component, pageProps }: AppProps) {
   return (
     <ThemeProvider theme={theme}>
       <Toaster position="top-right" />
+      <CookieBox />
       <Head>
         <meta charSet="utf-8" />
         <link rel="icon" href="/favicon.svg" />
