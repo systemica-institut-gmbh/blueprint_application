@@ -68,6 +68,8 @@ app.use(
     "/api/cms/getAllByPageType",
     "/api/cms/getByUrlTxt",
     "/api/cms/getHomePage",
+    "/api/cookie/delete-all",
+    "/api/cookie/set-necessary",
   ])
 );
 
