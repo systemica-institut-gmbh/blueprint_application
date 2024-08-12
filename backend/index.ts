@@ -1,58 +1,69 @@
-import { loadConfig } from "@blueprint/shared/utils";
+import { loadConfig } from '@blueprint/shared/utils';
 
 // Load .env files in the desired order
 loadConfig(__dirname); // Load backend/.env last
-loadConfig(__dirname, "..", "shared"); // Load shared/.env second
-loadConfig(__dirname, "..", "blueprint", "shared"); // Load blueprint/shared/.env first
+loadConfig(__dirname, '..', 'shared'); // Load shared/.env second
+loadConfig(__dirname, '..', 'blueprint', 'shared'); // Load blueprint/shared/.env first
 
-import express from "express";
-import path from "path";
-import cors from "cors";
-import { connectToDatabase } from "@blueprint/shared/config";
-import { apiLimiter, loggingMiddleware, authMiddleware } from "@blueprint/shared/middleware";
-import { seedInitialData } from "@blueprint/backend/api/config/seedInitialDataConfig";
+import express from 'express';
+import path from 'path';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import { connectToDatabase } from '@blueprint/shared/config';
+import {
+  apiLimiter,
+  loggingMiddleware,
+  authMiddleware,
+} from '@blueprint/shared/middleware';
+import { seedInitialData } from '@blueprint/backend/api/config/seedInitialDataConfig';
 
 const app = express();
 
 // Middleware to parse JSON bodies
 app.use(express.json());
 
+// Middleware to parse cookies
+app.use(cookieParser());
+
 // Use the request logger middleware globally
 app.use(loggingMiddleware);
 
 // Apply rate limiter to all /api/ routes
-app.use("/api/", apiLimiter);
+app.use('/api/', apiLimiter);
 
 const corsOptions = {
-  origin: "*", // Allow all origins
-  methods: "GET,HEAD,PUT,PATCH,POST,DELETE", // Allow these HTTP methods
+  origin: process.env.FRONT_END_URL,
+  methods: 'GET,HEAD,PUT,PATCH,POST,DELETE', // Allow these HTTP methods
   credentials: true, // Enable passing cookies, authorization headers, etc.
 };
 
 app.use(cors(corsOptions));
 
 // Trust proxy setting to handle 'X-Forwarded-For' header correctly
-app.set("trust proxy", 1);
+app.set('trust proxy', 1);
 
 // Serve static files from the "public" directory
-app.use("/uploads", express.static(path.join(__dirname, "public", "uploads")));
+app.use(
+  '/uploads',
+  express.static(path.join(__dirname, 'public', 'uploads'))
+);
 
 // Log all incoming requests
-app.use("*", (req, res, next) => {
-  console.log("blueprint API.");
+app.use('*', (req, res, next) => {
+  console.log('blueprint API.');
   next();
 });
 
 // Use middleware to validate token and pass routes in params which you want to exclude
 app.use(
   authMiddleware([
-    "/api/auth/register",
-    "/api/auth/login",
-    "/api/password/forgotPassword",
-    "/api/password/resetPassword",
-    "/api/totp/validateOtp",
-    "/api/cms/getAllByPageType",
-    "/api/cms/getByUrlTxt",
+    '/api/auth/register',
+    '/api/auth/login',
+    '/api/password/forgotPassword',
+    '/api/password/resetPassword',
+    '/api/totp/validateOtp',
+    '/api/cms/getAllByPageType',
+    '/api/cms/getByUrlTxt',
   ])
 );
 
@@ -60,11 +71,11 @@ app.use(
 connectToDatabase(seedInitialData)
   .then(() => {
     // Use the routes with the "/api" prefix
-    app.use("/api", require("./api/routes").router);
+    app.use('/api', require('./api/routes').router);
 
     // Start the server
     app.listen(4000, () => console.log(`Listening on port 4000`));
   })
   .catch((error) => {
-    console.error("Failed to connect to the database:", error);
+    console.error('Failed to connect to the database:', error);
   });
