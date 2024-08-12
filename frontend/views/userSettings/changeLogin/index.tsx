@@ -14,9 +14,10 @@ import zxcvbn from "zxcvbn";
  * including email and password. It includes fields for old and new passwords
  * and performs validation on the input values.
  *
+ * @component
  * @returns {JSX.Element} The rendered `ChangeLogin` component with fields for updating user login details.
  */
-const ChangeLogin = () => {
+const ChangeLogin = (): JSX.Element => {
   const router = useRouter();
   const { state: AuthState, dispatch: AuthDispatch } = useContext(AuthContext) || {
     state: { userData: { email: "" } },
@@ -51,7 +52,6 @@ const ChangeLogin = () => {
 
   return (
     <>
-      <p className={`font-bold text-xl text-color0E0E0E interFonts pt-3 pb-6`}>Log-in ändern</p>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="md:col-span-1">
           {/* TextInput for email with validation */}

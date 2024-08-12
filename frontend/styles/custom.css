@@ -298,6 +298,10 @@ header::before {
   min-height: auto;
 }
 
+.app-main-content {
+  padding: 125px 30px 40px 30px !important;
+}
+
 /* Extra small devices (phones, 600px and down) */
 @media (min-width: 280px) and (max-width: 319px) {
   .d-header > .wrap .content {
@@ -410,7 +414,7 @@ header::before {
   }
 
   .app-main-content {
-    padding: 70px 30px 40px 30px !important;
+    padding: 125px 15px 40px 15px !important;
   }
 
   .main-content,
@@ -486,7 +490,7 @@ header::before {
   }
 
   .app-main-content {
-    padding: 70px 50px 50px 50px !important;
+    padding: 125px 35px 50px 35px !important;
   }
 
   .main-content,
@@ -546,7 +550,7 @@ header::before {
 
 @media (min-width: 1281px) and (max-width: 1699px) {
   .app-main-content {
-    padding: 70px 100px 100px 100px !important;
+    padding: 125px 100px 100px 100px !important;
   }
 
   .app-main-content .box-container {

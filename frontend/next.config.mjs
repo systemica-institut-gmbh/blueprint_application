@@ -41,8 +41,12 @@ const nextConfig = {
         destination: "/app/userSettings/kontakDaten",
       },
       {
-        source: "/app/user-settings/security",
-        destination: "/app/userSettings/security",
+        source: "/app/user-settings/2fa",
+        destination: "/app/userSettings/twoFA",
+      },
+      {
+        source: "/app/user-settings/change-login",
+        destination: "/app/userSettings/changeLogin",
       },
       {
         source: "/app/cms/edit/:pageId*",

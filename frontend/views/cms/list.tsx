@@ -198,10 +198,13 @@ const CmsList: React.FC = () => {
             </div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-1">
-            <Table data={cmsList} columns={columns} />
-          </div>
+          {cmsList?.length === 0 && <div className="h-8"></div>}
 
+          {cmsList?.length > 0 && (
+            <div className="grid grid-cols-1 lg:grid-cols-1">
+              <Table data={cmsList} columns={columns} />
+            </div>
+          )}
           <ButtonDashed
             text="Bitte klicken, um eine neue Modul hinzuzufügen"
             containerClasses={`w-full !py-3`}

@@ -29,6 +29,10 @@ const TwoFA = () => {
   const [showQr, setShowQR] = useState<boolean>(false);
   const [showOtpInput, setShowOtpInput] = useState<boolean>(false);
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
+  const [icons, setIcons] = useState({
+    edit: false,
+    delete: false,
+  });
 
   /**
    * Closes the modal and clears recovery codes.
@@ -125,8 +129,6 @@ const TwoFA = () => {
 
   return (
     <>
-      <p className={`font-bold text-xl text-color0E0E0E interFonts pt-12 pb-2`}>2-Faktor-Authentifizierung</p>
-
       {!tfaEnabled && <ButtonDashed text="Bitte klicken Sie, um 2FA zu aktivieren" onClick={add2fa} containerClasses="!mt-6 !py-3" />}
 
       {tfaEnabled && (
@@ -147,21 +149,33 @@ const TwoFA = () => {
                     <span title="Setting" className="cursor-pointer flex justify-end w-full mr-1"></span>
                     <span title="Edit" className="cursor-pointer flex justify-end mr-1">
                       <EditIcon
-                        color={themeColors?.color707070}
+                        color={icons?.edit ? themeColors?.colorD91A32 : themeColors?.color707070}
                         onClick={() => {
                           setOpen(true);
                           setAddEditDelete({ add: false, edit: true, delete: false });
                           setShowQR(false);
                         }}
+                        onMouseEnter={() => {
+                          setIcons({ edit: true, delete: false });
+                        }}
+                        onMouseLeave={() => {
+                          setIcons({ edit: false, delete: false });
+                        }}
                       />
                     </span>
                     <span title={`Löschen`} className={`cursor-pointer flex justify-end`}>
                       <DeleteIcon
-                        color={themeColors?.colorD91A32}
+                        color={icons?.delete ? themeColors?.colorD91A32 : themeColors?.color707070}
                         onClick={() => {
                           setOpen(true);
                           setAddEditDelete({ add: false, edit: false, delete: true });
                           setShowQR(false);
+                        }}
+                        onMouseEnter={() => {
+                          setIcons({ edit: false, delete: true });
+                        }}
+                        onMouseLeave={() => {
+                          setIcons({ edit: false, delete: false });
                         }}
                       />
                     </span>
