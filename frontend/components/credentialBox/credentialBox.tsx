@@ -6,9 +6,7 @@ import { themeMessages } from "@shared/constants";
 import DeleteElement from "views/cms/deleteElement";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
-import { CredentialBoxHeaders } from "@blueprint/frontend/components/credentialBox/credentialBox";
-import CredentialBoxComp from "@blueprint/frontend/components/credentialBox/credentialBox";
-import useWindowSize from "@blueprint/frontend/hooks/useWindowSize";
+import CredentialBoxComp, { CredentialBoxHeaders } from "@blueprint/frontend/components/credentialBox/credentialBox";
 
 /**
  * CredentialBox component for displaying and managing credential information.
@@ -34,8 +32,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
   // Memoize componentArr for the current item
   const updateComponentArr = useMemo(() => (update[index] as PageJsonItem)?.componentArr || [], [index, update]);
 
-  const { width } = useWindowSize();
-  const isMobile = width < 769; // Example breakpoint for mobile
+  const isMobile = window.innerWidth < 769; // Example breakpoint for mobile
 
   // Handles changes to input fields.
   const handleChange = useCallback(
@@ -72,7 +69,8 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
     async (e: React.ChangeEvent<HTMLInputElement>, itemIndex: number) => {
       const file = e.target.files?.[0];
 
-      if (file && file.type === "image/svg+xml" && file.size <= 1024 * 1024) {
+      if (file && file.type === "image/svg+xml" && file.size <= 8192 * 8192) {
+        // 8192 is for temp 1024 should be here
         // Check if file is SVG and <= 1MB
         const formData = new FormData();
         formData.append("path", "components/credentialBox");
