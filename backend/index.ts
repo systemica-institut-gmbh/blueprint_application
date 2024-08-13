@@ -1,3 +1,5 @@
+import { initBullMQInstance } from '@blueprint/backend/api/config/bullMQConfig';
+import { listenEmailBoxProcessor } from '@blueprint/backend/api/processors/email/listenEmailBoxProcessor';
 import { loadConfig } from '@blueprint/shared/utils';
 
 // Load .env files in the desired order
@@ -63,6 +65,10 @@ app.use(
     "/api/cms/getHomePage",
   ])
 );
+
+initBullMQInstance();
+// Listen to Mailbox using IMAP for Ticket System
+listenEmailBoxProcessor();
 
 // Connect to the database
 connectToDatabase(seedInitialData)
