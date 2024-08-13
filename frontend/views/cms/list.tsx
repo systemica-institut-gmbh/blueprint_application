@@ -177,7 +177,7 @@ const CmsList: React.FC = () => {
       <Breadcrumbs breadcrumbs={[{ href: "", text: "Webadmin" }]} />
       {!open && (
         <>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between pb-3">
             <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}>Webadmin</p>
             <div className="xs:hidden sm:block">
               <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} />
@@ -188,7 +188,7 @@ const CmsList: React.FC = () => {
           </div>
 
           {page?.total > 0 && (
-            <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-10px]">
+            <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
               <TablePagination
                 count={page?.total || 0}
                 page={(page?.pagenum || 1) - 1}

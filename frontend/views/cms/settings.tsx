@@ -87,7 +87,7 @@ const Settings: React.FC = () => {
     const file = fileInput.files?.[0];
 
     // Check if the file has an allowed extension and its size is less than or equal to 1MB
-    if (file && ["image/svg+xml", "image/png", "image/jpeg", "image/jpg"].includes(file.type) && file.size <= 1024 * 1024) {
+    if (file && ["image/svg+xml", "image/png", "image/jpeg", "image/jpg", "image/webp"].includes(file.type) && file.size <= 1024 * 1024) {
       // Clear any existing error on metaPicture
       clearErrors("metaPicture");
       setMetaFileName(file.name);
@@ -248,7 +248,6 @@ const Settings: React.FC = () => {
             label="Meta Keywords"
             name="metaKeywords"
             options={[]}
-            shrink={pageId ? true : watch("metaKeywords") ? true : undefined}
             value={metaKeywords || []}
             onChange={(_, newInputValue) => {
               setValue("metaKeywords", newInputValue, {

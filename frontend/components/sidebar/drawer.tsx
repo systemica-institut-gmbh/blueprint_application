@@ -41,6 +41,37 @@ const SidebarDrawer = () => {
   const sidebarOptions = [
     {
       icon: (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="dashboard">
+          <path
+            d="M20.25 20.2501V10.8319C20.25 10.7274 20.2282 10.624 20.1859 10.5284C20.1436 10.4329 20.0818 10.3472 20.0045 10.2769L12.504 3.45799C12.3659 3.33248 12.186 3.26293 11.9995 3.26294C11.8129 3.26295 11.633 3.3325 11.4949 3.45803L3.99545 10.2769C3.91814 10.3472 3.85637 10.4329 3.8141 10.5284C3.77183 10.624 3.75 10.7273 3.75 10.8318V20.2501"
+            stroke={router.asPath.startsWith("/app/dashboard") || itemHover === "Übersicht" ? themeColors?.activeMenuTxt : themeColors?.color0E0E0E}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M14.249 20.2493V14.9993C14.249 14.8004 14.17 14.6096 14.0294 14.4689C13.8887 14.3283 13.6979 14.2493 13.499 14.2493H10.499C10.3001 14.2493 10.1093 14.3283 9.96869 14.4689C9.82804 14.6096 9.74902 14.8004 9.74902 14.9993V20.2493"
+            stroke={router.asPath.startsWith("/app/dashboard") || itemHover === "Übersicht" ? themeColors?.activeMenuTxt : themeColors?.colorD91A32}
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ),
+      text: "Übersicht",
+      plusIcon: false,
+      onClick: () => {
+        router.push("/app/dashboard");
+      },
+      iconRedirect: () => {
+        return false;
+      },
+      allowedRoles: [1, 2, 3], // Admin, Super Admin and user can access
+      separator: "",
+      path: ["/app/dashboard"],
+    },
+    {
+      icon: (
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" className="webadmin">
           <path
             d="M22 12H16L14 15H10L8 12H2"
@@ -75,37 +106,6 @@ const SidebarDrawer = () => {
       allowedRoles: [1, 2], // Admin and Super Admin can access
       separator: "",
       path: ["/app/cms", "/app/cms/kit"],
-    },
-    {
-      icon: (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="dashboard">
-          <path
-            d="M20.25 20.2501V10.8319C20.25 10.7274 20.2282 10.624 20.1859 10.5284C20.1436 10.4329 20.0818 10.3472 20.0045 10.2769L12.504 3.45799C12.3659 3.33248 12.186 3.26293 11.9995 3.26294C11.8129 3.26295 11.633 3.3325 11.4949 3.45803L3.99545 10.2769C3.91814 10.3472 3.85637 10.4329 3.8141 10.5284C3.77183 10.624 3.75 10.7273 3.75 10.8318V20.2501"
-            stroke={router.asPath.startsWith("/app/dashboard") || itemHover === "Übersicht" ? themeColors?.activeMenuTxt : themeColors?.color0E0E0E}
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M14.249 20.2493V14.9993C14.249 14.8004 14.17 14.6096 14.0294 14.4689C13.8887 14.3283 13.6979 14.2493 13.499 14.2493H10.499C10.3001 14.2493 10.1093 14.3283 9.96869 14.4689C9.82804 14.6096 9.74902 14.8004 9.74902 14.9993V20.2493"
-            stroke={router.asPath.startsWith("/app/dashboard") || itemHover === "Übersicht" ? themeColors?.activeMenuTxt : themeColors?.colorD91A32}
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      ),
-      text: "Übersicht",
-      plusIcon: false,
-      onClick: () => {
-        router.push("/app/dashboard");
-      },
-      iconRedirect: () => {
-        return false;
-      },
-      allowedRoles: [3], // user can access
-      separator: "",
-      path: ["/app/dashboard"],
     },
     {
       icon: (
@@ -158,11 +158,7 @@ const SidebarDrawer = () => {
               {vorname && nachname ? `${vorname} ${nachname}` : roleData?.roleName}
             </p>
             {userId && <p className={`text-color707070 interFonts font-normal text-base`}>{userId}</p>}
-            <ButtonIcon className="pt-1" onClick={() => router.push("/app/user-settings")}>
-              <SettingsIcon width="18" height="18" className="mr-1" color={themeColors?.colorD91A32} />
-              <span className={`text-colorD91A32 interFonts text-base font-normal`}>Profil</span>
-            </ButtonIcon>
-            <ButtonIcon className="pt-1" onClick={() => router.push("/app/logout")}>
+            <ButtonIcon className="pt-2" onClick={() => router.push("/app/logout")}>
               <LogoutIcon color={themeColors?.colorD91A32} className="mr-1" />
               <span className={`text-colorD91A32 interFonts text-base font-normal`}>Abmelden</span>
             </ButtonIcon>

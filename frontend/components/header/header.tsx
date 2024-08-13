@@ -159,7 +159,7 @@ const Header: React.FC = () => {
 
                   {isLoggedin && (
                     <ButtonIcon
-                      aria-label="Profil"
+                      aria-label="Profil On header"
                       className="p-0 flex"
                       onMouseEnter={() => setHoveredBtn({ hilfe: false, login: true })}
                       onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}
@@ -168,7 +168,9 @@ const Header: React.FC = () => {
                       }}
                     >
                       <SettingsIcon width="18" height="18" color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" />
-                      <span className={`text-lg ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>Profil</span>
+                      <span className={`text-lg ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>
+                        Ihr Konto
+                      </span>
                     </ButtonIcon>
                   )}
                 </div>
@@ -239,7 +241,7 @@ const Header: React.FC = () => {
 
                 {isLoggedin && (
                   <ButtonIcon
-                    aria-label="Profil"
+                    aria-label="Profil on header mobile"
                     className="flex"
                     onClick={() => {
                       // Dispatch action to open login menu on mobile

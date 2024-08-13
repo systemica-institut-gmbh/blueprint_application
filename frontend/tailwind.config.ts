@@ -1,7 +1,6 @@
 // frontend/tailwind.config.ts
 
 import type { Config } from "tailwindcss";
-import {} from "./constants/fontSizes";
 import { themeColors } from "./constants/colorCodes";
 import { themeFontSizes } from "./constants/fontSizes";
 

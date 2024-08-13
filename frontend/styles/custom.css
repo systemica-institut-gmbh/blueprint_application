@@ -317,6 +317,10 @@ header::before {
     padding: 0px 0px 0px 0px !important;
   }
 
+  .main-content {
+    min-height: unset;
+  }
+
   .main-content,
   .footerContents,
   .mobile-header {
@@ -355,6 +359,10 @@ header::before {
 
   .app-main-content {
     padding: 0px 0px 0px 0px !important;
+  }
+
+  .main-content {
+    min-height: unset;
   }
 
   .main-content,
@@ -415,6 +423,10 @@ header::before {
 
   .app-main-content {
     padding: 125px 15px 40px 15px !important;
+  }
+
+  .main-content {
+    min-height: unset;
   }
 
   .main-content,
@@ -491,6 +503,10 @@ header::before {
 
   .app-main-content {
     padding: 125px 35px 50px 35px !important;
+  }
+
+  .main-content {
+    min-height: unset;
   }
 
   .main-content,
