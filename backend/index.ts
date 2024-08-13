@@ -72,6 +72,7 @@ app.use(
     "/api/cms/getHomePage",
     "/api/cookie/delete-all",
     "/api/cookie/set-necessary",
+    "/api/ticket/createNewTicket"
   ])
 );
 
