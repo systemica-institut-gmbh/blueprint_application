@@ -1,5 +1,6 @@
 import "../../blueprint/frontend/styles/globals.css";
 import "../../blueprint/frontend/styles/custom.css";
+import "@mdxeditor/editor/style.css";
 import "../styles/custom.css";
 import type { AppProps } from "next/app";
 import { Toaster } from "@blueprint/frontend/components/toast/toast";
