@@ -27,7 +27,7 @@ app.use(loggingMiddleware);
 // Apply rate limiter to all /api/ routes
 app.use("/api/", apiLimiter);
 
-const allowUrls = process.env.ALLOW_ORIGINS || ""; // Ensure allowUrls is always a string
+const allowUrls = process.env.ALLOW_ORIGINS || "[]"; // Ensure allowUrls is always a string
 // Parse the ALLOW_ORIGINS string from the .env file
 const allowedOrigins: string[] = JSON.parse(allowUrls);
 
