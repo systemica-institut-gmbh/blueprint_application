@@ -172,7 +172,7 @@ export const save = async (req: Request, res: Response): Promise<void> => {
     structuredData: Joi.string().allow("", null),
     metaTitle: Joi.string().allow("", null),
     metaDesc: Joi.string().allow("", null),
-    metaKeywords: Joi.string().allow(null), // Changed to string for payload compatibility
+    metaKeywords: Joi.array().allow(null), // Changed to string for payload compatibility
     urlTxt: Joi.string().required(),
     h1: Joi.string().required(),
     h3: Joi.string().required(),
