@@ -6,7 +6,6 @@ export default function TicketPageView({
 }: {
   userData: { email: string };
 }) {
-  const onSubmit = (data: any) => {};
   return (
     <section>
       <div className="max-w-2xl mx-auto pb-32">
