@@ -1,49 +1,60 @@
-"use client";
+'use client';
 
-import React from "react";
-import { hasCookie } from "cookies-next";
+import React from 'react';
+import { useRouter } from 'next/router';
+import { hasCookie } from 'cookies-next';
 
-import CookieBoxComp from "@blueprint/frontend/components/cookieBox/cookieBox";
-import { themeColors } from "constants/colorCodes";
-import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
+import CookieBoxComp from '@blueprint/frontend/components/cookieBox/cookieBox';
+import { themeColors } from 'constants/colorCodes';
+import axiosInstance from '@blueprint/frontend/utils/axiosInstance';
 
 const SAMPLE_COOKIES = [
   {
-    name: "cookie1",
-    value: "cookie1 value",
+    name: 'cookie1',
+    value: 'cookie1 value',
     maxAge: 60 * 60 * 24 * 365,
   },
   {
-    name: "cookie2",
-    value: "cookie2 value",
+    name: 'cookie2',
+    value: 'cookie2 value',
   },
 ];
 
 const cookieBoxData = {
-  title: "Cookie Consent",
+  title: 'Cookie Consent',
   themeColor: themeColors.PrimaryBtnColor,
   userOptionsButtons: [
-    { text: "Akzeptieren", id: "accept" },
-    { text: "Ablehnen", id: "reject" },
-    { text: "Verwalten", id: "manage" },
+    { text: 'Akzeptieren', id: 'accept' },
+    { text: 'Ablehnen', id: 'reject' },
+    { text: 'Verwalten', id: 'manage' },
   ],
   footerLinks: [
-    { text: "Privacy Policy", href: "/privacy-policy" },
-    { text: "Cookie Policy", href: "/cookie-policy" },
+    { text: 'Privacy Policy', href: '/privacy-policy' },
+    { text: 'Cookie Policy', href: '/cookie-policy' },
   ],
   textContent: (
     <>
       <p>
-        Wir benötigen Ihre Zustimmung, bevor Sie unsere Website weiter besuchen können. Falls Sie unter 16 Jahre alt sind und Ihre Zustimmung zu freiwilligen
-        Diensten geben möchten, müssen Sie Ihre Erziehungsberechtigten um Erlaubnis bitten.
+        Wir benötigen Ihre Zustimmung, bevor Sie unsere Website weiter
+        besuchen können. Falls Sie unter 16 Jahre alt sind und Ihre
+        Zustimmung zu freiwilligen Diensten geben möchten, müssen Sie
+        Ihre Erziehungsberechtigten um Erlaubnis bitten.
       </p>
       <p>
-        Wir verwenden Cookies und andere Technologien auf unserer Website. Einige von ihnen sind essenziell, während andere uns helfen, diese Website und Ihre
-        Erfahrung zu verbessern. Personenbezogene Daten können verarbeitet werden (z. B. IP-Adressen), z. B. für personalisierte Anzeigen und Inhalte oder
-        Anzeigen- und Inhaltsmessung. Weitere Informationen über die Verwendung Ihrer Daten finden Sie in unserer Datenschutzerklärung. Sie können Ihre Auswahl
-        jederzeit unter Einstellungen widerrufen oder anpassen.
+        Wir verwenden Cookies und andere Technologien auf unserer
+        Website. Einige von ihnen sind essenziell, während andere uns
+        helfen, diese Website und Ihre Erfahrung zu verbessern.
+        Personenbezogene Daten können verarbeitet werden (z. B.
+        IP-Adressen), z. B. für personalisierte Anzeigen und Inhalte
+        oder Anzeigen- und Inhaltsmessung. Weitere Informationen über
+        die Verwendung Ihrer Daten finden Sie in unserer
+        Datenschutzerklärung. Sie können Ihre Auswahl jederzeit unter
+        Einstellungen widerrufen oder anpassen.
       </p>
-      <p>Mit einem Klick auf Cookies akzeptieren, stimmen Sie der Verwendung aller Cookies zu.</p>
+      <p>
+        Mit einem Klick auf Cookies akzeptieren, stimmen Sie der
+        Verwendung aller Cookies zu.
+      </p>
     </>
   ),
 };
@@ -57,9 +68,16 @@ const cookieBoxData = {
 const CookieBox: React.FC = (): JSX.Element => {
   const [isVisible, setIsVisible] = React.useState(false);
   const [isDismissed, setIsDismissed] = React.useState(false);
+  const router = useRouter();
 
   // load the cookie box after a second
   React.useEffect(() => {
+    // if current path is /cookie, don't show the cookie box
+    console.log(router.pathname);
+    if (router.pathname === '/cookie') {
+      return;
+    }
+
     setTimeout(() => {
       setIsVisible(true);
     }, 1000);
@@ -67,35 +85,35 @@ const CookieBox: React.FC = (): JSX.Element => {
 
   // cancel cookie box if user has already accepted cookies
   React.useEffect(() => {
-    if (hasCookie("cookieConsent")) {
-      setIsVisible(false);
-      setIsDismissed(true);
-    }
-  }, [isVisible, isDismissed]);
-
-  // called when a user selects an option
-  const onCookieAcceptance = async (buttonId: string) => {
-    try {
-      if (buttonId === "accept") {
-        // set necessary cookies
-        await axiosInstance.post("/cookie/set-necessary", {
-          cookies: SAMPLE_COOKIES,
-        });
-      } else if (buttonId === "reject") {
-        // delete all cookies
-        await axiosInstance.delete("/cookie/delete-all");
-      } else if (buttonId === "manage") {
-        // manage cookies
-      }
-
+    if (hasCookie('cookieConsent')) {
       setIsVisible(false);
 
       // slow down the dismissal animation
       setTimeout(() => {
         setIsDismissed(true);
       }, 500);
+    }
+  }, [isVisible, isDismissed]);
+
+  // called when a user selects an option
+  const onCookieAcceptance = async (buttonId: string) => {
+    try {
+      if (buttonId === 'accept') {
+        // set necessary cookies
+        await axiosInstance.post('/cookie/set-necessary', {
+          cookies: SAMPLE_COOKIES,
+        });
+      } else if (buttonId === 'reject') {
+        // delete all cookies
+        await axiosInstance.delete('/cookie/delete-all');
+      } else if (buttonId === 'manage') {
+        // navigate to the cookie management page
+        router.push('/cookie');
+      }
+
+      setIsVisible(false);
     } catch (error) {
-      console.error("Error in cookie acceptance:", error);
+      console.error('Error in cookie acceptance:', error);
     }
   };
 
