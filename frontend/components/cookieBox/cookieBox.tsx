@@ -1,57 +1,49 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { hasCookie } from 'cookies-next';
+import React from "react";
+import { hasCookie } from "cookies-next";
 
-import CookieBoxComp from '@blueprint/frontend/components/cookieBox/cookieBox';
-import { themeColors } from 'constants/colorCodes';
-import axiosInstance from '@blueprint/frontend/utils/axiosInstance';
+import CookieBoxComp from "@blueprint/frontend/components/cookieBox/cookieBox";
+import { themeColors } from "constants/colorCodes";
+import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
 
 const SAMPLE_COOKIES = [
   {
-    name: 'cookie1',
-    value: 'cookie1 value',
+    name: "cookie1",
+    value: "cookie1 value",
     maxAge: 60 * 60 * 24 * 365,
   },
   {
-    name: 'cookie2',
-    value: 'cookie2 value',
+    name: "cookie2",
+    value: "cookie2 value",
   },
 ];
 
 const cookieBoxData = {
-  title: 'Cookie Consent',
+  title: "Cookie Consent",
   themeColor: themeColors.PrimaryBtnColor,
   userOptionsButtons: [
-    { text: 'Accept All', id: 'accept' },
-    { text: 'Reject', id: 'reject' },
+    { text: "Akzeptieren", id: "accept" },
+    { text: "Ablehnen", id: "reject" },
+    { text: "Verwalten", id: "manage" },
   ],
   footerLinks: [
-    { text: 'Privacy Policy', href: '/privacy-policy' },
-    { text: 'Cookie Policy', href: '/cookie-policy' },
+    { text: "Privacy Policy", href: "/privacy-policy" },
+    { text: "Cookie Policy", href: "/cookie-policy" },
   ],
   textContent: (
     <>
       <p>
-        Lorem ipsum dolor sit amet consectetur adipisicing elit. Quae
-        laudantium consectetur quo dignissimos vitae magni error
-        doloremque, adipisci reprehenderit inventore vero eum libero
-        earum assumenda debitis ea quis aliquid. Est totam explicabo
-        excepturi dolor labore corrupti aspernatur placeat nihil
-        incidunt voluptate. Aperiam, quis. Ipsa harum, numquam velit
-        magni id ea laboriosam nam, quas distinctio vero sint
-        cupiditate earum incidunt fuga accusantium facere illum
-        doloremque corporis rerum placeat tempore! Perspiciatis
-        quisquam consectetur illo sint molestiae adipisci.
+        Wir benötigen Ihre Zustimmung, bevor Sie unsere Website weiter besuchen können. Falls Sie unter 16 Jahre alt sind und Ihre Zustimmung zu freiwilligen
+        Diensten geben möchten, müssen Sie Ihre Erziehungsberechtigten um Erlaubnis bitten.
       </p>
       <p>
-        Debitis repudiandae expedita a? Quae cupiditate sint sequi
-        officiis ad facere nulla corporis dicta consectetur odit
-        veniam quisquam, eaque adipisci, eveniet nesciunt maxime
-        voluptatem dignissimos! Consectetur delectus id cumque
-        exercitationem animi, fugit voluptatem nemo dignissimos
-        adipisci!
+        Wir verwenden Cookies und andere Technologien auf unserer Website. Einige von ihnen sind essenziell, während andere uns helfen, diese Website und Ihre
+        Erfahrung zu verbessern. Personenbezogene Daten können verarbeitet werden (z. B. IP-Adressen), z. B. für personalisierte Anzeigen und Inhalte oder
+        Anzeigen- und Inhaltsmessung. Weitere Informationen über die Verwendung Ihrer Daten finden Sie in unserer Datenschutzerklärung. Sie können Ihre Auswahl
+        jederzeit unter Einstellungen widerrufen oder anpassen.
       </p>
+      <p>Mit einem Klick auf Cookies akzeptieren, stimmen Sie der Verwendung aller Cookies zu.</p>
     </>
   ),
 };
@@ -75,7 +67,7 @@ const CookieBox: React.FC = (): JSX.Element => {
 
   // cancel cookie box if user has already accepted cookies
   React.useEffect(() => {
-    if (hasCookie('cookieConsent')) {
+    if (hasCookie("cookieConsent")) {
       setIsVisible(false);
       setIsDismissed(true);
     }
@@ -84,14 +76,16 @@ const CookieBox: React.FC = (): JSX.Element => {
   // called when a user selects an option
   const onCookieAcceptance = async (buttonId: string) => {
     try {
-      if (buttonId === 'accept') {
+      if (buttonId === "accept") {
         // set necessary cookies
-        await axiosInstance.post('/cookie/set-necessary', {
+        await axiosInstance.post("/cookie/set-necessary", {
           cookies: SAMPLE_COOKIES,
         });
-      } else if (buttonId === 'reject') {
+      } else if (buttonId === "reject") {
         // delete all cookies
-        await axiosInstance.delete('/cookie/delete-all');
+        await axiosInstance.delete("/cookie/delete-all");
+      } else if (buttonId === "manage") {
+        // manage cookies
       }
 
       setIsVisible(false);
@@ -101,7 +95,7 @@ const CookieBox: React.FC = (): JSX.Element => {
         setIsDismissed(true);
       }, 500);
     } catch (error) {
-      console.error('Error in cookie acceptance:', error);
+      console.error("Error in cookie acceptance:", error);
     }
   };
 
@@ -115,7 +109,7 @@ const CookieBox: React.FC = (): JSX.Element => {
       isDismissed={isDismissed}
       footerLinks={cookieBoxData.footerLinks}
       themeColor={cookieBoxData.themeColor}
-      />
+    />
   );
 };
 
