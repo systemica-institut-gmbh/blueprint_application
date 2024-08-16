@@ -1,0 +1,63 @@
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { AxiosError } from "axios";
+import { useCallback, useEffect, useState } from "react";
+import { getTicketMessagesById } from "services/ticket/ticketService";
+import MessageBox from "./messageBox";
+import { IMessage, ITicket } from "@shared/interfaces/ticketinterface";
+import MessageReplyBox from "./messageReplyBox";
+import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
+
+export default function TicketMessages({ ticket, ticketId}: { ticket: Omit<ITicket, 'creatorId'> | null, ticketId?: string}) {
+  const [messages, setMessages] = useState<IMessage[]>([]);
+  const [page, setPage] = useState({ pagenum: 1, total: 0 });
+
+   /**
+   * Fetches CMS list data with pagination and search query.
+   * @param {number} pagenum - The page number to fetch.
+   */
+   const fetchData = useCallback(async (pagenum: number = 1) => {
+    if(!ticketId) return
+    try {
+      const response = await getTicketMessagesById(
+        pagenum,
+        process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+        ticketId
+      );
+      const responseData = response?.data?.data;
+      console.log(responseData);
+
+      if (response?.status === 200) {        
+        setMessages(responseData?.list);
+        setPage({
+          pagenum: responseData?.page,
+          total: responseData?.totalCount,
+        });
+      }
+    } catch (error) {
+      errorResponseApiHandler(error as AxiosError);
+    }
+  }, [ticketId]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+  return (
+    <>
+      <MessageBox ticket={ticket} />
+      {messages?.map((message: IMessage) => (
+        <MessageBox key={message?._id} message={message} />
+      ))}
+      {page?.total > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-1 mb-4">
+          <TablePagination
+            count={page?.total || 0}
+            page={(page?.pagenum || 1) - 1}
+            rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
+            onPageChange={(newPage) => fetchData(newPage)}
+          />
+        </div>
+      )}
+      <MessageReplyBox ticketId={ticketId} fetchData={fetchData} />
+    </>
+  )
+}
