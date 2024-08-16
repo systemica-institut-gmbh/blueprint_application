@@ -2,165 +2,49 @@
 
 ## Overview
 
-This backend serves as the core of the application, handling all API requests, business logic, and interactions with the database. It is built with Node.js and Express.js, and uses MongoDB for data storage.
+This backend serves as the core of the application, handling all API requests, business logic, and interactions with the database. It is built with Node.js and Express.js, and uses MongoDB for data storage. It used blueprint as submodule.
 
 ## Project Structure
 
 ```plaintext
 - api
-    - constants (Contains constant values used throughout the API, such as success/error messages)
-        - messages.ts
-        ...
+    - config
+        - seedInitialDataConfig.ts: Configuration for seeding initial data into the database.
 
-    - controllers (Houses the controllers for various parts of the application, handling incoming requests and interfacing with the services)
-        - auth
-            - authController.ts
-            - passwordController.ts
-            - totpController.ts
+    - controllers
+        - Handles incoming API requests, interacts with services, and returns appropriate responses.
         - cms
-            - cmsController.ts
-        - user
-            - userController.ts
-        ...
+            - cmsController.ts - all content mangement system
 
-    - interfaces (Defines TypeScript interfaces for type safety across different parts of the application)
-        - authInterface.ts
-        - cmsInterface.ts
-        - smtpTypeInterface.ts
-        - userInterface.ts
-        ...
-
-    - middleware (Contains Express middleware functions for handling authentication, logging, rate limiting, and other request processing tasks)
-        - authMiddleware.ts
-        - loggingMiddleware.ts
-        - rateLimiterMiddleware.ts
-        ...
-
-    - models (Defines Mongoose models that represent the structure of data stored in the MongoDB database)
+    - models
+        - Defines Mongoose models that represent the structure of data stored in MongoDB. Each model corresponds to a collection in the database.
+        - cmsKitModel.ts
         - cmsModel.ts
-        - kitModel.ts
-        - resetPasswordModel.ts
-        - roleModel.ts
-        - userDetailsModel.ts
-        - userModel.ts
-        ...
 
-    - processors (Reusable processors implementing common functionalities)
-        - authProcessor (for authentication, password management, and TOTP (Time-based One-Time Password) handling)
-            - authenticationProcessor.ts
-            - passwordProcessor.ts
-            - totpProcessor.ts
-
-        - fileUploadProcessor (Manages file upload functionalities)
-            - fileUploadProcessor.ts
-
-        - logProcessor (Handles logging functionalities, including request/response logging and error handling)
-            - loggingProcessor.ts
-
-        - paymentProcessor (Manages payment processing logic)
-            - paymentProcessor.ts
-
-        - pdfProcessor (Handles PDF generation and processing, including template management and PDF merging)
-            - templates
-                - components
-                    - fonts
-                    - images
-                    - footer.html
-                    - header.html
-                    - logo.html
-                    - style.css
-                - pdf
-                    - clientInvoice.html
-                    - userInvoice.html
-                - base.html
-            - pdfProcessor.ts
-
-        - smtpProcessor (Manages email sending functionalities, including email template management and message processing)
-            - templates
-                - components
-                    - images
-                        - logo.svg
-                    - closing.html
-                    - footer.html
-                    - greeting.html
-                    - header.html
-                - emails
-                    - forgotPassword.html
-                    - passwordReset.html
-                    - ticketConfirmation.html
-                    - ticketCreated.html
-                    - welcomeUser.html
-                - base.html
-            - messageProcessor.ts
-            - smtpProcessor.ts
-
-        - ticketProcessor (Handles ticketing system functionalities, including contact form submissions and ticket management)
-            - ticketProcessor.ts
-
-        - applicationProcessor (Handles all application processors in single directory such as dashboard, patients...)
-
-    - routes (API routes)
-        - auth (for authentication, including password management and TOTP configuration)
-            - password
-                - passwordRoutes.ts
-            - totp
-                - totpRoutes.ts
-            - authRoutes.ts
-        - cms (for the Content Management System (CMS))
+    - routes
+        - Defines the API routes and maps them to the corresponding controllers.
+        - cms
             - cmsRoutes.ts
-        - user (for user management)
-            - userRoutes.ts
-        - index.ts (Entry point for routing configuration, exports all defined routes)
+        - index.ts - Export's all blueprint submodule routes and you can override then and define new here.
 
-    - services (Contains services responsible for business logic)
-        - auth (related to authentication, password management, and TOTP)
-            - passwordService.ts
-            - totpService.ts
-        - cms (related to the Content Management System (CMS), including CRUD operations and data retrieval)
-            - deleteService.ts
-            - getService.ts
-            - saveService.ts
-        - common (Contains common services used across different parts of the application)
-            - fileService.ts
-        - user (related to user management and user-specific functionalities)
-            - userService.ts
+    - services
+        - Contains the business logic and interacts with models to perform operations.
+        - cms
+            - cmsService.ts
 
-    - utils (Utility functions used throughout the application for tasks)
-        - baseUrl.ts
-        - createRobotsTxt.ts
-        - createSitemap.ts
-        - formatDate.ts
-        - jwtUtils.ts
-        - responseHandler.ts
-        ...
+- logs
+    - Directory for storing log files generated by the application, including request logs, error logs, and debug information.
 
-    - validation (Contains validation logic for different parts of the application, ensuring data integrity and security during input validation)
-        - authValidation.ts
-        - cmsValidation.ts
-        - passwordValidation.ts
-        - userValidation.ts
-        ...
+- .env
+    - Environment variables file that stores sensitive configuration settings, such as API keys, database connection strings, and secret keys. This file is not committed to version control for security reasons.
 
-- config (Configuration files for the application, including database connection settings and encryption configuration)
-    - databaseConfig.ts
-    - encryptionConfig.ts
-    ...
+- index.js
+    - Entry point of the backend application, responsible for starting the server, connecting to the database, and initializing necessary configurations.
 
-- logs (Directory for storing log files generated by the application)
+- package.json
+    - Manifest file for Node.js projects, listing dependencies, scripts, and metadata like the project name, version, and author information. It also defines scripts for running, building, and testing the application.
 
-- seeders (Scripts for seeding the database with initial data, including administrator accounts, homepage content, and roles)
-    - seedAdminUser.ts
-    - seedHomePage.ts
-    - seedRoles.ts
-    - seedSuperAdminUser.ts
-    ...
-
-- .env (Environment variables file)
-
-- index.js (Entry point of the backend application, responsible for starting the server and initializing necessary configurations)
-
-- package.json (Manifest file for Node.js projects, listing dependencies and defining scripts for managing the application)
-
-- tsconfig.json (TypeScript configuration file defining compiler options and project settings)
+- tsconfig.json
+    - TypeScript configuration file that defines compiler options and project settings, such as module resolution, path aliases, and type checking rules.
 
 ```
