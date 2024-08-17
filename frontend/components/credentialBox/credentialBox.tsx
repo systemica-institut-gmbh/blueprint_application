@@ -32,7 +32,7 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
   // Memoize componentArr for the current item
   const updateComponentArr = useMemo(() => (update[index] as PageJsonItem)?.componentArr || [], [index, update]);
 
-  const isMobile = window.innerWidth < 769; // Example breakpoint for mobile
+  const isMobile = window.innerWidth < 630; // Example breakpoint for mobile
 
   // Handles changes to input fields.
   const handleChange = useCallback(
@@ -143,8 +143,8 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
                     data={{
                       tagLineTitle: row?.tagLineTitle,
                       tagLineBody: row?.tagLineBody,
-                      tagLineVorname: isMobile ? "" : row?.tagLineVorname,
-                      tagLineFirma: isMobile ? "" : row?.tagLineFirma,
+                      tagLineVorname: row?.tagLineVorname,
+                      tagLineFirma: row?.tagLineFirma,
                       file: row?.file,
                     }}
                     isEdit={isEdit}

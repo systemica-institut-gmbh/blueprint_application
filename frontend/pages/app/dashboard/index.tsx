@@ -1,8 +1,10 @@
+import { CMSState } from "@shared/interfaces/contextInterface";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import { AuthContext } from "context/auth.context";
-import { useContext } from "react";
+import { CMSContext } from "context/cms.context";
+import { useContext, useEffect } from "react";
 
 /**
  * Dashboard component for rendering the main dashboard view.
@@ -13,6 +15,18 @@ const Dashboard = () => {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null },
   };
+
+  const { dispatch: CMSDispatch } = useContext(CMSContext) || {
+    state: {} as CMSState,
+    dispatch: () => {},
+  };
+
+  useEffect(() => {
+    CMSDispatch({
+      type: "IS_PAGE_SET_OR_KIT",
+      payload: { isPageSetOrKit: true },
+    });
+  }, []);
 
   return (
     <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>

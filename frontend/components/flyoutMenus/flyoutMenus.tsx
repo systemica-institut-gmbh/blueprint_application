@@ -67,7 +67,7 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
     });
 
     // Redirect based on user role and information
-    return router.push("/app/cms");
+    return router.push("/app/dashboard");
   };
 
   /**
