@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import { useRouter } from "next/router";
 import { hasCookie } from "cookies-next";
@@ -30,8 +28,8 @@ const cookieBoxData = {
   ],
   footerLinks: [
     { text: "Cookieeinstellungen", href: "/manage-cookie" },
-    { text: "Allgemeine Geschäftsbedingungen", href: "#" },
-    { text: "Impressum und Datenschutz", href: "#" },
+    { text: "Allgemeine Geschäftsbedingungen", href: "/n/Allgemeine-Geschftsbedingungen" },
+    { text: "Impressum und Datenschutz", href: "/n/Impressum-und-Datenschutz" },
   ],
   textContent: (
     <>
@@ -64,15 +62,15 @@ const CookieBox: React.FC = (): JSX.Element => {
   // load the cookie box after a second
   React.useEffect(() => {
     // if current path is /cookie, don't show the cookie box
-    console.log(router.pathname);
     if (router.pathname === "/manage-cookie") {
+      setIsVisible(false);
       return;
     }
 
     setTimeout(() => {
       setIsVisible(true);
     }, 1000);
-  }, []);
+  }, [router]);
 
   // cancel cookie box if user has already accepted cookies
   React.useEffect(() => {
