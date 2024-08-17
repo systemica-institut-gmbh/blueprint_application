@@ -53,7 +53,7 @@ const UserSettings = () => {
           {settings.map((item, index) => (
             <div
               key={index}
-              className="box-shadow-hover min-h-[197px] h-auto border-[1px] bg-white border-AddMoreBtnBorder p-4 relative cursor-pointer"
+              className="min-h-[197px] h-auto border-[1px] bg-white border-AddMoreBtnBorder hover:border-color707070 p-4 relative cursor-pointer"
               onClick={() => handleClick(item.link)}
             >
               <LinkBoxComp data={{ file: item.file, title: item.title, bodyTxt: item.bodyTxt }} />

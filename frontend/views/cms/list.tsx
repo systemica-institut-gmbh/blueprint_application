@@ -206,7 +206,7 @@ const CmsList: React.FC = () => {
             </div>
           )}
           <ButtonDashed
-            text="Bitte klicken, um eine neue Modul hinzuzufügen"
+            text="Bitte klicken, um ein neues Element hinzuzufügen."
             containerClasses={`w-full !py-3`}
             isPencilIconVisible
             pencilIconColor={pencilIcon ? themeColors?.colorD91A32 : "#fff"}

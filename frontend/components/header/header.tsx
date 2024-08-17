@@ -167,7 +167,7 @@ const Header: React.FC = () => {
                         router.push("/app/user-settings");
                       }}
                     >
-                      <SettingsIcon width="18" height="18" color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" />
+                      <LoginIcon color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" />
                       <span className={`text-lg ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>
                         Ihr Konto
                       </span>
@@ -201,71 +201,45 @@ const Header: React.FC = () => {
                   </ButtonIcon>
                 )}
 
-                {!isLoggedin && (
-                  <ButtonIcon
-                    aria-label="Login"
-                    className="flex"
-                    onClick={() => {
+                <ButtonIcon
+                  aria-label="Login"
+                  className="flex"
+                  onClick={() => {
+                    if (!isLoggedin) {
                       // Dispatch action to open login menu on mobile
                       HeaderDispatch({
                         type: "HEADER",
                         payload: { mobileMenu: false, isMobile: true, selectedMenu: 2 },
                       });
-                    }}
-                  >
-                    <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path
-                        d="M13 25C19.6274 25 25 19.6274 25 13C25 6.37258 19.6274 1 13 1C6.37258 1 1 6.37258 1 13C1 19.6274 6.37258 25 13 25Z"
-                        stroke={themeColors.color3C3C3C}
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d="M13 17C15.7614 17 18 14.7614 18 12C18 9.23858 15.7614 7 13 7C10.2386 7 8 9.23858 8 12C8 14.7614 10.2386 17 13 17Z"
-                        stroke={themeColors.color3C3C3C}
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d="M4.97461 21.9218C5.72787 20.4408 6.87626 19.1971 8.29265 18.3284C9.70903 17.4598 11.3382 17 12.9997 17C14.6613 17 16.2904 17.4598 17.7068 18.3284C19.1232 19.1971 20.2716 20.4407 21.0248 21.9217"
-                        stroke={themeColors.color3C3C3C}
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </ButtonIcon>
-                )}
-
-                {isLoggedin && (
-                  <ButtonIcon
-                    aria-label="Profil on header mobile"
-                    className="flex"
-                    onClick={() => {
-                      // Dispatch action to open login menu on mobile
-                      router.push("/app/user-settings");
-                    }}
-                  >
-                    <svg width="28" height="28" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path
-                        d="M8 11C9.65685 11 11 9.65685 11 8C11 6.34315 9.65685 5 8 5C6.34315 5 5 6.34315 5 8C5 9.65685 6.34315 11 8 11Z"
-                        stroke={themeColors.color3C3C3C}
-                        strokeWidth="1.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d="M11.4787 4.06785C11.6389 4.20962 11.7902 4.36098 11.932 4.5211L13.6397 4.76495C13.9166 5.24717 14.1301 5.76311 14.2749 6.3L13.2402 7.67949C13.2402 7.67949 13.2532 8.10696 13.2403 8.32041L14.2753 9.70032C14.1302 10.2371 13.9163 10.7529 13.6391 11.2349L11.932 11.4788C11.932 11.4788 11.6389 11.7902 11.4788 11.932L11.235 13.6397C10.7528 13.9166 10.2368 14.1301 9.69994 14.2749L8.32054 13.2403C8.10707 13.2532 7.89301 13.2532 7.67954 13.2403L6.29962 14.2753C5.76283 14.1302 5.24703 13.9163 4.765 13.6391L4.5212 11.9321C4.36108 11.7903 4.20971 11.639 4.06794 11.4788L2.36029 11.235C2.08337 10.7528 1.86986 10.2368 1.72506 9.69994L2.75971 8.32046C2.75971 8.32046 2.7467 7.89299 2.75967 7.67954L1.72461 6.29962C1.86977 5.76283 2.08363 5.24702 2.36088 4.765L4.06785 4.5212C4.20962 4.36108 4.36098 4.20971 4.5211 4.06794L4.76495 2.36029C5.24717 2.08337 5.76311 1.86986 6.3 1.72506L7.6794 2.75968C7.89288 2.7467 8.10694 2.7467 8.32041 2.75967L9.70032 1.72461C10.2371 1.86977 10.7529 2.08363 11.2349 2.36088L11.4787 4.06785Z"
-                        stroke={themeColors.color3C3C3C}
-                        strokeWidth="1.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </ButtonIcon>
-                )}
+                    } else if (isLoggedin) {
+                      router.push("/app/dashboard");
+                    }
+                  }}
+                >
+                  <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      d="M13 25C19.6274 25 25 19.6274 25 13C25 6.37258 19.6274 1 13 1C6.37258 1 1 6.37258 1 13C1 19.6274 6.37258 25 13 25Z"
+                      stroke={themeColors.color3C3C3C}
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M13 17C15.7614 17 18 14.7614 18 12C18 9.23858 15.7614 7 13 7C10.2386 7 8 9.23858 8 12C8 14.7614 10.2386 17 13 17Z"
+                      stroke={themeColors.color3C3C3C}
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M4.97461 21.9218C5.72787 20.4408 6.87626 19.1971 8.29265 18.3284C9.70903 17.4598 11.3382 17 12.9997 17C14.6613 17 16.2904 17.4598 17.7068 18.3284C19.1232 19.1971 20.2716 20.4407 21.0248 21.9217"
+                      stroke={themeColors.color3C3C3C}
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </ButtonIcon>
               </div>
             </div>
           </div>

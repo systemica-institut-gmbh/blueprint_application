@@ -296,7 +296,7 @@ const KitComponents = () => {
   const buttonComponent = (index: number) => {
     return (
       <ButtonDashed
-        text="Bitte klicken, um ein neues Element hinzuzufügens."
+        text="Bitte klicken, um ein neues Element hinzuzufügen."
         onClick={() => addElement(index, 1)}
         containerClasses={`my-[20px] w-full !py-3`}
         isPencilIconVisible={true}

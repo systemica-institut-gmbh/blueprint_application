@@ -129,7 +129,7 @@ const TwoFA = () => {
 
   return (
     <>
-      {!tfaEnabled && <ButtonDashed text="Bitte klicken Sie, um 2FA zu aktivieren" onClick={add2fa} containerClasses="!mt-6 !py-3" />}
+      {!tfaEnabled && <ButtonDashed text="Bitte klicken, um ein neues Element hinzuzufügen." onClick={add2fa} containerClasses="!mt-6 !py-3" />}
 
       {tfaEnabled && (
         <div className="overflow-x-auto">
