@@ -5,13 +5,17 @@ import { AxiosError } from "axios";
 import { themeColors } from "constants/colorCodes";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useState } from "react";
-import { getTickets } from "services/ticket/ticketService";
+import { getTickets, updateTicketStatus } from "services/ticket/ticketService";
 import { ITicket } from '@shared/interfaces/ticketinterface';
 import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
+import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
+import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
+import TextInput from "@blueprint/frontend/components/textInput/textInput";
 
 export default function TicketList() {
   const [ticketList, setTicketList] = useState<ITicket[]>([]);
   const [deleteIcon, setDeleteIcon] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [open, setOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
@@ -22,10 +26,11 @@ export default function TicketList() {
    * @param {number} pagenum - The page number to fetch.
    */
   const fetchData = useCallback(async (pagenum: number = 1) => {
-    try {
+    try {      
       const response = await getTickets(
         pagenum,
         process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+        searchQuery
       );
       const responseData = response?.data?.data;
       console.log(responseData);
@@ -40,11 +45,23 @@ export default function TicketList() {
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     }
-  }, []);
+  }, [searchQuery]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  // ! update ticket status
+  const handleTicketStatus = async (ticketId: string, status: string) => {
+    try {
+      const response = await updateTicketStatus(ticketId, status);
+      if (response?.status === 200) {
+        fetchData();
+      }
+    } catch (error) {
+      errorResponseApiHandler(error as AxiosError);
+    }
+  }
 
   // Column definitions for the CMS table
   const columns = [
@@ -69,8 +86,8 @@ export default function TicketList() {
       ),
     },
     {
-      header: "SUBJECT",
-      key: "subject",
+      header: "TITLE",
+      key: "title",
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
         <div className='cursor-pointer' onClick={()=> {
@@ -96,12 +113,36 @@ export default function TicketList() {
       header: "STATUS",
       key: "status",
       thClassName: "whitespace-nowrap",
-      render: (item: ITicket) => (
-        <div className='cursor-pointer capitalize' onClick={()=> {
-            router.push(`/app/tickets/${item?.ticketId}`)
-        }}>
-          {item.status?.replace(/_/g, ' ')}
-        </div>
+      render: (item: ITicket) => (<Dropdown
+            label="Status"
+            fullWidth
+            select={true}
+            value={item?.status}
+            // SelectProps={{
+            //   native: false,
+            //   renderValue: (selected) => (selected === "true" ? "Ja" : "Nein"),
+            // }}
+            // register={register("anrede", {
+            //   required: themeMessages.RequiredField,
+            // })}
+            // error={!!errors.anrede}
+            // errorMessage={errors?.anrede?.message as string}
+            onChange={(e) => {
+              handleTicketStatus(item?._id, e.target.value);
+            }}
+            options={[
+              { label: "Open", value: "open" },
+              { label: "In Progress", value: "in_progress" },
+              { label: "Follow Up", value: "follow_up" },
+              { label: "Archived", value: "archived" },
+              { label: "Closed", value: "closed" },
+            ]}
+          />
+        // <div className='cursor-pointer capitalize' onClick={()=> {
+        //     router.push(`/app/tickets/${item?.ticketId}`)
+        // }}>
+        //   {item.status?.replace(/_/g, ' ')}
+        // </div>
       ),
     },
     {
@@ -129,6 +170,17 @@ export default function TicketList() {
   ];
   return (
     <>
+      <Breadcrumbs breadcrumbs={[{ href: "/tickets", text: "Tickets" }]} />
+      {/* Title for the ticket page */}
+      <div className="flex items-center justify-between pb-3">
+        <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}>Webadmin</p>
+        <div className="xs:hidden sm:block">
+          <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} />
+        </div>
+      </div>
+      <div className="xs:block sm:hidden mt-4 mb-2">
+        <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} fullWidth />
+      </div>
       {page?.total > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
           <TablePagination
