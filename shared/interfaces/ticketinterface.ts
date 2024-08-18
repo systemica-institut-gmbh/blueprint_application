@@ -11,6 +11,17 @@ export interface ITicket {
     body: string;
     subject: string;
     status: TicketStatusEnum;
+    followUpDate: string
+    ownerId?: {
+        _id: string
+        email: string
+        userRole: number
+    }
+    deviatedCreatorId?: {
+        _id: string
+        email: string
+        tel: string
+    }
     createdAt: string;
 }
 

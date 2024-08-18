@@ -8,14 +8,18 @@ import markdownit from "markdown-it";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { ticketDeskReplyService } from "@blueprint/frontend/services/ticket/ticketService";
 import CheckBox from "../../../blueprint/frontend/components/checkBox/checkBox";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { AuthContext } from "context/auth.context";
 
 interface MessageReplyInputs {
   textAsHtml: string;
   internalComment?: boolean;
 }
 
-export default function MessageReplyBox({ ticketId, fetchData }: { ticketId?: string , fetchData: () => void}) {
+export default function MessageReplyBox({ id, fetchData }: { id?: string , fetchData: () => void}) {
+  const { state: AuthState } = useContext(AuthContext) || {
+    state: { roleData: null }, // Initialize roleData with null
+  };
   // Initialize react-hook-form methods and validation
   const {
     register,
@@ -37,13 +41,13 @@ export default function MessageReplyBox({ ticketId, fetchData }: { ticketId?: st
     const result = md.render(inputData.textAsHtml);
     inputData.textAsHtml = result;
     delete inputData.internalComment
-    if(!ticketId) return
+    if(!id) return
     const isInternalComment = data.internalComment;
     try {
       const res = await ticketDeskReplyService(
-        ticketId,  
+        id,  
         {
-          messageType: isInternalComment ? "internal_comment" : "desk",
+          messageType: (isInternalComment && AuthState?.roleData?.roleType !== 3) ? "internal_comment" : "desk",
           ...inputData
         }
       );
@@ -68,7 +72,7 @@ export default function MessageReplyBox({ ticketId, fetchData }: { ticketId?: st
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <fieldset className="space-y-4" disabled={isLoading}>
-        <CheckBox
+        {AuthState?.roleData?.roleType !== 3 && <CheckBox
           {...register("internalComment")}
           checked={getValues("internalComment")}
           errorMessage={errors?.internalComment?.message}
@@ -78,7 +82,7 @@ export default function MessageReplyBox({ ticketId, fetchData }: { ticketId?: st
           }}
         >
           Internal Comment
-        </CheckBox>
+        </CheckBox>}
         <MarkdownEditor
           markdown={getValues("textAsHtml")}
           onChange={handleMarkdown}

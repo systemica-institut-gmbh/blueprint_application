@@ -10,34 +10,47 @@ import { SubmitHandler, useForm } from "react-hook-form";
 
 type NoteInputs = {
     textAsHtml: string;
-    ticketId: string;
+    id: string;
 };
 
 export default function NoteCreateBox({
-    ticketId,
+    id,
     fetchData
 } : {
-    ticketId?: string,
+    id?: string,
     fetchData: () => void
 }) {
     // Initialize react-hook-form methods and validation
     const {
-        register,
         handleSubmit,
         setValue,
-        trigger,
         getValues,
         reset,
         formState: { errors, isLoading },
+        setError,
+        clearErrors,
+        trigger
+        
     } = useForm<NoteInputs>();
-    const handleMarkdown = (value: string) => {
+    const handleMarkdown = (value: string) => {        
         setValue("textAsHtml", value);
+        trigger("textAsHtml");
+        if(value) {
+            clearErrors('textAsHtml');
+        }
     };
 
     
-
     const onSubmit: SubmitHandler<NoteInputs> = async (data) => {
-        if(!ticketId) return
+        
+        
+        if(!id) return
+        if(!getValues('textAsHtml')) {
+            return setError('textAsHtml', {
+                type: 'required',
+                message: 'This field is required'
+            })
+        }
         const inputData = { ...data };
         // ! parse markdown to html
         const md = MarkdownIt();
@@ -52,7 +65,7 @@ export default function NoteCreateBox({
         }
 
         try {
-        const res = await createTicketNoteService(ticketId, inputData);
+        const res = await createTicketNoteService(id, inputData);
 
         if (res.status === 200) {
             // let resData = res?.data?.data;
@@ -74,9 +87,9 @@ export default function NoteCreateBox({
         <form onSubmit={handleSubmit(onSubmit)}>
             <fieldset className="space-y-4" disabled={isLoading}>
                 <MarkdownEditor
-                markdown={getValues("textAsHtml")}
-                onChange={handleMarkdown}
-                errorMessage={errors?.textAsHtml?.message}
+                    markdown={getValues("textAsHtml")}
+                    onChange={handleMarkdown}
+                    errorMessage={errors?.textAsHtml?.message}
                 />
                 <ButtonSecondary text="Save" type="submit" classes="w-full" />
             </fieldset>

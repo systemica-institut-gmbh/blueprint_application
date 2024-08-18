@@ -7,24 +7,24 @@ import { getTicketNotesById } from 'services/ticket/ticketService';
 import NoteCreateBox from './noteCreateBox';
 import TablePagination from '@blueprint/frontend/components/tablePagination/tablePagination';
 
-export default function Notes({ ticketId }: { ticketId?: string }) {
-    const [notes, setNotes] = useState<INote[]>([]);
-    const [page, setPage] = useState({ pagenum: 1, total: 0 });
+export default function Notes({ id }: { id?: string }) {
+  const [note, setNote] = useState<INote | null>(null);
+  const [notes, setNotes] = useState<INote[]>([]);
+  const [page, setPage] = useState({ pagenum: 1, total: 0 });
 
-   /**
+  /**
    * Fetches CMS list data with pagination and search query.
    * @param {number} pagenum - The page number to fetch.
-   */
-   const fetchData = useCallback(async (pagenum: number = 1) => {
-    if(!ticketId) return
+  */
+  const fetchData = useCallback(async (pagenum: number = 1) => {
+    if(!id) return
     try {
       const response = await getTicketNotesById(
         pagenum,
         process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
-        ticketId
+        id
       );
       const responseData = response?.data?.data;
-      console.log(responseData);
 
       if (response?.status === 200) {        
         setNotes(responseData?.list);
@@ -36,16 +36,16 @@ export default function Notes({ ticketId }: { ticketId?: string }) {
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     }
-  }, [ticketId]);
+  }, [id]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
   return (
     <>
-        <div className='grid grid-cols-3 gap-4 mb-4'>
+        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-3 gap-4 mb-4'>
           {notes?.map((note) => (
-            <NoteBox key={note._id} note={note} />
+            <NoteBox key={note._id} note={note} fetchData={fetchData} />
           ))}
         </div>
         {page?.total > 0 && (
@@ -58,7 +58,7 @@ export default function Notes({ ticketId }: { ticketId?: string }) {
             />
           </div>
         )}
-        <NoteCreateBox ticketId={ticketId} fetchData={fetchData} />
+        <NoteCreateBox id={id} fetchData={fetchData} />
     </>
   )
 }

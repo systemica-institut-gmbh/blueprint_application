@@ -7,7 +7,7 @@ import { IMessage, ITicket } from "@shared/interfaces/ticketinterface";
 import MessageReplyBox from "./messageReplyBox";
 import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
 
-export default function TicketMessages({ ticket, ticketId}: { ticket: Omit<ITicket, 'creatorId'> | null, ticketId?: string}) {
+export default function TicketMessages({ ticket, id}: { ticket: Omit<ITicket, 'creatorId'> | null, id?: string}) {
   const [messages, setMessages] = useState<IMessage[]>([]);
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
 
@@ -16,15 +16,14 @@ export default function TicketMessages({ ticket, ticketId}: { ticket: Omit<ITick
    * @param {number} pagenum - The page number to fetch.
    */
    const fetchData = useCallback(async (pagenum: number = 1) => {
-    if(!ticketId) return
+    if(!id) return
     try {
       const response = await getTicketMessagesById(
         pagenum,
         process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
-        ticketId
+        id
       );
       const responseData = response?.data?.data;
-      console.log(responseData);
 
       if (response?.status === 200) {        
         setMessages(responseData?.list);
@@ -36,7 +35,7 @@ export default function TicketMessages({ ticket, ticketId}: { ticket: Omit<ITick
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     }
-  }, [ticketId]);
+  }, [id]);
 
   useEffect(() => {
     fetchData();
@@ -45,7 +44,7 @@ export default function TicketMessages({ ticket, ticketId}: { ticket: Omit<ITick
     <>
       <MessageBox ticket={ticket} />
       {messages?.map((message: IMessage) => (
-        <MessageBox key={message?._id} message={message} />
+        <MessageBox key={message?._id} message={message} fetchData={fetchData} />
       ))}
       {page?.total > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-1 mb-4">
@@ -57,7 +56,7 @@ export default function TicketMessages({ ticket, ticketId}: { ticket: Omit<ITick
           />
         </div>
       )}
-      <MessageReplyBox ticketId={ticketId} fetchData={fetchData} />
+      {ticket?.status !== "closed" &&<MessageReplyBox id={id} fetchData={fetchData} />}
     </>
   )
 }
