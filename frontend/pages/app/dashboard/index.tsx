@@ -34,11 +34,9 @@ const Dashboard = () => {
         <Breadcrumbs breadcrumbs={[{ href: "", text: "Übersicht" }]} />
         {/* Container for the dashboard title */}
         <div className="flex justify-between items-center xs:mb-4 sm:mb-7">
-          {AuthState?.userData?.vorname && AuthState?.userData?.nachname && (
-            <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}>
-              Hallo {AuthState?.userData?.titel} {AuthState?.userData?.vorname} {AuthState?.userData?.nachname}
-            </p>
-          )}
+          <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}>
+            Hallo {AuthState?.userData?.titel} {AuthState?.userData?.vorname} {AuthState?.userData?.nachname}
+          </p>
         </div>
       </AdminLayout>
     </PrivateRoute>
