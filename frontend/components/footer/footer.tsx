@@ -32,7 +32,7 @@ const Footer: React.FC = () => {
                 </Link>
               </li>
               <li className="mb-2">
-                <Link href="#" className="font-normal text-lg text-color707070 hover:text-colorD91A32">
+                <Link href="/n/Kontakt" className="font-normal text-lg text-color707070 hover:text-colorD91A32">
                   Kontakt
                 </Link>
               </li>

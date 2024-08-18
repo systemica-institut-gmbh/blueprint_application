@@ -35,6 +35,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-public/components/*
 public/sitemap.xml
 public/robots.txt
