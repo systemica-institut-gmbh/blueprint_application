@@ -48,6 +48,11 @@ const Footer: React.FC = () => {
                   Ticket erstellen
                 </Link>
               </li>
+              <li className="mb-2">
+                <Link href="/hilfe" className="font-normal text-lg text-color707070 hover:text-colorD91A32 flex relative">
+                  Hilfe
+                </Link>
+              </li>
             </ul>
           </div>
 
