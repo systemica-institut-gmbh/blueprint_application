@@ -16,6 +16,7 @@ import ButtonSecondary from "@blueprint/frontend/components/button/buttonSeconda
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
+import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 
 interface TableColumn {
   header: string;
@@ -122,7 +123,7 @@ const CmsList: React.FC = () => {
       sortable: true,
       sortOrder: "ascending",
       thClassName: "whitespace-nowrap",
-      tdClassName: "w-[70%]",
+      tdClassName: "w-[75%]",
       render: (item: any) => (
         <div
           onClick={() => {
@@ -138,21 +139,17 @@ const CmsList: React.FC = () => {
       ),
     },
     {
-      header: "",
+      header: "Type",
       key: "pageType",
-      dropdownOptions: ["Type", "Normal", "Hilfe", "Blog"],
-      onDropdownChange: (selectedOption: any) => {
-        console.log("selectedOption", selectedOption);
-        // setPageType(selectedOption);
-        const finalPageType = selectedOption === "Type" ? 0 : selectedOption === "Hilfe" ? 2 : selectedOption === "Blog" ? 3 : 1;
-        setPageType(finalPageType);
-      },
+      sortable: true,
+      sortOrder: "ascending",
       thClassName: "whitespace-nowrap",
-      tdClassName: "w-[10%]",
+      tdClassName: "w-[15%]",
       render: (item: any) => <div className="text-color70707">{item.pageType === 2 ? "Hilfe" : item.pageType === 3 ? "Blog" : "Normal"}</div>,
     },
     {
       header: "",
+      tdClassName: "w-[10%]",
       render: (item: any) => (
         <div className="flex items-center">
           <span title="Setting" className="cursor-pointer flex justify-end w-full mr-1">
@@ -202,7 +199,43 @@ const CmsList: React.FC = () => {
     },
   ];
 
-  console.log("cmsList", cmsList);
+  const searchPageTypeInputs = () => {
+    return (
+      <>
+        <Dropdown
+          label="Type"
+          fullWidth
+          select={true}
+          SelectProps={{
+            native: false,
+            renderValue: (selected) => {
+              switch (selected) {
+                case 1:
+                  return "Normal";
+                case 2:
+                  return "Hilfe";
+                case 3:
+                  return "Blog";
+                default:
+                  return undefined;
+              }
+            },
+          }}
+          value={pageType || ""}
+          onChange={(e) => {
+            const selectedValue = parseInt(e?.target?.value);
+            setPageType(selectedValue);
+          }}
+          options={[
+            { label: "Normal", value: 1 },
+            { label: "Hilfe", value: 2 },
+            { label: "Blog", value: 3 },
+          ]}
+        />
+        <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} />
+      </>
+    );
+  };
 
   return (
     <>
@@ -210,14 +243,10 @@ const CmsList: React.FC = () => {
       {!open && (
         <>
           <div className="flex items-center justify-between pb-3">
-            <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}>Webadmin</p>
-            <div className="xs:hidden sm:block">
-              <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} />
-            </div>
+            <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts xs:pr-0 sm:pr-4`}>Webadmin</p>
+            <div className="xs:hidden sm:grid sm:grid-cols-2 sm:gap-4">{searchPageTypeInputs()}</div>
           </div>
-          <div className="xs:block sm:hidden mt-4 mb-2">
-            <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} fullWidth />
-          </div>
+          <div className="xs:grid sm:hidden grid-cols-1 gap-4 mt-4 mb-2">{searchPageTypeInputs()}</div>
 
           {page?.total > 0 && (
             <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
