@@ -8,12 +8,24 @@ import H3 from "@blueprint/frontend/components/h3/h3";
 import H2 from "@blueprint/frontend/components/h2/h2";
 import H4 from "@blueprint/frontend/components/h4/h4";
 
+/**
+ * The Index component displays the contact page content, including
+ * headers and a contact form. It retrieves and verifies data from
+ * the CMS context and handles navigation if data is missing.
+ *
+ * @component
+ * @returns {JSX.Element} The rendered Index component.
+ */
 const Index = () => {
   const router = useRouter();
   const { state: CMSState } = useContext(CMSContext) || {
     state: { kontaktPage: null },
   };
 
+  /**
+   * Checks if the required contact page data is present in the CMS context.
+   * If the title or body text is empty, it navigates back to the previous page.
+   */
   useEffect(() => {
     if (CMSState?.kontaktPage?.title === "" || CMSState?.kontaktPage?.bodyTxt === "") {
       return router.back();

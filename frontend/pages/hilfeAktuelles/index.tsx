@@ -9,16 +9,27 @@ import { getAllByPageTypeService } from "services/cms/cmsService";
 import { Layout } from "components/layout/layout";
 import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
 
+/**
+ * Defines the props for the HilfeAktuelles component.
+ * The component fetches and displays a list of pages based on the current page type,
+ * and provides navigation to detailed pages when a list item is clicked.
+ */
 const HilfeAktuelles: React.FC = () => {
   const router = useRouter();
   const [pageList, setPageList] = useState<CMSList[]>([]);
   const [pageType, setPageType] = useState<number | null>(null);
 
+  /**
+   * Determines the page type based on the current route.
+   */
   useEffect(() => {
     const currentPath = router.asPath === "/aktuelles" ? 3 : 2;
     setPageType(currentPath);
   }, [router.asPath]);
 
+  /**
+   * Fetches data from the API based on the current page type.
+   */
   useEffect(() => {
     if (pageType !== null) {
       const fetchData = async () => {
@@ -55,7 +66,7 @@ const HilfeAktuelles: React.FC = () => {
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-12">
             {pageList?.length > 0 &&
-              pageList?.map((item, index) => (
+              pageList.map((item, index) => (
                 <div
                   key={item.h1 + index}
                   className="box-shadow-hover min-h-[133px] h-auto border-[1px] bg-white border-AddMoreBtnBorder p-4 relative cursor-pointer"
