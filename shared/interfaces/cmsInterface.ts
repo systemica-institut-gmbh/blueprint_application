@@ -212,6 +212,7 @@ export interface WidgetProps {
 export interface CMSQuery {
   isDeleted: number;
   createdBy?: string | string[] | undefined;
+  pageType?: number;
   $or?: { [key: string]: { $regex: string; $options: string } }[];
 }
 

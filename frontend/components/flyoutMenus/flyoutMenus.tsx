@@ -1,6 +1,5 @@
 import React, { useContext, useRef } from "react";
 import { useRouter } from "next/router";
-import Link from "next/link";
 import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import { CancelIcon } from "@blueprint/frontend/components/icons/icons";
 import { themeColors } from "constants/colorCodes";
@@ -111,14 +110,18 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
               <CancelIcon color={themeColors.color3C3C3C} />
             </ButtonIcon>
             <div className="pt-12">
-              {HeaderState?.mobileMenu && (
-                <ul className="flex flex-col items-start">
+              {HeaderState?.mobileMenu && pageLinks?.length > 0 && (
+                <ul className="flex flex-col items-start mb-4">
                   {/* Render page links in the mobile menu */}
-                  {pageLinks?.map((item) => (
-                    <li key={item.href} className={`mb-2 interFonts leading-[39px] font-bold text-[32px] text-color3C3C3C hover:text-colorD91A32`}>
-                      <Link className="text-2xl font-bold" href={item?.href}>
-                        {item.text}
-                      </Link>
+                  {pageLinks.map((item) => (
+                    <li
+                      key={item.href}
+                      className={`mb-4 interFonts leading-[39px] font-bold text-[32px] text-color3C3C3C hover:text-colorD91A32`}
+                      onClick={() => {
+                        router.push(item.href);
+                      }}
+                    >
+                      {item.text}
                     </li>
                   ))}
                 </ul>
@@ -127,18 +130,19 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
               {HeaderState?.selectedMenu == 0 && (
                 <ul className="flex flex-col items-start">
                   <li
-                    className={`mt-7 mb-6 interFonts leading-[39px] font-bold text-[32px] text-color707070 hover:text-colorD91A32`}
+                    className={`mb-4 interFonts leading-[39px] font-bold text-[32px] text-color3C3C3C hover:text-colorD91A32`}
                     onClick={() => {
                       HeaderDispatch({
                         type: "HEADER",
-                        payload: { mobileMenu: false, isMobile: true, selectedMenu: 1 },
+                        payload: { mobileMenu: false, isMobile: false, selectedMenu: 0 },
                       });
+                      router.push("/hilfe");
                     }}
                   >
                     Hilfe
                   </li>
                   <li
-                    className={`mb-6 interFonts leading-[39px] font-bold text-[32px] text-color707070 hover:text-colorD91A32`}
+                    className={`mb-2 interFonts leading-[39px] font-bold text-[32px] text-color3C3C3C hover:text-colorD91A32`}
                     onClick={() => {
                       HeaderDispatch({
                         type: "HEADER",
@@ -150,6 +154,39 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
                   </li>
                 </ul>
               )}
+
+              <div className="pb-6 absolute bottom-0 over">
+                <p className="text-md text-color3C3C3C font-medium text-left">
+                  © {process?.env?.NEXT_PUBLIC_APP_NAME} Hausverwaltungsgesellschaft. Alle Rechte vorbehalten.
+                </p>
+                <div className="flex pr-4 pt-4">
+                  <span
+                    className="cursor-pointer text-md text-color707070 font-normal text-left pr-12"
+                    onClick={() => {
+                      HeaderDispatch({
+                        type: "HEADER",
+                        payload: { mobileMenu: false, isMobile: false, selectedMenu: 0 },
+                      });
+                      router.push("/n/Allgemeine-Geschftsbedingungen");
+                    }}
+                  >
+                    Allgemeine Geschäftsbedingungen
+                  </span>
+                  <span
+                    className="cursor-pointer text-md text-color707070 font-normal text-right"
+                    onClick={() => {
+                      HeaderDispatch({
+                        type: "HEADER",
+                        payload: { mobileMenu: false, isMobile: false, selectedMenu: 0 },
+                      });
+                      router.push("/n/Impressum-und-Datenschutz");
+                    }}
+                  >
+                    Impressum und Datenschutz
+                  </span>
+                </div>
+              </div>
+
               {HeaderState?.isMobile && renderMenus()}
             </div>
           </div>

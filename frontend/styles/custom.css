@@ -325,6 +325,7 @@ header::before {
   .footerContents,
   .mobile-header {
     padding: 0px 15px;
+    padding-bottom: 20px;
   }
 
   .app-main-content .box-container {
@@ -369,6 +370,7 @@ header::before {
   .footerContents,
   .mobile-header {
     padding: 0px 15px;
+    padding-bottom: 20px;
   }
 
   .app-main-content .box-container {
@@ -433,6 +435,7 @@ header::before {
   .footerContents,
   .mobile-header {
     padding: 0px 15px;
+    padding-bottom: 20px;
   }
 
   .app-main-content .box-container {
@@ -513,6 +516,7 @@ header::before {
   .footerContents,
   .mobile-header {
     padding: 0px 15px;
+    padding-bottom: 20px;
   }
 
   .app-main-content .box-container {
@@ -547,6 +551,7 @@ header::before {
   .footerContents,
   .mobile-header {
     padding: 0px 15px;
+    padding-bottom: 20px;
   }
 
   .manage-content {

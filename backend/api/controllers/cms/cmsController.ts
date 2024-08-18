@@ -214,12 +214,13 @@ export const getAllPages = async (req: Request, res: Response): Promise<void> =>
   // Pagination parameters
   const page = parseInt(req.query.page as string) || null;
   const limit = parseInt(req.query.limit as string) || null;
+  const type = parseInt(req.query.type as string) || 0;
 
   // Search query
   const searchQuery = req.query.search as string;
 
   // Use responseHandler to handle the service response
-  await responseHandler(res, getAllPagesService, false, page, limit, searchQuery);
+  await responseHandler(res, getAllPagesService, false, page, limit, type, searchQuery);
 };
 
 /**

@@ -16,6 +16,19 @@ import ButtonSecondary from "@blueprint/frontend/components/button/buttonSeconda
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
+
+interface TableColumn {
+  header: string;
+  key?: string;
+  render?: (item: any) => JSX.Element;
+  thClassName?: string;
+  tdClassName?: string;
+  dropdownOptions?: string[];
+  onDropdownChange?: (selectedOption: string) => void;
+  sortable?: boolean;
+  sortOrder?: "ascending" | "descending";
+}
+
 /**
  * CmsList Component
  *
@@ -35,6 +48,7 @@ const CmsList: React.FC = () => {
   const [editIcon, setEditIcon] = useState<string | null>(null);
   const [deleteIcon, setDeleteIcon] = useState<string | null>(null);
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
+  const [pageType, setPageType] = useState(0);
 
   const { dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {} as CMSState,
@@ -48,7 +62,7 @@ const CmsList: React.FC = () => {
   const fetchData = useCallback(
     async (pagenum: number = 1) => {
       try {
-        const response = await getAllService(pagenum, process.env.NEXT_PUBLIC_PAGINATION_LIMIT, searchQuery);
+        const response = await getAllService(pagenum, process.env.NEXT_PUBLIC_PAGINATION_LIMIT, pageType, searchQuery);
         const responseData = response?.data?.data;
         if (response?.status === 200) {
           setCmsList(responseData?.list);
@@ -61,7 +75,7 @@ const CmsList: React.FC = () => {
         errorResponseApiHandler(error as AxiosError, router);
       }
     },
-    [router, searchQuery]
+    [router, searchQuery, pageType]
   );
 
   useEffect(() => {
@@ -101,12 +115,14 @@ const CmsList: React.FC = () => {
   };
 
   // Column definitions for the CMS table
-  const columns = [
+  const columns: TableColumn[] = [
     {
       header: "H1",
       key: "h1",
+      sortable: true,
+      sortOrder: "ascending",
       thClassName: "whitespace-nowrap",
-      tdClassName: "w-[80%]",
+      tdClassName: "w-[70%]",
       render: (item: any) => (
         <div
           onClick={() => {
@@ -120,6 +136,20 @@ const CmsList: React.FC = () => {
           {item.h1}
         </div>
       ),
+    },
+    {
+      header: "",
+      key: "pageType",
+      dropdownOptions: ["Type", "Normal", "Hilfe", "Blog"],
+      onDropdownChange: (selectedOption: any) => {
+        console.log("selectedOption", selectedOption);
+        // setPageType(selectedOption);
+        const finalPageType = selectedOption === "Type" ? 0 : selectedOption === "Hilfe" ? 2 : selectedOption === "Blog" ? 3 : 1;
+        setPageType(finalPageType);
+      },
+      thClassName: "whitespace-nowrap",
+      tdClassName: "w-[10%]",
+      render: (item: any) => <div className="text-color70707">{item.pageType === 2 ? "Hilfe" : item.pageType === 3 ? "Blog" : "Normal"}</div>,
     },
     {
       header: "",
@@ -171,6 +201,8 @@ const CmsList: React.FC = () => {
       ),
     },
   ];
+
+  console.log("cmsList", cmsList);
 
   return (
     <>

@@ -33,6 +33,14 @@ const nextConfig = {
   async rewrites() {
     return [
       {
+        source: "/aktuelles",
+        destination: "/hilfeAktuelles",
+      },
+      {
+        source: "/hilfe",
+        destination: "/hilfeAktuelles",
+      },
+      {
         source: "/app/user-settings",
         destination: "/app/userSettings",
       },
