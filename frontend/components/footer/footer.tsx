@@ -1,5 +1,13 @@
 import Link from "next/link";
 
+// Array for page links; can be dynamically populated
+const pageLinks: { text: string; href: string }[] = [
+  {
+    text: "Aktuelles",
+    href: "/aktuelles",
+  },
+];
+
 /**
  * Footer component that displays footer content including links and contact information.
  *
@@ -14,11 +22,15 @@ const Footer: React.FC = () => {
           <div>
             <p className="font-medium text-lg text-color3C3C3C mb-2">Über {process?.env?.NEXT_PUBLIC_APP_NAME}</p>
             <ul className="list-none footer-links">
-              <li className="mb-2">
-                <Link href="/aktuelles" className="font-normal text-lg text-color707070 hover:text-colorD91A32">
-                  Aktuelles
-                </Link>
-              </li>
+              {pageLinks?.map((item, index) => {
+                return (
+                  <li className="mb-2" key={index}>
+                    <Link href={item?.href} className="font-normal text-lg text-color707070 hover:text-colorD91A32">
+                      {item?.text}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
