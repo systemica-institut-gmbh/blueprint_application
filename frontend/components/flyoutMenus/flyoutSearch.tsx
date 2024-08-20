@@ -20,7 +20,7 @@ const FlyoutSearch: React.FC = () => {
   const router = useRouter();
 
   // Context for managing header state and dispatching actions
-  const { state: HeaderState } = useContext(HeaderContext) || { state: { isMobile: false } };
+  const { state: HeaderState, dispatch: HeaderDispatch } = useContext(HeaderContext) || { state: {} };
 
   /* Fetches page list data when the input field is focused. */
   const handleFocus = async () => {
@@ -43,6 +43,14 @@ const FlyoutSearch: React.FC = () => {
     if (value && typeof value !== "string" && value.urlTxt) {
       setSearchTerm("");
       setSearchedData([]);
+
+      if (HeaderDispatch) {
+        HeaderDispatch({
+          type: "HEADER",
+          payload: { mobileMenu: false, isMobile: false, selectedMenu: 0 },
+        });
+      }
+
       router.push(`/help/${value.urlTxt}`);
     }
   };
@@ -78,7 +86,7 @@ const FlyoutSearch: React.FC = () => {
   };
 
   /**  Handles changes in the search input field.  Updates search term and searched data based on the input value. */
-  const handleSearch: (event: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) => void = (e) => {
+  const handleSearch = (e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) => {
     let searchVal = e.target.value || "";
     setSearchTerm(searchVal);
     let searchData = SearchedData(pageList, searchVal);

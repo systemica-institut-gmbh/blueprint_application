@@ -34,10 +34,14 @@ const Index = () => {
 
   return (
     <Layout>
-      <H1 text="Kontakt" className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4 pb-10" />
-      <H3 text="Wir freuen uns auf Ihre Kontaktaufnahme." className="sm:w-1/2 pb-12" />
-      <H2 text={CMSState?.kontaktPage?.title || ""} className="sm:w-1/2 pb-8" />
-      <H4 text={CMSState?.kontaktPage?.bodyTxt || ""} className="sm:w-1/2 text-color707070 font-normal leading-normal pb-4" />
+      <H1 text="Kontakt" className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4 pb-4" />
+      <div className="h-6"></div>
+      <H3 text="Wir freuen uns auf Ihre Kontaktaufnahme." className="sm:w-1/2" />
+      <div className="h-10"></div>
+      <H2 text={CMSState?.kontaktPage?.title || ""} className="sm:w-1/2" />
+      <div className="h-6"></div>
+      <H4 text={CMSState?.kontaktPage?.bodyTxt || ""} className="sm:w-1/2 text-color707070 font-normal leading-normal" />
+      <div className="h-4"></div>
       <div className="relative xs:w-full sm:w-full md:w-full lg:w-[50%] pt-0 mt-6">
         <ContactForm />
       </div>

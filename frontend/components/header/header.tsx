@@ -106,7 +106,7 @@ const Header: React.FC = () => {
                 {pageLinks.map((item) => (
                   <li
                     key={item.href}
-                    className="flex justify-center items-center mr-8 font-medium text-lg leading-[22px] h-[52px] hover:text-colorD91A32 text-color3C3C3C"
+                    className="flex justify-center items-center mr-8 font-medium text-base leading-[22px] h-[52px] hover:text-colorD91A32 text-color3C3C3C"
                   >
                     <Link href={item.href} className="flex justify-center items-center h-[52px] border-b-2 border-transparent hover:border-colorD91A32">
                       {item.text}
@@ -134,7 +134,7 @@ const Header: React.FC = () => {
                       onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}
                     >
                       <SearchIcon color={hoveredBtn.hilfe ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" />
-                      <p className={`text-lg ${hoveredBtn.hilfe ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>Hilfe</p>
+                      <p className={`text-base ${hoveredBtn.hilfe ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>Hilfe</p>
                     </ButtonIcon>
                   )}
 
@@ -152,8 +152,8 @@ const Header: React.FC = () => {
                       onMouseEnter={() => setHoveredBtn({ hilfe: false, login: true })}
                       onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}
                     >
-                      <LoginIcon color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" />
-                      <p className={`text-lg ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>Anmelden</p>
+                      <LoginIcon color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" width="16" height="16" />
+                      <p className={`text-base ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>Anmelden</p>
                     </ButtonIcon>
                   )}
 
@@ -164,11 +164,11 @@ const Header: React.FC = () => {
                       onMouseEnter={() => setHoveredBtn({ hilfe: false, login: true })}
                       onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}
                       onClick={() => {
-                        router.push("/app/user-settings");
+                        router.push("/app/dashboard");
                       }}
                     >
-                      <LoginIcon color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" />
-                      <span className={`text-lg ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>
+                      <LoginIcon color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" width="16" height="16" />
+                      <span className={`text-base ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>
                         Ihr Konto
                       </span>
                     </ButtonIcon>
