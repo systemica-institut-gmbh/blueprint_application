@@ -22,6 +22,19 @@ export interface ITicket {
         email: string
         tel: string
     }
+    categoryId: {
+        _id: string
+        name: string
+    }
+    classification1Id?: {
+        name: string
+    }
+    classification2Id?: {
+        name: string
+    }
+    classification3Id?: {
+        name: string
+    }
     createdAt: string;
 }
 

@@ -239,16 +239,8 @@ const SidebarDrawer = () => {
       subOptionOpen: router.asPath.startsWith("/app/tickets"),
       subOptions: [
         {
-          text: "Alle",
-          indicator: 10,
-          indicatorColor: themeColors?.colorD91A32,
-          onClick: () => {
-            router.push("/app/tickets");
-          },
-        },
-        {
-          text: "Bearbeitet",
-          indicator: 1,
+          text: "All",
+          // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
             router.push("/app/tickets");
@@ -275,7 +267,7 @@ const SidebarDrawer = () => {
       iconRedirect: () => {
         return false;
       },
-      allowedRoles: [1, 2], // Super admin and Admin can access
+      allowedRoles: [1, 2, 3], // Super admin, Admin & User can access
       // separator: "Konto",
       path: ["/app/tickets"],
     },
@@ -416,16 +408,16 @@ const SidebarDrawer = () => {
                     style={{ height: item?.subOptionOpen ? "auto" : "0px" }}
                     data-dropdown={item?.subOptionOpen ? "active" : "inactive"}
                   >
-                    {item?.subOptions?.map((subitem, j) => (
+                    {item?.subOptions?.map((subitem: {[key: string]: any}, j) => (
                       <li
                         key={j}
                         className="my-4 font-medium cursor-pointer flex items-center justify-between pr-7"
                         onClick={subitem.onClick}
                       >
                         {subitem.text}
-                        <span className="bg-colorF3F3F3 text-sm text-colorD91A32 px-2">
-                          {subitem.indicator}
-                        </span>
+                        {subitem?.indicator && <span className="bg-colorF3F3F3 text-sm text-colorD91A32 px-2">
+                          {subitem?.indicator}
+                        </span>}
                       </li>
                     ))}
                   </ul>

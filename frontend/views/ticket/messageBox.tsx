@@ -13,11 +13,13 @@ import { deleteTicketMessage } from "services/ticket/ticketService";
 export default function MessageBox({
   ticket,
   message,
-  fetchData
+  fetchData,
+  replyEmail
 }: {
   ticket?: Omit<ITicket, 'creatorId'> | null,
   message?: IMessage
   fetchData?: () => void
+  replyEmail?: string
 }) {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null }, // Initialize roleData with null
@@ -48,15 +50,15 @@ export default function MessageBox({
     <div className="border p-3 mb-4" style={{borderColor: themeColors.colorD6D8DC}}>
       {open ? 
         <>
-          <div className={`interFonts text-color0E0E0E text-4xl font-bold pb-10`}>
+          <div className={`interFonts text-color0E0E0E text-xl font-bold pb-4`}>
             Are you sure?
           </div>
           <div className={`interFonts text-color707070 text-base font-normal`}>
             Are you sure you want to delete this message?
           </div>
-          <div className="pt-6">
-            <ButtonSecondary type="button" classes="text-xs !px-2 !py-1 h-[28px]" text="Cancel" onClick={closeModel} />
-            <ButtonPrimary type="button" classes="text-xs !px-2 !py-1 h-[28px]" text="Delete" onClick={agreeModel} />
+          <div className="pt-4 flex gap-x-2">
+            <ButtonSecondary type="button" classes="text-xs !px-2 !py-1 !h-[28px]" text="Cancel" onClick={closeModel} />
+            <ButtonPrimary type="button" classes="text-xs !px-2 !py-1 !h-[28px]" text="Delete" onClick={agreeModel} />
           </div>
         </> : <>
         <div className="flex items-center mb-1 gap-3">
@@ -67,7 +69,7 @@ export default function MessageBox({
           </svg>
           <div className="text-[0.85em]">
             {ticket?.replyEmail && <p className="font-medium">{ticket?.replyEmail}</p>}
-            {message?.messageType && <p className="text-sm"><span className="capitalize">{message?.messageType.replace(/_/g, ' ')}</span> {'<'+message?.repliedBy?.email+'>'}</p>}
+            {message?.messageType && <p className="text-sm"><span className="capitalize">{message?.messageType.replace(/_/g, ' ')}</span> {'<'+(message?.repliedBy?.email || replyEmail)+'>'}</p>}
             {(ticket?.createdAt || message?.createdAt) && <span className="text-sm">{new Intl.DateTimeFormat('de-DE',
               {
                 day: '2-digit',

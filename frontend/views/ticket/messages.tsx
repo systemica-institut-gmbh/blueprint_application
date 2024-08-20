@@ -42,9 +42,9 @@ export default function TicketMessages({ ticket, id}: { ticket: Omit<ITicket, 'c
   }, [fetchData]);
   return (
     <>
-      <MessageBox ticket={ticket} />
+      <MessageBox ticket={ticket} replyEmail={ticket?.replyEmail} />
       {messages?.map((message: IMessage) => (
-        <MessageBox key={message?._id} message={message} fetchData={fetchData} />
+        <MessageBox key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} />
       ))}
       {page?.total > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-1 mb-4">

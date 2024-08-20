@@ -1,11 +1,9 @@
-import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
-import { EditIcon } from "@blueprint/frontend/components/icons/icons";
+import { DeleteIcon, EditIcon } from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { Autocomplete } from "@mui/material";
-import { themeMessages } from "@shared/constants";
 import { ITicket } from "@shared/interfaces/ticketinterface";
 import { AxiosError } from "axios";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
@@ -14,16 +12,18 @@ import PrivateRoute from "components/privateRoute/privateRoute";
 import { themeColors } from "constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 import { useRouter } from "next/router";
-import { useContext, useEffect, useState } from "react";
-import { SubmitHandler, useForm } from "react-hook-form";
-import { assignTicketOwner, getTicketById, getTicketOwners, updateAnonUser, updateFollowUpDate, updateTicketStatus } from "services/ticket/ticketService";
+import { Fragment, useCallback, useContext, useEffect, useState } from "react";
+import { assignTicketOwner, deleteTicketTimekeeping, getTicketById, getTicketOwners, getTicketTimeKeepings, updateFollowUpDate, updateTicketStatus } from "services/ticket/ticketService";
 import TicketMessages from "views/ticket/messages";
 import Notes from "views/ticket/notes";
-
-type DeviatorInputs = {
-  email: string;
-  tel: string;
-}
+import { msToHours } from "@shared/utils/timeConversion";
+import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
+import TimeKeepingForm from "views/ticket/timeKeepingForm";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import DeviatorInformationForm from "views/ticket/deviatorInformationForm";
+import CategoryBox from "views/ticket/categoryBox";
+import ClassificationBox from "views/ticket/classificationBox";
 
 function Ticket() {
   const { state: AuthState } = useContext(AuthContext) || {
@@ -37,18 +37,13 @@ function Ticket() {
   const [users, setUsers] = useState<{label: string, value: string}[]>([]);
   const [isAssign, setAssign] = useState(false);
   const [isDeviator, setDeviator] = useState(false);
-  
-  // Initialize react-hook-form methods and validation
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    trigger,
-    getValues,
-    reset,
-    formState: { errors, isLoading },
-  } = useForm<DeviatorInputs>();
+  const [isTimeKeeping, setTimeKeeping] = useState(false);
+  const [timeKeepings, setTimeKeepings] = useState<{ _id: string, description: string, timeMs: number }[]>([]);
+  const [page, setPage] = useState({ pagenum: 1, total: 0 });
+  const [open, setOpen] = useState(false);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
 
+  // ! get users
   async function getUsers(search: string) {
     try {
       // Fetch page data using service function.
@@ -65,6 +60,40 @@ function Ticket() {
   useEffect(() => {
     getUsers("")
   }, [])
+
+  // ! get timeKeeping
+
+
+  /**
+   * Fetches CMS list data with pagination and search query.
+   * @param {number} pagenum - The page number to fetch.
+   */
+  const fetchTicketTimeKeepings = useCallback(async (pagenum: number = 1) => {
+    if (!ticket) return;
+    try {      
+      const response = await getTicketTimeKeepings(
+        ticket?._id,
+        pagenum,
+        process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+      );
+      const responseData = response?.data?.data;
+      console.log({responseData});
+
+      if (response?.status === 200) {        
+        setTimeKeepings(responseData?.list);
+        setPage({
+          pagenum: responseData?.page,
+          total: responseData?.totalCount,
+        });
+      }
+    } catch (error) {
+      errorResponseApiHandler(error as AxiosError);
+    }
+  }, [ticket?._id]);
+
+  useEffect(() => {
+    fetchTicketTimeKeepings();
+  }, [fetchTicketTimeKeepings]);
   /**
    * Fetches page data by ID and updates CMS context state.
    * Handles error responses with errorResponseApiHandler.
@@ -74,7 +103,6 @@ function Ticket() {
       // Fetch page data using service function.
       const response = await getTicketById(id as string);
 
-      console.log(response);
       if (response?.status === 200) {
         setTicket(response?.data?.data as ITicket);
       }
@@ -123,40 +151,30 @@ function Ticket() {
       if (response?.status === 200) {
         fetchData();
         setAssign(false);
+        getUsers('');
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     }
   }
 
-  
-  const onSubmit: SubmitHandler<DeviatorInputs> = async (data) => {
-    const inputData = { ...data };
-    if(!id) return
-    try {
-      const res = await updateAnonUser(
-        {
-          ticketId: id,
-          anonUserId: ticket?.deviatedCreatorId?._id,
-          ...inputData
-        }
-      );
+  const closeModel = () => {
+    setOpen(false);
+    setDeleteId(null);
+  };
 
-      if (res.status === 200) {
-        // let resData = res?.data?.data;
-        toast.custom(<Toast message={themeMessages?.Success} />);
-        fetchData();
-        reset();
-        setDeviator(false);
-        return true;
-      } else {
-        // Return false if response status is not 200
-        return false;
+  const agreeModel = async () => {
+    if (!deleteId) return;
+    try {
+      const response = await deleteTicketTimekeeping(deleteId);
+      if (response?.status === 200) {
+        setOpen(false);
+        setDeleteId(null);
+        fetchTicketTimeKeepings();
+        toast.custom(<Toast message={response?.data?.message} />);
       }
-    } catch (error: unknown) {
-      // Handle API error and redirect
+    } catch (error) {
       errorResponseApiHandler(error as AxiosError);
-      return false;
     }
   };
     
@@ -208,10 +226,10 @@ function Ticket() {
             </ul>
           </div>
           <div className="flex gap-4 flex-col-reverse lg:flex-row">
-              <div>
-                {tab === 'messages' && <TicketMessages ticket={ticket} id={ticket?._id} />}
-                {tab === 'notes' && AuthState?.roleData?.roleType !== 3 && <Notes id={ticket?._id} />}
-              </div>
+            <div className="flex-1">
+              {tab === 'messages' && <TicketMessages ticket={ticket} id={ticket?._id} />}
+              {tab === 'notes' && AuthState?.roleData?.roleType !== 3 && <Notes id={ticket?._id} />}
+            </div>
             <div className="lg:min-w-[250px] lg:max-w-[250px]">
               <div className="border">
                 {AuthState?.roleData?.roleType === 3 ? <>
@@ -229,48 +247,54 @@ function Ticket() {
                   </div>
                 </> : <>
                   <div className="px-4 py-2" style={{backgroundColor: themeColors.colorD6D8DC}}>Status & Follow Up</div>
-                  <Dropdown
-                    label="Status"
-                    fullWidth
-                    select={true}
-                    value={ticket?.status}
-                    // SelectProps={{
-                    //   native: false,
-                    //   renderValue: (selected) => (selected === "true" ? "Ja" : "Nein"),
-                    // }}
-                    // register={register("anrede", {
-                    //   required: themeMessages.RequiredField,
-                    // })}
-                    // error={!!errors.anrede}
-                    // errorMessage={errors?.anrede?.message as string}
-                    onChange={(e) => {
-                      handleTicketStatus(ticket?._id as string, e.target.value);
-                    }}
-                    options={[
-                      { label: "Open", value: "open" },
-                      { label: "In Progress", value: "in_progress" },
-                      { label: "Follow Up", value: "follow_up" },
-                      { label: "Archived", value: "archived" },
-                      { label: "Closed", value: "closed" },
-                    ]}
-                  />
-                  {ticket?.status === 'follow_up' && (<TextInput
-                    label="Follow Up"
-                    datatype="datetime-local"
-                    type="datetime-local"
-                    fullWidth
-                    InputLabelProps={{
-                      shrink: true,
-                      className: "!ml-1",
-                    }}
-                    value={ticket?.followUpDate}
-                    onChange={(e) => {
-                      handleFollowUpDate(ticket?._id as string, e.target.value);
-                    }}
-                  />)}
-                  
-                  <div className="px-4 py-2" style={{backgroundColor: themeColors.colorD6D8DC}}>Assigned To</div>
-                  <div className="pl-2 pr-4 py-2 flex gap-1 items-center">
+                  <div className="px-4 py-2">
+                    <Dropdown
+                      label="Status"
+                      fullWidth
+                      select={true}
+                      value={ticket?.status}
+                      // SelectProps={{
+                      //   native: false,
+                      //   renderValue: (selected) => (selected === "true" ? "Ja" : "Nein"),
+                      // }}
+                      // register={register("anrede", {
+                      //   required: themeMessages.RequiredField,
+                      // })}
+                      // error={!!errors.anrede}
+                      // errorMessage={errors?.anrede?.message as string}
+                      onChange={(e) => {
+                        handleTicketStatus(ticket?._id as string, e.target.value);
+                      }}
+                      options={[
+                        { label: "Open", value: "open" },
+                        { label: "In Progress", value: "in_progress" },
+                        { label: "Follow Up", value: "follow_up" },
+                        { label: "Archived", value: "archived" },
+                        { label: "Closed", value: "closed" },
+                      ]}
+                    />
+                    {ticket?.status === 'follow_up' && (<TextInput
+                      label="Follow Up"
+                      datatype="datetime-local"
+                      type="datetime-local"
+                      fullWidth
+                      InputLabelProps={{
+                        shrink: true,
+                        className: "!ml-1",
+                      }}
+                      value={ticket?.followUpDate}
+                      onChange={(e) => {
+                        handleFollowUpDate(ticket?._id as string, e.target.value);
+                      }}
+                    />)}
+                  </div>
+                  <div className="px-4 py-2 flex justify-between items-center" style={{backgroundColor: themeColors.colorD6D8DC}}>
+                    <span>Assigned To</span>
+                    {AuthState?.roleData?.roleType !== 3 && <span>
+                      <EditIcon color={themeColors.colorD91A32} className="w-4" cursor='pointer' onClick={() => setAssign(!isAssign)} />
+                    </span>}
+                  </div>
+                  {ticket?.ownerId && <div className="pl-2 pr-4 py-2 flex gap-1 items-center">
                     <svg className="flex-shrink-0" width="42" height="42" viewBox="0 0 20 21" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path d="M10 18C14.1421 18 17.5 14.6421 17.5 10.5C17.5 6.35786 14.1421 3 10 3C5.85786 3 2.5 6.35786 2.5 10.5C2.5 14.6421 5.85786 18 10 18Z" stroke="#707070" strokeLinecap="round" strokeLinejoin="round"></path>
                       <path d="M10 13C11.7259 13 13.125 11.6009 13.125 9.875C13.125 8.14911 11.7259 6.75 10 6.75C8.27411 6.75 6.875 8.14911 6.875 9.875C6.875 11.6009 8.27411 13 10 13Z" stroke="#707070" strokeLinecap="round" strokeLinejoin="round"></path>
@@ -279,89 +303,82 @@ function Ticket() {
                     <div className="flex-1">
                       <h6 className="font-bold text-sm flex justify-between gap-x-3">
                         <span className="whitespace-nowrap text-ellipsis overflow-hidden w-full block">{ticket?.ownerId?.email}</span>
-                        {AuthState?.roleData?.roleType !== 3 && <span>
-                          <EditIcon color={themeColors.colorD91A32} className="w-4" cursor='pointer' onClick={() => setAssign(!isAssign)} />
-                        </span>}
                       </h6>
                       <p className="text-xs">
                         {ticket?.ownerId?.userRole === 1 ? "Super Admin" : ticket?.ownerId?.userRole === 2 ? "Admin" : "User"}
                       </p>
                     </div>
-                  </div>
-                  {AuthState?.roleData?.roleType !== 3 && isAssign &&
-                    <Autocomplete
-                      disablePortal
-                      renderInput={(params) => (
-                        <TextInput
-                          {...params}
-                          label="Search"
-                          fullWidth
-                        />
-                      )}
-                      options={users || []}
-                      // filterOptions={(options) => filterOptions(options)}
-                      // renderOption={renderOption}
-                      // PaperComponent={(props) => <Paper {...props} sx={{ marginTop: isMobile ? 0 : 2.5 }} />}
-                      id="search"
-                      // slotProps={{
-                      //   paper: {
-                      //     elevation: 0,
-                      //   },
-                      // }}
-                      // sx={{
-                      //   padding: 0,
-                      //   background: "transparent",
-                      // }}
-                      onInputChange={(e, value)=> {
-                        getUsers(value)
-                      }}
-                      onChange={(e, value) => {
-                        handleAssignTicketOwner(value?.value as string);
-                      }}
-                      // renderInput={(params) => (
-                      //   <TextInput
-                      //     {...params}
-                      //     label={!isMobile ? "Suchbegriff" : ""}
-                      //     placeholder={isMobile ? "Suchbegriff" : ""}
-                      //     fullWidth
-                      //     onFocus={handleFocus}
-                      //     onChange={handleSearch}
-                      //     InputProps={getInputProps(params)}
-                    />
-                  }
+                  </div>}
                 </>
                 }
+                <CategoryBox ticket={ticket} fetchTicketData={fetchData} />
                 {ticket?.deviatedCreatorId && (
                   <>
-                    <div className="px-4 py-2" style={{backgroundColor: themeColors.colorD6D8DC}}>Deviator User</div>
+                    <div className="px-4 py-2 flex justify-between items-center" style={{backgroundColor: themeColors.colorD6D8DC}}>
+                      <span>Deviator User</span>
+                      {AuthState?.roleData?.roleType !== 3 && (
+                          <EditIcon color={themeColors.colorD91A32} className="w-4" cursor='pointer' onClick={() => {
+                            setDeviator(!isDeviator)
+                          }} />
+                      )}
+                    </div>
                     <div className="px-4 py-2 text-sm">
                       <p>Email: {ticket?.deviatedCreatorId?.email}</p>
                       <p>Tel: {ticket?.deviatedCreatorId?.tel}</p>
-                      {AuthState?.roleData?.roleType !== 3 && <span className="flex justify-end">
-                          <EditIcon color={themeColors.colorD91A32} className="w-4" cursor='pointer' onClick={() => {
-                            setDeviator(!isDeviator)        
-                            setValue("email", ticket?.deviatedCreatorId?.email as string || '');
-                            setValue("tel", ticket?.deviatedCreatorId?.tel as string || '');
-                            trigger('email');
-                            trigger('tel');
-                          }} />
-                      </span>}
                     </div>
                     {
-                      isDeviator && <form onSubmit={handleSubmit(onSubmit)}>
-                        <fieldset className="space-y-4 px-4 my-4" disabled={isLoading}>
-                          <TextInput label="Email" register={register("email")} InputLabelProps={{
-                            shrink: ticket?.deviatedCreatorId?.email ? true : undefined
-                          }} />
-                          <TextInput label="Telephone" register={register("tel")} InputLabelProps={{
-                            shrink: ticket?.deviatedCreatorId?.tel ? true : undefined
-                          }} />
-                          <ButtonSecondary text="Update" type="submit" classes="w-full" />
-                        </fieldset>
-                      </form>
+                      isDeviator && <DeviatorInformationForm ticket={ticket} fetchData={fetchData} setDeviator={setDeviator} />
                     }
                   </>
                 )}
+                {AuthState?.roleData?.roleType !== 3 && <>
+                    <div className="px-4 py-2 flex justify-between items-center" style={{backgroundColor: themeColors.colorD6D8DC}}>
+                      <span>Time Keepings</span>
+                      {AuthState?.roleData?.roleType !== 3 && <span>
+                        <EditIcon color={themeColors.colorD91A32} className="w-4" cursor='pointer' onClick={() => setTimeKeeping(!isTimeKeeping)} />
+                      </span>}
+                    </div>
+                    <ul className="px-4">
+                      {timeKeepings?.map(timeKeeping => <Fragment key={timeKeeping?._id}>
+                        {deleteId === timeKeeping?._id && open ?
+                          <div className="border-b pb-2 my-2">
+                            <div className={`interFonts text-color0E0E0E text-sm font-bold mb-1`}>
+                              Are you sure?
+                            </div>
+                            <div className={`interFonts text-color707070 text-xs font-normal`}>
+                              Are you sure you want to delete this note?
+                            </div>
+                            <div className="pt-2 flex flex-wrap gap-x-3">
+                              <ButtonSecondary type="button" classes="text-xs !px-2 !py-1 !h-[24px]" text="Cancel" onClick={closeModel} />
+                              <ButtonPrimary type="button" classes="text-xs !px-2 !py-1 !h-[24px]" text="Delete" onClick={agreeModel} />
+                            </div>
+                          </div>
+                        : <li className="my-2 border-b pb-2">
+                          <h6 className="font-bold text-sm">{timeKeeping?.description}</h6>
+                          <p className="text-xs">{msToHours(timeKeeping?.timeMs)}</p>
+                          <div className="flex justify-end gap-x-2">
+                            <DeleteIcon color={themeColors.colorD91A32} className="w-4" cursor='pointer' onClick={() => {
+                              setOpen(true);
+                              setDeleteId(timeKeeping?._id);
+                            }} />
+                          </div>
+                        </li>}
+                      </Fragment>)}
+                    </ul>
+                    {page?.total > 0 && (
+                      <div className="grid grid-cols-1 lg:grid-cols-1">
+                        <TablePagination
+                          count={page?.total || 0}
+                          page={(page?.pagenum || 1) - 1}
+                          rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
+                          onPageChange={(newPage) => fetchTicketTimeKeepings(newPage)}
+                        />
+                      </div>
+                    )}
+                    {isTimeKeeping && <TimeKeepingForm ticket={ticket as ITicket} fetchData={fetchTicketTimeKeepings} />}
+                  </>
+                }
+                <ClassificationBox ticket={ticket} fetchTicketData={fetchData} />
               </div>
             </div>
           </div>

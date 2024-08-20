@@ -8,7 +8,7 @@ import { AxiosError } from "axios";
 import { themeColors } from "constants/colorCodes"
 import { AuthContext } from "context/auth.context";
 import { useContext, useState } from "react";
-import { deleteTicketNote } from "services/ticket/ticketService";
+import { deleteTicketNote, deleteTicketTimekeeping } from "services/ticket/ticketService";
 
 export default function NoteBox({note, fetchData}: {note: INote, fetchData: () => void}) {
   const { state: AuthState } = useContext(AuthContext) || {
@@ -16,8 +16,6 @@ export default function NoteBox({note, fetchData}: {note: INote, fetchData: () =
   };
   const [open, setOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
-
-  
 
   const closeModel = () => {
     setOpen(false);
@@ -48,9 +46,9 @@ export default function NoteBox({note, fetchData}: {note: INote, fetchData: () =
             <div className={`interFonts text-color707070 text-sm font-normal`}>
                 Are you sure you want to delete this note?
             </div>
-            <div className="pt-6 flex flex-wrap gap-x-3">
-                <ButtonSecondary type="button" classes="text-xs !px-2 !py-1 h-[28px]" text="Cancel" onClick={closeModel} />
-                <ButtonPrimary type="button" classes="text-xs !px-2 !py-1 h-[28px]" text="Delete" onClick={agreeModel} />
+            <div className="pt-3 flex flex-wrap gap-x-3">
+                <ButtonSecondary type="button" classes="text-xs !px-2 !py-1 !h-[28px]" text="Cancel" onClick={closeModel} />
+                <ButtonPrimary type="button" classes="text-xs !px-2 !py-1 !h-[28px]" text="Delete" onClick={agreeModel} />
             </div>
         </>
         : <>

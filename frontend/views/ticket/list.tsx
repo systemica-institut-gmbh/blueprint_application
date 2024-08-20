@@ -12,11 +12,13 @@ import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { AuthContext } from "context/auth.context";
+import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autoCompleteChip";
 
 export default function TicketList() {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null }, // Initialize roleData with null
   };
+  const [filter, setFilter] = useState<string[]>([]);
   const [ticketList, setTicketList] = useState<ITicket[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
@@ -31,7 +33,8 @@ export default function TicketList() {
       const response = await getTickets(
         pagenum,
         process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
-        searchQuery
+        searchQuery,
+        filter
       );
       const responseData = response?.data?.data;
 
@@ -45,7 +48,7 @@ export default function TicketList() {
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     }
-  }, [searchQuery]);
+  }, [searchQuery, filter]);
 
   useEffect(() => {
     fetchData();
@@ -163,13 +166,24 @@ export default function TicketList() {
         <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} fullWidth />
       </div>
       {page?.total > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
-          <TablePagination
-            count={page?.total || 0}
-            page={(page?.pagenum || 1) - 1}
-            rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
-            onPageChange={(newPage) => fetchData(newPage)}
+        <div className="flex justify-between items-center gap-4 whitespace-nowrap">
+          <AutoCompleteChip
+            label="Status"
+            name="status"
+            options={['open', 'in_progress', 'follow_up', 'archived', 'closed']}
+            value={filter}
+            onChange={(_, newInputValue) => {
+              setFilter(newInputValue)
+            }}
           />
+          <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
+            <TablePagination
+              count={page?.total || 0}
+              page={(page?.pagenum || 1) - 1}
+              rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
+              onPageChange={(newPage) => fetchData(newPage)}
+              />
+          </div>
         </div>
       )}
       <Table columns={columns} data={ticketList} />
