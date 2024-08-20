@@ -55,7 +55,8 @@ const HilfeAktuelles: React.FC = () => {
     <Layout>
       {pageType && (
         <>
-          <H1 text={pageType === 3 ? "Aktuelles" : "Hilfe"} className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4 pb-10" />
+          <H1 text={pageType === 3 ? "Aktuelles" : "Hilfe"} className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4 pb-4" />
+          <div className="h-6"></div>
           <H3
             text={
               pageType === 3
@@ -64,7 +65,8 @@ const HilfeAktuelles: React.FC = () => {
             }
             className="sm:w-1/2"
           />
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-12">
+          <div className="h-10"></div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {pageList?.length > 0 &&
               pageList.map((item, index) => (
                 <div

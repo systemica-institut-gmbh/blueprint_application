@@ -58,11 +58,14 @@ const CookieBox: React.FC = (): JSX.Element => {
   const [isVisible, setIsVisible] = React.useState(false);
   const [isDismissed, setIsDismissed] = React.useState(false);
   const router = useRouter();
-
   // load the cookie box after a second
   React.useEffect(() => {
-    // if current path is /cookie, don't show the cookie box
-    if (router.pathname === "/manage-cookie") {
+    const urlText = router.asPath;
+
+    // Regular expression to match the paths
+    const regex = /^\/app\//;
+
+    if (urlText === "/manage-cookie" || urlText === "/n/Allgemeine-Geschftsbedingungen" || urlText === "/n/Impressum-und-Datenschutz" || regex.test(urlText)) {
       setIsVisible(false);
       return;
     }
