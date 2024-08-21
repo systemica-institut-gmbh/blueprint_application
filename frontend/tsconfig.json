@@ -23,6 +23,6 @@
     },
     "incremental": true
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx"],
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "pages/app/tickets/[id]/index.tsx"],
   "exclude": ["node_modules"]
 }

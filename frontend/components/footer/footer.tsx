@@ -56,7 +56,7 @@ const Footer: React.FC = () => {
             <p className="font-medium text-lg text-color3C3C3C mb-2">Schadensmeldung/ Anfrage</p>
             <ul className="list-none footer-links">
               <li className="mb-2">
-                <Link href="#" className="font-normal text-lg text-color707070 hover:text-colorD91A32 flex relative blinking-icon">
+                <Link href="/ticket" className="font-normal text-lg text-color707070 hover:text-colorD91A32 flex relative blinking-icon">
                   Ticket erstellen
                 </Link>
               </li>
