@@ -247,7 +247,7 @@ const SidebarDrawer = () => {
           },
         },
       ],
-      plusIcon: false,
+      plusIcon: true,
       onClick: (e: React.MouseEvent<HTMLElement>) => {
         const target = e.currentTarget as HTMLDivElement;
         const parent = target.parentElement as HTMLDivElement;
@@ -411,7 +411,11 @@ const SidebarDrawer = () => {
                     {item?.subOptions?.map((subitem: {[key: string]: any}, j) => (
                       <li
                         key={j}
-                        className="my-4 font-medium cursor-pointer flex items-center justify-between pr-7"
+                        className={"my-4 font-medium cursor-pointer flex items-center justify-between pr-7 ".concat(
+                          item.path?.some((path) => router.asPath.startsWith(path))
+                          ? "text-activeMenuBg"
+                          : "hover:text-activeMenuBg"
+                        )}
                         onClick={subitem.onClick}
                       >
                         {subitem.text}
