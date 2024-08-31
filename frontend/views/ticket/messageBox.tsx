@@ -1,6 +1,6 @@
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
-import { DeleteIcon } from "@blueprint/frontend/components/icons/icons";
+import {EyeIcon} from "@blueprint/frontend/components/icons/icons";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { IMessage, ITicket } from "@shared/interfaces/ticketinterface";
@@ -14,12 +14,13 @@ export default function MessageBox({
   ticket,
   message,
   fetchData,
-  replyEmail
+  replyEmail, toggleVisibility
 }: {
   ticket?: Omit<ITicket, 'creatorId'> | null,
   message?: IMessage
   fetchData?: () => void
   replyEmail?: string
+  toggleVisibility?: (messageId: string) => void;
 }) {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null }, // Initialize roleData with null
@@ -84,10 +85,7 @@ export default function MessageBox({
         </div>
         <article className="prose prose-sm max-w-full" dangerouslySetInnerHTML={{__html: ticket?.body || message?.messageHtml || ''}} />
         <div className="flex justify-end">
-          {message && AuthState?.roleData?.roleType !== 3 && <DeleteIcon onClick={()=> {
-            setOpen(true);
-            setDeleteId(message?._id as string);
-          }} cursor='pointer' className="w-4" color={themeColors?.colorD91A32} />}
+          {message && AuthState?.roleData?.roleType !== 3 && <div onClick={()=>message && toggleVisibility && toggleVisibility(message._id)}><EyeIcon   className="w-4" color={themeColors?.colorD91A32} /></div>}
         </div>
       </>}
     </div>

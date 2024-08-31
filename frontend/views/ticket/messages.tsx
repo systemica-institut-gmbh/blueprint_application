@@ -9,6 +9,7 @@ import TablePagination from "@blueprint/frontend/components/tablePagination/tabl
 
 export default function TicketMessages({ ticket, id}: { ticket: Omit<ITicket, 'creatorId'> | null, id?: string}) {
   const [messages, setMessages] = useState<IMessage[]>([]);
+    const [hiddenMessages, setHiddenMessages] = useState<Set<string>>(new Set());
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
 
    /**
@@ -40,12 +41,24 @@ export default function TicketMessages({ ticket, id}: { ticket: Omit<ITicket, 'c
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+    const toggleMessageVisibility = (messageId: string): void => {
+        console.log("Toggling visibility for message ID:", messageId);
+        setHiddenMessages((prevHiddenMessages) => {
+            const updatedHiddenMessages = new Set(prevHiddenMessages);
+            if (updatedHiddenMessages.has(messageId)) {
+                updatedHiddenMessages.delete(messageId);
+            } else {
+                updatedHiddenMessages.add(messageId);
+            }
+            return updatedHiddenMessages;
+        });
+    };
   return (
     <>
-      <MessageBox ticket={ticket} replyEmail={ticket?.replyEmail} />
-      {messages?.map((message: IMessage) => (
-        <MessageBox key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} />
-      ))}
+      <MessageBox ticket={ticket} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility}/>
+      {messages?.map((message: IMessage) => !hiddenMessages.has(message._id) ?(
+        <MessageBox key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility}/>
+      ):null)}
       {page?.total > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-1 mb-4">
           <TablePagination
