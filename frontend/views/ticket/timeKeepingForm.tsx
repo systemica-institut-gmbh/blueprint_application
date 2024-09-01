@@ -74,7 +74,10 @@ console.log(inputData);
             {/*    error={!!errors.time}*/}
             {/*    errorMessage={errors?.time?.message as string}*/}
             {/*/>*/}
-            <TimeInput name="startTime" label="time"/>
+            <TimeInput label="24 hours" ampm={false}  rows={3}
+                       register={register("time", {
+                           required: themeMessages.RequiredField,
+                       })}/>
             <ButtonPrimary text="Update" type="submit" classes="w-full" />
         </fieldset>
     </form>

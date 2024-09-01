@@ -25,12 +25,23 @@ import DeviatorInformationForm from "views/ticket/deviatorInformationForm";
 import CategoryBox from "views/ticket/categoryBox";
 import ClassificationBox from "views/ticket/classificationBox";
 import AssignToBox from "views/ticket/assignToBox";
-
 function Ticket() {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null }, // Initialize roleData with null
   };
-
+  type TimeKeeping = {
+    _id: string;
+    description: string;
+    timeMs: number;
+    userId: {
+      _id: string;
+      email: string;
+      userRole: number;
+      roleId: string;
+    };
+    // createdAt: string;
+    // updatedAt: string;
+  };
   const router = useRouter();
   const { id } = router.query;
   const [ticket, setTicket] = useState<Omit<ITicket, 'creatorId'> | null>(null);
@@ -38,7 +49,7 @@ function Ticket() {
   const [isAssign, setAssign] = useState(false);
   const [isDeviator, setDeviator] = useState(false);
   const [isTimeKeeping, setTimeKeeping] = useState(false);
-  const [timeKeepings, setTimeKeepings] = useState<{ _id: string, description: string, timeMs: number }[]>([]);
+  const [timeKeepings, setTimeKeepings] = useState<TimeKeeping[]>([]);
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
   const [open, setOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -299,15 +310,21 @@ function Ticket() {
                             </div>
                           </div>
                         : <li className="my-2 border-b pb-2">
-                          <h6 className="font-bold text-sm">{timeKeeping?.description}</h6>
-                          <p className="text-xs">{msToHours(timeKeeping?.timeMs)}</p>
-                          <div className="flex justify-end gap-x-2">
-                            <DeleteIcon color={themeColors.colorD91A32} className="w-4" cursor='pointer' onClick={() => {
-                              setOpen(true);
-                              setDeleteId(timeKeeping?._id);
-                            }} />
-                          </div>
-                        </li>}
+                              <h6 className="font-bold text-sm">{timeKeeping?.description}</h6>
+                              <span className="font-semibold text-xs">Creator:</span>
+                              <span className="text-xs">{timeKeeping?.userId?.email}</span>
+                              <div>
+                                <span className="font-semibold text-xs">Duration:</span>
+                                <span className="text-xs">{msToHours(timeKeeping?.timeMs)}</span>
+                              </div>
+                              <div className="flex justify-end gap-x-2">
+                                <DeleteIcon color={themeColors.colorD91A32} className="w-4" cursor='pointer'
+                                            onClick={() => {
+                                              setOpen(true);
+                                              setDeleteId(timeKeeping?._id);
+                                            }}/>
+                              </div>
+                            </li>}
                       </Fragment>)}
                     </ul>
                     {page?.total > 0 && (
