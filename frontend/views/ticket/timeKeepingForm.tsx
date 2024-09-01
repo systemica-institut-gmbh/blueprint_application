@@ -8,6 +8,7 @@ import { ITicket } from '@shared/interfaces/ticketinterface';
 import { AxiosError } from 'axios';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { convertToMilliseconds } from "@shared/utils/timeConversion";
+import TimeInput from "@blueprint/frontend/components/timeInput/timeInput";
 
 export default function TimeKeepingForm({ticket, fetchData}: {ticket: ITicket, fetchData: () => void}) {
   // Initialize react-hook-form methods and validation
@@ -63,15 +64,17 @@ console.log(inputData);
                 error={!!errors.description}
                 errorMessage={errors?.description?.message as string}
               />
-            <TextInput
-                label='Time'
-                helperText='2h 30m 0s'
-                register={register("time", {
-                  required: themeMessages.RequiredField,
-                })}
-                error={!!errors.time}
-                errorMessage={errors?.time?.message as string}
-            />
+            {/*<TextInput*/}
+            {/*    label='Time'*/}
+            {/*    helperText='2h 30m 0s'*/}
+            {/*    type="number"*/}
+            {/*    register={register("time", {*/}
+            {/*      required: themeMessages.RequiredField,*/}
+            {/*    })}*/}
+            {/*    error={!!errors.time}*/}
+            {/*    errorMessage={errors?.time?.message as string}*/}
+            {/*/>*/}
+            <TimeInput name="startTime" label="time"/>
             <ButtonPrimary text="Update" type="submit" classes="w-full" />
         </fieldset>
     </form>

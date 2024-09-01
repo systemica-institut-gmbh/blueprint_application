@@ -5,11 +5,11 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0df7625c-1da7-4a7f-8d7d-6acf2100b618" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/frontend/views/ticket/ticketList.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/blueprint/frontend/components/timeInput/timeInput.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/blueprint" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/pages/app/tickets/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/pages/app/tickets/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/views/ticket/list.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/views/ticket/list.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/blueprint/frontend/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint/frontend/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/blueprint/frontend/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint/frontend/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/views/ticket/timeKeepingForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/views/ticket/timeKeepingForm.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -91,7 +91,7 @@
       <workItem from="1724815979655" duration="524000" />
       <workItem from="1724852510529" duration="8314000" />
       <workItem from="1724997002630" duration="14430000" />
-      <workItem from="1725101227475" duration="15049000" />
+      <workItem from="1725101227475" duration="21684000" />
     </task>
     <servers />
   </component>
@@ -99,11 +99,38 @@
     <option name="version" value="3" />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
+    <option name="RECENT_FILTERS">
+      <map>
+        <entry key="User">
+          <value>
+            <list>
+              <RecentGroup>
+                <option name="FILTER_VALUES">
+                  <option value="*" />
+                </option>
+              </RecentGroup>
+            </list>
+          </value>
+        </entry>
+      </map>
+    </option>
     <option name="TAB_STATES">
       <map>
         <entry key="MAIN">
           <value>
-            <State />
+            <State>
+              <option name="FILTERS">
+                <map>
+                  <entry key="user">
+                    <value>
+                      <list>
+                        <option value="*" />
+                      </list>
+                    </value>
+                  </entry>
+                </map>
+              </option>
+            </State>
           </value>
         </entry>
       </map>
