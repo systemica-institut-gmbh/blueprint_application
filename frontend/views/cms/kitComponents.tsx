@@ -76,7 +76,7 @@ const KitComponents = () => {
             title: "",
           },
         };
-      } else if (elementType === "linkBox" || elementType === "bannerBox" || elementType === "multiContactBox") {
+      } else if (elementType === "linkBox" || elementType === "bannerBox") {
         newElement = {
           component: elementType,
           componentArr: [
@@ -121,6 +121,20 @@ const KitComponents = () => {
               tagLineFirma: "",
             },
           ],
+        };
+      } else if (elementType === "multiContactBox") {
+        newElement = {
+          component: elementType,
+          componentArr: [
+            {
+              file: "",
+              title: "",
+              bodyTxt: "",
+            },
+          ],
+          componentObj: {
+            email: "",
+          },
         };
       } else if (elementType === "contactBox") {
         newElement = {

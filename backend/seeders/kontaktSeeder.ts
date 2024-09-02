@@ -71,7 +71,7 @@ export const kontaktSeeder = async (): Promise<void> => {
             bodyTxt: "Sie haben ein technisches Problem oder es erscheint eine Fehlermeldung. Sie haben ein Anliegen zum Datenschutz",
           },
         ],
-        componentObj: null,
+        componentObj: { email: process.env.EMAIL_CONTACT || "" },
       },
     ];
 
