@@ -84,7 +84,7 @@ const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist
                   {item?.component === "linkBox" && <LinkBox item={item} index={index} isEdit={isEdit} />}
                   {item?.component === "multiContactBox" && <MultiContactBox item={item} index={index} isEdit={isEdit} />}
                   {item?.component === "bannerBox" && <BannerBox item={item} index={index} isEdit={isEdit} />}
-                  {item?.component === "contactForm" && <Contact isEdit={isEdit} />}
+                  {item?.component === "contactForm" && <Contact item={item} index={index} isEdit={isEdit} />}
                   {item?.component === "link" && <LinkTag item={item} index={index} isEdit={isEdit} />}
                   {item?.component === "downloadBox" && <DownloadBox item={item} index={index} isEdit={isEdit} />}
                   {item?.component === "credentialBox" && <CredentialBox item={item} index={index} isEdit={isEdit} />}

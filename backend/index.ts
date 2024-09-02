@@ -8,6 +8,7 @@ loadConfig(__dirname, "..", "blueprint", "shared"); // Load blueprint/shared/.en
 import express from "express";
 import path from "path";
 import cors from "cors";
+import bodyParser from "body-parser";
 import { connectToDatabase } from "@blueprint/shared/config";
 import { apiLimiter, loggingMiddleware, authMiddleware } from "@blueprint/shared/middleware";
 import { initBullMQInstance } from "@blueprint/backend/api/config/bullMQConfig";
@@ -18,7 +19,10 @@ import cookieParser from "cookie-parser";
 const app = express();
 
 // Middleware to parse JSON bodies
-app.use(express.json());
+app.use(bodyParser.json());
+
+// Middleware to parse URL-encoded bodies
+app.use(bodyParser.urlencoded({ extended: true }));
 
 // Middleware to parse cookies
 app.use(cookieParser());
@@ -74,6 +78,7 @@ app.use(
     "/api/cookie/set-necessary",
     "/api/ticket/createNewTicket",
     "/api/cookie/set",
+    "/api/contact/create",
   ])
 );
 

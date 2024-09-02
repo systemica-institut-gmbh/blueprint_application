@@ -67,7 +67,6 @@ const KitComponents = () => {
    */
   const handleElementClick = useCallback(
     (elementType: string) => {
-      console.log("elementType", elementType);
       let newElement: PageJsonItem | null = null;
 
       if (["H1", "H2", "H3", "H4", "bodyText"].includes(elementType)) {
