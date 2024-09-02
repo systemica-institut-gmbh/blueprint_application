@@ -251,8 +251,8 @@ function Ticket() {
                     />
                     {ticket?.status === 'follow_up' && (<TextInput
                       label="Follow Up"
-                      datatype="datetime-local"
-                      type="datetime-local"
+                      datatype="date"
+                      type="date"
                       fullWidth
                       InputLabelProps={{
                         shrink: true,

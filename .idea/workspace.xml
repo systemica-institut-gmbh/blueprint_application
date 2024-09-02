@@ -7,10 +7,6 @@
     <list default="true" id="0df7625c-1da7-4a7f-8d7d-6acf2100b618" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/blueprint" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/blueprint/frontend/components/timeInput/timeInput.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint/frontend/components/timeInput/timeInput.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/pages/app/tickets/[id]/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/pages/app/tickets/[id]/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/views/ticket/timeKeepingForm.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/views/ticket/timeKeepingForm.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/shared/utils/timeConversion.ts" beforeDir="false" afterPath="$PROJECT_DIR$/shared/utils/timeConversion.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -18,7 +14,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="Git.Settings">
-    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/blueprint" />
     <option name="ROOT_SYNC" value="DONT_SYNC" />
   </component>
   <component name="MarkdownSettingsMigration">
@@ -36,7 +32,7 @@
   "keyToString": {
     "RunOnceActivity.OpenProjectViewOnStart": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
-    "git-widget-placeholder": "origin/nadia",
+    "git-widget-placeholder": "nadia-tickets",
     "last_opened_file_path": "F:/blueprint_function",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -92,7 +88,8 @@
       <workItem from="1724815979655" duration="524000" />
       <workItem from="1724852510529" duration="8314000" />
       <workItem from="1724997002630" duration="14430000" />
-      <workItem from="1725101227475" duration="27935000" />
+      <workItem from="1725101227475" duration="28517000" />
+      <workItem from="1725248644469" duration="1020000" />
     </task>
     <servers />
   </component>
@@ -143,7 +140,6 @@
         <line-breakpoint enabled="true" type="javascript">
           <url>file://$PROJECT_DIR$/frontend/pages/app/tickets/[id]/index.tsx</url>
           <line>299</line>
-          <properties lambdaOrdinal="-1" />
           <option name="timeStamp" value="1" />
         </line-breakpoint>
       </breakpoints>
