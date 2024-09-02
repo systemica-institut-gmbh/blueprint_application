@@ -349,14 +349,14 @@ export const saveCmsService = async (params: UpdateSettingsParams): Promise<Obje
  * @param {string} searchQuery - Optional search query to filter results.
  * @returns {Promise<Object>} The result of the retrieval operation, including the list of pages.
  */
-export const getAllPagesService = async (page: number, limit: number, type: number, searchQuery: string): Promise<Object> => {
+export const getAllPagesService = async (page: number, limit: number, type: number[] | null, searchQuery: string): Promise<Object> => {
   // MongoDB query
   let query: CMSQuery = {
     isDeleted: 0,
   };
 
-  // If type is not 0, add type filtering to the query
-  if (type !== 0) {
+  // If type, add type filtering to the query
+  if (type) {
     query.pageType = type;
   }
 
