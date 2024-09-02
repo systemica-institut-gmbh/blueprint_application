@@ -35,7 +35,7 @@ export interface CMSState {
   clickedArrEleIndex?: number | null;
   tempElement?: object | null;
   headerList?: headerListProps[] | null;
-  kontaktPage?: { title: string; bodyTxt: string };
+  kontaktPage?: { title: string; bodyTxt: string; email: string };
 }
 
 export interface CMSProviderProps {

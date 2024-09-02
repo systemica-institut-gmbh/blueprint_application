@@ -43,7 +43,7 @@ const Index = () => {
       <H4 text={CMSState?.kontaktPage?.bodyTxt || ""} className="sm:w-1/2 text-color707070 font-normal leading-normal" />
       <div className="h-4"></div>
       <div className="relative xs:w-full sm:w-full md:w-full lg:w-[50%] pt-0 mt-6">
-        <ContactForm />
+        <ContactForm toEmail={CMSState?.kontaktPage?.email || ""} />
       </div>
     </Layout>
   );

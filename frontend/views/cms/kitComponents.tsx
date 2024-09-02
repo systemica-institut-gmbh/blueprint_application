@@ -67,7 +67,6 @@ const KitComponents = () => {
    */
   const handleElementClick = useCallback(
     (elementType: string) => {
-      console.log("elementType", elementType);
       let newElement: PageJsonItem | null = null;
 
       if (["H1", "H2", "H3", "H4", "bodyText"].includes(elementType)) {
@@ -77,7 +76,7 @@ const KitComponents = () => {
             title: "",
           },
         };
-      } else if (elementType === "linkBox" || elementType === "bannerBox" || elementType === "multiContactBox") {
+      } else if (elementType === "linkBox" || elementType === "bannerBox") {
         newElement = {
           component: elementType,
           componentArr: [
@@ -122,6 +121,20 @@ const KitComponents = () => {
               tagLineFirma: "",
             },
           ],
+        };
+      } else if (elementType === "multiContactBox") {
+        newElement = {
+          component: elementType,
+          componentArr: [
+            {
+              file: "",
+              title: "",
+              bodyTxt: "",
+            },
+          ],
+          componentObj: {
+            email: "",
+          },
         };
       } else if (elementType === "contactBox") {
         newElement = {

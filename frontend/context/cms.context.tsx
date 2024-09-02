@@ -22,7 +22,7 @@ const initialState: CMSState = {
   clickedArrEleIndex: 0,
   tempElement: {},
   headerList: [],
-  kontaktPage: { title: "", bodyTxt: "" },
+  kontaktPage: { title: "", bodyTxt: "", email: "" },
 };
 
 /**

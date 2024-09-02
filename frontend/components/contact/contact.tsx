@@ -52,7 +52,7 @@ const Contact: React.FC<ContactProps> = ({ item = null, index = null, isEdit = t
           </div>
         )}
         {/* Render ContactForm component */}
-        <ContactForm />
+        <ContactForm toEmail={item?.componentObj?.email || ""} />
       </div>
     </>
   );
