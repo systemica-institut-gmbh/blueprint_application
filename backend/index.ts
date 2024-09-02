@@ -1,6 +1,4 @@
-import { initBullMQInstance } from '@blueprint/backend/api/config/bullMQConfig';
-import { listenEmailBoxProcessor } from '@blueprint/backend/api/processors/email/listenEmailBoxProcessor';
-import { loadConfig } from '@blueprint/shared/utils';
+import { loadConfig } from "@blueprint/shared/utils";
 
 // Load .env files in the desired order
 loadConfig(__dirname); // Load backend/.env last
@@ -12,6 +10,8 @@ import path from "path";
 import cors from "cors";
 import { connectToDatabase } from "@blueprint/shared/config";
 import { apiLimiter, loggingMiddleware, authMiddleware } from "@blueprint/shared/middleware";
+import { initBullMQInstance } from "@blueprint/backend/api/config/bullMQConfig";
+import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
 import { seedInitialData } from "api/config/seedInitialDataConfig";
 import cookieParser from "cookie-parser";
 
