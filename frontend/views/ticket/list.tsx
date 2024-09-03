@@ -14,7 +14,8 @@ import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { AuthContext } from "context/auth.context";
 import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autoCompleteChip";
 import MultiSelector from "@blueprint/frontend/components/multiSelector/multiSelector";
-
+import DropdownMultiSelect from "@blueprint/frontend/components/dropdown/dropdownMulti";
+import { SelectChangeEvent } from '@mui/material/Select';
 export default function TicketList() {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null }, // Initialize roleData with null
@@ -249,11 +250,16 @@ export default function TicketList() {
               setFilter(newInputValue);
             }}
           /> */}
-          <MultiSelector
+          <DropdownMultiSelect
               label="Status"
-              selectedValues={filter}
-              onChange={(selected) => setFilter(selected)}
-              options={["open", "in_progress", "follow_up", "archived", "closed"]}
+              value={filter || ""}
+              className="w-1/12"
+              onChange={(e) => {
+                const { value } = e.target;
+                setFilter(typeof value === "string" ? value.split(",") : value)
+              }}
+              options={[{value:"open", label:"open"}, {value:"in_progress", label:"in_progress"}, {value:"follow_up", label:"follow_up"},{value:"archived", label:"archived"},{value:"closed", label:"closed"}]}
+              multiple
           />
           <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
             {/*<TablePagination*/}
