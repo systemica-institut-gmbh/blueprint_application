@@ -1,12 +1,24 @@
-# Use node:20-alpine as the base image
-FROM node:20-alpine
+# Use node:20-alpine as the base image for arm64 architecture
+FROM arm64v8/node:20-alpine
 
 # Set the working directory to /usr/src/app
 WORKDIR /usr/src/app
 
-# Install OS dependencies: fonts and Chromium browser
+# Install OS dependencies including build tools and libraries needed to build `re2` from source
 RUN apk update && \
-    apk add --no-cache ttf-freefont chromium git
+    apk add --no-cache \
+    ttf-freefont \
+    chromium \
+    git \
+    build-base \
+    python3 \
+    py3-pip \
+    automake \
+    autoconf \
+    libtool \
+    linux-headers \
+    libstdc++ \
+    libc6-compat
 
 # Copy the entire project to the working directory
 COPY . .
@@ -15,14 +27,23 @@ COPY . .
 RUN git submodule update --init --recursive
 
 # Set environment variable for Chromium path
-ENV CHROMIUM_PATH /usr/bin/chromium-browser
+ENV CHROMIUM_PATH=/usr/bin/chromium-browser
 
-# Install dependencies for each part of the project
+# Remove existing node_modules to avoid issues
+RUN rm -rf node_modules
+
+# Clean any existing re2 binaries to avoid architecture conflicts
+RUN rm -rf ./blueprint/backend/node_modules/re2/build/Release/re2.node
+
+# Install dependencies for each part of the project, ensuring re2 is built from source
 RUN cd ./blueprint/tasks && npm install
 RUN cd ./blueprint/shared && npm install
-RUN cd ./blueprint/backend && npm install
+
+# Force rebuild of re2 from source during installation
+RUN cd ./blueprint/backend && npm rebuild re2 --build-from-source
+
 RUN cd ./shared && npm install
-RUN cd ./backend && npm install
+RUN cd ./backend && npm install --build-from-source=re2
 
 # Copy global TypeScript configuration file
 ADD tsconfig.base.json .
@@ -37,10 +58,6 @@ COPY backend/.env /usr/src/app/backend/dist/backend/.env
 COPY blueprint/backend/.env /usr/src/app/backend/dist/blueprint/backend/.env
 COPY blueprint/shared/.env /usr/src/app/backend/dist/blueprint/shared/.env
 COPY blueprint/tasks/.env /usr/src/app/backend/dist/blueprint/tasks/.env
-
-# Move to backend directory and install any remaining dependencies
-WORKDIR /usr/src/app/backend
-RUN npm install
 
 # Expose port 4000 for the application
 EXPOSE 4000
