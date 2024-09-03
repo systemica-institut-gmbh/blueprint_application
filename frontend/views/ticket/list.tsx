@@ -13,6 +13,7 @@ import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { AuthContext } from "context/auth.context";
 import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autoCompleteChip";
+import MultiSelector from "components/multiSelector/multiSelector";
 
 export default function TicketList() {
   const { state: AuthState } = useContext(AuthContext) || {
@@ -239,7 +240,7 @@ export default function TicketList() {
       </div>
       {page?.total > 0 && (
         <div className="flex justify-between items-center gap-4 whitespace-nowrap">
-          <AutoCompleteChip
+          {/* <AutoCompleteChip
             label="Status"
             name="status"
             options={["open", "in_progress", "follow_up", "archived", "closed"]}
@@ -247,7 +248,8 @@ export default function TicketList() {
             onChange={(_, newInputValue) => {
               setFilter(newInputValue);
             }}
-          />
+          /> */}
+          <MultiSelector label="Status" />
           <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
             {/*<TablePagination*/}
             {/*  count={page?.total || 0}*/}
