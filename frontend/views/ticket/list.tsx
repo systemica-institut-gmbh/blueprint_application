@@ -201,11 +201,47 @@ export default function TicketList() {
             day: "2-digit",
             month: "2-digit",
             year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
+            // hour: "2-digit",
+            // minute: "2-digit",
+            // hour12: false,
           }).format(new Date(item.createdAt))}
         </div>
+      ),
+    },
+    {
+      header: "FOLLOW-UP DATE",
+      key: "followUpDate",
+      thClassName: "whitespace-nowrap",
+      tdClassName: "whitespace-nowrap",
+      render: (item: ITicket) => (
+          <div
+              className="cursor-pointer"
+              onClick={() => {
+                router.push(`/app/tickets/${item?._id}`);
+              }}
+          >
+            {
+              // Assuming item.followUpDate is in "YYYY-MM-DD" format
+              item.followUpDate ? (
+                  (() => {
+                    // Split the date string to avoid timezone issues
+                    const dateParts = item.followUpDate.split('-');
+                    const date = new Date(Date.UTC(
+                        parseInt(dateParts[0]),
+                        parseInt(dateParts[1]) - 1, // Month is zero-indexed in JavaScript Date
+                        parseInt(dateParts[2])
+                    ));
+                    return new Intl.DateTimeFormat("de-DE", {
+                      day: "2-digit",
+                      month: "2-digit",
+                      year: "numeric"
+                    }).format(date);
+                  })()
+              ) : (
+                  <span>No Date Set</span>
+              )
+            }
+          </div>
       ),
     },
   ];
@@ -239,7 +275,7 @@ export default function TicketList() {
           fullWidth
         />
       </div>
-      {page?.total > 0 && (
+      {page?.total >= 0 && (
         <div className="flex justify-between items-center gap-4 whitespace-nowrap">
           {/* <AutoCompleteChip
             label="Status"
@@ -271,7 +307,7 @@ export default function TicketList() {
           </div>
         </div>
       )}
-      <Table columns={columns} data={ticketList} />
+      <Table columns={columns} data={ticketList} sortable={true} sortOrder="ascending"/>
     </>
   );
 }
