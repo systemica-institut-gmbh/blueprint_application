@@ -13,7 +13,7 @@ import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { AuthContext } from "context/auth.context";
 import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autoCompleteChip";
-import MultiSelector from "components/multiSelector/multiSelector";
+import MultiSelector from "@blueprint/frontend/components/multiSelector/multiSelector";
 
 export default function TicketList() {
   const { state: AuthState } = useContext(AuthContext) || {
