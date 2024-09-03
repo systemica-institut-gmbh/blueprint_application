@@ -164,7 +164,7 @@ const cookie = (): JSX.Element => {
           <H2 text={section.title} className="sm:w-1/2" />
           <div className="h-4"></div>
           {section.paragraphs.map((paragraph, index) => (
-            <div key={`p${index}`} className="sm:w-1/2 text-color707070 font-normal leading-normal">
+            <div key={`p${index}`} className={`sm:w-1/2 text-color707070 font-normal leading-normal${index === pageContent?.length - 1 ? " pb-8" : ""}`}>
               {paragraph}
             </div>
           ))}

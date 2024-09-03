@@ -16,7 +16,8 @@ import ButtonSecondary from "@blueprint/frontend/components/button/buttonSeconda
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
-import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
+import DropdownMultiSelect from "@blueprint/frontend/components/dropdown/dropdownMulti";
+import { SelectChangeEvent } from "@mui/material/Select";
 
 interface TableColumn {
   header: string;
@@ -49,7 +50,7 @@ const CmsList: React.FC = () => {
   const [editIcon, setEditIcon] = useState<string | null>(null);
   const [deleteIcon, setDeleteIcon] = useState<string | null>(null);
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
-  const [pageType, setPageType] = useState(0);
+  const [pageType, setPageType] = useState<string[]>([]);
 
   const { dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {} as CMSState,
@@ -63,7 +64,14 @@ const CmsList: React.FC = () => {
   const fetchData = useCallback(
     async (pagenum: number = 1) => {
       try {
-        const response = await getAllService(pagenum, process.env.NEXT_PUBLIC_PAGINATION_LIMIT, pageType, searchQuery);
+        const mapping: Record<string, number> = {
+          Normal: 1,
+          Hilfe: 2,
+          Blog: 3,
+        };
+
+        const pageTypeFormatted = pageType.map((item) => mapping[item]).join(",");
+        const response = await getAllService(pagenum, process.env.NEXT_PUBLIC_PAGINATION_LIMIT, pageTypeFormatted, searchQuery);
         const responseData = response?.data?.data;
         if (response?.status === 200) {
           setCmsList(responseData?.list);
@@ -202,41 +210,28 @@ const CmsList: React.FC = () => {
   const searchPageTypeInputs = () => {
     return (
       <>
-        <Dropdown
+        <DropdownMultiSelect
           label="Type"
           fullWidth
-          select={true}
-          SelectProps={{
-            native: false,
-            renderValue: (selected) => {
-              switch (selected) {
-                case 1:
-                  return "Normal";
-                case 2:
-                  return "Hilfe";
-                case 3:
-                  return "Blog";
-                default:
-                  return undefined;
-              }
-            },
-          }}
           value={pageType || ""}
-          onChange={(e) => {
-            const selectedValue = parseInt(e?.target?.value);
-            setPageType(selectedValue);
+          onChange={(e: SelectChangeEvent<string[]>) => {
+            const { value } = e.target;
+            setPageType(
+              // On autofill we get a stringified value.
+              typeof value === "string" ? value.split(",") : value
+            );
           }}
           options={[
-            { label: "Normal", value: 1 },
-            { label: "Hilfe", value: 2 },
-            { label: "Blog", value: 3 },
+            { label: "Normal", value: "Normal" },
+            { label: "Hilfe", value: "Hilfe" },
+            { label: "Blog", value: "Blog" },
           ]}
         />
         <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} />
       </>
     );
   };
-
+  console.log("page", page);
   return (
     <>
       <Breadcrumbs breadcrumbs={[{ href: "", text: "Webadmin" }]} />
@@ -254,7 +249,7 @@ const CmsList: React.FC = () => {
                 count={page?.total || 0}
                 page={(page?.pagenum || 1) - 1}
                 rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
-                onPageChange={(newPage) => fetchData(newPage + 1)}
+                onPageChange={(newPage) => fetchData(newPage)}
               />
             </div>
           )}

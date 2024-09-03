@@ -102,7 +102,7 @@ const Header: React.FC = () => {
             </div>
             {/* Desktop page links */}
             <div className="xs:hidden lg:block">
-              <ul className="flex cursor-pointer pl-12">
+              <ul className="flex cursor-pointer">
                 {pageLinks.map((item) => (
                   <li
                     key={item.href}
@@ -141,7 +141,7 @@ const Header: React.FC = () => {
                   {!isLoggedin && (
                     <ButtonIcon
                       aria-label="Login"
-                      className="p-0 flex"
+                      className="p-0 flex h-[52px] border-b-2 border-transparent hover:border-colorD91A32"
                       onClick={() => {
                         // Dispatch action to open login menu
                         HeaderDispatch({

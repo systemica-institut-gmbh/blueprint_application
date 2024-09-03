@@ -8,7 +8,7 @@ import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
  * @param searchQuery - The search query string to filter results.
  * @returns The response from the API call.
  */
-export const getAllService = async (pagenum: number, limit: string | undefined, type: number, searchQuery: string) => {
+export const getAllService = async (pagenum: number, limit: string | undefined, type: string, searchQuery: string) => {
   return await axiosInstance.get(`/cms/getAll?page=${pagenum}&limit=${limit}&type=${type}&search=${searchQuery.trim()}`);
 };
 

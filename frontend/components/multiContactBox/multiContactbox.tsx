@@ -8,6 +8,9 @@ import DeleteElement from "views/cms/deleteElement";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
+import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
+import ContactModel from "components/contact/contactModel";
+import { themeColors } from "constants/colorCodes";
 
 /**
  * MultiContactBox component displays a list of contact items with edit functionality.
@@ -20,7 +23,7 @@ import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
  *
  * @returns {JSX.Element} The rendered MultiContactBox component.
  */
-const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit = true, addElement }) => {
+const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit = true, addElement, closeModel }) => {
   const router = useRouter();
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
@@ -131,51 +134,75 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
   return (
     <>
       {componentArr.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {componentArr?.map((row, itemIndex) => (
-            <div
-              key={itemIndex}
-              className={`box-shadow-hover min-h-[197px] h-auto border-[1px] bg-white border-AddMoreBtnBorder p-4 relative ${!isEdit ? "cursor-pointer" : ""}`}
-              onClick={() => {
-                if (!isEdit) {
+        <>
+          {isEdit && (
+            <div className="flex justify-end pb-2 gap-2">
+              <SettingsIcon
+                color={index !== null && index !== undefined && update[index]?.componentObj?.email ? themeColors?.color3C3C3C : themeColors.colorD91A32}
+                className="cursor-pointer"
+                onClick={() => {
                   CMSDispatch({
-                    type: "KONTAKT_PAGE",
+                    type: "ELEMENT_MODEL",
                     payload: {
-                      kontaktPage: {
-                        title: row.title || "",
-                        bodyTxt: row.bodyTxt || "",
-                      },
+                      elementModelOpen: true,
+                      elementModelContent: <ContactModel closeModel={closeModel} />,
+                      clickedEleIndex: index !== null ? index : null,
+                      tempElement: {},
                     },
                   });
-                  router.push("/kontakt");
-                }
-              }}
-            >
-              {isEdit && (
-                <div className="flex items-center gap-2 absolute right-2 top-2 z-10">
-                  <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
-                </div>
-              )}
-
-              <LinkBoxComp
-                key={`linkBox${itemIndex}`}
-                data={{ link: row?.link, file: row?.file ? `/components/multiContactBox/${row?.file}` : "", title: row?.title, bodyTxt: row?.bodyTxt }}
-                isEdit={isEdit}
-                handleSVGUpload={createHandleSVGUpload(itemIndex)}
-                handleChange={createHandleChange(itemIndex)}
+                }}
               />
             </div>
-          ))}
-          {isEdit && (
-            <ButtonDashed
-              text="Bitte klicken, um ein neues Element hinzuzufügen."
-              onClick={() => {
-                typeof index === "number" && addElement && addElement(index, 2);
-              }}
-              containerClasses={`min-h-[197px] h-auto`}
-            />
           )}
-        </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {componentArr?.map((row, itemIndex) => (
+              <div
+                key={itemIndex}
+                className={`box-shadow-hover min-h-[197px] h-auto border-[1px] bg-white border-AddMoreBtnBorder p-4 relative ${
+                  !isEdit ? "cursor-pointer" : ""
+                }`}
+                onClick={() => {
+                  if (!isEdit) {
+                    CMSDispatch({
+                      type: "KONTAKT_PAGE",
+                      payload: {
+                        kontaktPage: {
+                          title: row.title || "",
+                          bodyTxt: row.bodyTxt || "",
+                          email: item?.componentObj?.email || "",
+                        },
+                      },
+                    });
+                    router.push("/kontakt");
+                  }
+                }}
+              >
+                {isEdit && (
+                  <div className="flex items-center gap-2 absolute right-2 top-2 z-10">
+                    <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
+                  </div>
+                )}
+
+                <LinkBoxComp
+                  key={`linkBox${itemIndex}`}
+                  data={{ link: row?.link, file: row?.file ? `/components/multiContactBox/${row?.file}` : "", title: row?.title, bodyTxt: row?.bodyTxt }}
+                  isEdit={isEdit}
+                  handleSVGUpload={createHandleSVGUpload(itemIndex)}
+                  handleChange={createHandleChange(itemIndex)}
+                />
+              </div>
+            ))}
+            {isEdit && (
+              <ButtonDashed
+                text="Bitte klicken, um ein neues Element hinzuzufügen."
+                onClick={() => {
+                  typeof index === "number" && addElement && addElement(index, 2);
+                }}
+                containerClasses={`min-h-[197px] h-auto`}
+              />
+            )}
+          </div>
+        </>
       )}
     </>
   );

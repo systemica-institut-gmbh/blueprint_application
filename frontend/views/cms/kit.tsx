@@ -115,6 +115,18 @@ const CmsKit = () => {
         );
       });
 
+    const isMultiContactBoxValid = CMSState?.pageJson
+      ?.filter((item) => item?.component === "multiContactBox")
+      .every((contactItem) => {
+        const email = contactItem?.componentObj?.email?.trim();
+        if (email) {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+          const isEmailValid = emailRegex.test(email as string);
+          return (email !== "" || email !== undefined || email !== null) && isEmailValid;
+        }
+        return false;
+      });
+
     const isContactBoxValid = CMSState?.pageJson
       ?.filter((item) => item?.component === "contactBox")
       .every((contactBoxItem) => {
@@ -147,6 +159,7 @@ const CmsKit = () => {
       isBannerBoxValid &&
       isLinkValid &&
       isDownloadValid &&
+      isMultiContactBoxValid &&
       isContactValid &&
       isValueAdded &&
       isCredentialValid &&

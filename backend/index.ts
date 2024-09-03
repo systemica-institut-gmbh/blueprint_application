@@ -1,5 +1,3 @@
-import { initBullMQInstance } from "@blueprint/backend/api/config/bullMQConfig";
-import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
 import { loadConfig } from "@blueprint/shared/utils";
 
 // Load .env files in the desired order
@@ -10,19 +8,21 @@ loadConfig(__dirname, "..", "blueprint", "shared"); // Load blueprint/shared/.en
 import express from "express";
 import path from "path";
 import cors from "cors";
+import bodyParser from "body-parser";
 import { connectToDatabase } from "@blueprint/shared/config";
-import {
-  apiLimiter,
-  loggingMiddleware,
-  authMiddleware,
-} from "@blueprint/shared/middleware";
+import { apiLimiter, loggingMiddleware, authMiddleware } from "@blueprint/shared/middleware";
+import { initBullMQInstance } from "@blueprint/backend/api/config/bullMQConfig";
+import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
 import { seedInitialData } from "api/config/seedInitialDataConfig";
 import cookieParser from "cookie-parser";
 
 const app = express();
 
 // Middleware to parse JSON bodies
-app.use(express.json());
+app.use(bodyParser.json());
+
+// Middleware to parse URL-encoded bodies
+app.use(bodyParser.urlencoded({ extended: true }));
 
 // Middleware to parse cookies
 app.use(cookieParser());
@@ -38,10 +38,7 @@ const allowUrls = process.env.ALLOW_ORIGINS || "[]"; // Ensure allowUrls is alwa
 const allowedOrigins: string[] = JSON.parse(allowUrls);
 
 const corsOptions = {
-  origin: (
-    origin: string | undefined,
-    callback: (err: Error | null, allow?: boolean) => void
-  ) => {
+  origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true); // Allow the request
     } else {
@@ -81,6 +78,7 @@ app.use(
     "/api/cookie/set-necessary",
     "/api/ticket/createNewTicket",
     "/api/cookie/set",
+    "/api/contact/create",
   ])
 );
 
