@@ -249,7 +249,12 @@ export default function TicketList() {
               setFilter(newInputValue);
             }}
           /> */}
-          <MultiSelector label="Status" />
+          <MultiSelector
+              label="Status"
+              selectedValues={filter}
+              onChange={(selected) => setFilter(selected)}
+              options={["open", "in_progress", "follow_up", "archived", "closed"]}
+          />
           <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
             {/*<TablePagination*/}
             {/*  count={page?.total || 0}*/}
