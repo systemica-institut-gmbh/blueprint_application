@@ -199,6 +199,12 @@ function Ticket() {
               >
                   Notes
               </li>}
+              { AuthState?.roleData?.roleType !== 3 && <li className="p-2 border-b cursor-pointer"
+                                                           onClick={()=> setTab('users')}
+                                                           style={tab === 'users' ? {color:  themeColors.colorD91A32, borderColor: themeColors.colorD91A32}: {}}
+              >
+                Users
+              </li>}
             </ul>
           </div>
           <div className="flex gap-4 flex-col-reverse lg:flex-row">

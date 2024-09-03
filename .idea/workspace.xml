@@ -6,7 +6,8 @@
   <component name="ChangeListManager">
     <list default="true" id="0df7625c-1da7-4a7f-8d7d-6acf2100b618" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/blueprint" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/pages/app/tickets/[id]/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/pages/app/tickets/[id]/index.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/views/ticket/messageBox.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/views/ticket/messageBox.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -89,7 +90,7 @@
       <workItem from="1724852510529" duration="8314000" />
       <workItem from="1724997002630" duration="14430000" />
       <workItem from="1725101227475" duration="28517000" />
-      <workItem from="1725248644469" duration="1020000" />
+      <workItem from="1725248644469" duration="8040000" />
     </task>
     <servers />
   </component>
@@ -139,7 +140,7 @@
       <breakpoints>
         <line-breakpoint enabled="true" type="javascript">
           <url>file://$PROJECT_DIR$/frontend/pages/app/tickets/[id]/index.tsx</url>
-          <line>299</line>
+          <line>305</line>
           <option name="timeStamp" value="1" />
         </line-breakpoint>
       </breakpoints>

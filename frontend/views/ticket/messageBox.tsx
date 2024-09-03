@@ -48,7 +48,7 @@ export default function MessageBox({
     }
   };
   return (
-    <div className="border p-3 mb-4" style={{borderColor: themeColors.colorD6D8DC}}>
+    <div className={`border p-3 mb-4 ${message?.messageType === 'internal_comment' ? 'bg-gray-200' : ''}`} style={{borderColor: themeColors.colorD6D8DC}}>
       {open ? 
         <>
           <div className={`interFonts text-color0E0E0E text-xl font-bold pb-4`}>
