@@ -1,6 +1,6 @@
-import { initBullMQInstance } from '@blueprint/backend/api/config/bullMQConfig';
-import { listenEmailBoxProcessor } from '@blueprint/backend/api/processors/email/listenEmailBoxProcessor';
-import { loadConfig } from '@blueprint/shared/utils';
+import { initBullMQInstance } from "@blueprint/backend/api/config/bullMQConfig";
+import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
+import { loadConfig } from "@blueprint/shared/utils";
 
 // Load .env files in the desired order
 loadConfig(__dirname); // Load backend/.env last
@@ -11,7 +11,11 @@ import express from "express";
 import path from "path";
 import cors from "cors";
 import { connectToDatabase } from "@blueprint/shared/config";
-import { apiLimiter, loggingMiddleware, authMiddleware } from "@blueprint/shared/middleware";
+import {
+  apiLimiter,
+  loggingMiddleware,
+  authMiddleware,
+} from "@blueprint/shared/middleware";
 import { seedInitialData } from "api/config/seedInitialDataConfig";
 import cookieParser from "cookie-parser";
 
@@ -34,7 +38,10 @@ const allowUrls = process.env.ALLOW_ORIGINS || "[]"; // Ensure allowUrls is alwa
 const allowedOrigins: string[] = JSON.parse(allowUrls);
 
 const corsOptions = {
-  origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+  origin: (
+    origin: string | undefined,
+    callback: (err: Error | null, allow?: boolean) => void
+  ) => {
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true); // Allow the request
     } else {

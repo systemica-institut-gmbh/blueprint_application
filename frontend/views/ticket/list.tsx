@@ -6,13 +6,14 @@ import { themeColors } from "constants/colorCodes";
 import { useRouter } from "next/router";
 import { useCallback, useContext, useEffect, useState } from "react";
 import { getTickets, updateTicketStatus } from "services/ticket/ticketService";
-import { ITicket } from '@shared/interfaces/ticketinterface';
+import { ITicket } from "@shared/interfaces/ticketinterface";
 import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
 import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { AuthContext } from "context/auth.context";
 import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autoCompleteChip";
+import MultiSelector from "components/multiSelector/multiSelector";
 
 export default function TicketList() {
   const { state: AuthState } = useContext(AuthContext) || {
@@ -22,51 +23,58 @@ export default function TicketList() {
   const [ticketList, setTicketList] = useState<ITicket[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
-  const router = useRouter()
+  const router = useRouter();
   const [isLoading, setIsLoading] = useState(false); // Track loading state
   const [hasMore, setHasMore] = useState(true);
   /**
    * Fetches CMS list data with pagination and search query.
    * @param {number} pagenum - The page number to fetch.
    */
-  const fetchData = useCallback(async (pagenum: number = 1) => {
-    try {
-      setIsLoading(true);
-      const response = await getTickets(
+  const fetchData = useCallback(
+    async (pagenum: number = 1) => {
+      try {
+        setIsLoading(true);
+        const response = await getTickets(
           pagenum,
           process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
           searchQuery,
           filter
-      );
-      const responseData = response?.data?.data;
+        );
+        const responseData = response?.data?.data;
 
-      if (response?.status === 200) {
-        if(searchQuery || filter.length>0)
-        {setTicketList(responseData?.list);}
-        setTicketList(prev => [...prev, ...responseData.list]);
-        setPage({
-          pagenum: responseData?.page,
-          total: responseData?.totalCount,
-        });
-        setHasMore(responseData?.totalCount > (pagenum * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10"))); // Check if more data exists
+        if (response?.status === 200) {
+          if (searchQuery || filter.length > 0) {
+            setTicketList(responseData?.list);
+          }
+          setTicketList((prev) => [...prev, ...responseData.list]);
+          setPage({
+            pagenum: responseData?.page,
+            total: responseData?.totalCount,
+          });
+          setHasMore(
+            responseData?.totalCount >
+              pagenum *
+                parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
+          ); // Check if more data exists
+        }
+      } catch (error) {
+        errorResponseApiHandler(error as AxiosError);
+      } finally {
+        setIsLoading(false);
       }
-    } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
-    }
-    finally {
-      setIsLoading(false);
-    }
-  }, [searchQuery, filter]);
+    },
+    [searchQuery, filter]
+  );
   const handleScroll = () => {
     const { scrollHeight, scrollTop, clientHeight } = document.documentElement;
     if (hasMore && !isLoading && scrollTop + clientHeight >= scrollHeight) {
       fetchData(page.pagenum + 1); // Fetch next page on scroll end
     }
-  }
+  };
 
   useEffect(() => {
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, [hasMore, isLoading]);
 
   useEffect(() => {
@@ -83,40 +91,40 @@ export default function TicketList() {
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     }
-  }
+  };
 
   // Column definitions for the CMS table
   const columns = [
     {
-      header: "CREATED AT",
-      key: "createdAt",
+      header: "ID",
+      key: "id",
       thClassName: "whitespace-nowrap",
       tdClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
-          <div className='cursor-pointer' onClick={()=> {
-            router.push(`/app/tickets/${item?._id}`)
-          }}>
-            {new Intl.DateTimeFormat("de-DE", {
-              day: '2-digit',
-              month: '2-digit',
-              year: 'numeric',
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: false,
-            }).format(new Date(item.createdAt))}
-          </div>
+        <div
+          className="cursor-pointer"
+          onClick={() => {
+            router.push(`/app/tickets/${item?._id}`);
+          }}
+        >
+          {item.ticketId}
+        </div>
       ),
     },
+
     {
-      header: "TITLE",
-      key: "title",
+      header: "Titel",
+      key: "titel",
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
-          <div className='cursor-pointer' onClick={()=> {
-            router.push(`/app/tickets/${item?._id}`)
-          }}>
-            {item.title}
-          </div>
+        <div
+          className="cursor-pointer"
+          onClick={() => {
+            router.push(`/app/tickets/${item?._id}`);
+          }}
+        >
+          {item.title}
+        </div>
       ),
     },
     {
@@ -124,11 +132,14 @@ export default function TicketList() {
       key: "creator",
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
-          <div className='cursor-pointer' onClick={()=> {
-            router.push(`/app/tickets/${item?._id}`)
-          }}>
-            {item.replyEmail || 'N/A'}
-          </div>
+        <div
+          className="cursor-pointer"
+          onClick={() => {
+            router.push(`/app/tickets/${item?._id}`);
+          }}
+        >
+          {item.replyEmail || "N/A"}
+        </div>
       ),
     },
     {
@@ -136,76 +147,120 @@ export default function TicketList() {
       key: "status",
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) =>
-          AuthState?.roleData?.roleType === 3 ? (
-              <div className='cursor-pointer capitalize' onClick={()=> {
-                router.push(`/app/tickets/${item?._id}`)
-              }}>
-                {item.status?.replace(/_/g, ' ')}
-              </div>
-          ) : (
-              <Dropdown
-                  label="Status"
-                  fullWidth
-                  select={true}
-                  value={item?.status}
-                  // SelectProps={{
-                  //   native: false,
-                  //   renderValue: (selected) => (selected === "true" ? "Ja" : "Nein"),
-                  // }}
-                  // register={register("anrede", {
-                  //   required: themeMessages.RequiredField,
-                  // })}
-                  // error={!!errors.anrede}
-                  // errorMessage={errors?.anrede?.message as string}
-                  onChange={(e) => {
-                    handleTicketStatus(item?._id, e.target.value);
-                  }}
-                  options={[
-                    { label: "Open", value: "open" },
-                    { label: "In Progress", value: "in_progress" },
-                    { label: "Follow Up", value: "follow_up" },
-                    { label: "Archived", value: "archived" },
-                    { label: "Closed", value: "closed" },
-                  ]}
-              />
-          ),
+        AuthState?.roleData?.roleType === 3 ? (
+          <div
+            className="cursor-pointer capitalize"
+            onClick={() => {
+              router.push(`/app/tickets/${item?._id}`);
+            }}
+          >
+            {item.status?.replace(/_/g, " ")}
+          </div>
+        ) : (
+          <Dropdown
+            label="Status"
+            fullWidth
+            select={true}
+            value={item?.status}
+            // SelectProps={{
+            //   native: false,
+            //   renderValue: (selected) => (selected === "true" ? "Ja" : "Nein"),
+            // }}
+            // register={register("anrede", {
+            //   required: themeMessages.RequiredField,
+            // })}
+            // error={!!errors.anrede}
+            // errorMessage={errors?.anrede?.message as string}
+            onChange={(e) => {
+              handleTicketStatus(item?._id, e.target.value);
+            }}
+            options={[
+              { label: "Open", value: "open" },
+              { label: "In Progress", value: "in_progress" },
+              { label: "Follow Up", value: "follow_up" },
+              { label: "Archived", value: "archived" },
+              { label: "Closed", value: "closed" },
+            ]}
+          />
+        ),
+    },
+    {
+      header: "CREATED AT",
+      key: "createdAt",
+      thClassName: "whitespace-nowrap",
+      tdClassName: "whitespace-nowrap",
+      render: (item: ITicket) => (
+        <div
+          className="cursor-pointer"
+          onClick={() => {
+            router.push(`/app/tickets/${item?._id}`);
+          }}
+        >
+          {new Intl.DateTimeFormat("de-DE", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          }).format(new Date(item.createdAt))}
+        </div>
+      ),
     },
   ];
   return (
-      <>
-        <Breadcrumbs breadcrumbs={[{ href: "/tickets", text: "Tickets" }]} />
-        {/* Title for the ticket page */}
-        <div className="flex items-center justify-between pb-3">
-          <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}>Webadmin</p>
-          <div className="xs:hidden sm:block">
-            <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} />
+    <>
+      <Breadcrumbs breadcrumbs={[{ href: "/tickets", text: "Tickets" }]} />
+      {/* Title for the ticket page */}
+      <div className="flex items-center justify-between pb-3">
+        <p
+          className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}
+        >
+          Webadmin
+        </p>
+        <div className="xs:hidden sm:block">
+          <TextInput
+            type="text"
+            label="Suche"
+            name="Suche"
+            value={searchQuery || ""}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+      </div>
+      <div className="xs:block sm:hidden mt-4 mb-2">
+        <TextInput
+          type="text"
+          label="Suche"
+          name="Suche"
+          value={searchQuery || ""}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          fullWidth
+        />
+      </div>
+      {page?.total > 0 && (
+        <div className="flex justify-between items-center gap-4 whitespace-nowrap">
+          {/* <AutoCompleteChip
+            label="Status"
+            name="status"
+            options={["open", "in_progress", "follow_up", "archived", "closed"]}
+            value={filter}
+            onChange={(_, newInputValue) => {
+              setFilter(newInputValue);
+            }}
+          /> */}
+          <MultiSelector label="Status" />
+          <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
+            {/*<TablePagination*/}
+            {/*  count={page?.total || 0}*/}
+            {/*  page={(page?.pagenum || 1) - 1}*/}
+            {/*  rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}*/}
+            {/*  onPageChange={(newPage) => fetchData(newPage)}*/}
+            {/*  />*/}
           </div>
         </div>
-        <div className="xs:block sm:hidden mt-4 mb-2">
-          <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} fullWidth />
-        </div>
-        {page?.total > 0 && (
-            <div className="flex justify-between items-center gap-4 whitespace-nowrap">
-              <AutoCompleteChip
-                  label="Status"
-                  name="status"
-                  options={['open', 'in_progress', 'follow_up', 'archived', 'closed']}
-                  value={filter}
-                  onChange={(_, newInputValue) => {
-                    setFilter(newInputValue)
-                  }}
-              />
-              <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
-                {/*<TablePagination*/}
-                {/*  count={page?.total || 0}*/}
-                {/*  page={(page?.pagenum || 1) - 1}*/}
-                {/*  rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}*/}
-                {/*  onPageChange={(newPage) => fetchData(newPage)}*/}
-                {/*  />*/}
-              </div>
-            </div>
-        )}
-        <Table columns={columns} data={ticketList} />
-      </>
+      )}
+      <Table columns={columns} data={ticketList} />
+    </>
   );
 }
