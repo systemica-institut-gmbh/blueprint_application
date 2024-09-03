@@ -34,12 +34,7 @@ export default function TicketList() {
     async (pagenum: number = 1) => {
       try {
         setIsLoading(true);
-        const response = await getTickets(
-          pagenum,
-          process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
-          searchQuery,
-          filter
-        );
+        const response = await getTickets(pagenum, process.env.NEXT_PUBLIC_PAGINATION_LIMIT, searchQuery, filter);
         const responseData = response?.data?.data;
 
         if (response?.status === 200) {
@@ -51,11 +46,7 @@ export default function TicketList() {
             pagenum: responseData?.page,
             total: responseData?.totalCount,
           });
-          setHasMore(
-            responseData?.totalCount >
-              pagenum *
-                parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
-          ); // Check if more data exists
+          setHasMore(responseData?.totalCount > pagenum * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")); // Check if more data exists
         }
       } catch (error) {
         errorResponseApiHandler(error as AxiosError);
@@ -128,8 +119,8 @@ export default function TicketList() {
       ),
     },
     {
-      header: "CREATOR",
-      key: "creator",
+      header: "Ersteller",
+      key: "ersteller",
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
         <div
@@ -142,6 +133,22 @@ export default function TicketList() {
         </div>
       ),
     },
+    // ====== Here will be added {{Assignee)}} Name
+    /* {
+      header: "Betreuer",
+      key: "betreuer",
+      thClassName: "whitespace-nowrap",
+      render: (item: ITicket) => (
+        <div
+          className="cursor-pointer"
+          onClick={() => {
+            router.push(`/app/tickets/${item?._id}`);
+          }}
+        >
+          {item.replyEmail || "N/A"}
+        </div>
+      ),
+    }, */
     {
       header: "STATUS",
       key: "status",
@@ -185,8 +192,8 @@ export default function TicketList() {
         ),
     },
     {
-      header: "CREATED AT",
-      key: "createdAt",
+      header: "Erstelldatum",
+      key: "erstelldatum",
       thClassName: "whitespace-nowrap",
       tdClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
@@ -207,17 +214,38 @@ export default function TicketList() {
         </div>
       ),
     },
+    {
+      header: "Wiedervorlage",
+      key: "wiedervorlage",
+      thClassName: "whitespace-nowrap",
+      tdClassName: "whitespace-nowrap",
+      render: (item: ITicket) => (
+        <div
+          className="cursor-pointer"
+          onClick={() => {
+            router.push(`/app/tickets/${item?._id}`);
+          }}
+        >
+          {item?.followUpDate
+            ? new Intl.DateTimeFormat("de-DE", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+                hour12: false,
+              }).format(new Date(item?.followUpDate))
+            : "None"}
+        </div>
+      ),
+    },
   ];
   return (
     <>
       <Breadcrumbs breadcrumbs={[{ href: "/tickets", text: "Tickets" }]} />
       {/* Title for the ticket page */}
       <div className="flex items-center justify-between pb-3">
-        <p
-          className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}
-        >
-          Webadmin
-        </p>
+        <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}>Webadmin</p>
         <div className="xs:hidden sm:block">
           <TextInput
             type="text"
@@ -249,7 +277,12 @@ export default function TicketList() {
               setFilter(newInputValue);
             }}
           /> */}
-          <MultiSelector label="Status" />
+          <MultiSelector
+            label="Status"
+            selectedValues={filter}
+            onChange={(selected) => setFilter(selected)}
+            options={["Offen", "Bearbeitet", "Rückgestellt", "Geschlossen", "Archiviert"]}
+          />
           <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
             {/*<TablePagination*/}
             {/*  count={page?.total || 0}*/}
