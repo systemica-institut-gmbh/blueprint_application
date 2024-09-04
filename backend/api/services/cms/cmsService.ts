@@ -267,7 +267,7 @@ export const saveCmsService = async (params: UpdateSettingsParams): Promise<Obje
   const { baseUrl, urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, page, pageType, cmsKit } = params;
 
   // Check if a page with the same URL text already exists
-  let checkExist = await Cms.findOne({ urlTxt: urlTxt });
+  let checkExist = await Cms.findOne({ urlTxt: urlTxt, isDeleted: 0 });
   if (checkExist) {
     return {
       status: 409,
