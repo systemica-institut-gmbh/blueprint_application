@@ -23,11 +23,9 @@ export const InfoDataProtectionSeeder = async (): Promise<void> => {
       metaDesc: "",
       metaKeywords: null,
       urlTxt: urlTxt,
-      h1: "Impressum und Datenschutz",
-      h3: "Impressum und Datenschutz",
+      page: "Impressum und Datenschutz",
       picture: null,
       pageType: 1,
-      isHome: false,
     });
 
     await createData.save();

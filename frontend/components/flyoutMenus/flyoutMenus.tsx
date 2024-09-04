@@ -167,7 +167,7 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
                         type: "HEADER",
                         payload: { mobileMenu: false, isMobile: false, selectedMenu: 0 },
                       });
-                      router.push("/n/Allgemeine-Geschftsbedingungen");
+                      router.push("/n/Allgemeine-Geschaeftsbedingungen");
                     }}
                   >
                     Allgemeine Geschäftsbedingungen

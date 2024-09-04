@@ -42,8 +42,8 @@ const EditKit: React.FC = () => {
           metaDesc: pageSettings?.metaDesc || "",
           metaKeywords: pageSettings?.metaKeywords || null,
           picture: pageSettings?.picture || "",
-          h1: pageSettings?.h1?.trim() || "",
-          h3: pageSettings?.h3 || "",
+          page: pageSettings?.page?.trim() || "",
+          urlTxt: pageSettings?.urlTxt || "",
           pageType: pageSettings?.pageType || "",
         };
 

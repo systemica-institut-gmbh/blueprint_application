@@ -191,11 +191,7 @@ const CmsKit = () => {
         } else {
           // Save a new kit with page settings
           const pageSettings = CMSState?.pageSettings as PageSettingValues;
-          const h1Val = pageSettings?.h1 || "";
-          const titleH1 = h1Val
-            ?.trim()
-            ?.replace(/[^\w\s]/gi, "")
-            ?.replace(/\s+/g, "-");
+          const pageVal = pageSettings?.page || "";
 
           let base64MetaPicture: string | File[] | undefined = pageSettings?.metaPicture;
 
@@ -209,9 +205,8 @@ const CmsKit = () => {
             metaTitle: pageSettings?.metaTitle || "",
             metaDesc: pageSettings?.metaDesc || "",
             metaKeywords: pageSettings?.metaKeywords || null,
-            urlTxt: titleH1,
-            h1: h1Val?.trim(),
-            h3: pageSettings?.h3 || "",
+            page: pageVal?.trim(),
+            urlTxt: pageSettings?.urlTxt || "",
             picture: base64MetaPicture,
             pageType: pageSettings?.pageType || "",
             kit: JSON.stringify(CMSState?.pageJson),
@@ -243,7 +238,7 @@ const CmsKit = () => {
 
   return (
     <>
-      {CMSState?.pageSettings && "h1" in CMSState.pageSettings && <Breadcrumbs breadcrumbs={[{ href: "", text: CMSState.pageSettings.h1 }]} />}
+      {CMSState?.pageSettings && "page" in CMSState.pageSettings && <Breadcrumbs breadcrumbs={[{ href: "", text: CMSState.pageSettings.page }]} />}
       <KitComponents />
       <div className="pt-8 grid grid-cols-12">
         <div className="col-span-6 text-left">

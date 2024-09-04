@@ -9,7 +9,7 @@ import { themeMessages as blueprintMessages } from "@blueprint/shared/constants/
 const cmsMessages = {
   InvalidJSON: "Dies sollte JSON sein",
   PngSVGImgAllowed: "Bitte laden Sie eine WEBP, SVG, PNG, JPEG oder JPG Datei mit einer Größe von weniger als 1 MB hoch.",
-  H1Exist: "H1 existiert bereits",
+  URLExist: "URL existiert bereits",
   PageNotConfigured: "Alle Felder und Seitenkonfigurationen sollten korrekt sein",
   LinkValidation: "Bitte geben Sie eine gültige URL ein, ohne 'https://', 'http://' oder 'www.'.",
   PdfDocAllowed: "Bitte laden Sie eine PDF, DOC, DOCX Datei mit einer Größe von weniger als 2 MB hoch.",

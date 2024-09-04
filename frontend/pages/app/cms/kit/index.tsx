@@ -77,11 +77,7 @@ const Kit: React.FC = () => {
   const handlePageSettingsSubmit: SubmitHandler<PageSettingValues> = async (data) => {
     try {
       // Process and clean H1 value for URL.
-      const h1Val = data.h1;
-      const titleH1 = h1Val
-        ?.trim()
-        ?.replace(/[^\w\s]/gi, "")
-        ?.replace(/\s+/g, "-");
+      const pageVal = data.page;
 
       const pageSettings = data as PageSettingValues;
       let base64MetaPicture: string | File[] | undefined = pageSettings?.metaPicture;
@@ -99,9 +95,8 @@ const Kit: React.FC = () => {
         metaTitle: pageSettings?.metaTitle || "",
         metaDesc: pageSettings?.metaDesc || "",
         metaKeywords: pageSettings?.metaKeywords || null,
-        urlTxt: titleH1,
-        h1: h1Val?.trim(),
-        h3: pageSettings?.h3 || "",
+        urlTxt: pageSettings?.urlTxt,
+        page: pageVal?.trim(),
         picture: base64MetaPicture || "",
         pageType: pageSettings?.pageType || "",
         id: pageId ? pageId : "",
@@ -119,7 +114,7 @@ const Kit: React.FC = () => {
       } else {
         // Check if the page exists if pageId is not present.
         const response = await checkPageExistService({
-          urlTxt: titleH1,
+          urlTxt: data.urlTxt,
           id: pageId,
         });
         if (response?.status === 200) {

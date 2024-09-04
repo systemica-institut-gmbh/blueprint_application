@@ -126,8 +126,8 @@ const CmsList: React.FC = () => {
   // Column definitions for the CMS table
   const columns: TableColumn[] = [
     {
-      header: "H1",
-      key: "h1",
+      header: "Page",
+      key: "page",
       sortable: true,
       sortOrder: "ascending",
       thClassName: "whitespace-nowrap",
@@ -142,7 +142,7 @@ const CmsList: React.FC = () => {
           }}
           className="cursor-pointer text-color707070 hover:text-colorD91A32"
         >
-          {item.h1}
+          {item.page}
         </div>
       ),
     },
@@ -231,7 +231,7 @@ const CmsList: React.FC = () => {
       </>
     );
   };
-  console.log("page", page);
+
   return (
     <>
       <Breadcrumbs breadcrumbs={[{ href: "", text: "Webadmin" }]} />

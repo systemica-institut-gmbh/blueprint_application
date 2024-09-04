@@ -1,8 +1,7 @@
 export interface CMSList {
-  h1: string;
-  h3?: string;
+  page: string;
+  urlTxt?: string;
   pageType: number;
-  urlTxt: string;
   _id?: string;
   kit?: KitSearch[];
 }
@@ -17,14 +16,13 @@ export interface UpdateSettingsParams {
   metaTitle?: string;
   metaDesc?: string;
   metaKeywords?: string[] | null;
-  h1?: string;
-  h3?: string;
+  page?: string;
   pageType: number;
   cmsKit?: PageJsonItem[];
 }
 
 export interface OptionType {
-  h1: string;
+  page: string;
   matchedText?: string;
   urlTxt?: string;
   onSelect?: (option: OptionType) => void;
@@ -39,8 +37,8 @@ export interface KitSearch {
 
 export interface CMSListSearch {
   _id?: string;
-  h1: string;
-  h3?: string;
+  page: string;
+  urlTxt?: string;
   pageType?: number;
   kit?: KitSearch[];
   matchedText?: string | null;
@@ -51,8 +49,8 @@ export interface PageSettingValues {
   metaTitle: string;
   metaDesc: string;
   metaKeywords: string[] | null;
-  h1: string;
-  h3: string;
+  page: string;
+  urlTxt: string;
   metaPicture?: File[] | string | undefined;
   pageType: number | string;
   kit?: string;
@@ -223,8 +221,8 @@ export interface CmsData {
   metaTitle: string;
   metaDesc: string;
   metaKeywords: string[] | null;
-  h1: string;
-  h3: string;
+  page: string;
+  urlTxt: string;
   picture: string;
   pageType: number;
 }
