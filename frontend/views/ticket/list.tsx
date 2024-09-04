@@ -41,7 +41,7 @@ export default function TicketList() {
    * @param {number} pagenum - The page number to fetch.
    */
   const fetchData = useCallback(
-    async (pagenum: number = 1) => {
+    async (pagenum: number = 1,scrolled:boolean =false) => {
       try {
         setIsLoading(true);
         const _id = AuthState?.userData?._id;
@@ -61,10 +61,8 @@ export default function TicketList() {
           responseList = response?.data?.data?.list;
 
         if (response?.status === 200) {
-          if (searchQuery || filter.length > 0) {
-            setTicketList(responseList);
-          }
-          setTicketList((prev) => [...prev, ...responseList]);
+          if(scrolled) setTicketList((prev) => [...prev, ...responseList]);
+         else  setTicketList(responseList);
           setPage({
             pagenum: responseData?.page,
             total: responseData?.totalCount,
@@ -79,6 +77,7 @@ export default function TicketList() {
         errorResponseApiHandler(error as AxiosError);
       } finally {
         setIsLoading(false);
+        scrolled=false;
       }
     },
     [AuthState?.userData?._id,searchQuery, filter]
@@ -86,7 +85,7 @@ export default function TicketList() {
   const handleScroll = () => {
     const { scrollHeight, scrollTop, clientHeight } = document.documentElement;
     if (hasMore && !isLoading && scrollTop + clientHeight >= scrollHeight) {
-      fetchData(page.pagenum + 1); // Fetch next page on scroll end
+      fetchData(page.pagenum + 1,true); // Fetch next page on scroll end
     }
   };
 
