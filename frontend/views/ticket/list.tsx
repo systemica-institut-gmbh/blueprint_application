@@ -18,7 +18,7 @@ import DropdownMultiSelect from "@blueprint/frontend/components/dropdown/dropdow
 import { SelectChangeEvent } from '@mui/material/Select';
 export default function TicketList() {
   const { state: AuthState } = useContext(AuthContext) || {
-    state: { roleData: null }, // Initialize roleData with null
+    state: { userData: null, roleData: null }, // Initialize roleData with null
   };
   const [filter, setFilter] = useState<string[]>([]);
   const [ticketList, setTicketList] = useState<ITicket[]>([]);
@@ -27,6 +27,15 @@ export default function TicketList() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false); // Track loading state
   const [hasMore, setHasMore] = useState(true);
+
+  // Destructure user data from the authentication state
+  const userData=AuthState?.userData;
+  //const _id=userData?._id;
+  // const { _id } = AuthState?.userData as {
+  //   _id: string;
+  // };
+
+  const { pathname } = useRouter();
   /**
    * Fetches CMS list data with pagination and search query.
    * @param {number} pagenum - The page number to fetch.
@@ -35,19 +44,27 @@ export default function TicketList() {
     async (pagenum: number = 1) => {
       try {
         setIsLoading(true);
+        const _id = AuthState?.userData?._id;
+        if (!_id) return;
         const response = await getTickets(
           pagenum,
           process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
           searchQuery,
           filter
         );
-        const responseData = response?.data?.data;
+        let responseList;
+        const responseData=response?.data?.data;
+        if (pathname === '/app/tickets/my'){
+          responseList = response?.data?.data?.list?.filter(ticket => ticket?.ownerId?._id === _id);
+        }
+        else
+          responseList = response?.data?.data?.list;
 
         if (response?.status === 200) {
           if (searchQuery || filter.length > 0) {
-            setTicketList(responseData?.list);
+            setTicketList(responseList);
           }
-          setTicketList((prev) => [...prev, ...responseData.list]);
+          setTicketList((prev) => [...prev, ...responseList]);
           setPage({
             pagenum: responseData?.page,
             total: responseData?.totalCount,
@@ -64,7 +81,7 @@ export default function TicketList() {
         setIsLoading(false);
       }
     },
-    [searchQuery, filter]
+    [AuthState?.userData?._id,searchQuery, filter]
   );
   const handleScroll = () => {
     const { scrollHeight, scrollTop, clientHeight } = document.documentElement;

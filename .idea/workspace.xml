@@ -5,10 +5,10 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="0df7625c-1da7-4a7f-8d7d-6acf2100b618" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/frontend/pages/app/tickets/my/index.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/.env" beforeDir="false" afterPath="$PROJECT_DIR$/backend/.env" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/components/sidebar/drawer.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/components/sidebar/drawer.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/blueprint" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/blueprint/backend/api/controllers/ticket/ticketController.ts" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint/backend/api/controllers/ticket/ticketController.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/views/ticket/list.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/views/ticket/list.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -92,7 +92,7 @@
       <workItem from="1724997002630" duration="14430000" />
       <workItem from="1725101227475" duration="28517000" />
       <workItem from="1725248644469" duration="25683000" />
-      <workItem from="1725423897103" duration="2889000" />
+      <workItem from="1725423897103" duration="10822000" />
     </task>
     <servers />
   </component>
