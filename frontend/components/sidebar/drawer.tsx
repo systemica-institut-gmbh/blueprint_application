@@ -341,11 +341,12 @@ const SidebarDrawer = () => {
           target.dataset.dropdown = "active";
           // arrow.style.transform = "rotate(0deg)";
         }
+        router.push("/app/tickets/my");
       },
       iconRedirect: () => {
         return false;
       },
-      allowedRoles: [1, 2, 3], // Super admin, Admin & User can access
+      allowedRoles: [1, 2], // Super admin, Admin & User can access
       // separator: "Konto",
       path: ["/app/tickets/my"],
     },
