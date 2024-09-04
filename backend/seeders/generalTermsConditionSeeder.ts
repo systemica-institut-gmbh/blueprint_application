@@ -8,7 +8,7 @@ import Cms from "api/models/cmsModel";
  */
 export const generalTermsConditionSeeder = async (): Promise<void> => {
   try {
-    const urlTxt = "Allgemeine-Geschftsbedingungen";
+    const urlTxt = "Allgemeine-Geschaeftsbedingungen";
     const checkExist = await Cms.findOne({ urlTxt: urlTxt, isDeleted: { $ne: 1 } });
 
     if (checkExist) {
@@ -23,11 +23,9 @@ export const generalTermsConditionSeeder = async (): Promise<void> => {
       metaDesc: "",
       metaKeywords: null,
       urlTxt: urlTxt,
-      h1: "Allgemeine Geschäftsbedingungen",
-      h3: "Allgemeine Geschäftsbedingungen",
+      page: "Allgemeine Geschäftsbedingungen",
       picture: null,
       pageType: 1,
-      isHome: false,
     });
 
     await createData.save();

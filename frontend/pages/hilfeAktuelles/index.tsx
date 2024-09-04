@@ -70,11 +70,11 @@ const HilfeAktuelles: React.FC = () => {
             {pageList?.length > 0 &&
               pageList.map((item, index) => (
                 <div
-                  key={item.h1 + index}
+                  key={item.page + index}
                   className="box-shadow-hover min-h-[133px] h-auto border-[1px] bg-white border-AddMoreBtnBorder p-4 relative cursor-pointer"
                   onClick={() => router.push(`${item.pageType === 2 ? "/help" : item.pageType === 3 ? "/blog" : "/n"}/${item?.urlTxt}`)}
                 >
-                  <LinkBoxComp data={{ title: item.h1, bodyTxt: item.h3 }} />
+                  <LinkBoxComp data={{ title: item.page, bodyTxt: item.urlTxt }} />
                 </div>
               ))}
           </div>

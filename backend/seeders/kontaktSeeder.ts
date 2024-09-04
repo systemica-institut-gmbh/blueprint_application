@@ -23,11 +23,9 @@ export const kontaktSeeder = async (): Promise<void> => {
       metaDesc: "",
       metaKeywords: null,
       urlTxt: urlTxt,
-      h1: "Kontakt",
-      h3: "Kontakt",
+      page: "Kontakt",
       picture: null,
       pageType: 1,
-      isHome: false,
     });
 
     await createData.save();

@@ -105,9 +105,8 @@ export const updateSettings = async (req: Request<{}, {}, UpdateSettingsParams>,
     metaTitle: Joi.string().allow("", null),
     metaDesc: Joi.string().allow("", null),
     metaKeywords: Joi.array().allow(null),
-    urlTxt: Joi.string().allow("", null),
-    h1: Joi.string().allow("", null),
-    h3: Joi.string().allow("", null),
+    urlTxt: Joi.string().required(),
+    page: Joi.string().required(),
     picture: Joi.string().allow("", null),
     pageType: Joi.number().required(),
     id: Joi.string().allow(""),
@@ -115,7 +114,7 @@ export const updateSettings = async (req: Request<{}, {}, UpdateSettingsParams>,
 
   const { error } = schema.validate(req.body);
 
-  const { id, urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, h1, h3, pageType } = req.body;
+  const { id, urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, page, pageType } = req.body;
 
   // Get base URL for constructing full URLs
   const baseUrl = getBaseUrl(req);
@@ -131,8 +130,7 @@ export const updateSettings = async (req: Request<{}, {}, UpdateSettingsParams>,
     metaTitle,
     metaDesc,
     metaKeywords,
-    h1,
-    h3,
+    page,
     pageType,
   });
 };
@@ -172,10 +170,9 @@ export const save = async (req: Request, res: Response): Promise<void> => {
     structuredData: Joi.string().allow("", null),
     metaTitle: Joi.string().allow("", null),
     metaDesc: Joi.string().allow("", null),
-    metaKeywords: Joi.array().allow(null), // Changed to string for payload compatibility
+    metaKeywords: Joi.array().allow(null),
     urlTxt: Joi.string().required(),
-    h1: Joi.string().required(),
-    h3: Joi.string().required(),
+    page: Joi.string().required(),
     picture: Joi.string().allow("", null),
     pageType: Joi.number().required(),
     kit: Joi.string().required(),
@@ -183,7 +180,7 @@ export const save = async (req: Request, res: Response): Promise<void> => {
 
   const { error } = cmsSchema.validate(req.body);
 
-  const { urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, h1, h3, pageType, kit } = req.body;
+  const { urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, page, pageType, kit } = req.body;
   const cmsKit = JSON.parse(kit) as PageJsonItem[];
   const baseUrl = getBaseUrl(req);
 
@@ -197,8 +194,7 @@ export const save = async (req: Request, res: Response): Promise<void> => {
     metaTitle,
     metaDesc,
     metaKeywords,
-    h1,
-    h3,
+    page,
     pageType,
     cmsKit,
   });

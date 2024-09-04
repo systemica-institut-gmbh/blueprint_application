@@ -77,8 +77,8 @@ const Kit: React.FC = () => {
   const handlePageSettingsSubmit: SubmitHandler<PageSettingValues> = async (data) => {
     try {
       // Process and clean H1 value for URL.
-      const h1Val = data.h1;
-      const titleH1 = h1Val
+      const pageVal = data.page;
+      const titleH1 = pageVal
         ?.trim()
         ?.replace(/[^\w\s]/gi, "")
         ?.replace(/\s+/g, "-");
@@ -99,9 +99,8 @@ const Kit: React.FC = () => {
         metaTitle: pageSettings?.metaTitle || "",
         metaDesc: pageSettings?.metaDesc || "",
         metaKeywords: pageSettings?.metaKeywords || null,
-        urlTxt: titleH1,
-        h1: h1Val?.trim(),
-        h3: pageSettings?.h3 || "",
+        urlTxt: pageSettings?.urlTxt,
+        page: pageVal?.trim(),
         picture: base64MetaPicture || "",
         pageType: pageSettings?.pageType || "",
         id: pageId ? pageId : "",

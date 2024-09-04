@@ -36,7 +36,7 @@ const Index = () => {
           });
           const responseData = response?.data?.data;
 
-          if (responseData && responseData?.h1) {
+          if (responseData && responseData?.page) {
             let kit: Array<{
               component: string;
               title: string;

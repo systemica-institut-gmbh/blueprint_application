@@ -45,7 +45,7 @@ const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist
   return (
     <>
       <Head>
-        <title>{`${process?.env?.NEXT_PUBLIC_APP_NAME} ${pageSettings?.h1 ? ` - ${pageSettings?.h1}` : ""}`}</title>
+        <title>{`${process?.env?.NEXT_PUBLIC_APP_NAME} ${pageSettings?.page ? ` - ${pageSettings?.page}` : ""}`}</title>
         {pageSettings?.metaTitle && <meta name="title" content={pageSettings?.metaTitle}></meta>}
         {pageSettings?.metaDesc && <meta name="description" content={pageSettings?.metaDesc} />}
         {pageSettings?.metaKeywords && <meta name="keywords" content={pageSettings?.metaKeywords.join(", ")} />}

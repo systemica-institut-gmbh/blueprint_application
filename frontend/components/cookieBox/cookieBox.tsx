@@ -28,7 +28,7 @@ const cookieBoxData = {
   ],
   footerLinks: [
     { text: "Cookieeinstellungen", href: "/manage-cookie" },
-    { text: "Allgemeine Geschäftsbedingungen", href: "/n/Allgemeine-Geschftsbedingungen" },
+    { text: "Allgemeine Geschäftsbedingungen", href: "/n/Allgemeine-Geschaeftsbedingungen" },
     { text: "Impressum und Datenschutz", href: "/n/Impressum-und-Datenschutz" },
   ],
   textContent: (
@@ -65,7 +65,12 @@ const CookieBox: React.FC = (): JSX.Element => {
     // Regular expression to match the paths
     const regex = /^\/app\//;
 
-    if (urlText === "/manage-cookie" || urlText === "/n/Allgemeine-Geschftsbedingungen" || urlText === "/n/Impressum-und-Datenschutz" || regex.test(urlText)) {
+    if (
+      urlText === "/manage-cookie" ||
+      urlText === "/n/Allgemeine-Geschaeftsbedingungen" ||
+      urlText === "/n/Impressum-und-Datenschutz" ||
+      regex.test(urlText)
+    ) {
       setIsVisible(false);
       return;
     }

@@ -8,11 +8,9 @@ interface ICms extends Document {
   metaDesc: string;
   metaKeywords: string[] | null;
   urlTxt: string;
-  h1: string;
-  h3: string;
+  page: string;
   picture: string;
   pageType: number;
-  isHome: boolean;
   isDeleted: number;
   createdAt: Date;
   updatedAt: Date;
@@ -43,11 +41,7 @@ const cmsSchema = new Schema<ICms>({
     type: String,
     trim: true,
   },
-  h1: {
-    type: String,
-    trim: true,
-  },
-  h3: {
+  page: {
     type: String,
     trim: true,
   },
@@ -58,10 +52,6 @@ const cmsSchema = new Schema<ICms>({
     type: Number,
     required: true,
     default: 1, // 1 = Normal, 2 = Help, 3 = Blog
-  },
-  isHome: {
-    type: Boolean,
-    default: false,
   },
   isDeleted: {
     type: Number,

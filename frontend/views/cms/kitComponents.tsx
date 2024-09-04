@@ -2,7 +2,7 @@ import { PageJsonItem } from "@shared/interfaces/cmsInterface";
 import { CMSState } from "@shared/interfaces/contextInterface";
 import { themeColors } from "constants/colorCodes";
 import { CMSContext } from "context/cms.context";
-import { useCallback, useContext, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useContext, useMemo, useRef, useState } from "react";
 import DeleteElement from "./deleteElement";
 import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import LinkBox from "components/linkBox/linkBox";
@@ -340,7 +340,7 @@ const KitComponents = () => {
         CMSState?.pageJson?.map((item, index) => {
           const componentName = item?.component;
           return (
-            <>
+            <Fragment key={index}>
               {(componentName === "H1" || componentName === "H2" || componentName === "H3" || componentName === "H4" || componentName === "bodyText") && (
                 <div className="flex items-center justify-between w-full editicon">
                   <TextArea
@@ -395,7 +395,7 @@ const KitComponents = () => {
               {componentName === "widget" && <Widget item={item} index={index} closeModel={closeModel} />}
 
               {buttonComponent(index + 1)}
-            </>
+            </Fragment>
           );
         })}
     </>
