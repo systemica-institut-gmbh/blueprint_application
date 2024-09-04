@@ -148,6 +148,15 @@ export const deleteFileService = async (fullPath: string): Promise<Object> => {
 export const updateSettingsService = async (params: UpdateSettingsParams): Promise<Object> => {
   const { baseUrl, id: cmsId, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, page, urlTxt, pageType } = params;
 
+  // Check if a page with the same URL text already exists
+  let checkExist = await Cms.findOne({ urlTxt: urlTxt, isDeleted: 0 });
+  if (checkExist) {
+    return {
+      status: 409,
+      message: themeMessages.URLExist,
+    };
+  }
+
   // Find the page data by ID
   const pageData = await Cms.findOne({ _id: cmsId });
   if (pageData) {
