@@ -40,7 +40,7 @@ RUN cd ./blueprint/tasks && npm install
 RUN cd ./blueprint/shared && npm install
 
 # Force rebuild of re2 from source during installation
-RUN cd ./blueprint/backend && npm rebuild re2 --build-from-source
+RUN cd ./blueprint/backend && npm install && npm rebuild re2 --build-from-source
 
 RUN cd ./shared && npm install
 RUN cd ./backend && npm install --build-from-source=re2
