@@ -106,9 +106,16 @@ const Header: React.FC = () => {
                 {pageLinks.map((item) => (
                   <li
                     key={item.href}
-                    className="flex justify-center items-center mr-8 font-medium text-base leading-[22px] h-[52px] hover:text-colorD91A32 text-color3C3C3C"
+                    className={`flex justify-center items-center mr-8 font-medium text-base leading-[22px] h-[52px] text-color3C3C3C ${
+                      router.asPath === item.href ? "text-colorD91A32" : "hover:text-colorD91A32"
+                    }`}
                   >
-                    <Link href={item.href} className="flex justify-center items-center h-[52px] border-b-2 border-transparent hover:border-colorD91A32">
+                    <Link
+                      href={item.href}
+                      className={`flex justify-center items-center h-[52px] border-b-2 border-transparent ${
+                        router.asPath === item.href ? "border-colorD91A32" : "hover:border-colorD91A32"
+                      }`}
+                    >
                       {item.text}
                     </Link>
                   </li>
