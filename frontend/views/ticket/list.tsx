@@ -27,7 +27,7 @@ export default function TicketList() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false); // Track loading state
   const [hasMore, setHasMore] = useState(true);
-
+    const { status } = router.query;
   // Destructure user data from the authentication state
   const userData=AuthState?.userData;
   //const _id=userData?._id;
@@ -55,10 +55,18 @@ export default function TicketList() {
         let responseList;
         const responseData=response?.data?.data;
         if (pathname === '/app/tickets/my'){
-          responseList = response?.data?.data?.list?.filter(ticket => ticket?.ownerId?._id === _id);
+            if(status==="open"){responseList = response?.data?.data?.list?.filter(ticket => ticket?.status==="open" && ticket?.ownerId?._id === _id);}
+            else if(status==="inProgress"){responseList = response?.data?.data?.list?.filter(ticket => ticket?.status==="in_progress" && ticket?.ownerId?._id === _id);}
+            else if(status==="followUp"){responseList = response?.data?.data?.list?.filter(ticket => ticket?.status==="follow_up" && ticket?.ownerId?._id === _id);}
+          else responseList = response?.data?.data?.list?.filter(ticket => ticket?.ownerId?._id === _id);
         }
-        else
-          responseList = response?.data?.data?.list;
+        else if(pathname === '/app/tickets'){
+            if(status==="open"){responseList = response?.data?.data?.list?.filter(ticket => ticket?.status==="open");}
+            else if(status==="inProgress"){responseList = response?.data?.data?.list?.filter(ticket => ticket?.status==="in_progress");}
+            else if(status==="followUp"){responseList = response?.data?.data?.list?.filter(ticket => ticket?.status==="follow_up");}
+            else responseList = response?.data?.data?.list;
+        }
+          else responseList = response?.data?.data?.list;
 
         if (response?.status === 200) {
           if(scrolled) setTicketList((prev) => [...prev, ...responseList]);
@@ -80,7 +88,7 @@ export default function TicketList() {
         scrolled=false;
       }
     },
-    [AuthState?.userData?._id,searchQuery, filter]
+    [AuthState?.userData?._id,searchQuery, filter,status]
   );
   const handleScroll = () => {
     const { scrollHeight, scrollTop, clientHeight } = document.documentElement;
@@ -302,6 +310,7 @@ export default function TicketList() {
               setFilter(newInputValue);
             }}
           /> */}
+            {(status!=="open" && status!=="inProgress" && status!=="followUp") &&
           <DropdownMultiSelect
               label="Status"
               value={filter || ""}
@@ -312,7 +321,7 @@ export default function TicketList() {
               }}
               options={[{value:"open", label:"open"}, {value:"in_progress", label:"in_progress"}, {value:"follow_up", label:"follow_up"},{value:"archived", label:"archived"},{value:"closed", label:"closed"}]}
               multiple
-          />
+          />}
           <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
             {/*<TablePagination*/}
             {/*  count={page?.total || 0}*/}

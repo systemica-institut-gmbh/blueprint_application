@@ -220,7 +220,10 @@ const SidebarDrawer = () => {
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
-            router.push("/app/tickets/offen");
+            router.push({
+              pathname: '/app/tickets',
+              query: {status:"open"},
+            });
           },
         },
         {
@@ -229,7 +232,10 @@ const SidebarDrawer = () => {
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
-            router.push("/app/tickets/in-bearbeitung");
+            router.push({
+              pathname: '/app/tickets',
+              query: {status:"inProgress"},
+            });
           },
         },
         {
@@ -238,7 +244,10 @@ const SidebarDrawer = () => {
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
-            router.push("/app/tickets/follow-up");
+            router.push({
+              pathname: '/app/tickets',
+              query: {status:"followUp"},
+            });
           },
         },
       ],
@@ -303,7 +312,10 @@ const SidebarDrawer = () => {
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
-            router.push("/app/tickets/my/offen");
+            router.push({
+              pathname: '/app/tickets/my',
+              query: {status:"open"},
+            });
           },
         },
         {
@@ -312,7 +324,10 @@ const SidebarDrawer = () => {
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
-            router.push("/app/tickets/my/in-bearbeitung");
+            router.push({
+              pathname: '/app/tickets/my',
+              query: {status:"inProgress"},
+            });
           },
         },
         {
@@ -321,7 +336,10 @@ const SidebarDrawer = () => {
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
-            router.push("/app/tickets/my/follow-up");
+            router.push({
+              pathname: '/app/tickets/my',
+              query: {status:"followUp"},
+            });
           },
         },
       ],
