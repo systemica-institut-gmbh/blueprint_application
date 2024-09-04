@@ -17,6 +17,7 @@ import H1 from "@blueprint/frontend/components/h1/h1";
 import H2 from "@blueprint/frontend/components/h2/h2";
 import H3 from "@blueprint/frontend/components/h3/h3";
 import H4 from "@blueprint/frontend/components/h4/h4";
+import { Fragment } from "react";
 
 interface PageViewProps {
   pageSettings: PageSettingValues | null;
@@ -73,7 +74,7 @@ const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist
             pageJson?.map((item, index) => {
               const nextComp = pageJson[index + 1]?.component;
               return (
-                <div key={index}>
+                <Fragment key={index}>
                   {item?.component === "H1" && <H1 text={item?.componentObj?.title || ""} className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4 pb-4" />}
                   {item?.component === "H2" && <H2 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
                   {item?.component === "H3" && <H3 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
@@ -114,7 +115,7 @@ const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist
                         ? "h-4"
                         : "h-4" // default added
                     )}
-                </div>
+                </Fragment>
               );
             })}
         </>

@@ -30,8 +30,8 @@ const Logout: React.FC = () => {
       });
 
       // Remove authentication token and user data from local storage
-      // localStorage.removeItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-token`);
-      // localStorage.removeItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`);
+      localStorage.removeItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-token`);
+      localStorage.removeItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`);
 
       // Redirect to the homepage
       router.replace("/");
