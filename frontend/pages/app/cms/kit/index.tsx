@@ -78,10 +78,6 @@ const Kit: React.FC = () => {
     try {
       // Process and clean H1 value for URL.
       const pageVal = data.page;
-      const titleH1 = pageVal
-        ?.trim()
-        ?.replace(/[^\w\s]/gi, "")
-        ?.replace(/\s+/g, "-");
 
       const pageSettings = data as PageSettingValues;
       let base64MetaPicture: string | File[] | undefined = pageSettings?.metaPicture;
@@ -118,7 +114,7 @@ const Kit: React.FC = () => {
       } else {
         // Check if the page exists if pageId is not present.
         const response = await checkPageExistService({
-          urlTxt: titleH1,
+          urlTxt: data.urlTxt,
           id: pageId,
         });
         if (response?.status === 200) {

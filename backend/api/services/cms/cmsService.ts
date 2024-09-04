@@ -80,7 +80,7 @@ export const checkPageExistService = async (urlTxt: string, id?: string): Promis
   if (data) {
     return {
       status: 409,
-      message: themeMessages.H1Exist,
+      message: themeMessages.URLExist,
     };
   }
 
@@ -262,7 +262,7 @@ export const saveCmsService = async (params: UpdateSettingsParams): Promise<Obje
   if (checkExist) {
     return {
       status: 409,
-      message: themeMessages.H1Exist,
+      message: themeMessages.URLExist,
     };
   }
 
