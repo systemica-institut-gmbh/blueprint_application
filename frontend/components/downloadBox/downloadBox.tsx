@@ -81,10 +81,12 @@ const DownloadBox: React.FC<DownloadBoxProps> = ({ item, index, isEdit = true })
    * @param {string} [fileName] - The name of the file to download.
    */
   const handleDownload = (fileName?: string) => {
-    const fileUrl = `/components/downloadBox/${fileName}`;
+    if (!fileName) return;
+    const fileUrl = `/components/downloadBox/${item?.componentObj?.file}`;
+
     const link = document.createElement("a");
     link.href = fileUrl;
-    link.setAttribute("download", fileName || "");
+    link.setAttribute("download", fileName);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
