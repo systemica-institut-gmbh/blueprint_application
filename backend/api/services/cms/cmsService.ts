@@ -149,7 +149,7 @@ export const updateSettingsService = async (params: UpdateSettingsParams): Promi
   const { baseUrl, id: cmsId, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, page, urlTxt, pageType } = params;
 
   // Check if a page with the same URL text already exists
-  let checkExist = await Cms.findOne({ urlTxt: urlTxt, isDeleted: 0 });
+  let checkExist = await Cms.findOne({ urlTxt: urlTxt, isDeleted: 0, _id: { $ne: cmsId } });
   if (checkExist) {
     return {
       status: 409,
