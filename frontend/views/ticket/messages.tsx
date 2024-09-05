@@ -55,10 +55,7 @@ export default function TicketMessages({ ticket, id, isInternalComments }: { tic
   };
   return (
     <>
-      {/* {!isInternalComments && <MessageBox ticket={ticket} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />}
-      {messages?.map((message: IMessage) => !hiddenMessages.has(message._id) ? (
-        <MessageBox key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />
-      ) : null)} */}
+      {!isInternalComments && <MessageBox ticket={ticket} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />}
       {isInternalComments ? messages?.filter((m: IMessage) => m?.messageType === 'internal_comment').map((message: IMessage) => !hiddenMessages.has(message._id) ? (
         <MessageBox key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />
       ) : null) : messages?.map((message: IMessage) => !hiddenMessages.has(message._id) ? (
