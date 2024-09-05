@@ -25,9 +25,15 @@ import DeviatorInformationForm from "views/ticket/deviatorInformationForm";
 import CategoryBox from "views/ticket/categoryBox";
 import ClassificationBox from "views/ticket/classificationBox";
 import AssignToBox from "views/ticket/assignToBox";
+import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
+import KontakDatenForm from "views/userSettings/kontakDaten";
+import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
+import fileToBase64 from "@shared/utils/fileToBase64";
+import { updateUserDetailsService } from "@blueprint/frontend/services/user/userService";
 function Ticket() {
-  const { state: AuthState } = useContext(AuthContext) || {
-    state: { roleData: null }, // Initialize roleData with null
+  const { state: AuthState, dispatch: AuthDispatch } = useContext(AuthContext) || {
+    state: { userData: { email: "" } },
+    dispatch: () => { },
   };
   type TimeKeeping = {
     _id: string;
@@ -53,6 +59,7 @@ function Ticket() {
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
   const [open, setOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [zahlungsmethode, setZahlungsmethode] = useState<string>("");
 
   // ! get timeKeeping
   /**
@@ -154,6 +161,53 @@ function Ticket() {
     }
   };
 
+  const authStateUserData = AuthState?.userData as UserSettingValues;
+
+  // Handles form submission for updating user settings.
+  const onSubmit = async (data: UserSettingValues) => {
+    try {
+      // Convert logo file to base64 if it's a file object
+      let base64MetaPicture: File[] | null | undefined | string = authStateUserData?.logo;
+      if (typeof data?.logo === "object" && data?.logo !== null) {
+        base64MetaPicture = await fileToBase64(data?.logo && data?.logo[0]);
+      }
+
+      // Update data with new values
+      data.logo = base64MetaPicture;
+      data._id = authStateUserData?._id;
+      data.zahlungsmethode = zahlungsmethode;
+      data.primärfarbe = data.primärfarbe ? `#${data.primärfarbe}` : null;
+      delete data?.confirmPassword;
+      delete data?.tfaEnabled;
+      delete data?.email;
+
+      // Send the updated data to the server
+      let response = await updateUserDetailsService(data);
+
+      if (response?.status === 200) {
+        let responseData = response?.data?.data;
+
+        // Display success message and update local storage
+        toast.custom(<Toast message={response?.data?.message} />);
+        localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`, JSON.stringify(responseData));
+
+        // Dispatch action to update authentication state
+        AuthDispatch({
+          type: "LOGIN",
+          payload: {
+            isLoggedin: true,
+            userData: responseData,
+            roleData: responseData?.roleId,
+          },
+        });
+        router.push("/app/user-settings");
+      }
+    } catch (error) {
+      // Handle and display errors
+      errorResponseApiHandler(error as AxiosError, router);
+    }
+  };
+
   return (
     <PrivateRoute
       allowedRoles={
@@ -217,6 +271,10 @@ function Ticket() {
           <div className="flex-1">
             {tab === 'messages' && <TicketMessages ticket={ticket} id={ticket?._id} />}
             {tab === 'notes' && AuthState?.roleData?.roleType !== 3 && <Notes id={ticket?._id} />}
+            {tab === 'users' && AuthState?.roleData?.roleType !== 3 &&
+              (<HookFormProvider onSubmit={onSubmit}>
+                <KontakDatenForm zahlungsmethode={zahlungsmethode} setZahlungsmethode={setZahlungsmethode} />
+              </HookFormProvider>)}
             {tab === 'internal-comment' && <TicketMessages isInternalComments={true} ticket={ticket} id={ticket?._id} />}
           </div>
           <div className="lg:min-w-[250px] lg:max-w-[250px]">
