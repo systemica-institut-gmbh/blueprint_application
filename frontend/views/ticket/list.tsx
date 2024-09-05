@@ -13,7 +13,6 @@ import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { AuthContext } from "context/auth.context";
 import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autoCompleteChip";
-import MultiSelector from "@blueprint/frontend/components/multiSelector/multiSelector";
 import DropdownMultiSelect from "@blueprint/frontend/components/dropdown/dropdownMulti";
 import { SelectChangeEvent } from '@mui/material/Select';
 export default function TicketList() {
@@ -27,9 +26,10 @@ export default function TicketList() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false); // Track loading state
   const [hasMore, setHasMore] = useState(true);
-    const { status } = router.query;
+  const { status } = router.query;
+  const [edit, setEdit] = useState({ editCreator: false, id: "", editAssignee: false })
   // Destructure user data from the authentication state
-  const userData=AuthState?.userData;
+  const userData = AuthState?.userData;
   //const _id=userData?._id;
   // const { _id } = AuthState?.userData as {
   //   _id: string;
@@ -41,7 +41,7 @@ export default function TicketList() {
    * @param {number} pagenum - The page number to fetch.
    */
   const fetchData = useCallback(
-    async (pagenum: number = 1,scrolled:boolean =false) => {
+    async (pagenum: number = 1, scrolled: boolean = false) => {
       try {
         setIsLoading(true);
         const _id = AuthState?.userData?._id;
@@ -53,47 +53,47 @@ export default function TicketList() {
           filter
         );
         let responseList;
-        const responseData=response?.data?.data;
-        if (pathname === '/app/tickets/my'){
-            if(status==="open"){responseList = response?.data?.data?.list?.filter(ticket => ticket?.status==="open" && ticket?.ownerId?._id === _id);}
-            else if(status==="inProgress"){responseList = response?.data?.data?.list?.filter(ticket => ticket?.status==="in_progress" && ticket?.ownerId?._id === _id);}
-            else if(status==="followUp"){responseList = response?.data?.data?.list?.filter(ticket => ticket?.status==="follow_up" && ticket?.ownerId?._id === _id);}
+        const responseData = response?.data?.data;
+        if (pathname === '/app/tickets/my') {
+          if (status === "open") { responseList = response?.data?.data?.list?.filter(ticket => ticket?.status === "open" && ticket?.ownerId?._id === _id); }
+          else if (status === "inProgress") { responseList = response?.data?.data?.list?.filter(ticket => ticket?.status === "in_progress" && ticket?.ownerId?._id === _id); }
+          else if (status === "followUp") { responseList = response?.data?.data?.list?.filter(ticket => ticket?.status === "follow_up" && ticket?.ownerId?._id === _id); }
           else responseList = response?.data?.data?.list?.filter(ticket => ticket?.ownerId?._id === _id);
         }
-        else if(pathname === '/app/tickets'){
-            if(status==="open"){responseList = response?.data?.data?.list?.filter(ticket => ticket?.status==="open");}
-            else if(status==="inProgress"){responseList = response?.data?.data?.list?.filter(ticket => ticket?.status==="in_progress");}
-            else if(status==="followUp"){responseList = response?.data?.data?.list?.filter(ticket => ticket?.status==="follow_up");}
-            else responseList = response?.data?.data?.list;
-        }
+        else if (pathname === '/app/tickets') {
+          if (status === "open") { responseList = response?.data?.data?.list?.filter(ticket => ticket?.status === "open"); }
+          else if (status === "inProgress") { responseList = response?.data?.data?.list?.filter(ticket => ticket?.status === "in_progress"); }
+          else if (status === "followUp") { responseList = response?.data?.data?.list?.filter(ticket => ticket?.status === "follow_up"); }
           else responseList = response?.data?.data?.list;
+        }
+        else responseList = response?.data?.data?.list;
 
         if (response?.status === 200) {
-          if(scrolled) setTicketList((prev) => [...prev, ...responseList]);
-         else  setTicketList(responseList);
+          if (scrolled) setTicketList((prev) => [...prev, ...responseList]);
+          else setTicketList(responseList);
           setPage({
             pagenum: responseData?.page,
             total: responseData?.totalCount,
           });
           setHasMore(
             responseData?.totalCount >
-              pagenum *
-                parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
+            pagenum *
+            parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
           ); // Check if more data exists
         }
       } catch (error) {
         errorResponseApiHandler(error as AxiosError);
       } finally {
         setIsLoading(false);
-        scrolled=false;
+        scrolled = false;
       }
     },
-    [AuthState?.userData?._id,searchQuery, filter,status]
+    [AuthState?.userData?._id, searchQuery, filter, status]
   );
   const handleScroll = () => {
     const { scrollHeight, scrollTop, clientHeight } = document.documentElement;
     if (hasMore && !isLoading && scrollTop + clientHeight >= scrollHeight) {
-      fetchData(page.pagenum + 1,true); // Fetch next page on scroll end
+      fetchData(page.pagenum + 1, true); // Fetch next page on scroll end
     }
   };
 
@@ -153,17 +153,50 @@ export default function TicketList() {
       ),
     },
     {
-      header: "CREATOR",
-      key: "creator",
+      header: "Ersteller",
+      key: "ersteller",
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
         <div
-          className="cursor-pointer"
+          onMouseEnter={() => setEdit({ editCreator: true, id: item?._id, editAssignee: false })}
+          onMouseLeave={() => setEdit({ editCreator: false, id: "", editAssignee: false })}
+          className="cursor-pointer grid grid-cols-6 items-center"
           onClick={() => {
             router.push(`/app/tickets/${item?._id}`);
           }}
         >
-          {item.replyEmail || "N/A"}
+          <span className="col-span-5">{item.replyEmail || "N/A"}</span>
+          {edit.editCreator && item._id === edit.id &&
+            <span className="ml-2"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z" stroke="#D91A32" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M7.4375 3.5L10.5 6.5625" stroke="#D91A32" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M11.813 11.813H5.25048L2.21582 8.77832" stroke="#D91A32" stroke-linecap="round" stroke-linejoin="round" />
+            </svg></span>
+          }
+        </div>
+      ),
+    },
+    {
+      header: "Betreuer",
+      key: "betreuer",
+      thClassName: "whitespace-nowrap",
+      render: (item: ITicket) => (
+        <div
+          className="cursor-pointer"
+          onMouseEnter={() => setEdit({ editCreator: false, id: item?.ownerId?._id ? item?.ownerId?._id : "", editAssignee: true })}
+          onMouseLeave={() => setEdit({ editCreator: false, id: "", editAssignee: false })}
+          onClick={() => {
+            router.push(`/app/tickets/${item?._id}`);
+          }}
+        >
+          {item?.ownerId?.email || "No One Assign"}
+          {edit.editAssignee && item.ownerId?._id === edit.id &&
+            <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z" stroke="#D91A32" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M7.4375 3.5L10.5 6.5625" stroke="#D91A32" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M11.813 11.813H5.25048L2.21582 8.77832" stroke="#D91A32" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          }
         </div>
       ),
     },
@@ -238,34 +271,34 @@ export default function TicketList() {
       thClassName: "whitespace-nowrap",
       tdClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
-          <div
-              className="cursor-pointer"
-              onClick={() => {
-                router.push(`/app/tickets/${item?._id}`);
-              }}
-          >
-            {
-              // Assuming item.followUpDate is in "YYYY-MM-DD" format
-              item.followUpDate ? (
-                  (() => {
-                    // Split the date string to avoid timezone issues
-                    const dateParts = item.followUpDate.split('-');
-                    const date = new Date(Date.UTC(
-                        parseInt(dateParts[0]),
-                        parseInt(dateParts[1]) - 1, // Month is zero-indexed in JavaScript Date
-                        parseInt(dateParts[2])
-                    ));
-                    return new Intl.DateTimeFormat("de-DE", {
-                      day: "2-digit",
-                      month: "2-digit",
-                      year: "numeric"
-                    }).format(date);
-                  })()
-              ) : (
-                  <span>No Date Set</span>
-              )
-            }
-          </div>
+        <div
+          className="cursor-pointer"
+          onClick={() => {
+            router.push(`/app/tickets/${item?._id}`);
+          }}
+        >
+          {
+            // Assuming item.followUpDate is in "YYYY-MM-DD" format
+            item.followUpDate ? (
+              (() => {
+                // Split the date string to avoid timezone issues
+                const dateParts = item.followUpDate.split('-');
+                const date = new Date(Date.UTC(
+                  parseInt(dateParts[0]),
+                  parseInt(dateParts[1]) - 1, // Month is zero-indexed in JavaScript Date
+                  parseInt(dateParts[2])
+                ));
+                return new Intl.DateTimeFormat("de-DE", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric"
+                }).format(date);
+              })()
+            ) : (
+              <span>No Date Set</span>
+            )
+          }
+        </div>
       ),
     },
   ];
@@ -279,7 +312,10 @@ export default function TicketList() {
         >
           Webadmin
         </p>
-        <div className="xs:hidden sm:block">
+
+      </div>
+      <div className="grid mb-4 grid-cols-1 lg:grid-cols-13 gap-4">
+        <div className="lg:col-span-3 col-span-2">
           <TextInput
             type="text"
             label="Suche"
@@ -288,16 +324,62 @@ export default function TicketList() {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-      </div>
-      <div className="xs:block sm:hidden mt-4 mb-2">
-        <TextInput
-          type="text"
-          label="Suche"
-          name="Suche"
-          value={searchQuery || ""}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          fullWidth
-        />
+        <div className="col-span-2">
+          {(status !== "open" && status !== "inProgress" && status !== "followUp") &&
+            <DropdownMultiSelect
+              label="Status"
+              value={filter || ""}
+              className="w-1/12"
+              onChange={(e) => {
+                const { value } = e.target;
+                setFilter(typeof value === "string" ? value.split(",") : value)
+              }}
+              options={[{ value: "open", label: "open" }, { value: "in_progress", label: "in_progress" }, { value: "follow_up", label: "follow_up" }, { value: "archived", label: "archived" }, { value: "closed", label: "closed" }]}
+            />}
+        </div>
+        <div className="col-span-2">
+          {(status !== "open" && status !== "inProgress" && status !== "followUp") &&
+            <DropdownMultiSelect
+              label="Status"
+              value={filter || ""}
+              className="w-1/12"
+              onChange={(e) => {
+                const { value } = e.target;
+                setFilter(typeof value === "string" ? value.split(",") : value)
+              }}
+              options={[{ value: "open", label: "open" }, { value: "in_progress", label: "in_progress" }, { value: "follow_up", label: "follow_up" }, { value: "archived", label: "archived" }, { value: "closed", label: "closed" }]}
+            />}
+        </div>
+        <div className="col-span-2">
+          <TextInput
+            type="text"
+            label="Suche"
+            name="Suche"
+            value={searchQuery || ""}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            fullWidth
+          />
+        </div>
+        <div className="col-span-2">
+          <TextInput
+            type="text"
+            label="Suche"
+            name="Suche"
+            value={searchQuery || ""}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            fullWidth
+          />
+        </div>
+        <div className="col-span-2">
+          <TextInput
+            type="text"
+            label="Suche"
+            name="Suche"
+            value={searchQuery || ""}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            fullWidth
+          />
+        </div>
       </div>
       {page?.total >= 0 && (
         <div className="flex justify-between items-center gap-4 whitespace-nowrap">
@@ -310,18 +392,7 @@ export default function TicketList() {
               setFilter(newInputValue);
             }}
           /> */}
-            {(status!=="open" && status!=="inProgress" && status!=="followUp") &&
-          <DropdownMultiSelect
-              label="Status"
-              value={filter || ""}
-              className="w-1/12"
-              onChange={(e) => {
-                const { value } = e.target;
-                setFilter(typeof value === "string" ? value.split(",") : value)
-              }}
-              options={[{value:"open", label:"open"}, {value:"in_progress", label:"in_progress"}, {value:"follow_up", label:"follow_up"},{value:"archived", label:"archived"},{value:"closed", label:"closed"}]}
-              multiple
-          />}
+
           <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
             {/*<TablePagination*/}
             {/*  count={page?.total || 0}*/}
@@ -332,7 +403,7 @@ export default function TicketList() {
           </div>
         </div>
       )}
-      <Table columns={columns} data={ticketList} sortable={true} sortOrder="ascending"/>
+      <Table columns={columns} data={ticketList} sortable={true} sortOrder="ascending" />
     </>
   );
 }
