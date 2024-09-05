@@ -28,6 +28,7 @@ export default function TicketList() {
   const [hasMore, setHasMore] = useState(true);
   const { status } = router.query;
   const [edit, setEdit] = useState({ editCreator: false, id: "", editAssignee: false })
+  const [assignedOrUnAssigned, setAssignedOrUnassigned] = useState("")
   // Destructure user data from the authentication state
   const userData = AuthState?.userData;
   //const _id=userData?._id;
@@ -325,17 +326,19 @@ export default function TicketList() {
           />
         </div>
         <div className="col-span-2">
-          {(status !== "open" && status !== "inProgress" && status !== "followUp") &&
-            <DropdownMultiSelect
-              label="Status"
-              value={filter || ""}
-              className="w-1/12"
-              onChange={(e) => {
-                const { value } = e.target;
-                setFilter(typeof value === "string" ? value.split(",") : value)
-              }}
-              options={[{ value: "open", label: "open" }, { value: "in_progress", label: "in_progress" }, { value: "follow_up", label: "follow_up" }, { value: "archived", label: "archived" }, { value: "closed", label: "closed" }]}
-            />}
+          <Dropdown
+            label="Zuweisung"
+            fullWidth
+            select={true}
+            value={assignedOrUnAssigned}
+            onChange={(e) => {
+              setAssignedOrUnassigned(e.target.value);
+            }}
+            options={[
+              { label: "Assigned", value: "assigned" },
+              { label: "Unassigned", value: "unassigned" },
+            ]}
+          />
         </div>
         <div className="col-span-2">
           {(status !== "open" && status !== "inProgress" && status !== "followUp") &&
