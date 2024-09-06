@@ -21,7 +21,8 @@ export default function TicketList() {
   };
   const [filter, setFilter] = useState<string[]>([]);
   const [ticketList, setTicketList] = useState<ITicket[]>([]);
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>("");//search query for by Id,title, and ticket context
+  const [searchQueryPerson, setSearchQueryPerson] = useState<string>("");
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false); // Track loading state
@@ -51,6 +52,7 @@ export default function TicketList() {
           pagenum,
           process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
           searchQuery,
+          searchQueryPerson,
           filter
         );
         let responseList;
@@ -89,7 +91,7 @@ export default function TicketList() {
         scrolled = false;
       }
     },
-    [AuthState?.userData?._id, searchQuery, filter, status]
+    [AuthState?.userData?._id, searchQuery, filter, status, searchQueryPerson]
   );
   const handleScroll = () => {
     const { scrollHeight, scrollTop, clientHeight } = document.documentElement;
@@ -356,10 +358,10 @@ export default function TicketList() {
         <div className="col-span-2">
           <TextInput
             type="text"
-            label="Suche"
-            name="Suche"
-            value={searchQuery || ""}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            label="Personen"
+            name="Personen"
+            value={searchQueryPerson || ""}
+            onChange={(e) => setSearchQueryPerson(e.target.value)}
             fullWidth
           />
         </div>
