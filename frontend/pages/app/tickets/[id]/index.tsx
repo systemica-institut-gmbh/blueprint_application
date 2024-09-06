@@ -249,7 +249,8 @@ function Ticket() {
             }
           </div> */}
         </div>
-        <div className="mb-4">
+        <div className="mb-4 flex items-center gap-4 flex-col-reverse lg:flex-row">
+          <div className="flex-1">
           <ul className="flex text-sm">
             <li className="p-2 border-b cursor-pointer"
               onClick={() => setTab('messages')}
@@ -267,7 +268,7 @@ function Ticket() {
               onClick={() => setTab('users')}
               style={tab === 'users' ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 } : {}}
             >
-              Users
+              Nutzer
             </li>}
             {AuthState?.roleData?.roleType !== 3 && <li className="p-2 border-b cursor-pointer"
               onClick={() => setTab('internal-comment')}
@@ -276,6 +277,21 @@ function Ticket() {
               Interne Kommentare
             </li>}
           </ul>
+          </div>
+          <div className="lg:min-w-[250px] lg:max-w-[250px]">
+            <div className="flex justify-end">
+            <button className="flex space-x-1 items-center">
+              <span>
+                <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M10.75 11.751L16 16.9996L21.25 11.751" stroke={themeColors.colorD91A32} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M16 3L16 16.9963" stroke={themeColors.colorD91A32} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M27 17V24C27 24.2652 26.8946 24.5196 26.7071 24.7071C26.5196 24.8946 26.2652 25 26 25L6 25C5.73478 25 5.48043 24.8946 5.29289 24.7071C5.10536 24.5196 5 24.2652 5 24V17" stroke={themeColors.colorD91A32} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              </span>
+              <span className={"text-sm font-semibold text-colorD91A32"}>Ticket exportieren</span>
+            </button>
+            </div>
+          </div>
         </div>
         <div className="flex gap-4 flex-col-reverse lg:flex-row">
           <div className="flex-1">
