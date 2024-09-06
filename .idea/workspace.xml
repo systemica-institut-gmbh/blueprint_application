@@ -6,11 +6,7 @@
   <component name="ChangeListManager">
     <list default="true" id="0df7625c-1da7-4a7f-8d7d-6acf2100b618" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/blueprint" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/blueprint/backend/.env" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint/backend/.env" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/blueprint/backend/api/controllers/ticket/ticketController.ts" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint/backend/api/controllers/ticket/ticketController.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/blueprint/backend/api/services/ticket/ticketService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint/backend/api/services/ticket/ticketService.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/blueprint/backend/api/validation/ticketValidation.ts" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint/backend/api/validation/ticketValidation.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/services/ticket/ticketService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/services/ticket/ticketService.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/frontend/views/ticket/list.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/views/ticket/list.tsx" afterDir="false" />
     </list>
@@ -97,7 +93,7 @@
       <workItem from="1725101227475" duration="28517000" />
       <workItem from="1725248644469" duration="25683000" />
       <workItem from="1725423897103" duration="10822000" />
-      <workItem from="1725524268537" duration="16943000" />
+      <workItem from="1725524268537" duration="23225000" />
     </task>
     <servers />
   </component>
@@ -147,20 +143,8 @@
       <breakpoints>
         <line-breakpoint enabled="true" type="javascript">
           <url>file://$PROJECT_DIR$/frontend/pages/app/tickets/[id]/index.tsx</url>
-          <line>414</line>
+          <line>424</line>
           <option name="timeStamp" value="1" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="javascript">
-          <url>file://$PROJECT_DIR$/blueprint/backend/api/services/ticket/ticketService.ts</url>
-          <line>212</line>
-          <properties lambdaOrdinal="-1" />
-          <option name="timeStamp" value="9" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" type="javascript">
-          <url>file://$PROJECT_DIR$/blueprint/backend/api/services/ticket/ticketService.ts</url>
-          <line>215</line>
-          <properties lambdaOrdinal="-1" />
-          <option name="timeStamp" value="10" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

@@ -29,7 +29,7 @@ export default function TicketList() {
   const [hasMore, setHasMore] = useState(true);
   const { status } = router.query;
   const [edit, setEdit] = useState({ editCreator: false, id: "", editAssignee: false })
-  const [assignedOrUnAssigned, setAssignedOrUnassigned] = useState("")
+  const [allocation, setAllocation] = useState("")
   // Destructure user data from the authentication state
   const userData = AuthState?.userData;
   //const _id=userData?._id;
@@ -53,7 +53,8 @@ export default function TicketList() {
           process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
           searchQuery,
           searchQueryPerson,
-          filter
+          filter,
+            allocation
         );
         let responseList;
         const responseData = response?.data?.data;
@@ -332,9 +333,9 @@ export default function TicketList() {
             label="Zuweisung"
             fullWidth
             select={true}
-            value={assignedOrUnAssigned}
+            value={allocation}
             onChange={(e) => {
-              setAssignedOrUnassigned(e.target.value);
+              setAllocation(e.target.value);
             }}
             options={[
               { label: "Assigned", value: "assigned" },

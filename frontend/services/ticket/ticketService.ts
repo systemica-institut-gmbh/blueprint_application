@@ -5,10 +5,11 @@ export const getTickets = async (
   limit: string | undefined,
   searchQuery: string,
   searchQueryPerson: string,
+  allocation:string,
   filter: string[]
 ) => {
   return await axiosInstance.get(
-    `/ticket/getTickets?page=${pagenum}&limit=${limit}&search=${searchQuery}&filter=${filter}&person=${searchQueryPerson}`
+    `/ticket/getTickets?page=${pagenum}&limit=${limit}&search=${searchQuery}&filter=${filter}&person=${searchQueryPerson}&allocation=${allocation}`
   );
 };
 
