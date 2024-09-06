@@ -27,6 +27,8 @@ const SidebarDrawer = () => {
     state: { userData: null, roleData: null },
   };
 
+  console.log(router.asPath)
+
   // Destructure user data from the authentication state
   const { vorname, nachname } = AuthState?.userData as {
     vorname: string;
@@ -184,58 +186,41 @@ const SidebarDrawer = () => {
       separator: "Konto",
       path: ["/app/user-settings"],
     },
-
     {
       icon: (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M10.3628 12L3.23047 18.538" stroke={
-            itemHover === "Tickets"
+            router.asPath === "/app/tickets/create-ticket" ||  itemHover === "Tickets"
               ? themeColors?.activeMenuTxt
               : themeColors?.FilledInputBorderBottomColor
           } strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M20.7692 18.5381L13.6367 12" stroke={
-            itemHover === "Tickets"
+            router.asPath === "/app/tickets/create-ticket" ||  itemHover === "Tickets"
               ? themeColors?.activeMenuTxt
               : themeColors?.FilledInputBorderBottomColor
           } strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M21 5.25L12 13.5L3 5.25" stroke={
-            itemHover === "Tickets"
+            router.asPath === "/app/tickets/create-ticket" ||  itemHover === "Tickets"
               ? themeColors?.activeMenuTxt
               : themeColors?.FilledInputBorderBottomColor
           } strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M3 5.25H21V18C21 18.1989 20.921 18.3897 20.7803 18.5303C20.6397 18.671 20.4489 18.75 20.25 18.75H3.75C3.55109 18.75 3.36032 18.671 3.21967 18.5303C3.07902 18.3897 3 18.1989 3 18V5.25Z" stroke={
-            itemHover === "Tickets"
+            router.asPath === "/app/tickets/create-ticket" ||  itemHover === "Tickets"
               ? themeColors?.activeMenuTxt
               : themeColors?.FilledInputBorderBottomColor
           } strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       ),
       text: "Tickets",
-      subOptionOpen: router.asPath.startsWith("/app/s-tickets"),
-
-      plusIcon: true,
-      onClick: (e: React.MouseEvent<HTMLElement>) => {
-        const target = e.currentTarget as HTMLDivElement;
-        const parent = target.parentElement as HTMLDivElement;
-        const dropdown = parent.lastElementChild as HTMLUListElement;
-        console.log(target.dataset.dropdown);
-
-        if (target.dataset.dropdown === "active") {
-          dropdown.style.height = "0px";
-          target.dataset.dropdown = "inactive";
-          // arrow.style.transform = "rotate(-90deg)";
-        } else {
-          dropdown.style.height = dropdown.scrollHeight + "px";
-          target.dataset.dropdown = "active";
-          // arrow.style.transform = "rotate(0deg)";
-        }
+      plusIcon: false,
+      onClick: () => {
+        router.push("/app/tickets/create-ticket");
       },
       iconRedirect: () => {
         return false;
       },
-      allowedRoles: [1, 2, 3], // Super admin, Admin & User can access
-      // separator: "Konto",
-      path: ["/app/s-tickets"], //need to change later this path
+      allowedRoles: [1, 2, 3], // Super admin, Admin and user can access
+      path: ["/app/tickets/create-ticket"],
     },
     {
       icon: (
@@ -243,7 +228,7 @@ const SidebarDrawer = () => {
           <path
             d="M22 12H16L14 15H10L8 12H2"
             stroke={
-              router.asPath.startsWith("/app/tickets") || itemHover === "Alle Tickets"
+              router.asPath === "/app/tickets" || itemHover === "Alle Tickets"
                 ? themeColors?.activeMenuTxt
                 : themeColors?.colorD91A32
             }
@@ -254,7 +239,7 @@ const SidebarDrawer = () => {
           <path
             d="M5.45 5.11L2 12V18C2 18.5304 2.21071 19.0391 2.58579 19.4142C2.96086 19.7893 3.46957 20 4 20H20C20.5304 20 21.0391 19.7893 21.4142 19.4142C21.7893 19.0391 22 18.5304 22 18V12L18.55 5.11C18.3844 4.77679 18.1292 4.49637 17.813 4.30028C17.4967 4.10419 17.1321 4.0002 16.76 4H7.24C6.86792 4.0002 6.50326 4.10419 6.18704 4.30028C5.87083 4.49637 5.61558 4.77679 5.45 5.11V5.11Z"
             stroke={
-              router.asPath.startsWith("/app/tickets") || itemHover === "Alle Tickets"
+              router.asPath === "/app/tickets" || itemHover === "Alle Tickets"
                 ? themeColors?.activeMenuTxt
                 : themeColors?.color0E0E0E
             }
@@ -265,7 +250,7 @@ const SidebarDrawer = () => {
         </svg>
       ),
       text: "Alle Tickets",
-      subOptionOpen: router.asPath.startsWith("/app/tickets"),
+      subOptionOpen: router.asPath === "/app/tickets",
       subOptions: [
         {
           text: "Offen",
@@ -326,7 +311,7 @@ const SidebarDrawer = () => {
         router.push("/app/tickets");
       },
       iconRedirect: () => {
-        router.push("/app/tickets/create-ticket");
+        return false;
       },
       allowedRoles: [1, 2, 3], // Super admin, Admin & User can access
       // separator: "Konto",
@@ -360,7 +345,7 @@ const SidebarDrawer = () => {
         </svg>
       ),
       text: "Meine Tickets",
-      subOptionOpen: router.asPath.startsWith("/app/tickets/my"),
+      subOptionOpen: router.asPath === "/app/tickets/my",
       subOptions: [
         {
           text: "Offen",
@@ -464,7 +449,7 @@ const SidebarDrawer = () => {
                   </div>
                 )}
                 <div
-                  className={`sidebar-svg flex justify-between items-center pt-2.5 pb-2.5 pl-6 cursor-pointer ${item.path?.some((path) => router.asPath.startsWith(path))
+                  className={`sidebar-svg flex justify-between items-center pt-2.5 pb-2.5 pl-6 cursor-pointer ${item.path?.some((path) => path === router.asPath)
                     ? "bg-activeMenuBg"
                     : "bg-colorF3F3F3 hover:bg-activeMenuBg"
                     }  text-color0E0E0E hover:text-activeMenuTxt ${i === 0 ? "mt-8" : ""} ${!item.separator && i > 0 ? "mt-1" : ""
@@ -476,7 +461,7 @@ const SidebarDrawer = () => {
                   <div className="flex items-center">
                     {item.icon}
                     <span
-                      className={`interFonts text-base font-medium leading-4 pl-1.5 ${item.path?.some((path) => router.asPath.startsWith(path)) ? "text-activeMenuTxt" : ""
+                      className={`interFonts text-base font-medium leading-4 pl-1.5 ${item.path?.some((path) => path === router.asPath) ? "text-activeMenuTxt" : ""
                         }`}
                     >
                       {item.text}
