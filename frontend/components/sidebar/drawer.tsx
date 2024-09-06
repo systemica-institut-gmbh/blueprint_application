@@ -326,7 +326,7 @@ const SidebarDrawer = () => {
         router.push("/app/tickets");
       },
       iconRedirect: () => {
-        return false;
+        router.push("/app/tickets/create-ticket");
       },
       allowedRoles: [1, 2, 3], // Super admin, Admin & User can access
       // separator: "Konto",
