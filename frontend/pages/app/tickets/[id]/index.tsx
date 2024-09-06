@@ -30,6 +30,7 @@ import KontakDatenForm from "views/userSettings/kontakDaten";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import fileToBase64 from "@shared/utils/fileToBase64";
 import { updateUserDetailsService } from "@blueprint/frontend/services/user/userService";
+import { getByIdService } from "services/user/userService";
 function Ticket() {
   const { state: AuthState, dispatch: AuthDispatch } = useContext(AuthContext) || {
     state: { userData: { email: "" } },
@@ -50,7 +51,7 @@ function Ticket() {
   };
   const router = useRouter();
   const { id } = router.query;
-  const [ticket, setTicket] = useState<Omit<ITicket, 'creatorId'> | null>(null);
+  const [ticket, setTicket] = useState<ITicket | null>(null);
   const [tab, setTab] = useState("messages");
   const [isAssign, setAssign] = useState(false);
   const [isDeviator, setDeviator] = useState(false);
@@ -60,6 +61,31 @@ function Ticket() {
   const [open, setOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [zahlungsmethode, setZahlungsmethode] = useState<string>("");
+  const [creatorDetails, setCreatorDetails] = useState(null)
+
+  // ===================== I will work here tomorrow ===================
+  async function fetchUserDetailsData(creatorId: string) {
+    try {
+      // Fetch page data using service function.
+      const response = await getByIdService({ id: creatorId });
+      if (response?.status === 200) {
+        setCreatorDetails(response?.data?.data) 
+      }
+
+    } catch (error) {
+      // Handle any errors with the errorResponseApiHandler.
+      errorResponseApiHandler(error as AxiosError, router);
+    }
+  }
+
+  useEffect(() => {
+    // Fetch data when pageId changes.
+    if (ticket?.creatorId?._id) {
+      fetchUserDetailsData(ticket?.creatorId?._id);
+    }
+  }, [ticket?.creatorId?._id, router]);
+
+  // ===================== I will work here tomorrow ===================
 
   // ! get timeKeeping
   /**
@@ -75,8 +101,6 @@ function Ticket() {
         process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
       );
       const responseData = response?.data?.data;
-      console.log({ responseData });
-
       if (response?.status === 200) {
         setTimeKeepings(responseData?.list);
         setPage({
@@ -161,20 +185,20 @@ function Ticket() {
     }
   };
 
-  const authStateUserData = AuthState?.userData as UserSettingValues;
+  const userData = creatorDetails ? creatorDetails : AuthState?.userData as UserSettingValues;
 
   // Handles form submission for updating user settings.
   const onSubmit = async (data: UserSettingValues) => {
     try {
       // Convert logo file to base64 if it's a file object
-      let base64MetaPicture: File[] | null | undefined | string = authStateUserData?.logo;
+      let base64MetaPicture: File[] | null | undefined | string = userData?.logo;
       if (typeof data?.logo === "object" && data?.logo !== null) {
         base64MetaPicture = await fileToBase64(data?.logo && data?.logo[0]);
       }
 
       // Update data with new values
       data.logo = base64MetaPicture;
-      data._id = authStateUserData?._id;
+      data._id = userData?._id;
       data.zahlungsmethode = zahlungsmethode;
       data.primärfarbe = data.primärfarbe ? `#${data.primärfarbe}` : null;
       delete data?.confirmPassword;
@@ -185,22 +209,8 @@ function Ticket() {
       let response = await updateUserDetailsService(data);
 
       if (response?.status === 200) {
-        let responseData = response?.data?.data;
-
-        // Display success message and update local storage
         toast.custom(<Toast message={response?.data?.message} />);
-        localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`, JSON.stringify(responseData));
-
-        // Dispatch action to update authentication state
-        AuthDispatch({
-          type: "LOGIN",
-          payload: {
-            isLoggedin: true,
-            userData: responseData,
-            roleData: responseData?.roleId,
-          },
-        });
-        router.push("/app/user-settings");
+        router.push(`/app/tickets/${id}`);
       }
     } catch (error) {
       // Handle and display errors
@@ -253,7 +263,7 @@ function Ticket() {
             >
               Notes
             </li>}
-            {AuthState?.roleData?.roleType !== 3 && <li className="p-2 border-b cursor-pointer"
+            {AuthState?.roleData?.roleType !== 3 && ticket?.creatorId?._id && <li className="p-2 border-b cursor-pointer"
               onClick={() => setTab('users')}
               style={tab === 'users' ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 } : {}}
             >
@@ -273,7 +283,7 @@ function Ticket() {
             {tab === 'notes' && AuthState?.roleData?.roleType !== 3 && <Notes id={ticket?._id} />}
             {tab === 'users' && AuthState?.roleData?.roleType !== 3 &&
               (<HookFormProvider onSubmit={onSubmit}>
-                <KontakDatenForm zahlungsmethode={zahlungsmethode} setZahlungsmethode={setZahlungsmethode} />
+                <KontakDatenForm creatorDetails={creatorDetails} zahlungsmethode={zahlungsmethode} setZahlungsmethode={setZahlungsmethode} />
               </HookFormProvider>)}
             {tab === 'internal-comment' && <TicketMessages isInternalComments={true} ticket={ticket} id={ticket?._id} />}
           </div>
