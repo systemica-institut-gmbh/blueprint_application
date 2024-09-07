@@ -53,8 +53,8 @@ export default function TicketList() {
           process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
           searchQuery,
           searchQueryPerson,
-          filter,
-            allocation
+            allocation,
+            filter,
         );
         let responseList;
         const responseData = response?.data?.data;
@@ -92,7 +92,7 @@ export default function TicketList() {
         scrolled = false;
       }
     },
-    [AuthState?.userData?._id, searchQuery, filter, status, searchQueryPerson]
+    [AuthState?.userData?._id, searchQuery, filter, status, searchQueryPerson,allocation]
   );
   const handleScroll = () => {
     const { scrollHeight, scrollTop, clientHeight } = document.documentElement;
