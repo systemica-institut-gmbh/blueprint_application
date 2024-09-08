@@ -164,7 +164,7 @@ export default function TicketList() {
         <div
           onMouseEnter={() => setEdit({ editCreator: true, id: item?._id, editAssignee: false })}
           onMouseLeave={() => setEdit({ editCreator: false, id: "", editAssignee: false })}
-          className="cursor-pointer grid grid-cols-6 items-center"
+          className="cursor-pointer items-center"
           onClick={() => {
             router.push(`/app/tickets/${item?._id}`);
           }}
