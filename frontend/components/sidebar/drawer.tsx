@@ -212,7 +212,7 @@ const SidebarDrawer = () => {
         </svg>
       ),
       text: "Tickets",
-      plusIcon: false,
+      plusIcon: true,
       onClick: () => {
         router.push("/app/tickets/create-ticket");
       },
