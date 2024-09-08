@@ -13,6 +13,7 @@ import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { AuthContext } from "context/auth.context";
 import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autoCompleteChip";
+import DateRangePicker from "@blueprint/frontend/components/dateRangePicker/dateRangePicker";
 import DropdownMultiSelect from "@blueprint/frontend/components/dropdown/dropdownMulti";
 import { SelectChangeEvent } from '@mui/material/Select';
 export default function TicketList() {
@@ -20,6 +21,7 @@ export default function TicketList() {
     state: { userData: null, roleData: null }, // Initialize roleData with null
   };
   const [filter, setFilter] = useState<string[]>([]);
+  const [searchByDate, setSearchByDate] = useState<string[]>([]);
   const [ticketList, setTicketList] = useState<ITicket[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");//search query for by Id,title, and ticket context
   const [searchQueryPerson, setSearchQueryPerson] = useState<string>("");
@@ -29,13 +31,15 @@ export default function TicketList() {
   const [hasMore, setHasMore] = useState(true);
   const { status } = router.query;
   const [edit, setEdit] = useState({ editCreator: false, id: "", editAssignee: false })
-  const [allocation, setAllocation] = useState("")
+  const [allocation, setAllocation] = useState("");
   // Destructure user data from the authentication state
   const userData = AuthState?.userData;
   //const _id=userData?._id;
   // const { _id } = AuthState?.userData as {
   //   _id: string;
   // };
+
+  console.log(searchByDate)
 
   const { pathname } = useRouter();
   /**
@@ -53,8 +57,9 @@ export default function TicketList() {
           process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
           searchQuery,
           searchQueryPerson,
-            allocation,
-            filter,
+          allocation,
+          filter,
+          searchByDate
         );
         let responseList;
         const responseData = response?.data?.data;
@@ -92,7 +97,7 @@ export default function TicketList() {
         scrolled = false;
       }
     },
-    [AuthState?.userData?._id, searchQuery, filter, status, searchQueryPerson,allocation]
+    [AuthState?.userData?._id, searchQuery, searchByDate, filter, status, searchQueryPerson,allocation]
   );
   const handleScroll = () => {
     const { scrollHeight, scrollTop, clientHeight } = document.documentElement;
@@ -306,6 +311,22 @@ export default function TicketList() {
       ),
     },
   ];
+
+  const handleDateChange = (dateRange: [string | null, string | null]) => {
+    const [startDate, endDate] = dateRange;
+  
+    // Filter out null values and ensure the result is an array of strings
+    const validDateRange: string[] = [startDate, endDate].filter((date): date is string => date !== null);
+  
+    // Only set the state if both dates are valid strings
+    if (validDateRange.length === 2) {
+      console.log("Date Range as String:", validDateRange);
+      setSearchByDate(validDateRange); // Pass the filtered array of strings
+    } else {
+      console.log("Invalid Date Range:", validDateRange); // Optional: log when either date is null
+    }
+  };
+
   return (
     <>
       <Breadcrumbs breadcrumbs={[{ href: "/tickets", text: "Tickets" }]} />
@@ -367,24 +388,21 @@ export default function TicketList() {
           />
         </div>
         <div className="col-span-2">
-          <TextInput
-            type="text"
+          <DateRangePicker
             label="Suche"
             name="Suche"
-            value={searchQuery || ""}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            fullWidth
+            onDateChange={handleDateChange}
           />
         </div>
         <div className="col-span-2">
-          <TextInput
+          {/* <TextInput
             type="text"
             label="Suche"
             name="Suche"
             value={searchQuery || ""}
             onChange={(e) => setSearchQuery(e.target.value)}
             fullWidth
-          />
+          /> */}
         </div>
       </div>
       {page?.total >= 0 && (
