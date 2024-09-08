@@ -22,6 +22,7 @@ export default function TicketList() {
   };
   const [filter, setFilter] = useState<string[]>([]);
   const [searchByDate, setSearchByDate] = useState<string[]>([]);
+  const [searchByFollowUpDate, setSearchByFollowUpDate] = useState<string[]>([]);
   const [ticketList, setTicketList] = useState<ITicket[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>("");//search query for by Id,title, and ticket context
   const [searchQueryPerson, setSearchQueryPerson] = useState<string>("");
@@ -32,14 +33,8 @@ export default function TicketList() {
   const { status } = router.query;
   const [edit, setEdit] = useState({ editCreator: false, id: "", editAssignee: false })
   const [allocation, setAllocation] = useState("");
-  // Destructure user data from the authentication state
-  const userData = AuthState?.userData;
-  //const _id=userData?._id;
-  // const { _id } = AuthState?.userData as {
-  //   _id: string;
-  // };
 
-  console.log(searchByDate)
+  console.log({searchByFollowUpDate})
 
   const { pathname } = useRouter();
   /**
@@ -59,7 +54,8 @@ export default function TicketList() {
           searchQueryPerson,
           allocation,
           filter,
-          searchByDate
+          searchByDate,
+          searchByFollowUpDate
         );
         let responseList;
         const responseData = response?.data?.data;
@@ -97,7 +93,7 @@ export default function TicketList() {
         scrolled = false;
       }
     },
-    [AuthState?.userData?._id, searchQuery, searchByDate, filter, status, searchQueryPerson,allocation]
+    [AuthState?.userData?._id, searchQuery, searchByDate, searchByFollowUpDate, filter, status, searchQueryPerson,allocation]
   );
   const handleScroll = () => {
     const { scrollHeight, scrollTop, clientHeight } = document.documentElement;
@@ -314,17 +310,22 @@ export default function TicketList() {
 
   const handleDateChange = (dateRange: [string | null, string | null]) => {
     const [startDate, endDate] = dateRange;
-  
     // Filter out null values and ensure the result is an array of strings
     const validDateRange: string[] = [startDate, endDate].filter((date): date is string => date !== null);
-  
     // Only set the state if both dates are valid strings
     if (validDateRange.length === 2) {
-      console.log("Date Range as String:", validDateRange);
-      setSearchByDate(validDateRange); // Pass the filtered array of strings
-    } else {
-      console.log("Invalid Date Range:", validDateRange); // Optional: log when either date is null
-    }
+      setSearchByDate(validDateRange);
+    } 
+  };
+
+  const handleFolloUpDateChange = (followUpDateRange: [string | null, string | null]) => {
+    const [startDate, endDate] = followUpDateRange;
+    // Filter out null values and ensure the result is an array of strings
+    const validFollowUpDateRange: string[] = [startDate, endDate].filter((date): date is string => date !== null);
+    // Only set the state if both dates are valid strings
+    if (validFollowUpDateRange.length === 2) {
+      setSearchByFollowUpDate(validFollowUpDateRange);
+    } 
   };
 
   return (
@@ -339,7 +340,7 @@ export default function TicketList() {
         </p>
 
       </div>
-      <div className="grid mb-4 grid-cols-1 lg:grid-cols-13 gap-4">
+      <div className="grid mb-4 items-end grid-cols-1 lg:grid-cols-13 gap-4">
         <div className="lg:col-span-3 col-span-2">
           <TextInput
             type="text"
@@ -349,7 +350,7 @@ export default function TicketList() {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <div className="col-span-2">
+        <div >
           <Dropdown
             label="Zuweisung"
             fullWidth
@@ -364,7 +365,7 @@ export default function TicketList() {
             ]}
           />
         </div>
-        <div className="col-span-2">
+        <div >
           {(status !== "open" && status !== "inProgress" && status !== "followUp") &&
             <DropdownMultiSelect
               label="Status"
@@ -387,22 +388,19 @@ export default function TicketList() {
             fullWidth
           />
         </div>
-        <div className="col-span-2">
+        <div className="col-span-3">
           <DateRangePicker
-            label="Suche"
+            label="Search By Date"
             name="Suche"
             onDateChange={handleDateChange}
           />
         </div>
-        <div className="col-span-2">
-          {/* <TextInput
-            type="text"
-            label="Suche"
-            name="Suche"
-            value={searchQuery || ""}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            fullWidth
-          /> */}
+        <div className="col-span-3">
+          <DateRangePicker
+            label="Search By Follow Up Date"
+            name="FllowUp"
+            onDateChange={handleFolloUpDateChange}
+          />
         </div>
       </div>
       {page?.total >= 0 && (
