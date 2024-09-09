@@ -427,7 +427,7 @@ export default function TicketList() {
 
       </div>
       <div className="grid mb-4 items-end grid-cols-1 lg:grid-cols-13 gap-4">
-        <div className="lg:col-span-3 col-span-2">
+        <div className="lg:col-span-1 col-span-1">
           <TextInput
             type="text"
             label="Suche"
@@ -436,7 +436,7 @@ export default function TicketList() {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <div >
+        <div className="col-span-2">
           <Dropdown
             label="Zuweisung"
             fullWidth
@@ -451,7 +451,7 @@ export default function TicketList() {
             ]}
           />
         </div>
-        <div >
+        <div className="col-span-2">
           {(status !== "open" && status !== "inProgress" && status !== "followUp") &&
             <DropdownMultiSelect
               label="Status"
@@ -476,14 +476,14 @@ export default function TicketList() {
         </div>
         <div className="col-span-3">
           <DateRangePicker
-            label="Search By Date"
+            label="Erstelldatum"
             name="Suche"
             onDateChange={handleDateChange}
           />
         </div>
         <div className="col-span-3">
           <DateRangePicker
-            label="Search By Follow Up Date"
+            label="Wiedervorlage"
             name="FllowUp"
             onDateChange={handleFolloUpDateChange}
           />
