@@ -11,6 +11,8 @@ services:
       - backend
     networks:
       - blueprint-application
+    volumes:
+      - ./frontend/public:/usr/src/app/frontend/public
     environment:
       - WATCHPACK_POLLING=true
 
@@ -25,6 +27,8 @@ services:
     depends_on:
       - mongodb
       - redis
+    volumes:
+      - ./frontend/public:/usr/src/app/frontend/public
     environment:
       - REDIS_HOST=redis
 

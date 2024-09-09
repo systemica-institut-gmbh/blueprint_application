@@ -5,9 +5,10 @@
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
-    "noEmit": true,
+    "noEmit": false,
     "esModuleInterop": true,
-    "module": "esnext",
+    "module": "commonjs",
+    "target": "esnext",
     "moduleResolution": "node",
     "resolveJsonModule": true,
     "isolatedModules": true,
@@ -23,6 +24,6 @@
     },
     "incremental": true
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "pages/app/tickets/[id]/index.tsx"],
+  "include": ["next-env.d.ts", "server.ts", "**/*.ts", "**/*.tsx", "pages/app/tickets/[id]/index.tsx"],
   "exclude": ["node_modules"]
 }
