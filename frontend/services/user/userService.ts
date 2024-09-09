@@ -9,3 +9,7 @@ import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
 export const getByIdService = async (payload: { id: string | string[] | undefined }) => {
   return await axiosInstance.post(`/user/getById`, payload);
 };
+
+export const getAllUserAndAnonUsers = async () => {
+  return await axiosInstance.get(`/user/get-users-and-anonusers`);
+};
