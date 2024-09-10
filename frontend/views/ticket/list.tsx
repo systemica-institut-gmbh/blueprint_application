@@ -45,8 +45,6 @@ export default function TicketList() {
     // ! get users
     async function getUsers(search: string) {
 
-      console.log({search})
-
       try {
         // Fetch page data using service function.
         const response = await getTicketOwners(search as string);

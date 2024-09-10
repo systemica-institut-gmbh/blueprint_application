@@ -8,6 +8,7 @@ import { AuthContext } from "context/auth.context";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 
 /**
  * `KontakDatenForm` component renders a form for updating user contact information and settings.
@@ -23,15 +24,17 @@ const KontakDatenForm: React.FC<{
   zahlungsmethode: string;
   setZahlungsmethode: React.Dispatch<React.SetStateAction<string>>;
   creatorDetails?: UserSettingValues | null;
-}> = ({ zahlungsmethode, setZahlungsmethode,creatorDetails }) => {
+  noteAvailability?: boolean;
+}> = ({ zahlungsmethode, setZahlungsmethode,creatorDetails, noteAvailability=true }) => {
   const router = useRouter();
   const [logoName, setLogoName] = useState<string>("");
   const [tfaEnabled, setTfaEnabled] = useState<boolean>(false);
+  const [note, setNote] = useState("")
 
   const { setValue } = useFormContext();
 
   const { state: AuthState } = useContext(AuthContext) || {
-    state: { userData: { email: "" } },
+    state: { userData: null, roleData: null },
   };
 
   const userData = creatorDetails ? creatorDetails : AuthState?.userData as UserSettingValues;
@@ -100,9 +103,34 @@ const KontakDatenForm: React.FC<{
     }
   }, [userData, setValue]);
 
+  const roleData = AuthState?.roleData;
+
+  const getInitials = () => {
+    return userData?.vorname && userData?.nachname
+      ? (userData?.vorname.charAt(0).toUpperCase() || "") + (userData?.nachname.charAt(0).toUpperCase() || "")
+      : roleData?.roleName?.charAt(0)?.toUpperCase() || "";
+  };
+
   return (
     <>
       {/* Personal Details Section */}
+
+      {noteAvailability && <div className="bg-FilledInputBgColor p-4">
+        <div className="grid grid-cols-12">
+          <div className="flex justify-center items-center w-14 h-14 rounded-full bg-SecondaryHoverBtnColor">
+            <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>{getInitials()}</span>
+          </div>
+          <div className="flex flex-col col-span-11 space-y-4 w-full">
+            <div>
+              <div className="text-color3C3C3C font-bold">No Name</div>
+            </div>
+            <div>
+              <TextArea className="bg-transparent text-lg text-FilledInputInputLabelColor" value={note} rows={6}  onChange={(e) =>setNote(e.target.value)} placeholder="Write your note here.." />
+            </div>
+          </div>
+        </div>
+      </div>}
+
       <PersonalDetails />
 
       {/* Practical Details and Personalization Section */}
