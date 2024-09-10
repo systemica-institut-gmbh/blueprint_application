@@ -63,15 +63,15 @@ export default function TicketList() {
         let responseList;
         const responseData = response?.data?.data;
         if (pathname === '/app/tickets/my') {
-          if (status === "open") { responseList = response?.data?.data?.list?.filter(ticket => ticket?.status === "open" && ticket?.ownerId?._id === _id); }
-          else if (status === "inProgress") { responseList = response?.data?.data?.list?.filter(ticket => ticket?.status === "in_progress" && ticket?.ownerId?._id === _id); }
-          else if (status === "followUp") { responseList = response?.data?.data?.list?.filter(ticket => ticket?.status === "follow_up" && ticket?.ownerId?._id === _id); }
-          else responseList = response?.data?.data?.list?.filter(ticket => ticket?.ownerId?._id === _id);
+          if (status === "open") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "open" && ticket?.ownerId?._id === _id); }
+          else if (status === "inProgress") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "in_progress" && ticket?.ownerId?._id === _id); }
+          else if (status === "followUp") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "follow_up" && ticket?.ownerId?._id === _id); }
+          else responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.ownerId?._id === _id);
         }
         else if (pathname === '/app/tickets') {
-          if (status === "open") { responseList = response?.data?.data?.list?.filter(ticket => ticket?.status === "open"); }
-          else if (status === "inProgress") { responseList = response?.data?.data?.list?.filter(ticket => ticket?.status === "in_progress"); }
-          else if (status === "followUp") { responseList = response?.data?.data?.list?.filter(ticket => ticket?.status === "follow_up"); }
+          if (status === "open") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "open"); }
+          else if (status === "inProgress") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "in_progress"); }
+          else if (status === "followUp") { responseList = response?.data?.data?.list?.filter((ticket:ITicket)=> ticket?.status === "follow_up"); }
           else responseList = response?.data?.data?.list;
         }
         else responseList = response?.data?.data?.list;
@@ -511,7 +511,7 @@ export default function TicketList() {
           </div>
         </div>
       )}
-      <Table columns={columns} data={ticketList} sortable={true} sortOrder="ascending" />
+      <Table columns={columns} data={ticketList} />
     </>
   );
 }

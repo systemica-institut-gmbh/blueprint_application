@@ -74,7 +74,7 @@ console.log(inputData);
             {/*    error={!!errors.time}*/}
             {/*    errorMessage={errors?.time?.message as string}*/}
             {/*/>*/}
-            <TimeInput label="24 hours" ampm={false}  rows={3}
+            <TimeInput label="24 hours" ampm={false}
                        register={register("time", {
                            required: themeMessages.RequiredField,
                        })}/>
