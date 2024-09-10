@@ -38,7 +38,7 @@ const CmsKit = () => {
   const isValidUrl = (url: string | undefined) => {
     if (!url) return false;
     // Regular expression to validate URL
-    const urlPattern = /^(https?:\/\/)?([\w.]+)\.([a-z]{2,})([\w\/]*)*$/;
+    const urlPattern = /^(https?:\/\/)?([a-zA-Z0-9.-]+)\.([a-zA-Z]{2,})(\/[\w\-\/?=%.]*)*$/;
     return urlPattern.test(url.trim());
   };
 
