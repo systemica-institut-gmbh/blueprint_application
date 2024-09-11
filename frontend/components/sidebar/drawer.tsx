@@ -21,13 +21,11 @@ const SidebarDrawer = () => {
 
   // Contexts for CMS and authentication
   const { dispatch: CMSDispatch } = useContext(CMSContext) || {
-    dispatch: () => { },
+    dispatch: () => {},
   };
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null, roleData: null },
   };
-
-  console.log(router.asPath)
 
   // Destructure user data from the authentication state
   const { vorname, nachname } = AuthState?.userData as {
@@ -189,26 +187,50 @@ const SidebarDrawer = () => {
     {
       icon: (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M10.3628 12L3.23047 18.538" stroke={
-            router.asPath === "/app/tickets/create-ticket" ||  itemHover === "Tickets"
-              ? themeColors?.activeMenuTxt
-              : themeColors?.FilledInputBorderBottomColor
-          } strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M20.7692 18.5381L13.6367 12" stroke={
-            router.asPath === "/app/tickets/create-ticket" ||  itemHover === "Tickets"
-              ? themeColors?.activeMenuTxt
-              : themeColors?.FilledInputBorderBottomColor
-          } strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M21 5.25L12 13.5L3 5.25" stroke={
-            router.asPath === "/app/tickets/create-ticket" ||  itemHover === "Tickets"
-              ? themeColors?.activeMenuTxt
-              : themeColors?.FilledInputBorderBottomColor
-          } strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M3 5.25H21V18C21 18.1989 20.921 18.3897 20.7803 18.5303C20.6397 18.671 20.4489 18.75 20.25 18.75H3.75C3.55109 18.75 3.36032 18.671 3.21967 18.5303C3.07902 18.3897 3 18.1989 3 18V5.25Z" stroke={
-            router.asPath === "/app/tickets/create-ticket" ||  itemHover === "Tickets"
-              ? themeColors?.activeMenuTxt
-              : themeColors?.FilledInputBorderBottomColor
-          } strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M10.3628 12L3.23047 18.538"
+            stroke={
+              router.asPath === "/app/tickets/create-ticket" || itemHover === "Tickets"
+                ? themeColors?.activeMenuTxt
+                : themeColors?.FilledInputBorderBottomColor
+            }
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M20.7692 18.5381L13.6367 12"
+            stroke={
+              router.asPath === "/app/tickets/create-ticket" || itemHover === "Tickets"
+                ? themeColors?.activeMenuTxt
+                : themeColors?.FilledInputBorderBottomColor
+            }
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M21 5.25L12 13.5L3 5.25"
+            stroke={
+              router.asPath === "/app/tickets/create-ticket" || itemHover === "Tickets"
+                ? themeColors?.activeMenuTxt
+                : themeColors?.FilledInputBorderBottomColor
+            }
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M3 5.25H21V18C21 18.1989 20.921 18.3897 20.7803 18.5303C20.6397 18.671 20.4489 18.75 20.25 18.75H3.75C3.55109 18.75 3.36032 18.671 3.21967 18.5303C3.07902 18.3897 3 18.1989 3 18V5.25Z"
+            stroke={
+              router.asPath === "/app/tickets/create-ticket" || itemHover === "Tickets"
+                ? themeColors?.activeMenuTxt
+                : themeColors?.FilledInputBorderBottomColor
+            }
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       ),
       text: "Tickets",
@@ -260,7 +282,7 @@ const SidebarDrawer = () => {
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
             router.push({
-              pathname: '/app/tickets',
+              pathname: "/app/tickets",
               query: { status: "open" },
             });
           },
@@ -273,7 +295,7 @@ const SidebarDrawer = () => {
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
             router.push({
-              pathname: '/app/tickets',
+              pathname: "/app/tickets",
               query: { status: "inProgress" },
             });
           },
@@ -286,7 +308,7 @@ const SidebarDrawer = () => {
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
             router.push({
-              pathname: '/app/tickets',
+              pathname: "/app/tickets",
               query: { status: "followUp" },
             });
           },
@@ -355,7 +377,7 @@ const SidebarDrawer = () => {
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
             router.push({
-              pathname: '/app/tickets/my',
+              pathname: "/app/tickets/my",
               query: { status: "open" },
             });
           },
@@ -368,7 +390,7 @@ const SidebarDrawer = () => {
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
             router.push({
-              pathname: '/app/tickets/my',
+              pathname: "/app/tickets/my",
               query: { status: "inProgress" },
             });
           },
@@ -381,7 +403,7 @@ const SidebarDrawer = () => {
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
             router.push({
-              pathname: '/app/tickets/my',
+              pathname: "/app/tickets/my",
               query: { status: "followUp" },
             });
           },
@@ -449,11 +471,13 @@ const SidebarDrawer = () => {
                   </div>
                 )}
                 <div
-                  className={`sidebar-svg flex justify-between items-center pt-2.5 pb-2.5 pl-6 cursor-pointer ${item.path?.some((path) => path === router.asPath)
-                    ? "bg-activeMenuBg"
-                    : "bg-colorF3F3F3 hover:bg-activeMenuBg"
-                    }  text-color0E0E0E hover:text-activeMenuTxt ${i === 0 ? "mt-8" : ""} ${!item.separator && i > 0 ? "mt-1" : ""
-                    }`}
+                  className={`sidebar-svg flex justify-between items-center pt-2.5 pb-2.5 pl-6 cursor-pointer ${
+                    item.path?.some((path) => path === router.asPath)
+                      ? "bg-activeMenuBg"
+                      : "bg-activeMenuTxt hover:bg-activeMenuBg"
+                  }  text-color0E0E0E hover:text-activeMenuTxt ${i === 0 ? "mt-8" : ""} ${
+                    !item.separator && i > 0 ? "mt-1" : ""
+                  }`}
                   onClick={item.onClick}
                   onMouseEnter={() => setItemHover(item.text)}
                   onMouseLeave={() => setItemHover("")}
@@ -461,8 +485,9 @@ const SidebarDrawer = () => {
                   <div className="flex items-center">
                     {item.icon}
                     <span
-                      className={`interFonts text-base font-medium leading-4 pl-1.5 ${item.path?.some((path) => path === router.asPath) ? "text-activeMenuTxt" : ""
-                        }`}
+                      className={`interFonts text-base font-medium leading-4 pl-1.5 ${
+                        item.path?.some((path) => path === router.asPath) ? "text-activeMenuTxt" : ""
+                      }`}
                     >
                       {item.text}
                     </span>
@@ -481,13 +506,15 @@ const SidebarDrawer = () => {
                         height="13"
                         viewBox="0 0 13 13"
                         fill="none"
-                        className={`stroke-current ${item.path?.some((path) => router.asPath.startsWith(path)) || itemHover === item.text
-                          ? "text-activeMenuTxt"
-                          : "text-color0E0E0E"
-                          } group-hover:${item.path?.some((path) => router.asPath.startsWith(path)) || itemHover === item.text
+                        className={`stroke-current ${
+                          item.path?.some((path) => router.asPath.startsWith(path)) || itemHover === item.text
+                            ? "text-activeMenuTxt"
+                            : "text-color0E0E0E"
+                        } group-hover:${
+                          item.path?.some((path) => router.asPath.startsWith(path)) || itemHover === item.text
                             ? "text-activeMenuTxt"
                             : "text-colorD91A32"
-                          }`}
+                        }`}
                       >
                         <path d="M2.03125 6.5H10.9688" strokeLinecap="round" strokeLinejoin="round" />
                         <path d="M6.5 2.03125V10.9688" strokeLinecap="round" strokeLinejoin="round" />
@@ -504,7 +531,9 @@ const SidebarDrawer = () => {
                     {item?.subOptions?.map((subitem: { [key: string]: any }, j) => (
                       <li
                         key={j}
-                        className={`${router.asPath === subitem.path && "text-colorD91A32"} my-4 font-medium cursor-pointer hover:text-activeMenuBg flex items-center justify-between pr-7`}
+                        className={`${
+                          router.asPath === subitem.path && "text-colorD91A32"
+                        } my-4 font-medium cursor-pointer hover:text-activeMenuBg flex items-center justify-between pr-7`}
                         onClick={subitem.onClick}
                       >
                         {subitem.text}
