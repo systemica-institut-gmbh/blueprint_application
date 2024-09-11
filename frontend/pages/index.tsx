@@ -15,7 +15,7 @@ export default function Landing(): JSX.Element {
       <div className="flex flex-col items-center xs:my-16 sm:my-32 xs:mx-10 sm:mx-10 md:mx-10 lg:mx-0">
         {/* Logo section */}
         <div>
-          <Image src="./logo.png" alt="Logo" width={390} height={170} />
+          <Image src="/logo.png" alt="Logo" width={390} height={170} />
         </div>
 
         {/* Main message section */}
