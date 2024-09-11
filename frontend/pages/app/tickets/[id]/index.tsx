@@ -299,7 +299,7 @@ function Ticket() {
             {tab === 'notes' && AuthState?.roleData?.roleType !== 3 && <Notes id={ticket?._id} />}
             {tab === 'users' && AuthState?.roleData?.roleType !== 3 &&
               (<HookFormProvider onSubmit={onSubmit}>
-                <KontakDatenForm creatorDetails={creatorDetails} zahlungsmethode={zahlungsmethode} setZahlungsmethode={setZahlungsmethode} />
+                <KontakDatenForm noteAvailability creatorDetails={creatorDetails} zahlungsmethode={zahlungsmethode} setZahlungsmethode={setZahlungsmethode} />
               </HookFormProvider>)}
             {tab === 'internal-comment' && <TicketMessages isInternalComments={true} ticket={ticket} id={ticket?._id} />}
           </div>

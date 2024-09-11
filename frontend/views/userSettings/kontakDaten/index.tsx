@@ -25,7 +25,7 @@ const KontakDatenForm: React.FC<{
   setZahlungsmethode: React.Dispatch<React.SetStateAction<string>>;
   creatorDetails?: UserSettingValues | null;
   noteAvailability?: boolean;
-}> = ({ zahlungsmethode, setZahlungsmethode,creatorDetails, noteAvailability=true }) => {
+}> = ({ zahlungsmethode, setZahlungsmethode,creatorDetails, noteAvailability=false }) => {
   const router = useRouter();
   const [logoName, setLogoName] = useState<string>("");
   const [tfaEnabled, setTfaEnabled] = useState<boolean>(false);
@@ -115,17 +115,20 @@ const KontakDatenForm: React.FC<{
     <>
       {/* Personal Details Section */}
 
-      {noteAvailability && <div className="bg-FilledInputBgColor p-4">
-        <div className="grid grid-cols-12">
-          <div className="flex justify-center items-center w-14 h-14 rounded-full bg-SecondaryHoverBtnColor">
-            <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>{getInitials()}</span>
+      {noteAvailability && <div className="bg-[#FAFAFA] p-4">
+        <div className="flex space-x-2">
+          <div className="flex-shrink-0">
+            <div className="flex justify-center items-center w-14 h-14 rounded-full bg-SecondaryHoverBtnColor">
+              <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>{getInitials()}</span>
+            </div>
           </div>
-          <div className="flex flex-col col-span-11 space-y-4 w-full">
-            <div>
-              <div className="text-color3C3C3C font-bold">No Name</div>
+          <div className="flex flex-grow space-y-2 flex-col">
+            <div className="flex justify-between">
+              <div className="text-color3C3C3C text-sm font-bold">No Name</div>
+              <div className="text-color3C3C3C text-sm font-bold">STICKY NOTE</div>
             </div>
             <div>
-              <TextArea className="bg-transparent text-lg text-FilledInputInputLabelColor" value={note} rows={6}  onChange={(e) =>setNote(e.target.value)} placeholder="Write your note here.." />
+              <TextArea className="bg-transparent placeholder:font-normal placeholder:text-color707070 placeholder:text-sm text-sm text-FilledInputInputLabelColor" value={note} rows={6}  onChange={(e) =>setNote(e.target.value)} placeholder="Write your note here.." />
             </div>
           </div>
         </div>
