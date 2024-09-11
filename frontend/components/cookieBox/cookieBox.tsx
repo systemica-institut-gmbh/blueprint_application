@@ -1,22 +1,10 @@
 import React from "react";
 import { useRouter } from "next/router";
-import { hasCookie } from "cookies-next";
+import { hasCookie, setCookie } from "cookies-next";
 
 import CookieBoxComp from "@blueprint/frontend/components/cookieBox/cookieBox";
 import { themeColors } from "constants/colorCodes";
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
-
-const SAMPLE_COOKIES = [
-  {
-    name: "cookie1",
-    value: "cookie1 value",
-    maxAge: 60 * 60 * 24 * 365,
-  },
-  {
-    name: "cookie2",
-    value: "cookie2 value",
-  },
-];
 
 const cookieBoxData = {
   title: "Cookie Consent",
@@ -56,7 +44,6 @@ const cookieBoxData = {
 
 const CookieBox: React.FC = (): JSX.Element => {
   const [isVisible, setIsVisible] = React.useState(false);
-  const [isDismissed, setIsDismissed] = React.useState(false);
   const router = useRouter();
   // load the cookie box after a second
   React.useEffect(() => {
@@ -84,23 +71,28 @@ const CookieBox: React.FC = (): JSX.Element => {
   React.useEffect(() => {
     if (hasCookie("cookieConsent")) {
       setIsVisible(false);
-
-      // slow down the dismissal animation
-      setTimeout(() => {
-        setIsDismissed(true);
-      }, 500);
     }
-  }, [isVisible, isDismissed]);
+  }, [isVisible]);
 
   // called when a user selects an option
   const onCookieAcceptance = async (buttonId: string) => {
     try {
+      const cookieExpirationDays = parseInt(process.env.NEXT_PUBLIC_COOKIE_EXP || "1");
       if (buttonId === "accept") {
+        // Set necessary cookies client-side
+        setCookie("cookieConsent", "true", { maxAge: 60 * 60 * 24 * cookieExpirationDays });
         // set necessary cookies
         await axiosInstance.post("/cookie/set-necessary", {
-          cookies: SAMPLE_COOKIES,
+          cookies: [
+            {
+              name: "cookieConsent",
+              value: "true",
+              maxAge: 60 * 60 * 24 * cookieExpirationDays,
+            },
+          ],
         });
       } else if (buttonId === "reject") {
+        setCookie("cookieConsent", "false", { maxAge: 60 * 60 * 24 * cookieExpirationDays });
         // delete all cookies
         await axiosInstance.delete("/cookie/delete-all");
       } else if (buttonId === "manage") {
@@ -121,7 +113,6 @@ const CookieBox: React.FC = (): JSX.Element => {
       userOptionsButtons={cookieBoxData.userOptionsButtons}
       onCookieAcceptance={onCookieAcceptance}
       isVisible={isVisible}
-      isDismissed={isDismissed}
       footerLinks={cookieBoxData.footerLinks}
       themeColor={cookieBoxData.themeColor}
     />
