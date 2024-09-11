@@ -5,11 +5,12 @@ export interface ITicket {
     ticketId: string;
     title: string;
     creatorId: {
-        email: string;
+        email: string ;
+        _id: string;
     }
     replyEmail: string;
     body: string;
-    subject: string;
+    subject: string ; 
     status: TicketStatusEnum;
     followUpDate: string
     ownerId?: {

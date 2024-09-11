@@ -8,6 +8,7 @@ import { AuthContext } from "context/auth.context";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 
 /**
  * `KontakDatenForm` component renders a form for updating user contact information and settings.
@@ -22,18 +23,23 @@ import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 const KontakDatenForm: React.FC<{
   zahlungsmethode: string;
   setZahlungsmethode: React.Dispatch<React.SetStateAction<string>>;
-}> = ({ zahlungsmethode, setZahlungsmethode }) => {
+  creatorDetails?: UserSettingValues | null;
+  noteAvailability?: boolean;
+}> = ({ zahlungsmethode, setZahlungsmethode,creatorDetails, noteAvailability=true }) => {
   const router = useRouter();
   const [logoName, setLogoName] = useState<string>("");
   const [tfaEnabled, setTfaEnabled] = useState<boolean>(false);
+  const [note, setNote] = useState("")
 
   const { setValue } = useFormContext();
 
   const { state: AuthState } = useContext(AuthContext) || {
-    state: { userData: { email: "" } },
+    state: { userData: null, roleData: null },
   };
 
-  const authStateUserData = AuthState?.userData as UserSettingValues;
+  const userData = creatorDetails ? creatorDetails : AuthState?.userData as UserSettingValues;
+
+  console.log({userData})
 
   /**
    * Navigates back to the previous page.
@@ -48,58 +54,83 @@ const KontakDatenForm: React.FC<{
    */
   useEffect(() => {
     const fieldsToUpdate = {
-      titel: authStateUserData.titel,
-      vorname: authStateUserData.vorname,
-      nachname: authStateUserData.nachname,
-      telefonnummer: authStateUserData.telefonnummer,
-      website: authStateUserData.website,
-      berufsbezeichnung: authStateUserData.berufsbezeichnung,
-      praxistitel: authStateUserData.praxistitel,
-      praxisbezeichnung: authStateUserData.praxisbezeichnung,
-      strasse_und_hausnummer: authStateUserData.strasse_und_hausnummer,
-      plz: authStateUserData.plz,
-      ort: authStateUserData.ort,
-      land: authStateUserData.land,
-      zahlungsmethode: authStateUserData.zahlungsmethode,
-      email: authStateUserData.email,
-      tfaEnabled: authStateUserData.tfaEnabled,
+      titel: userData.titel,
+      vorname: userData.vorname,
+      nachname: userData.nachname,
+      telefonnummer: userData.telefonnummer,
+      website: userData.website,
+      berufsbezeichnung: userData.berufsbezeichnung,
+      praxistitel: userData.praxistitel,
+      praxisbezeichnung: userData.praxisbezeichnung,
+      strasse_und_hausnummer: userData.strasse_und_hausnummer,
+      plz: userData.plz,
+      ort: userData.ort,
+      land: userData.land,
+      zahlungsmethode: userData.zahlungsmethode,
+      email: userData.email,
+      tfaEnabled: userData.tfaEnabled,
       primärfarbe:
-        authStateUserData?.primärfarbe && authStateUserData?.primärfarbe.startsWith("#")
-          ? authStateUserData?.primärfarbe.substring(1)
-          : authStateUserData.primärfarbe,
+        userData?.primärfarbe && userData?.primärfarbe.startsWith("#")
+          ? userData?.primärfarbe.substring(1)
+          : userData.primärfarbe,
     };
 
     // Update form fields with user settings
     Object.entries(fieldsToUpdate).forEach(([field, value]) => {
-      if (field in authStateUserData) {
-        setValue(field as keyof typeof authStateUserData, value, {
+      if (field in userData) {
+        setValue(field as keyof typeof userData, value, {
           shouldValidate: true,
         });
       }
     });
 
     // Update payment method state
-    if (authStateUserData?.zahlungsmethode !== undefined && authStateUserData?.zahlungsmethode !== null) {
-      setZahlungsmethode && setZahlungsmethode(authStateUserData.zahlungsmethode ?? "");
+    if (userData?.zahlungsmethode !== undefined && userData?.zahlungsmethode !== null) {
+      setZahlungsmethode && setZahlungsmethode(userData.zahlungsmethode ?? "");
     }
 
     // Update 2FA state
-    if (authStateUserData?.tfaEnabled !== undefined && authStateUserData?.tfaEnabled !== null) {
-      setTfaEnabled && setTfaEnabled(authStateUserData.tfaEnabled ?? false);
+    if (userData?.tfaEnabled !== undefined && userData?.tfaEnabled !== null) {
+      setTfaEnabled && setTfaEnabled(userData.tfaEnabled ?? false);
     }
 
     // Update logo name if available
-    if (authStateUserData?.logo !== undefined && authStateUserData?.logo !== null) {
-      if (typeof authStateUserData.logo === "string") {
-        const [logoStr] = authStateUserData?.logo?.split(":");
+    if (userData?.logo !== undefined && userData?.logo !== null) {
+      if (typeof userData.logo === "string") {
+        const [logoStr] = userData?.logo?.split(":");
         setLogoName(logoStr);
       }
     }
-  }, [authStateUserData, setValue]);
+  }, [userData, setValue]);
+
+  const roleData = AuthState?.roleData;
+
+  const getInitials = () => {
+    return userData?.vorname && userData?.nachname
+      ? (userData?.vorname.charAt(0).toUpperCase() || "") + (userData?.nachname.charAt(0).toUpperCase() || "")
+      : roleData?.roleName?.charAt(0)?.toUpperCase() || "";
+  };
 
   return (
     <>
       {/* Personal Details Section */}
+
+      {noteAvailability && <div className="bg-FilledInputBgColor p-4">
+        <div className="grid grid-cols-12">
+          <div className="flex justify-center items-center w-14 h-14 rounded-full bg-SecondaryHoverBtnColor">
+            <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>{getInitials()}</span>
+          </div>
+          <div className="flex flex-col col-span-11 space-y-4 w-full">
+            <div>
+              <div className="text-color3C3C3C font-bold">No Name</div>
+            </div>
+            <div>
+              <TextArea className="bg-transparent text-lg text-FilledInputInputLabelColor" value={note} rows={6}  onChange={(e) =>setNote(e.target.value)} placeholder="Write your note here.." />
+            </div>
+          </div>
+        </div>
+      </div>}
+
       <PersonalDetails />
 
       {/* Practical Details and Personalization Section */}

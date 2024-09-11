@@ -7,16 +7,17 @@ import { IMessage, ITicket } from "@shared/interfaces/ticketinterface";
 import MessageReplyBox from "./messageReplyBox";
 import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
 
-export default function TicketMessages({ ticket, id}: { ticket: Omit<ITicket, 'creatorId'> | null, id?: string}) {
+export default function TicketMessages({ ticket, id, isInternalComments }: { ticket: Omit<ITicket, 'creatorId'> | null, id?: string, isInternalComments?: boolean }) {
   const [messages, setMessages] = useState<IMessage[]>([]);
+  const [hiddenMessages, setHiddenMessages] = useState<Set<string>>(new Set());
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
 
-   /**
-   * Fetches CMS list data with pagination and search query.
-   * @param {number} pagenum - The page number to fetch.
-   */
-   const fetchData = useCallback(async (pagenum: number = 1) => {
-    if(!id) return
+  /**
+  * Fetches CMS list data with pagination and search query.
+  * @param {number} pagenum - The page number to fetch.
+  */
+  const fetchData = useCallback(async (pagenum: number = 1) => {
+    if (!id) return
     try {
       const response = await getTicketMessagesById(
         pagenum,
@@ -25,7 +26,7 @@ export default function TicketMessages({ ticket, id}: { ticket: Omit<ITicket, 'c
       );
       const responseData = response?.data?.data;
 
-      if (response?.status === 200) {        
+      if (response?.status === 200) {
         setMessages(responseData?.list);
         setPage({
           pagenum: responseData?.page,
@@ -40,12 +41,27 @@ export default function TicketMessages({ ticket, id}: { ticket: Omit<ITicket, 'c
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+  const toggleMessageVisibility = (messageId: string): void => {
+    console.log("Toggling visibility for message ID:", messageId);
+    setHiddenMessages((prevHiddenMessages) => {
+      const updatedHiddenMessages = new Set(prevHiddenMessages);
+      if (updatedHiddenMessages.has(messageId)) {
+        updatedHiddenMessages.delete(messageId);
+      } else {
+        updatedHiddenMessages.add(messageId);
+      }
+      return updatedHiddenMessages;
+    });
+  };
   return (
     <>
-      <MessageBox ticket={ticket} replyEmail={ticket?.replyEmail} />
-      {messages?.map((message: IMessage) => (
-        <MessageBox key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} />
-      ))}
+      {!isInternalComments && <MessageBox ticket={ticket} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />}
+      {isInternalComments ? messages?.filter((m: IMessage) => m?.messageType === 'internal_comment').map((message: IMessage) => !hiddenMessages.has(message._id) ? (
+        <MessageBox key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />
+      ) : null) : messages?.map((message: IMessage) => !hiddenMessages.has(message._id) ? (
+        <MessageBox key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />
+      ) : null)}
+
       {page?.total > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-1 mb-4">
           <TablePagination
@@ -56,7 +72,7 @@ export default function TicketMessages({ ticket, id}: { ticket: Omit<ITicket, 'c
           />
         </div>
       )}
-      {ticket?.status !== "closed" &&<MessageReplyBox id={id} fetchData={fetchData} />}
+      {ticket?.status !== "closed" && <MessageReplyBox id={id} fetchData={fetchData} />}
     </>
   )
 }
