@@ -41,7 +41,10 @@ export const kontaktSeeder = async (): Promise<void> => {
       {
         component: "bodyText",
         componentArr: null,
-        componentObj: { title: "Um optimal auf Ihre Bedürfnisse eingehen zu können, bitten wir Sie aus den folgenden Kategorien zu wählen." },
+        componentObj: {
+          title:
+            "Um optimal auf Ihre Bedürfnisse eingehen zu können, bitten wir Sie aus den folgenden Kategorien zu wählen.",
+        },
       },
       { component: "spacer", componentArr: null, componentObj: { height: "40" } },
       {
@@ -50,7 +53,8 @@ export const kontaktSeeder = async (): Promise<void> => {
           {
             file: "multiContactBox_1723990455965.svg",
             title: "Eigentümer",
-            bodyTxt: "Sie sind Eigentümer einer Immobilie oder bereits Kunde bei uns und möchten mit uns in Kontakt treten.",
+            bodyTxt:
+              "Sie sind Eigentümer einer Immobilie oder bereits Kunde bei uns und möchten mit uns in Kontakt treten.",
           },
           {
             file: "multiContactBox_1723990479339.svg",
@@ -62,15 +66,21 @@ export const kontaktSeeder = async (): Promise<void> => {
             title: "Handwerker",
             bodyTxt: "Sie sind an einer Zusammenarbeit oder Kooperation mit uns interessiert.",
           },
-          { file: "multiContactBox_1723990932787.svg", title: "Rechtliche Themen", bodyTxt: "Sie haben ein rechtliches Anliegen." },
+          {
+            file: "multiContactBox_1723990932787.svg",
+            title: "Rechtliche Themen",
+            bodyTxt: "Sie haben ein rechtliches Anliegen.",
+          },
           {
             file: "multiContactBox_1723990942617.svg",
             title: "Technische Probleme & Datenschutz",
-            bodyTxt: "Sie haben ein technisches Problem oder es erscheint eine Fehlermeldung. Sie haben ein Anliegen zum Datenschutz",
+            bodyTxt:
+              "Sie haben ein technisches Problem oder es erscheint eine Fehlermeldung. Sie haben ein Anliegen zum Datenschutz",
           },
         ],
         componentObj: { email: process.env.EMAIL_CONTACT || "" },
       },
+      { component: "spacer", componentArr: null, componentObj: { height: "80" } },
     ];
 
     if (cmsKit.length > 0) {

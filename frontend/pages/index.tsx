@@ -20,21 +20,24 @@ export default function Landing(): JSX.Element {
 
         {/* Main message section */}
         <div className="lg:w-[638px] xs:mt-8 sm:mt-16">
-          <p className="text-color0E0E0E text-C32 font-semibold text-center leading-[38.72px]">Ein vertrauensvoller Partner rund um Ihre Immobilie.</p>
+          <p className="text-color0E0E0E text-C32 font-semibold text-center leading-[38.72px]">
+            Ein vertrauensvoller Partner rund um Ihre Immobilie.
+          </p>
         </div>
 
         {/* Secondary message section */}
         <div className="lg:w-[396px] xs:mt-4 sm:mt-8">
           <p className="text-color3C3C3C text-lg text-center font-medium leading-[21.78px]">
-            Unsere Webpräsenz wird derzeit überarbeitet. Wir freuen uns, Sie bald auf unserem neuen Webangebot begrüßen zu dürfen.
+            Unsere Webpräsenz wird derzeit überarbeitet. Wir freuen uns, Sie bald auf unserem neuen Webangebot begrüßen
+            zu dürfen.
           </p>
         </div>
 
         {/* Company information section */}
         <div className="lg:w-[518px] xs:mt-4 sm:mt-14">
           <p className="text-color707070 text-sm text-center font-normal leading-[16.94px]">
-            {process?.env?.NEXT_PUBLIC_APP_NAME} Hausverwaltung – ein Angebot der F-RE Bau GmbH. Matthiashofstr. 47-49, 52064 Aachen. HRB 24866. Steuernummer
-            201/5958/5863
+            {process?.env?.NEXT_PUBLIC_APP_NAME} Hausverwaltung – ein Angebot der F-RE Bau GmbH. Matthiashofstr. 47-49,
+            52064 Aachen. HRB 24866. Steuernummer 201/5958/5863
           </p>
         </div>
       </div>
