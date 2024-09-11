@@ -43,7 +43,6 @@ COPY --from=deps /usr/src/app/shared /usr/src/app/shared
 COPY --from=deps /usr/src/app/blueprint /usr/src/app/blueprint
 COPY --from=deps /usr/src/app/frontend /usr/src/app/frontend
 COPY --from=deps /usr/src/app/tsconfig.base.json /usr/src/app/tsconfig.base.json
-COPY --from=deps /usr/src/app/submoduleVersionHash.txt /usr/src/app/submoduleVersionHash.txt
 COPY --from=deps /usr/src/app/.gitmodules /usr/src/app/.gitmodules
 # Install dependencies
 RUN npm install
