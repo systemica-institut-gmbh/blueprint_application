@@ -97,7 +97,7 @@ const Header: React.FC = () => {
               </ButtonIcon>
 
               <Link href={"/"}>
-                <Image src={"/logo.svg"} width={67} height={20} alt="logo" />
+                <Image src={"/logo.png"} width={67} height={20} alt="logo" />
               </Link>
             </div>
             {/* Desktop page links */}

@@ -55,7 +55,7 @@ const Sidebar = () => {
             </ButtonIcon>
             {/* Logo link */}
             <Link href={"/"} className="sm:hidden">
-              <Image src={"/logo.svg"} alt="Logo" width={67} height={20} />
+              <Image src={"/logo.png"} alt="Logo" width={67} height={20} />
             </Link>
             {/* Login button */}
             <ButtonIcon aria-label="Login" className="ml-auto sm:hidden" onClick={() => router.push("/app/logout")}>
