@@ -18,6 +18,7 @@ export default function MessageBox({
   toggleVisibility,
   index,
   messagesCount,
+  isMessageAvailable,
 }: {
   ticket?: Omit<ITicket, "creatorId"> | null;
   message?: IMessage;
@@ -26,6 +27,7 @@ export default function MessageBox({
   toggleVisibility?: (messageId: string) => void;
   index?: number;
   messagesCount?: number;
+  isMessageAvailable?: boolean
 }) {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null }, // Initialize roleData with null
@@ -98,7 +100,7 @@ export default function MessageBox({
     // </div>
     <div
       className={`border border-colorD6D8DC ${
-        index === (messagesCount ?? 0) - 1 || !messagesCount ? "border-b mb-4" : "border-b-0"
+        index === (messagesCount ?? 0) - 1 || !isMessageAvailable ? "border-b mb-4" : "border-b-0"
       } p-3 ${message?.messageType === "internal_comment" ? "bg-[#fafafa]" : ""}`}
     >
       {open ? (

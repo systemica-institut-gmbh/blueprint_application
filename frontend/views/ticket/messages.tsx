@@ -55,11 +55,11 @@ export default function TicketMessages({ ticket, id, isInternalComments }: { tic
   };
   return (
     <>
-      {!isInternalComments && <MessageBox ticket={ticket} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />}
-      {isInternalComments ? messages?.filter((m: IMessage) => m?.messageType === 'internal_comment').map((message: IMessage, index: number, allmessages: IMessage[]) => !hiddenMessages.has(message._id) ? (
-        <MessageBox messagesCount={allmessages?.length} index={index} key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />
-      ) : null) : messages?.map((message: IMessage, index: number, allmessages: IMessage[]) => !hiddenMessages.has(message._id) ? (
-        <MessageBox messagesCount={allmessages?.length} index={index} key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />
+      {!isInternalComments && <MessageBox isMessageAvailable={messages?.length ? true : false} ticket={ticket} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />}
+      { isInternalComments? messages?.filter((m: IMessage) => m?.messageType === 'internal_comment').map((message: IMessage, index: number, allmessages: IMessage[]) => !hiddenMessages.has(message._id) ? (
+        <MessageBox isMessageAvailable={messages?.length ? true : false} messagesCount={allmessages?.length} index={index} key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />
+        ) : null) : messages?.map((message: IMessage, index: number, allmessages: IMessage[]) => !hiddenMessages.has(message._id) ? (
+          <MessageBox isMessageAvailable={messages?.length ? true : false} messagesCount={allmessages?.length} index={index} key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />
       ) : null)}
 
       {page?.total > 0 && (
