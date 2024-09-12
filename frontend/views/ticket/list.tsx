@@ -89,9 +89,12 @@ export default function TicketList() {
    */
   const fetchData = useCallback(
     async (pagenum: number = 1, scrolled: boolean = false) => {
+     // const _id = AuthState?.userData?._id;
       try {
         setIsLoading(true);
-        if (authId) return;
+        const _id = AuthState?.userData?._id;
+        if (!_id) return;
+        //if (authId) return;
         const response = await getTickets(
           pagenum,
           process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
@@ -105,10 +108,10 @@ export default function TicketList() {
         let responseList;
         const responseData = response?.data?.data;
         if (pathname === '/app/tickets/my') {
-          if (status === "open") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "open" && ticket?.ownerId?._id == authId); }
-          else if (status === "inProgress") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "in_progress" && ticket?.ownerId?._id == authId); }
-          else if (status === "followUp") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "follow_up" && ticket?.ownerId?._id == authId); }
-          else responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.ownerId?._id == authId);
+          if (status === "open") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "open" && ticket?.ownerId?._id == _id); }
+          else if (status === "inProgress") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "in_progress" && ticket?.ownerId?._id == _id); }
+          else if (status === "followUp") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "follow_up" && ticket?.ownerId?._id == _id); }
+          else responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.ownerId?._id == _id);
         }
         else if (pathname === '/app/tickets') {
           if (status === "open") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "open"); }
@@ -138,7 +141,7 @@ export default function TicketList() {
         scrolled = false;
       }
     },
-    [AuthState?.userData?._id, isUpdated, searchQuery, searchByDate, searchByFollowUpDate, filter, status, searchQueryPerson,allocation]
+    [authId, isUpdated, searchQuery, searchByDate, searchByFollowUpDate, filter, status, searchQueryPerson,allocation]
   );
 
   const handleScroll = () => {
