@@ -79,6 +79,12 @@ const EditKit: React.FC = () => {
   }
 
   useEffect(() => {
+    if (router.pathname === "/app/cms/edit/[pageId]") {
+      CMSDispatch({
+        type: "IS_PAGE_SET_OR_KIT",
+        payload: { isPageSetOrKit: false },
+      });
+    }
     // Fetch data when pageId changes.
     if (pageId) {
       fetchData();
