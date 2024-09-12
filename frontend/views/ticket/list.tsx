@@ -39,6 +39,12 @@ export default function TicketList() {
   const [userAndAnonUsers, setUserAndAnonUsers] = useState<string[]>([]);
   const [isUpdated, setIsUpdated] = useState(false);
   const [users, setUsers] = useState<{label: string, value: string}[]>([]);
+  const [authId, setAuthId] = useState("");
+
+
+  useEffect(() =>{
+    setAuthId(AuthState?.userData?._id)
+  }, [AuthState?.userData?._id])
 
   const { pathname } = useRouter();
 
@@ -85,8 +91,7 @@ export default function TicketList() {
     async (pagenum: number = 1, scrolled: boolean = false) => {
       try {
         setIsLoading(true);
-        const _id = AuthState?.userData?._id;
-        if (!_id) return;
+        if (authId) return;
         const response = await getTickets(
           pagenum,
           process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
@@ -100,10 +105,10 @@ export default function TicketList() {
         let responseList;
         const responseData = response?.data?.data;
         if (pathname === '/app/tickets/my') {
-          if (status === "open") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "open" && ticket?.ownerId?._id === _id); }
-          else if (status === "inProgress") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "in_progress" && ticket?.ownerId?._id === _id); }
-          else if (status === "followUp") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "follow_up" && ticket?.ownerId?._id === _id); }
-          else responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.ownerId?._id === _id);
+          if (status === "open") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "open" && ticket?.ownerId?._id == authId); }
+          else if (status === "inProgress") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "in_progress" && ticket?.ownerId?._id == authId); }
+          else if (status === "followUp") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "follow_up" && ticket?.ownerId?._id == authId); }
+          else responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.ownerId?._id == authId);
         }
         else if (pathname === '/app/tickets') {
           if (status === "open") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "open"); }
@@ -137,8 +142,8 @@ export default function TicketList() {
   );
 
   const handleScroll = () => {
-    const { scrollHeight, scrollTop, clientHeight } = document.documentElement;
-    if (hasMore && !isLoading && scrollTop + clientHeight >= scrollHeight) {
+    const { scrollHeight, scrollTop } = document.documentElement;
+    if (hasMore && !isLoading && scrollTop + 1 + window.innerHeight >= scrollHeight) {
       fetchData(page.pagenum + 1, true); // Fetch next page on scroll end
     }
   };
