@@ -49,7 +49,7 @@ const CookieBox: React.FC = (): JSX.Element => {
   const router = useRouter();
   // load the cookie box after a second
   React.useEffect(() => {
-    const urlText = router.asPath;
+    const urlText = window.location.pathname;
 
     // Regular expression to match the paths
     const regex = /^\/app\//;
@@ -74,45 +74,66 @@ const CookieBox: React.FC = (): JSX.Element => {
     if (hasCookie("cookieConsent")) {
       setIsVisible(false);
     }
+    if (typeof window !== "undefined") {
+      console.log("Document Cookies:", document.cookie);
+    }
   }, [isVisible]);
 
-  // called when a user selects an option
   const onCookieAcceptance = async (buttonId: string) => {
     try {
-      const cookieExpirationDays = parseInt(process.env.NEXT_PUBLIC_COOKIE_EXP || "1");
+      const cookieExpirationDays = 60 * 60 * 24 * parseInt(process.env.NEXT_PUBLIC_COOKIE_EXP || "1", 10);
       // Set cookie expiration to 1 hour (3600 seconds)
-      const cookieExpirationSeconds = parseInt(process.env.NEXT_PUBLIC_JWT_EXPIRE_TIME || "3600"); // 1 hour in seconds
+      const cookieExpirationSeconds = parseInt(process.env.NEXT_PUBLIC_JWT_EXPIRE_TIME || "3600", 10);
       const jwtToken = localStorage.getItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-token`);
+
+      const isProduction = process.env.NODE_ENV === "production";
 
       if (buttonId === "accept") {
         // Set necessary cookies client-side
-        setCookie("cookieConsent", "true", { maxAge: 60 * 60 * 24 * cookieExpirationDays });
+        setCookie("cookieConsent", "true", {
+          maxAge: cookieExpirationDays,
+          path: "/",
+          secure: false,
+          sameSite: isProduction ? "none" : "lax",
+        });
 
         // Save JWT token to a cookie
         if (jwtToken) {
           setCookie("jwtToken", jwtToken, {
             maxAge: cookieExpirationSeconds,
-            httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
+            path: "/",
+            secure: isProduction,
+            sameSite: isProduction ? "none" : "lax",
           });
         }
         // set necessary cookies
-        await axiosInstance.post("/cookie/set-necessary", {
-          cookies: [
-            {
-              name: "cookieConsent",
-              value: "true",
-              maxAge: 60 * 60 * 24 * cookieExpirationDays,
-            },
-            {
-              name: "jwtToken",
-              value: jwtToken,
-              maxAge: cookieExpirationSeconds,
-            },
-          ],
-        });
+
+        await axiosInstance.post(
+          "/cookie/set-necessary",
+          {
+            cookies: [
+              {
+                name: "cookieConsent",
+                value: "true",
+                maxAge: cookieExpirationDays,
+              },
+              {
+                name: "jwtToken",
+                value: jwtToken,
+                maxAge: cookieExpirationSeconds,
+              },
+            ],
+          },
+          { withCredentials: true }
+        );
       } else if (buttonId === "reject") {
-        setCookie("cookieConsent", "false", { maxAge: 60 * 60 * 24 * cookieExpirationDays });
+        setCookie("cookieConsent", "false", {
+          maxAge: cookieExpirationDays,
+          path: "/",
+          secure: isProduction,
+          sameSite: isProduction ? "none" : "lax",
+        });
+
         deleteCookie("jwtToken");
         // delete all cookies
         await axiosInstance.delete("/cookie/delete-all");
