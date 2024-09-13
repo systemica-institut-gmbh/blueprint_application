@@ -552,6 +552,7 @@ function Ticket() {
               </>
               }
               <CategoryBox ticket={ticket} fetchTicketData={fetchData} />
+              <ClassificationBox ticket={ticket} fetchTicketData={fetchData} />
             </div>
             {/* ============================= */}
             <div className="flex flex-col space-y-3">
