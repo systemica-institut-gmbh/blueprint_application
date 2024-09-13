@@ -25,6 +25,7 @@ const SidebarDrawer = () => {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null, roleData: null },
   };
+  const [dropdown, setDropdown] = useState<string[]>([]);
 
   // Destructure user data from the authentication state
   const { vorname, nachname } = AuthState?.userData as {
@@ -252,6 +253,7 @@ const SidebarDrawer = () => {
       ),
       text: "Alle Tickets",
       subOptionOpen: router.asPath === "/app/tickets",
+      dropDownIcon: true,
       subOptions: [
         {
           text: "Offen",
@@ -345,6 +347,7 @@ const SidebarDrawer = () => {
           />
         </svg>
       ),
+      dropDownIcon: true,
       text: "Meine Tickets",
       subOptionOpen: router.asPath === "/app/tickets/my",
       subOptions: [
@@ -415,6 +418,17 @@ const SidebarDrawer = () => {
     },
   ];
 
+  //handle dropdown
+  const handleDropDown = (path: string) =>{
+    if(dropdown.some((e) => e === path)){
+      const updatedData = dropdown.filter((e) => e !== path)
+      setDropdown([...updatedData])
+      
+    }else{
+      setDropdown([...dropdown,path])
+    }
+  }
+
   return (
     <>
       <Grid className="overflow-hidden m-1">
@@ -473,12 +487,20 @@ const SidebarDrawer = () => {
                   </div>
                   {item.plusIcon && (
                     <div
-                      className="px-7 group cursor-pointer"
+                      className="px-6 group flex space-x-1 items-center cursor-pointer"
                       onClick={(e) => {
                         e.stopPropagation(); // Stop propagation to parent onClick
                         item.iconRedirect(); // Call the iconRedirect function
                       }}
                     >
+                      {item.dropDownIcon && 
+                        <svg 
+                          className={` ${dropdown.some((e) => e === item.path[0]) ? "rotate-180" : "" } stroke-current 
+                          ${item.path[0] === router.asPath ? "text-activeMenuTxt" : "text-color0E0E0E"}`} 
+                          onClick={() => handleDropDown(item.path[0])} width="15" height="15"  viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M10.5625 4.875L6.5 8.9375L2.4375 4.875"  strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      }
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         width="13"
@@ -501,11 +523,11 @@ const SidebarDrawer = () => {
                     </div>
                   )}
                 </div>
-                {item?.subOptions && (
+                {item?.subOptions && dropdown.some((e) => e === item.path[0]) &&  (
                   <ul
                     className="pl-14 transition-[height] overflow-hidden"
-                    style={{ height: item?.subOptionOpen ? "auto" : "0px" }}
-                    data-dropdown={item?.subOptionOpen ? "active" : "inactive"}
+                    style={{ height: dropdown.some((e) => e === item.path[0]) ? "auto" : "0px" }}
+                    data-dropdown={dropdown.some((e) => e === item.path[0]) ? "active" : "inactive"}
                   >
                     {item?.subOptions?.map((subitem: { [key: string]: any }, j) => (
                       <li
