@@ -86,6 +86,8 @@ const CookieBox: React.FC = (): JSX.Element => {
       const cookieExpirationSeconds = parseInt(process.env.NEXT_PUBLIC_JWT_EXPIRE_TIME || "3600", 10);
       const jwtToken = localStorage.getItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-token`);
 
+      console.log("process.env.NODE_ENV", process.env.NODE_ENV);
+      console.log("window.location.protocol", window.location.protocol);
       const isProduction = process.env.NODE_ENV === "production";
 
       if (buttonId === "accept") {
@@ -93,7 +95,7 @@ const CookieBox: React.FC = (): JSX.Element => {
         setCookie("cookieConsent", "true", {
           maxAge: cookieExpirationDays,
           path: "/",
-          secure: false,
+          secure: isProduction,
           sameSite: isProduction ? "none" : "lax",
         });
 
