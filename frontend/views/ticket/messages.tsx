@@ -55,12 +55,14 @@ export default function TicketMessages({ ticket, id, isInternalComments }: { tic
   };
   return (
     <>
-      {!isInternalComments && <MessageBox isMessageAvailable={messages?.length ? true : false} ticket={ticket} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />}
-      { isInternalComments? messages?.filter((m: IMessage) => m?.messageType === 'internal_comment').map((message: IMessage, index: number, allmessages: IMessage[]) => !hiddenMessages.has(message._id) ? (
-        <MessageBox isMessageAvailable={messages?.length ? true : false} messagesCount={allmessages?.length} index={index} key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />
+      <div className="h-[30dvh] overflow-auto">
+        {!isInternalComments && <MessageBox isMessageAvailable={messages?.length ? true : false} ticket={ticket} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />}
+        {isInternalComments ? messages?.filter((m: IMessage) => m?.messageType === 'internal_comment').map((message: IMessage, index: number, allmessages: IMessage[]) => !hiddenMessages.has(message._id) ? (
+          <MessageBox isMessageAvailable={messages?.length ? true : false} messagesCount={allmessages?.length} index={index} key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />
         ) : null) : messages?.map((message: IMessage, index: number, allmessages: IMessage[]) => !hiddenMessages.has(message._id) ? (
           <MessageBox isMessageAvailable={messages?.length ? true : false} messagesCount={allmessages?.length} index={index} key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />
-      ) : null)}
+        ) : null)}
+      </div>
 
       {page?.total > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-1 mb-4">
