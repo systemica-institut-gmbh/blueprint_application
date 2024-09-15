@@ -496,7 +496,16 @@ const SidebarDrawer = () => {
                       {item.dropDownIcon && 
                         <svg 
                           className={` ${dropdown.some((e) => e === item.path[0]) ? "rotate-180" : "" } stroke-current 
-                          ${item.path[0] === router.asPath ? "text-activeMenuTxt" : "text-color0E0E0E"}`} 
+                          ${item.path[0] === router.asPath ? "text-activeMenuTxt" : ""} 
+                          ${
+                            item.path?.some((path) => router.asPath === path) || itemHover === item.text
+                              ? "text-activeMenuTxt"
+                              : "text-color0E0E0E"
+                            } group-hover:${item.path?.some((path) => router.asPath === path) || itemHover === item.text
+                              ? "text-activeMenuTxt"
+                              : "text-colorD91A32"
+                          }
+                          `} 
                           onClick={() => handleDropDown(item.path[0])} width="15" height="15"  viewBox="0 0 13 13" fill="none" xmlns="http://www.w3.org/2000/svg">
                           <path d="M10.5625 4.875L6.5 8.9375L2.4375 4.875"  strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
@@ -508,11 +517,11 @@ const SidebarDrawer = () => {
                         viewBox="0 0 13 13"
                         fill="none"
                         className={`stroke-current ${
-                          item.path?.some((path) => router.asPath.startsWith(path)) || itemHover === item.text
+                          item.path?.some((path) => router.asPath === path) || itemHover === item.text
                             ? "text-activeMenuTxt"
                             : "text-color0E0E0E"
                         } group-hover:${
-                          item.path?.some((path) => router.asPath.startsWith(path)) || itemHover === item.text
+                          item.path?.some((path) => router.asPath === path) || itemHover === item.text
                             ? "text-activeMenuTxt"
                             : "text-colorD91A32"
                         }`}
