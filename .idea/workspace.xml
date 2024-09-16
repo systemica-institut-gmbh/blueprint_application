@@ -6,8 +6,12 @@
   <component name="ChangeListManager">
     <list default="true" id="0df7625c-1da7-4a7f-8d7d-6acf2100b618" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/pages/app/tickets/[id]/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/pages/app/tickets/[id]/index.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/views/userSettings/kontakDaten/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/views/userSettings/kontakDaten/index.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/blueprint/frontend/components/dateRangePicker/dateRangePicker.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint/frontend/components/dateRangePicker/dateRangePicker.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/blueprint/frontend/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint/frontend/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/pages/_app.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/pages/_app.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/views/ticket/list.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/views/ticket/list.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -15,7 +19,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="Git.Settings">
-    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/blueprint" />
     <option name="ROOT_SYNC" value="DONT_SYNC" />
   </component>
   <component name="MarkdownSettingsMigration">
@@ -33,7 +37,7 @@
   "keyToString": {
     "RunOnceActivity.OpenProjectViewOnStart": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
-    "git-widget-placeholder": "origin/nadia",
+    "git-widget-placeholder": "nadia-tickets",
     "last_opened_file_path": "F:/blueprint_function",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -96,7 +100,7 @@
       <workItem from="1725904209128" duration="12373000" />
       <workItem from="1726212973951" duration="23579000" />
       <workItem from="1726395048168" duration="12023000" />
-      <workItem from="1726458443137" duration="12957000" />
+      <workItem from="1726458443137" duration="17659000" />
     </task>
     <servers />
   </component>
@@ -156,7 +160,7 @@
       <breakpoints>
         <line-breakpoint enabled="true" type="javascript">
           <url>file://$PROJECT_DIR$/frontend/pages/app/tickets/[id]/index.tsx</url>
-          <line>545</line>
+          <line>547</line>
           <option name="timeStamp" value="1" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="javascript">

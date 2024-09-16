@@ -461,10 +461,11 @@ export default function TicketList() {
       {/* Title for the ticket page */}
       <div className="flex items-center justify-between pb-3">
         <p
-          className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}
+            className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}
         >
-          Webadmin
+          {pathname === '/app/tickets/my' ? 'Meine Tickets' : pathname === '/app/tickets' ? 'Alle Tickets' : ''}
         </p>
+
 
       </div>
       <div className="grid mb-4 items-end grid-cols-1 lg:grid-cols-13 gap-4">
@@ -502,14 +503,14 @@ export default function TicketList() {
               fullWidth
           />
         </div>
-        <div className="col-span-3">
+        <div className="col-span-3 h-full">
           <DateRangePicker
               label="Erstelldatum"
               name="Suche"
               onDateChange={handleDateChange}
           />
         </div>
-        <div className="col-span-3">
+        <div className="col-span-3 h-full">
           <DateRangePicker
               label="Wiedervorlage"
               name="FllowUp"
