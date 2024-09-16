@@ -518,40 +518,22 @@ export default function TicketList() {
         </div>
         <div className="col-span-2">
           {(status !== "open" && status !== "inProgress" && status !== "followUp") &&
-            <DropdownMultiSelect
-              label="Status"
-              value={filter || ""}
-              className="w-1/12"
-              onChange={(e) => {
-                const { value } = e.target;
-                setFilter(typeof value === "string" ? value.split(",") : value)
-              }}
-              options={[{ value: "open", label: "open" }, { value: "in_progress", label: "in_progress" }, { value: "follow_up", label: "follow_up" }, { value: "archived", label: "archived" }, { value: "closed", label: "closed" }]}
-            />}
-        </div>
-        <div className="col-span-2">
-          <TextInput
-            type="text"
-            label="Personen"
-            name="Personen"
-            value={searchQueryPerson || ""}
-            onChange={(e) => setSearchQueryPerson(e.target.value)}
-            fullWidth
-          />
-        </div>
-        <div className="col-span-3">
-          <DateRangePicker
-            // label="Erstelldatum"
-            // name="Suche"
-            onDateChange={handleDateChange}
-          />
-        </div>
-        <div className="col-span-3">
-          <DateRangePicker
-            // label="Wiedervorlage"
-            // name="FllowUp"
-            onDateChange={handleFolloUpDateChange}
-          />
+              <DropdownMultiSelect
+                  label="Status"
+                  value={filter || ""}
+                  className="w-1/12"
+                  onChange={(e) => {
+                    const {value} = e.target;
+                    setFilter(typeof value === "string" ? value.split(",") : value)
+                  }}
+                  options={[{value: "open", label: "open"}, {
+                    value: "in_progress",
+                    label: "in_progress"
+                  }, {value: "follow_up", label: "follow_up"}, {value: "archived", label: "archived"}, {
+                    value: "closed",
+                    label: "closed"
+                  }]}
+              />}
         </div>
       </div>
       {page?.total >= 0 && (
