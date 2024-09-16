@@ -105,10 +105,10 @@ const KontakDatenForm: React.FC<{
 
   const roleData = AuthState?.roleData;
 
-  const getInitials = () => {
-    return userData?.vorname && userData?.nachname
-      ? (userData?.vorname.charAt(0).toUpperCase() || "") + (userData?.nachname.charAt(0).toUpperCase() || "")
-      : roleData?.roleName?.charAt(0)?.toUpperCase() || "";
+  const getInitials = (component) => {
+    return AuthState?.userData?.vorname && AuthState?.userData?.nachname
+      ? (AuthState?.userData?.vorname.charAt(0).toUpperCase() || "") + (AuthState?.userData?.nachname.charAt(0).toUpperCase() || "")
+      : AuthState?.roleData?.roleName?.charAt(0)?.toUpperCase() || "";
   };
 
   return (
@@ -124,7 +124,7 @@ const KontakDatenForm: React.FC<{
           </div>
           <div className="flex flex-grow space-y-2 flex-col">
             <div className="flex justify-between">
-              <div className="text-color3C3C3C text-sm font-bold">No Name</div>
+              <div className="text-color3C3C3C text-sm font-bold">{AuthState.userData?.vorname+ " " + AuthState?.userData?.nachname}</div>
               <div className="text-color3C3C3C text-sm font-bold">STICKY NOTE</div>
             </div>
             <div>

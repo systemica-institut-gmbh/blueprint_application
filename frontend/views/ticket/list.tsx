@@ -470,26 +470,50 @@ export default function TicketList() {
       <div className="grid mb-4 items-end grid-cols-1 lg:grid-cols-13 gap-4">
         <div className="lg:col-span-1 col-span-1">
           <TextInput
-            type="text"
-            label="Suche"
-            name="Suche"
-            value={searchQuery || ""}
-            onChange={(e) => setSearchQuery(e.target.value)}
+              type="text"
+              label="Suche"
+              name="Suche"
+              value={searchQuery || ""}
+              onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
         <div className="col-span-2">
           <Dropdown
-            label="Zuweisung"
-            fullWidth
-            select={true}
-            value={allocation}
-            onChange={(e) => {
-              setAllocation(e.target.value);
-            }}
-            options={[
-              { label: "Assigned", value: "assigned" },
-              { label: "Unassigned", value: "unassigned" },
-            ]}
+              label="Zuweisung"
+              fullWidth
+              select={true}
+              value={allocation}
+              onChange={(e) => {
+                setAllocation(e.target.value);
+              }}
+              options={[
+                {label: "Assigned", value: "assigned"},
+                {label: "Unassigned", value: "unassigned"},
+              ]}
+          />
+        </div>
+        <div className="col-span-2">
+          <TextInput
+              type="text"
+              label="Personen"
+              name="Personen"
+              value={searchQueryPerson || ""}
+              onChange={(e) => setSearchQueryPerson(e.target.value)}
+              fullWidth
+          />
+        </div>
+        <div className="col-span-3">
+          <DateRangePicker
+              label="Erstelldatum"
+              name="Suche"
+              onDateChange={handleDateChange}
+          />
+        </div>
+        <div className="col-span-3">
+          <DateRangePicker
+              label="Wiedervorlage"
+              name="FllowUp"
+              onDateChange={handleFolloUpDateChange}
           />
         </div>
         <div className="col-span-2">
@@ -531,8 +555,8 @@ export default function TicketList() {
         </div>
       </div>
       {page?.total >= 0 && (
-        <div className="flex justify-between items-center gap-4 whitespace-nowrap">
-          {/* <AutoCompleteChip
+          <div className="flex justify-between items-center gap-4 whitespace-nowrap">
+            {/* <AutoCompleteChip
             label="Status"
             name="status"
             options={["open", "in_progress", "follow_up", "archived", "closed"]}
@@ -542,11 +566,11 @@ export default function TicketList() {
             }}
           /> */}
 
-          <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
-            {/*<TablePagination*/}
-            {/*  count={page?.total || 0}*/}
-            {/*  page={(page?.pagenum || 1) - 1}*/}
-            {/*  rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}*/}
+            <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
+              {/*<TablePagination*/}
+              {/*  count={page?.total || 0}*/}
+              {/*  page={(page?.pagenum || 1) - 1}*/}
+              {/*  rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}*/}
             {/*  onPageChange={(newPage) => fetchData(newPage)}*/}
             {/*  />*/}
           </div>
