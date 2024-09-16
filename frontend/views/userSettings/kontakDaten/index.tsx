@@ -112,7 +112,7 @@ const KontakDatenForm: React.FC<{
   };
 
   return (
-    <>
+      <div className={`${noteAvailability ? 'border border-colorD6D8DC p-4' : ''}`}>
       {/* Personal Details Section */}
 
       {noteAvailability && <div className="bg-[#FAFAFA] p-4">
@@ -151,7 +151,7 @@ const KontakDatenForm: React.FC<{
           <ButtonPrimary type="submit" text="Bestätigen" />
         </div>
       </div>
-    </>
+    </div>
   );
 };
 
