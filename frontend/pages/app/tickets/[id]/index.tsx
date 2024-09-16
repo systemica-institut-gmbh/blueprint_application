@@ -1,5 +1,5 @@
 import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
-import { DeleteIcon, EditIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
+import {DeleteIcon, EditIcon, LogoutIcon, PencilIcon} from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
@@ -34,6 +34,7 @@ import { getAllUserAndAnonUsers, getByIdService } from "services/user/userServic
 import Box from "views/ticket/box";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autocomplete";
+import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 function Ticket() {
   const { state: AuthState, dispatch: AuthDispatch } = useContext(AuthContext) || {
     state: { userData: { email: "" } },
@@ -369,7 +370,7 @@ function Ticket() {
               onClick={() => setTab('messages')}
               style={tab === 'messages' ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 } : {}}
             >
-              Messages
+              Ticket
             </li>
             {AuthState?.roleData?.roleType !== 3 && <li className="p-2 border-b cursor-pointer"
               onClick={() => setTab('notes')}
@@ -392,34 +393,40 @@ function Ticket() {
           </ul>
           </div>
           <div className="lg:min-w-[400px] w-full lg:max-w-[400px]">
-            <div className="flex justify-end">
-            <button className="flex space-x-1 items-center">
+            <div className="flex justify-between">
+              <ButtonPrimary type="button" classes="text-xs !px-2 !py-1 !h-[28px]" text={ticket?.status} onClick={agreeModel} />
+              <button className="flex space-x-1 items-center">
               <span>
                 <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M10.75 11.751L16 16.9996L21.25 11.751" stroke={themeColors.colorD91A32} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M16 3L16 16.9963" stroke={themeColors.colorD91A32} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M27 17V24C27 24.2652 26.8946 24.5196 26.7071 24.7071C26.5196 24.8946 26.2652 25 26 25L6 25C5.73478 25 5.48043 24.8946 5.29289 24.7071C5.10536 24.5196 5 24.2652 5 24V17" stroke={themeColors.colorD91A32} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M10.75 11.751L16 16.9996L21.25 11.751" stroke={themeColors.colorD91A32} strokeWidth="1.5"
+                        strokeLinecap="round" strokeLinejoin="round"/>
+                  <path d="M16 3L16 16.9963" stroke={themeColors.colorD91A32} strokeWidth="1.5" strokeLinecap="round"
+                        strokeLinejoin="round"/>
+                  <path
+                      d="M27 17V24C27 24.2652 26.8946 24.5196 26.7071 24.7071C26.5196 24.8946 26.2652 25 26 25L6 25C5.73478 25 5.48043 24.8946 5.29289 24.7071C5.10536 24.5196 5 24.2652 5 24V17"
+                      stroke={themeColors.colorD91A32} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </span>
-              <span className={"text-sm font-semibold text-colorD91A32"}>Ticket exportieren</span>
-            </button>
+                <span className={"text-sm font-semibold text-colorD91A32"}>Ticket exportieren</span>
+              </button>
             </div>
           </div>
         </div>
         <div className="flex gap-4 flex-col-reverse lg:flex-row">
           <div className="flex-1">
-            {tab === 'messages' && <TicketMessages ticket={ticket} id={ticket?._id} />}
-            {tab === 'notes' && AuthState?.roleData?.roleType !== 3 && <Notes id={ticket?._id} />}
+            {tab === 'messages' && <TicketMessages ticket={ticket} id={ticket?._id}/>}
+            {tab === 'notes' && AuthState?.roleData?.roleType !== 3 && <Notes id={ticket?._id}/>}
             {tab === 'users' && AuthState?.roleData?.roleType !== 3 &&
-              (<HookFormProvider onSubmit={onSubmit}>
-                <KontakDatenForm noteAvailability creatorDetails={creatorDetails} zahlungsmethode={zahlungsmethode} setZahlungsmethode={setZahlungsmethode} />
-              </HookFormProvider>)}
-            {tab === 'internal-comment' && <TicketMessages isInternalComments={true} ticket={ticket} id={ticket?._id} />}
+                (<HookFormProvider onSubmit={onSubmit}>
+                  <KontakDatenForm noteAvailability creatorDetails={creatorDetails} zahlungsmethode={zahlungsmethode}
+                                   setZahlungsmethode={setZahlungsmethode}/>
+                </HookFormProvider>)}
+            {tab === 'internal-comment' && <TicketMessages isInternalComments={true} ticket={ticket} id={ticket?._id}/>}
           </div>
           <div className="lg:min-w-[400px] w-full lg:max-w-[400px]">
             <div className="border">
               {AuthState?.roleData?.roleType === 3 ? <>
-                <div className="px-4 py-2" style={{ backgroundColor: themeColors.colorD6D8DC }}>Status & Follow Up</div>
+                  <div className="px-4 py-2" style={{ backgroundColor: themeColors.colorD6D8DC }}>Status & Follow Up</div>
                 <div className="p-4 space-y-2">
                   <p className="capitalize">Status: {ticket?.status?.replace(/_/g, ' ')}</p>
                   {ticket?.status === 'follow_up' && ticket?.followUpDate && <p className="capitalize">Follow Up: {new Intl.DateTimeFormat('de-DE', {
