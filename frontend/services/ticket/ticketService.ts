@@ -87,9 +87,9 @@ export const getClassifications = async (classificationNumber: number, page: num
 export const updateClassification = async (ticketId: string, classificationNumber: string, classificationId: string) => {
   return await axiosInstance.post(`/ticket/updateClassification/${ticketId}`, { classificationId, classificationNumber });
 }
-export const updateTicketCreator = async (id: string, email: string) => {
-  return await axiosInstance.patch(`/ticket/updateTicketCreator`,{
+export const updateTicketCreator = async (id: string, upDatedCreatorId: string) => {
+  return await axiosInstance.patch(`/ticket/updateTicketCreator`, {
     id,
-    email
+    upDatedCreatorId,
   });
-}
+};

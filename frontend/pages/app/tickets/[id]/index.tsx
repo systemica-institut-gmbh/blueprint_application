@@ -67,7 +67,6 @@ function Ticket() {
   const [creatorDetails, setCreatorDetails] = useState(null);
   const [editOrDelete, setEditOrDelete] = useState<{from: string; id: string | undefined; timeKeepingId?: string | undefined, action: string}>({from: "", id: "", action:""})
   const [userAndAnonUsers, setUserAndAnonUsers] = useState<string[]>([]);
-  const [isUpdated, setIsUpdated] = useState(false);
   const [users, setUsers] = useState<{ label: string, value: string }[]>([]);
   const [search, setSearch] = useState('');
   const [categories, setCategories] = useState<{ label: string, value: string }[]>([]);
@@ -78,11 +77,10 @@ function Ticket() {
       // Dispatch an action to reset authentication state
       try {
         const response = await getAllUserAndAnonUsers();
-        setUserAndAnonUsers(response?.data?.data)
+        setUserAndAnonUsers(response?.data?.data.map((item: { email: string, _id: string }) => ({ label: item?.email, value: item?._id })) as any[])
       } catch (error) {
         errorResponseApiHandler(error as AxiosError);
       }
-
     };
 
     fetchUserAndAnonUsersData();
@@ -209,16 +207,20 @@ function Ticket() {
     }
   };
 
-  const updateCreator = async (value: string | null) => {
+  const updateCreator = async ({ value }: { value: string | null }) => {
     try {
       if (value && editOrDelete?.id) {
-        console.log({value, editOrDelete})
-        await updateTicketCreator(editOrDelete?.id, value)
-        setIsUpdated(true)
+        const res = await updateTicketCreator(editOrDelete?.id, value)
+        if (res.status === 200) {
+          fetchData()
+          setEditOrDelete({ from: "", id: "", action: "" })
+        }
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
-    } 
+    } finally{
+      setEditOrDelete({ from: "", id: "", action: "" })
+    }
   }
 
   const userData = creatorDetails ? creatorDetails : AuthState?.userData as UserSettingValues;
@@ -280,8 +282,7 @@ function Ticket() {
       const response = await assignTicketOwner(editOrDelete?.id, ownerId);
       if (response?.status === 200) {
         fetchData();
-        setIsUpdated(true)
-        // setEdit({ hoverEditCreator: false, itemId: "", id: "", hoverEditAssignee: false, isEdit: {} })
+        setEditOrDelete({from:"",id: "",action:""})
         getUsers('');
       }
     } catch (error) {
@@ -295,9 +296,10 @@ function Ticket() {
     try {
       const response = await updateCategory(ticket?._id, categoryId);
       if (response?.status === 200) {
-       
+        fetchData();
         setCategory(false);
         setSearch('');
+        setEditOrDelete({ from: "", id: "", action: "" })
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
@@ -569,7 +571,7 @@ function Ticket() {
                           fullWidth
                           freeSolo={false}
                           label="Search"
-                          options={userAndAnonUsers.map((user: any) => user.email)}
+                          options={userAndAnonUsers}
                           id="search"
                           onChange={(e, value) => {
                             updateCreator(value)
@@ -577,7 +579,7 @@ function Ticket() {
                         />
                       </div>
                     : <div className="flex space-x-1 col-span-3 items-center">
-                      <span className="text-color707070">{ticket?.creatorId?.email}</span>
+                      <span className="text-color707070">{ticket?.creatorId?.email || ticket?.deviatedCreatorId?.email}</span>
                       <span className="cursor-pointer">
                         <PencilIcon
                           color={themeColors.colorD91A32}
@@ -752,64 +754,60 @@ function Ticket() {
               <Box style={{background: themeColors.colorF3F3F3}} title="Bearbeitungshistorie"  />
               <Box>
                 <div className="flex space-y-3 flex-col">
-                  {timeKeepings?.map((timeKeeping) => (
-                    <div className="px-2 flex flex-col">
-                      <div className="grid space-x-3 grid-cols-4">
-                        <span>
-                          {new Intl.DateTimeFormat("de-DE", {
-                            day: "2-digit",
-                            month: "2-digit",
-                            year: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                            hour12: false,
-                          }).format(new Date(timeKeeping.updatedAt || "")).split(",")[0]}
-                        </span>
-                        <div className="text-color707070 flex col-span-3 flex-col">
-                          <div className="flex justify-between space-x-2">
-                            <div>{timeKeeping?.userId?.email}</div>
-                            <div className="flex space-x-1 col-span-3 items-center">
-                              <div>
-                                {msToHours(timeKeeping?.timeMs).split(" ")[0]}
-                              </div>
-                              <span className="cursor-pointer">
-                                <PencilIcon
-                                  color={themeColors.colorD91A32}
-                                  className="w-4 h-4"
-                                  cursor="pointer"
-                                  onClick={() => {
-                                    console.log("edited")
-                                    // setOpen(true);
-                                    // setDeleteId(timeKeeping?._id);
-                                  }}
-                                />
-                              </span>
-                              <span className="cursor-pointer">
-                                <DeleteIcon
-                                  color={themeColors.colorD91A32}
-                                  className="w-4"
-                                  cursor="pointer"
-                                  onClick={() => {
-                                    console.log("deleted")
-                                    // setOpen(true);
-                                    // setDeleteId(timeKeeping?._id);
-                                  }}
-                                />
-                              </span>
-                            </div>
-                          </div>
+                  {timeKeepings?.map(timeKeeping => <Fragment key={timeKeeping?._id}>
+                    {deleteId === timeKeeping?._id && open ?
+                      <div className="border-b pb-2 my-2">
+                        <div className={`interFonts text-color0E0E0E text-sm font-bold mb-1`}>
+                          Are you sure?
+                        </div>
+                        <div className={`interFonts text-color707070 text-xs font-normal`}>
+                          Are you sure you want to delete this note?
+                        </div>
+                        <div className="pt-2 flex flex-wrap gap-x-3">
+                          <ButtonSecondary type="button" classes="text-xs !px-2 !py-1 !h-[24px]" text="Cancel" onClick={closeModel} />
+                          <ButtonPrimary type="button" classes="text-xs !px-2 !py-1 !h-[24px]" text="Delete" onClick={agreeModel} />
                         </div>
                       </div>
-                      <h6 className="font-bold text-sm border-b pb-2 mt-2">{timeKeeping?.description}</h6>
-                    </div>
-                  ))}
+                      : <div className="text-color707070 flex col-span-3 flex-col">
+                        <div className="flex justify-between space-x-2">
+                          <div>{timeKeeping?.userId?.email}</div>
+                          <div className="flex space-x-1 col-span-3 items-center">
+                            <div>
+                              {msToHours(timeKeeping?.timeMs).split(" ")[0]}
+                            </div>
+                            <span className="cursor-pointer">
+                              <PencilIcon
+                                color={themeColors.colorD91A32}
+                                className="w-4 h-4"
+                                cursor="pointer"
+                                onClick={() => {
+                                  console.log("edited")
+                                  // setOpen(true);
+                                  // setDeleteId(timeKeeping?._id);
+                                }}
+                              />
+                            </span>
+                            <span className="cursor-pointer">
+                              <DeleteIcon color={themeColors.colorD91A32} className="w-4" cursor='pointer'
+                                onClick={() => {
+                                  setOpen(true);
+                                  setDeleteId(timeKeeping?._id);
+                                }} />
+                            </span>
+                          </div>
+                          
+                        </div>
+                        <h6 className="font-bold text-sm">{timeKeeping?.description}</h6>
+                      </div>}
+                  </Fragment>)}
                 </div>
+                {isTimeKeeping ? <TimeKeepingForm ticket={ticket as ITicket} fetchData={fetchTicketTimeKeepings} /> : 
                 <ButtonDashed
+                  onClick={() => setTimeKeeping(!isTimeKeeping)}
                   text="Neuen Eintrag hinzufügen"
-                  onClick={() => console.log("dashed")}
                   containerClasses={`${timeKeepings.length && "mt-4"} mx-3`}
                 // curstomPadding="py-2 px-4"
-                />
+                />}
               </Box>
               {/* Time keeping content end here */}
               {/* last content here */}
@@ -817,7 +815,7 @@ function Ticket() {
               <Box>
                 <div className="flex space-y-3 flex-col">
                   {timeKeepings?.map((timeKeeping) => (
-                    <div className="px-2 flex flex-col">
+                    <div key={timeKeeping._id} className="px-2 flex flex-col">
                       <div className="grid space-x-3 grid-cols-4">
                         <span>
                           {new Intl.DateTimeFormat("de-DE", {
@@ -871,7 +869,7 @@ function Ticket() {
                   text="Neuen Eintrag hinzufügen"
                   onClick={() => console.log("dashed")}
                   containerClasses={`${timeKeepings.length && "mt-4"} mx-3`}
-                  // curstomPadding="py-2 px-4"
+                  curstomPadding="py-2 px-4"
                 />
               </Box>
             </div>

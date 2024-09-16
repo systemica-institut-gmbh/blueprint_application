@@ -37,7 +37,6 @@ export default function TicketList() {
   const [edit, setEdit] = useState<{ hoverEditCreator: boolean; itemId:string | undefined ; id: string | undefined; hoverEditAssignee: boolean; isEdit: { editFor?: string; editForId?: string } }>({ hoverEditCreator: false, itemId:"", id: "", hoverEditAssignee: false, isEdit: {} });
   const [allocation, setAllocation] = useState("");
   const [userAndAnonUsers, setUserAndAnonUsers] = useState<string[]>([]);
-  const [isUpdated, setIsUpdated] = useState(false);
   const [users, setUsers] = useState<{label: string, value: string}[]>([]);
 
   const { pathname } = useRouter();
@@ -68,7 +67,6 @@ export default function TicketList() {
         const response = await assignTicketOwner(edit?.id, ownerId);
         if (response?.status === 200) {
           fetchData();
-          setIsUpdated(true)
           setEdit({ hoverEditCreator: false, itemId:"", id: "", hoverEditAssignee: false, isEdit: {} })
           getUsers('');
         }
@@ -133,7 +131,7 @@ export default function TicketList() {
         scrolled = false;
       }
     },
-    [AuthState?.userData?._id, isUpdated, searchQuery, searchByDate, searchByFollowUpDate, filter, status, searchQueryPerson,allocation]
+    [AuthState?.userData?._id, searchQuery, searchByDate, searchByFollowUpDate, filter, status, searchQueryPerson,allocation]
   );
 
   const handleScroll = () => {
@@ -143,18 +141,20 @@ export default function TicketList() {
     }
   };
 
-  const updateCreator = async (value: string | null) =>{
-    setIsLoading(true);
+  const updateCreator = async ({value} : {value: string | null}) => {
     try {
-      if(value && edit?.id){
-        await updateTicketCreator(edit?.id, value)
-        setIsUpdated(true)
-        setEdit({ hoverEditCreator: false, itemId:"", id: "", hoverEditAssignee: false, isEdit: {} })
+      if (value && edit?.id) {
+       const res = await updateTicketCreator(edit?.id, value)
+       if(res.status === 200){
+         fetchData()
+         setEdit({ hoverEditCreator: false, itemId:"", id: "", hoverEditAssignee: false, isEdit: {} })
+       }
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     } finally {
       setIsLoading(false);
+      setEdit({ hoverEditCreator: false, itemId: "", id: "", hoverEditAssignee: false, isEdit: {} })
     }
   }
 
@@ -169,7 +169,7 @@ export default function TicketList() {
       try {
         setIsLoading(true)
         const response = await getAllUserAndAnonUsers();
-        setUserAndAnonUsers(response?.data?.data)
+        setUserAndAnonUsers(response?.data?.data.map((item: { email: string, _id: string }) => ({ label: item?.email, value: item?._id })) as any[])
       } catch (error) {
         errorResponseApiHandler(error as AxiosError);
       } finally {
@@ -215,7 +215,6 @@ export default function TicketList() {
         </div>
       ),
     },
-
     {
       header: "Titel",
       key: "titel",
@@ -248,7 +247,7 @@ export default function TicketList() {
             }
           }}
         >
-          { (edit.isEdit?.editForId === item._id && edit.isEdit?.editFor === "creator") ? "" : <span className="pt-4 col-span-5">{item.replyEmail || "N/A"}</span>}
+          {(edit.isEdit?.editForId === item._id && edit.isEdit?.editFor === "creator") ? "" : <span className="pt-4 col-span-5">{item?.creatorId?.email || item?.deviatedCreatorId?.email || "N/A"}</span>}
           {
             (edit.isEdit?.editForId === item._id && edit.isEdit?.editFor === "creator") ? 
             
@@ -256,7 +255,7 @@ export default function TicketList() {
                 disablePortal
                 freeSolo={false}
                 label="Search"
-                options={userAndAnonUsers.map((user: any) => user.email)}
+                options={userAndAnonUsers}
                 id="search"
                 onChange={(e, value) => {
                   updateCreator(value)
@@ -267,7 +266,7 @@ export default function TicketList() {
             : 
 
             (edit.hoverEditCreator && item._id === edit.id) &&
-              <span onClick={(e) =>{e.stopPropagation(); setIsUpdated(false); setEdit({...edit, isEdit: {editFor: "creator", editForId: item._id}});}} className="ml-2"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <span onClick={(e) =>{e.stopPropagation(); setEdit({...edit, isEdit: {editFor: "creator", editForId: item._id}});}} className="ml-2"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M7.4375 3.5L10.5 6.5625" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M11.813 11.813H5.25048L2.21582 8.77832" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
@@ -518,15 +517,15 @@ export default function TicketList() {
         </div>
         <div className="col-span-3">
           <DateRangePicker
-            label="Erstelldatum"
-            name="Suche"
+            // label="Erstelldatum"
+            // name="Suche"
             onDateChange={handleDateChange}
           />
         </div>
         <div className="col-span-3">
           <DateRangePicker
-            label="Wiedervorlage"
-            name="FllowUp"
+            // label="Wiedervorlage"
+            // name="FllowUp"
             onDateChange={handleFolloUpDateChange}
           />
         </div>
