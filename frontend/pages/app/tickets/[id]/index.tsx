@@ -13,7 +13,7 @@ import { themeColors } from "constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 import { useRouter } from "next/router";
 import { Fragment, useCallback, useContext, useEffect, useState } from "react";
-import { assignTicketOwner, deleteTicketTimekeeping, getTicketById, getTicketCategories, getTicketOwners, getTicketTimeKeepings, updateCategory, updateFollowUpDate, updateTicketCreator, updateTicketStatus } from "services/ticket/ticketService";
+import { assignTicketOwner, deleteTicketTimekeeping, getTicketById, getTicketCategories, getTicketOwners, getTicketTimeKeepings, updateCategory, updateFollowUpDate, updateTicketCreator, updateTicketId, updateTicketStatus } from "services/ticket/ticketService";
 import TicketMessages from "views/ticket/messages";
 import Notes from "views/ticket/notes";
 import { msToHours } from "@shared/utils/timeConversion";
@@ -35,6 +35,7 @@ import Box from "views/ticket/box";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autocomplete";
 import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
+import TimeInput from "@blueprint/frontend/components/timeInput/timeInput";
 function Ticket() {
   const { state: AuthState, dispatch: AuthDispatch } = useContext(AuthContext) || {
     state: { userData: { email: "" } },
@@ -72,6 +73,10 @@ function Ticket() {
   const [search, setSearch] = useState('');
   const [categories, setCategories] = useState<{ label: string, value: string }[]>([]);
   const [isCategory, setCategory] = useState(false);
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [ticketId, setTicketId] = useState("");
+  const [timeKeepingDescription,setTimeKeepingDescription] = useState("")
+  const [timeKeepingHour,setTimeKeepingHour] = useState("")
 
   useEffect(() => {
     const fetchUserAndAnonUsersData = async () => {
@@ -224,6 +229,22 @@ function Ticket() {
     }
   }
 
+  const updateTicketTimekeeping = async ({ value }: { value: string | null }) => {
+    try {
+      if (value && editOrDelete?.id) {
+        const res = await updateTicketCreator(editOrDelete?.id, value)
+        if (res.status === 200) {
+          fetchData()
+          setEditOrDelete({ from: "", id: "", action: "" })
+        }
+      }
+    } catch (error) {
+      errorResponseApiHandler(error as AxiosError);
+    } finally{
+      setEditOrDelete({ from: "", id: "", action: "" })
+    }
+  }
+
   const userData = creatorDetails ? creatorDetails : AuthState?.userData as UserSettingValues;
 
   // Handles form submission for updating user settings.
@@ -333,6 +354,38 @@ function Ticket() {
   useEffect(() => {
     fetchCategoryData();
   }, [fetchCategoryData]);
+
+  
+  const updateTicketIdName = async () => {
+    try {
+      if (ticketId && editOrDelete?.id) {
+        const res = await updateTicketId(editOrDelete?.id, ticketId)
+        if (res.status === 200) {
+          fetchData()
+          setEditOrDelete({ from: "", id: "", action: "" })
+        }
+      }
+    } catch (error) {
+      errorResponseApiHandler(error as AxiosError);
+    } finally {
+      setEditOrDelete({ from: "", id: "", action: "" })
+    }
+  }
+  const updateTimeKeeping = async () => {
+    try {
+      if (ticketId && editOrDelete?.id) {
+        const res = await updateTicketId(editOrDelete?.id, ticketId)
+        if (res.status === 200) {
+          fetchData()
+          setEditOrDelete({ from: "", id: "", action: "" })
+        }
+      }
+    } catch (error) {
+      errorResponseApiHandler(error as AxiosError);
+    } finally {
+      setEditOrDelete({ from: "", id: "", action: "" })
+    }
+  }
 
   return (
     <PrivateRoute
@@ -649,33 +702,52 @@ function Ticket() {
                     
                   <div className="grid space-x-3 grid-cols-4">
                     <span>ID</span>
-                    <div className="flex space-x-1 col-span-3 items-center">
-                      <span className="text-color707070">{ticket?.ticketId}</span>
-                      <span className="cursor-pointer">
-                        <PencilIcon
-                          color={themeColors.colorD91A32}
-                          className="w-4 h-4"
-                          cursor="pointer"
-                          onClick={() => {
-                            setEditOrDelete({ from: "ticketId", id: ticket?._id, action: "edit" })
-                            // setOpen(true);
-                            // setDeleteId(timeKeeping?._id);
-                          }}
-                        />
-                      </span>
-                      <span className="cursor-pointer">
-                        <DeleteIcon
-                          color={themeColors.colorD91A32}
-                          className="w-4"
-                          cursor="pointer"
-                          onClick={() => {
-                            setEditOrDelete({ from: "ticketId", id: ticket?._id, action: "delete" })
-                            // setOpen(true);
-                            // setDeleteId(timeKeeping?._id);
-                          }}
-                        />
-                      </span>
-                    </div>
+                    {editOrDelete.from === "ticketId" && editOrDelete.action === "edit" ? 
+                      <div className="col-span-3">
+                          <TextInput
+                            type="text"
+                            label="ID"
+                            name="ID"
+                            value={ticketId}
+                            onChange={(e) => setTicketId(e.target.value)}
+                          />
+                        <div className="mt-2 flex justify-end space-x-2">
+                          <ButtonSecondary type="button" classes="text-xs !px-2 !py-1 !h-[24px]" text="Cancel" onClick={() => setEditOrDelete({from:"", action:"",id: ""})} />
+                          <ButtonPrimary type="button" classes="text-xs !px-2 !py-1 !h-[24px]" text="Update" onClick={updateTicketIdName} />
+                        </div>
+                      </div>
+                      : 
+                      <div className="flex space-x-1 col-span-3 items-center">
+                        <span className="text-color707070">{ticket?.ticketId}</span>
+                        <span className="cursor-pointer">
+                          <PencilIcon
+                            color={themeColors.colorD91A32}
+                            className="w-4 h-4"
+                            cursor="pointer"
+                            onClick={() => {
+                              setEditOrDelete({ from: "ticketId", id: ticket?._id, action: "edit" })
+                              setTicketId(ticket?.ticketId as string)
+                              // setOpen(true);
+                              // setDeleteId(timeKeeping?._id);
+                            }}
+                          />
+                        </span>
+                        <span className="cursor-pointer">
+                          <DeleteIcon
+                            color={themeColors.colorD91A32}
+                            className="w-4"
+                            cursor="pointer"
+                            onClick={() => {
+                              setEditOrDelete({ from: "ticketId", id: ticket?._id, action: "delete" })
+                              // setOpen(true);
+                              // setDeleteId(timeKeeping?._id);
+                            }}
+                          />
+                        </span>
+                      </div>
+                      }
+
+                    
                     
                     </div>
                   <div className="grid space-x-3 items-center grid-cols-4"> <span>Kategorien</span>
@@ -788,7 +860,8 @@ function Ticket() {
                                 className="w-4 h-4"
                                 cursor="pointer"
                                 onClick={() => {
-                                  console.log("edited")
+                                  setEditOrDelete({from:"timekeeping" , action: "edit", timeKeepingId: timeKeeping._id, id: ticket?._id})
+                                  setTimeKeepingDescription(timeKeeping.description)
                                   // setOpen(true);
                                   // setDeleteId(timeKeeping?._id);
                                 }}
@@ -814,7 +887,39 @@ function Ticket() {
                   text="Neuen Eintrag hinzufügen"
                   containerClasses={`${timeKeepings.length && "mt-4"} mx-3`}
                 // curstomPadding="py-2 px-4"
-                />}
+                />
+                }
+                {editOrDelete.from === "timekeeping" && editOrDelete.action === "edit" && 
+                  <div className="space-y-4" >
+                    <TextInput
+                      label='Description'
+                      multiline
+                      rows={3}
+                      fullWidth
+                      value={timeKeepingDescription}
+                      onChange={() => setTimeKeepingDescription(e.target.value)}
+                    />
+                    {/*<TextInput*/}
+                    {/*    label='Time'*/}
+                    {/*    helperText='2h 30m 0s'*/}
+                    {/*    type="number"*/}
+                    {/*    register={register("time", {*/}
+                    {/*      required: themeMessages.RequiredField,*/}
+                    {/*    })}*/}
+                    {/*    error={!!errors.time}*/}
+                    {/*    errorMessage={errors?.time?.message as string}*/}
+                    {/*/>*/}
+                    <TimeInput label="24 hours"
+                      ampm={false}
+                      // value={timeKeepingHour}  // assuming timeKeepingHour is a Dayjs object
+                      onChange={(newValue) => {
+                        if (newValue) {
+                          setTimeKeepingHour(newValue);  // Directly set the Dayjs object in your state
+                        }
+                      }}
+                      ampm={false} />
+                    <ButtonPrimary text="Update" type="submit" classes="w-full" />
+                  </div>}
               </Box>
               {/* Time keeping content end here */}
               {/* last content here */}

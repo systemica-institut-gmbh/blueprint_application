@@ -72,6 +72,10 @@ export const deleteTicketTimekeeping = async (id: string) => {
   return await axiosInstance.delete(`/ticket/deleteTicketTimekeeping/${id}`);
 }
 
+export const updateTicketTimekeeping = async (id: string, data: any) => {
+  return await axiosInstance.patch(`/ticket/updateTicketTimekeeping`, {id, data});
+};
+
 export const getTicketCategories = async (page: number, limit?: string, search?: string) => {
   return await axiosInstance.get(`/ticket/getCategories?page=${page}&limit=${limit}&search=${search}`);
 }
@@ -91,5 +95,11 @@ export const updateTicketCreator = async (id: string, upDatedCreatorId: string) 
   return await axiosInstance.patch(`/ticket/updateTicketCreator`, {
     id,
     upDatedCreatorId,
+  });
+};
+export const updateTicketId = async (id: string, updateTicketIdName: string) => {
+  return await axiosInstance.patch(`/ticket/updateTicketId`, {
+    id,
+    updateTicketIdName,
   });
 };
