@@ -202,6 +202,7 @@ export default function TicketList() {
     {
       header: "ID",
       key: "id",
+      sortable: true,
       thClassName: "whitespace-nowrap",
       tdClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
@@ -218,6 +219,7 @@ export default function TicketList() {
     {
       header: "Titel",
       key: "titel",
+      sortable: true,
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
         <div
@@ -233,6 +235,7 @@ export default function TicketList() {
     {
       header: "Ersteller",
       key: "ersteller",
+      sortable: true,
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
         <div
@@ -279,6 +282,7 @@ export default function TicketList() {
     {
       header: "Betreuer",
       key: "betreuer",
+      sortable: true,
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
         <div

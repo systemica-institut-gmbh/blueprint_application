@@ -3,7 +3,6 @@ import {DeleteIcon, EditIcon, LogoutIcon, PencilIcon} from "@blueprint/frontend/
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { Autocomplete } from "@mui/material";
 import { ITicket } from "@shared/interfaces/ticketinterface";
 import { AxiosError } from "axios";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
@@ -13,10 +12,10 @@ import { themeColors } from "constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 import { useRouter } from "next/router";
 import { Fragment, useCallback, useContext, useEffect, useState } from "react";
-import { assignTicketOwner, deleteTicketTimekeeping, getTicketById, getTicketCategories, getTicketOwners, getTicketTimeKeepings, updateCategory, updateFollowUpDate, updateTicketCreator, updateTicketId, updateTicketStatus } from "services/ticket/ticketService";
+import { assignTicketOwner, deleteTicketTimekeeping, getTicketById, getTicketCategories, getTicketOwners, getTicketTimeKeepings, updateCategory, updateFollowUpDate, updateTicketCreator, updateTicketId, updateTicketStatus, updateTicketTimekeeping } from "services/ticket/ticketService";
 import TicketMessages from "views/ticket/messages";
 import Notes from "views/ticket/notes";
-import { msToHours } from "@shared/utils/timeConversion";
+import { convertToMilliseconds, msToHours } from "@shared/utils/timeConversion";
 import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import TimeKeepingForm from "views/ticket/timeKeepingForm";
@@ -76,7 +75,7 @@ function Ticket() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [ticketId, setTicketId] = useState("");
   const [timeKeepingDescription,setTimeKeepingDescription] = useState("")
-  const [timeKeepingHour,setTimeKeepingHour] = useState("")
+  const [timeKeepingHour,setTimeKeepingHour] = useState<number | null>(null)
 
   useEffect(() => {
     const fetchUserAndAnonUsersData = async () => {
@@ -229,12 +228,12 @@ function Ticket() {
     }
   }
 
-  const updateTicketTimekeeping = async ({ value }: { value: string | null }) => {
+  const updateTimekeeping = async () => {
     try {
-      if (value && editOrDelete?.id) {
-        const res = await updateTicketCreator(editOrDelete?.id, value)
+      if (timeKeepingHour && timeKeepingDescription) {
+        const res = await updateTicketTimekeeping(editOrDelete?.timeKeepingId as string, { description: timeKeepingDescription, timeMs: timeKeepingHour})
         if (res.status === 200) {
-          fetchData()
+          fetchTicketTimeKeepings()
           setEditOrDelete({ from: "", id: "", action: "" })
         }
       }
@@ -449,7 +448,7 @@ function Ticket() {
           </div>
           <div className="lg:min-w-[400px] w-full lg:max-w-[400px]">
             <div className="flex justify-between">
-              <ButtonPrimary type="button" classes="text-xs !px-2 !py-1 !h-[28px]" text={ticket?.status} onClick={agreeModel} />
+              <ButtonPrimary type="button" classes="text-xs !px-2 !py-1 !h-[28px]" text={ticket?.status as string} onClick={agreeModel} />
               <button className="flex space-x-1 items-center">
               <span>
                 <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -753,7 +752,7 @@ function Ticket() {
                   <div className="grid space-x-3 items-center grid-cols-4"> <span>Kategorien</span>
                     {editOrDelete.from === "category" && editOrDelete.action === "edit" ?
                       <div className="col-span-3">
-                        <Autocomplete
+                        <AutocompleteInput
                           disablePortal
                           renderInput={(params) => (
                             <TextInput
@@ -763,34 +762,16 @@ function Ticket() {
                             />
                           )}
                           options={categories || []}
-                          // filterOptions={(options) => filterOptions(options)}
-                          // renderOption={renderOption}
-                          // PaperComponent={(props) => <Paper {...props} sx={{ marginTop: isMobile ? 0 : 2.5 }} />}
                           id="search"
-                          // slotProps={{
-                          //   paper: {
-                          //     elevation: 0,
-                          //   },
-                          // }}
-                          // sx={{
-                          //   padding: 0,
-                          //   background: "transparent",
-                          // }}
                           onInputChange={(e, value) => {
                             setSearch(value);
                           }}
                           onChange={(e, value) => {
                             handleCategoryChange(value?.value as string);
                           }}
-                        // renderInput={(params) => (
-                        //   <TextInput
-                        //     {...params}
-                        //     label={!isMobile ? "Suchbegriff" : ""}
-                        //     placeholder={isMobile ? "Suchbegriff" : ""}
-                        //     fullWidth
-                        //     onFocus={handleFocus}
-                        //     onChange={handleSearch}
-                        //     InputProps={getInputProps(params)}
+                          fullWidth
+                          freeSolo={false}
+                          label="Search"
                         />
                       </div>
                       :
@@ -897,7 +878,7 @@ function Ticket() {
                       rows={3}
                       fullWidth
                       value={timeKeepingDescription}
-                      onChange={() => setTimeKeepingDescription(e.target.value)}
+                      onChange={(e) => setTimeKeepingDescription(e.target.value)}
                     />
                     {/*<TextInput*/}
                     {/*    label='Time'*/}
@@ -914,11 +895,12 @@ function Ticket() {
                       // value={timeKeepingHour}  // assuming timeKeepingHour is a Dayjs object
                       onChange={(newValue) => {
                         if (newValue) {
-                          setTimeKeepingHour(newValue);  // Directly set the Dayjs object in your state
+                          setTimeKeepingHour(convertToMilliseconds(newValue.format('HH:mm')));
                         }
                       }}
-                      ampm={false} />
-                    <ButtonPrimary text="Update" type="submit" classes="w-full" />
+                       />
+                    <ButtonPrimary text="Update" onClick={updateTimekeeping} type="submit" classes="w-full" />
+                    <ButtonSecondary text="Cancel" onClick={() => setEditOrDelete({from: "", action: "", timeKeepingId: "",id: ""})} type="submit" classes="w-full" />
                   </div>}
               </Box>
               {/* Time keeping content end here */}

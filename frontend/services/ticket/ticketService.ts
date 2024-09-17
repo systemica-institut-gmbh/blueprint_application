@@ -73,7 +73,7 @@ export const deleteTicketTimekeeping = async (id: string) => {
 }
 
 export const updateTicketTimekeeping = async (id: string, data: any) => {
-  return await axiosInstance.patch(`/ticket/updateTicketTimekeeping`, {id, data});
+  return await axiosInstance.patch(`/ticket/updateTicketTimekeeping`, {id, payload: data});
 };
 
 export const getTicketCategories = async (page: number, limit?: string, search?: string) => {

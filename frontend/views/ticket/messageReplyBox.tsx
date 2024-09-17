@@ -10,6 +10,7 @@ import { ticketDeskReplyService } from "@blueprint/frontend/services/ticket/tick
 import CheckBox from "../../../blueprint/frontend/components/checkBox/checkBox";
 import { useContext, useState } from "react";
 import { AuthContext } from "context/auth.context";
+import CustomSwitch from "@blueprint/frontend/components/switch/switch";
 
 interface MessageReplyInputs {
   textAsHtml: string;
@@ -72,17 +73,19 @@ export default function MessageReplyBox({ id, fetchData }: { id?: string , fetch
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <fieldset className="space-y-4" disabled={isLoading}>
-        {AuthState?.roleData?.roleType !== 3 && <CheckBox
-          {...register("internalComment")}
-          checked={getValues("internalComment")}
-          errorMessage={errors?.internalComment?.message}
-          onChange={e => {
-            setValue('internalComment', e.target.checked)
-            trigger('internalComment')
-          }}
-        >
-          Internal Comment
-        </CheckBox>}
+        {AuthState?.roleData?.roleType !== 3 && 
+        <div className="flex space-x-2 items-center">
+            <CustomSwitch
+              {...register("internalComment")}
+              checked={getValues("internalComment")}
+              onChange={e => {
+                setValue('internalComment', e.target.checked)
+                trigger('internalComment')
+              }}
+            />
+            <span>Internal Comment</span>
+        </div>
+        }
         <MarkdownEditor
           markdown={getValues("textAsHtml")}
           onChange={handleMarkdown}
