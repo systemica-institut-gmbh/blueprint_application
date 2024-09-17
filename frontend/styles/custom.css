@@ -635,3 +635,27 @@ header::before {
     box-shadow: 0 0 0 0 rgba(255, 10, 130, 0), 0 0 0 10px rgba(255, 10, 130, 0);
   }
 }
+
+.custom-scrollbar::-webkit-scrollbar-track
+{
+	border-radius: 5px;
+	background-color: #EEEEEE;
+}
+ 
+.custom-scrollbar::-webkit-scrollbar
+{
+	width: 10px;
+	background-color: #EEEEEE;
+}
+ 
+.custom-scrollbar::-webkit-scrollbar-thumb
+{
+	border-radius: 5px;
+	background-color: #EEEEEE;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover
+{
+	border-radius: 5px;
+	background-color: #3C3C3C;
+}
+
