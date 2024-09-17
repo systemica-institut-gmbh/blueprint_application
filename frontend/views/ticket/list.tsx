@@ -201,8 +201,9 @@ export default function TicketList() {
   const columns = [
     {
       header: "ID",
-      key: "id",
+      key: "_id",
       sortable: true,
+      sortOrder: "ascending",
       thClassName: "whitespace-nowrap",
       tdClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
@@ -218,7 +219,7 @@ export default function TicketList() {
     },
     {
       header: "Titel",
-      key: "titel",
+      key: "title",
       sortable: true,
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
@@ -234,8 +235,9 @@ export default function TicketList() {
     },
     {
       header: "Ersteller",
-      key: "ersteller",
+      key: "creatorId?.email || deviatedCreatorId?.email",
       sortable: true,
+      sortOrder: "ascending",
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
         <div
@@ -281,7 +283,7 @@ export default function TicketList() {
     },
     {
       header: "Betreuer",
-      key: "betreuer",
+      key: "ownerId.email",
       sortable: true,
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
