@@ -1,4 +1,6 @@
 import Link from "next/link";
+import BlinkingBulb from "@blueprint/frontend/components/blinkingBulb/blinkingBulb";
+import { useEffect, useState } from "react";
 
 // Array for page links; can be dynamically populated
 const pageLinks: { text: string; href: string }[] = [
@@ -14,6 +16,33 @@ const pageLinks: { text: string; href: string }[] = [
  * @returns {JSX.Element} The rendered Footer component.
  */
 const Footer: React.FC = () => {
+  const [iconPosition, setIconPosition] = useState({ left: "50%", top: "12%" });
+
+  useEffect(() => {
+    const updateIconPosition = () => {
+      const width = window.innerWidth;
+
+      if (width <= 599) {
+        setIconPosition({ left: "50%", top: "12%" });
+      } else if (width <= 767) {
+        setIconPosition({ left: "45%", top: "12%" });
+      } else if (width <= 991) {
+        setIconPosition({ left: "40%", top: "12%" });
+      } else {
+        setIconPosition({ left: "55%", top: "12%" });
+      }
+    };
+
+    // Set initial position
+    updateIconPosition();
+
+    // Update position on window resize
+    window.addEventListener("resize", updateIconPosition);
+
+    // Clean up event listener
+    return () => window.removeEventListener("resize", updateIconPosition);
+  }, []);
+
   return (
     <footer className="footer py-8 sm:py-12 interFonts overflow-hidden">
       <div className="wrap">
@@ -58,8 +87,9 @@ const Footer: React.FC = () => {
               <li className="mb-2">
                 <Link
                   href={process.env.NODE_ENV === "production" ? "/n/Kontakt" : `/ticket`}
-                  className="font-normal text-lg text-color707070 hover:text-colorD91A32 flex relative blinking-icon">
+                  className="font-normal text-lg text-color707070 hover:text-colorD91A32 flex relative">
                   Ticket erstellen
+                  <BlinkingBulb iconPosition={iconPosition} />
                 </Link>
               </li>
               <li className="mb-2">

@@ -340,10 +340,6 @@ header::before {
     padding-right: 15px;
     padding-top: 56px;
   }
-
-  .blinking-icon::after {
-    left: 43%;
-  }
 }
 
 /* small devices (phones, 600px and down) */
@@ -393,24 +389,6 @@ header::before {
   .custom-tablecell-2 {
     width: 100%;
   }
-
-  @media (min-width: 320px) and (max-width: 374px) {
-    .blinking-icon::after {
-      left: 40%;
-    }
-  }
-
-  @media (min-width: 375px) and (max-width: 424px) {
-    .blinking-icon::after {
-      left: 34%;
-    }
-  }
-
-  @media (min-width: 425px) and (max-width: 480px) {
-    .blinking-icon::after {
-      left: 28%;
-    }
-  }
 }
 
 @media (min-width: 481px) and (max-width: 768px) {
@@ -449,48 +427,6 @@ header::before {
     padding-left: 15px;
     padding-right: 15px;
     padding-top: 56px;
-  }
-
-  @media (min-width: 481px) and (max-width: 530px) {
-    .blinking-icon::after {
-      left: 24%;
-    }
-  }
-
-  @media (min-width: 531px) and (max-width: 580px) {
-    .blinking-icon::after {
-      left: 23%;
-    }
-  }
-
-  @media (min-width: 581px) and (max-width: 620px) {
-    .blinking-icon::after {
-      left: 21%;
-    }
-  }
-
-  @media (min-width: 621px) and (max-width: 660px) {
-    .blinking-icon::after {
-      left: 19%;
-    }
-  }
-
-  @media (min-width: 661px) and (max-width: 700px) {
-    .blinking-icon::after {
-      left: 18%;
-    }
-  }
-
-  @media (min-width: 701px) and (max-width: 740px) {
-    .blinking-icon::after {
-      left: 17%;
-    }
-  }
-
-  @media (min-width: 741px) and (max-width: 767px) {
-    .blinking-icon::after {
-      left: 16%;
-    }
   }
 }
 
