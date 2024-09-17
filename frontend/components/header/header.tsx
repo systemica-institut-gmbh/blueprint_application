@@ -136,7 +136,9 @@ const Header: React.FC = () => {
                   {help === 1 && (
                     <ButtonIcon
                       aria-label="Help"
-                      className="p-0 mr-4 flex"
+                      className={`p-0 mr-4 flex h-[52px] border-b-2 border-transparent ${
+                        HeaderState?.selectedMenu ? "hover:border-transparent" : "hover:border-colorD91A32"
+                      } `}
                       onClick={() => {
                         // Dispatch action to open help menu
                         HeaderDispatch({
@@ -146,15 +148,25 @@ const Header: React.FC = () => {
                       }}
                       onMouseEnter={() => setHoveredBtn({ hilfe: true, login: false })}
                       onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}>
-                      <SearchIcon color={hoveredBtn.hilfe ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" />
-                      <p className={`text-base ${hoveredBtn.hilfe ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>Hilfe</p>
+                      <SearchIcon
+                        color={hoveredBtn.hilfe || HeaderState?.selectedMenu === 1 ? themeColors.colorD91A32 : themeColors.color707070}
+                        className="mr-1"
+                      />
+                      <p
+                        className={`text-base ${
+                          hoveredBtn.hilfe || HeaderState?.selectedMenu === 1 ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"
+                        } font-medium`}>
+                        Hilfe
+                      </p>
                     </ButtonIcon>
                   )}
 
                   {!isLoggedin && (
                     <ButtonIcon
                       aria-label="Login"
-                      className="p-0 flex h-[52px] border-b-2 border-transparent hover:border-colorD91A32"
+                      className={`p-0 flex h-[52px] border-b-2 border-transparent ${
+                        HeaderState?.selectedMenu ? "hover:border-transparent" : "hover:border-colorD91A32"
+                      } `}
                       onClick={() => {
                         // Dispatch action to open login menu
                         HeaderDispatch({
@@ -164,8 +176,18 @@ const Header: React.FC = () => {
                       }}
                       onMouseEnter={() => setHoveredBtn({ hilfe: false, login: true })}
                       onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}>
-                      <LoginIcon color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" width="16" height="16" />
-                      <p className={`text-base ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>Anmelden</p>
+                      <LoginIcon
+                        color={hoveredBtn.login || HeaderState?.selectedMenu === 2 ? themeColors.colorD91A32 : themeColors.color707070}
+                        className="mr-1"
+                        width="16"
+                        height="16"
+                      />
+                      <p
+                        className={`text-base ${
+                          hoveredBtn.login || HeaderState?.selectedMenu === 2 ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"
+                        } font-medium`}>
+                        Anmelden
+                      </p>
                     </ButtonIcon>
                   )}
 
