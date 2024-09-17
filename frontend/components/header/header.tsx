@@ -74,8 +74,7 @@ const Header: React.FC = () => {
           style={{
             // Apply bottom border conditionally
             borderBottom: HeaderState?.selectedMenu === 0 ? `1px solid ${themeColors.colorD6D8DC}` : "unset",
-          }}
-        >
+          }}>
           <div className="wrap flex justify-between h-52 items-center">
             <div className="title flex">
               <ButtonIcon
@@ -87,8 +86,7 @@ const Header: React.FC = () => {
                     type: "HEADER",
                     payload: { mobileMenu: true, isMobile: true, selectedMenu: 0 },
                   });
-                }}
-              >
+                }}>
                 <svg width="18" height="15" viewBox="0 0 18 15" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect width="18" height="3" fill={themeColors.color3C3C3C} />
                   <rect y="6" width="18" height="3" fill={themeColors.color3C3C3C} />
@@ -101,21 +99,30 @@ const Header: React.FC = () => {
               </Link>
             </div>
             {/* Desktop page links */}
+
             <div className="xs:hidden lg:block">
               <ul className="flex cursor-pointer">
                 {pageLinks.map((item) => (
                   <li
                     key={item.href}
                     className={`flex justify-center items-center mr-8 font-medium text-base leading-[22px] h-[52px] text-color3C3C3C ${
-                      router.asPath === item.href ? "!text-colorD91A32" : "!hover:text-colorD91A32"
+                      router.asPath === item.href && HeaderState?.selectedMenu === 0 ? "!text-colorD91A32" : "hover:!text-colorD91A32"
                     }`}
-                  >
+                    onClick={() => {
+                      HeaderDispatch({
+                        type: "HEADER",
+                        payload: { mobileMenu: false, isMobile: false, selectedMenu: 0 },
+                      });
+                    }}>
                     <Link
                       href={item.href}
                       className={`flex justify-center items-center h-[52px] border-b-2 border-transparent ${
-                        router.asPath === item.href ? "!border-colorD91A32" : "!hover:border-colorD91A32"
-                      }`}
-                    >
+                        router.asPath === item.href && HeaderState?.selectedMenu === 0
+                          ? "!border-colorD91A32"
+                          : HeaderState?.selectedMenu === 0
+                          ? "hover:!border-colorD91A32"
+                          : ""
+                      }`}>
                       {item.text}
                     </Link>
                   </li>
@@ -138,8 +145,7 @@ const Header: React.FC = () => {
                         });
                       }}
                       onMouseEnter={() => setHoveredBtn({ hilfe: true, login: false })}
-                      onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}
-                    >
+                      onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}>
                       <SearchIcon color={hoveredBtn.hilfe ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" />
                       <p className={`text-base ${hoveredBtn.hilfe ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>Hilfe</p>
                     </ButtonIcon>
@@ -157,8 +163,7 @@ const Header: React.FC = () => {
                         });
                       }}
                       onMouseEnter={() => setHoveredBtn({ hilfe: false, login: true })}
-                      onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}
-                    >
+                      onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}>
                       <LoginIcon color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" width="16" height="16" />
                       <p className={`text-base ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>Anmelden</p>
                     </ButtonIcon>
@@ -172,8 +177,7 @@ const Header: React.FC = () => {
                       onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}
                       onClick={() => {
                         router.push("/app/dashboard");
-                      }}
-                    >
+                      }}>
                       <LoginIcon color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" width="16" height="16" />
                       <span className={`text-base ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>
                         Ihr Konto
@@ -195,8 +199,7 @@ const Header: React.FC = () => {
                         type: "HEADER",
                         payload: { mobileMenu: false, isMobile: true, selectedMenu: 1 },
                       });
-                    }}
-                  >
+                    }}>
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path
                         fillRule="evenodd"
@@ -221,8 +224,7 @@ const Header: React.FC = () => {
                     } else if (isLoggedin) {
                       router.push("/app/dashboard");
                     }
-                  }}
-                >
+                  }}>
                   <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
                       d="M13 25C19.6274 25 25 19.6274 25 13C25 6.37258 19.6274 1 13 1C6.37258 1 1 6.37258 1 13C1 19.6274 6.37258 25 13 25Z"

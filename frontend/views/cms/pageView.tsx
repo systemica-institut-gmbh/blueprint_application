@@ -115,6 +115,8 @@ const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist
                         ? "h-4"
                         : "h-4" // default added
                     )}
+
+                  {!nextComp && item?.component !== "credentialBox" && gapComponent("h-16")}
                 </Fragment>
               );
             })}

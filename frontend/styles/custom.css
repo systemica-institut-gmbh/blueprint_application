@@ -216,7 +216,6 @@ header::before {
   border-radius: 50%;
   width: 10px;
   height: 10px;
-  border: 0px solid #005859;
   -moz-border-radius: 5px;
   -webkit-border-radius: 5px;
   animation: fadeInOut 5s ease-in-out infinite;
