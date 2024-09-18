@@ -103,3 +103,9 @@ export const updateTicketId = async (id: string, updateTicketIdName: string) => 
     updateTicketIdName,
   });
 };
+
+export const updateTickeTitle = async (id: string, newTicketTitle: string) => {
+  return await axiosInstance.post(`/ticket/updateTicketTitle/${id}`, {
+    newTicketTitle,
+  });
+};

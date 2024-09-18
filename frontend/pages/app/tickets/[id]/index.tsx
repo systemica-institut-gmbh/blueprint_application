@@ -11,8 +11,8 @@ import PrivateRoute from "components/privateRoute/privateRoute";
 import { themeColors } from "constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 import { useRouter } from "next/router";
-import { Fragment, useCallback, useContext, useEffect, useState } from "react";
-import { assignTicketOwner, deleteTicketTimekeeping, getTicketById, getTicketCategories, getTicketOwners, getTicketTimeKeepings, updateCategory, updateFollowUpDate, updateTicketCreator, updateTicketId, updateTicketStatus, updateTicketTimekeeping } from "services/ticket/ticketService";
+import { Fragment, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { assignTicketOwner, deleteTicketTimekeeping, getTicketById, getTicketCategories, getTicketOwners, getTicketTimeKeepings, updateCategory, updateFollowUpDate, updateTicketCreator, updateTicketId, updateTickeTitle, updateTicketStatus, updateTicketTimekeeping } from "services/ticket/ticketService";
 import TicketMessages from "views/ticket/messages";
 import Notes from "views/ticket/notes";
 import { convertToMilliseconds, msToHours } from "@shared/utils/timeConversion";
@@ -75,7 +75,43 @@ function Ticket() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [ticketId, setTicketId] = useState("");
   const [timeKeepingDescription,setTimeKeepingDescription] = useState("")
-  const [timeKeepingHour,setTimeKeepingHour] = useState<number | null>(null)
+  const [timeKeepingHour,setTimeKeepingHour] = useState<number | null>(null);
+  const [ticketTitle, setTicketTitle] = useState("");
+  const [titleHover, setTitleHover] = useState(false);
+  const ticketTitleRef = useRef<HTMLDivElement | null>(null);
+
+  const updateNewTicketTitle = async () =>{
+    try {
+      if (ticketTitle && editOrDelete?.id) {
+        const res = await updateTickeTitle(editOrDelete?.id, ticketTitle)
+        if (res.status === 200) {
+          fetchData()
+          setEditOrDelete({ from: "", id: "", action: "" })
+        }
+      }
+    } catch (error) {
+      errorResponseApiHandler(error as AxiosError);
+    } finally {
+      setEditOrDelete({ from: "", id: "", action: "" })
+    }
+  }
+
+  // Handle outside click
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (ticketTitleRef.current && !ticketTitleRef.current.contains(event.target as Node)) {
+        updateNewTicketTitle()
+      }
+    };
+
+    // Add event listener for clicks
+    document.addEventListener('mousedown', handleClickOutside);
+
+    // Cleanup event listener on unmount
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [ticketTitleRef, updateNewTicketTitle]);
 
   useEffect(() => {
     const fetchUserAndAnonUsersData = async () => {
@@ -336,7 +372,6 @@ function Ticket() {
         search
       );
       const responseData = response?.data?.data;
-      console.log({ categories: responseData });
 
       if (response?.status === 200) {
         setCategories(responseData?.list?.map((category: { name: string, _id: string }) => ({ label: category.name, value: category._id })));
@@ -396,11 +431,41 @@ function Ticket() {
         <Breadcrumbs breadcrumbs={[{ href: "/tickets", text: "Tickets" }, { text: ticket?.ticketId }]} />
         {/* Title for the ticket page */}
         <div className="flex flex-wrap gap-4 justify-between items-center xs:mb-4 sm:mb-7">
-          <p
-            className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts flex-1`}
-          >
-            {ticket?.title}
-          </p>
+          {editOrDelete.from === "title" && editOrDelete.action === "edit" ? 
+            <div className="w-[20%]" ref={ticketTitleRef}>
+              <TextInput
+                type="text"
+                className="w-full"
+                label="Ticket Title"
+                value={ticketTitle}
+                onChange={(e) => setTicketTitle(e.target.value)}
+              />
+            </div>
+          : 
+            <p
+              onMouseEnter={() => setTitleHover(true)}
+              onMouseLeave={() => setTitleHover(false)}
+              className={`font-bold flex space-x-3 items-center xs:text-2xl sm:text-4xl text-color0E0E0E interFonts flex-1`}
+            >
+              <span>{ticket?.title}</span>
+              {
+                titleHover && 
+                <span>
+                    <PencilIcon
+                      color={themeColors.colorD91A32}
+                      className="w-6 h-6"
+                      cursor="pointer"
+                      onClick={() => {
+                        setEditOrDelete({ from: "title", id: ticket?._id, action: "edit" });
+                        setTicketTitle(ticket?.title as string)
+                      }}
+                    />
+                </span>
+              }
+            </p>
+        
+        
+        }
           {/* <div className="text-right text-sm">
             <p className="capitalize">Status: {ticket?.status?.replace(/_/g, ' ')}</p>
             {
@@ -905,67 +970,7 @@ function Ticket() {
               </Box>
               {/* Time keeping content end here */}
               {/* last content here */}
-              <Box style={{ background: themeColors.colorF3F3F3 }} title="Beteiligte Personen" />
-              <Box>
-                <div className="flex space-y-3 flex-col">
-                  {timeKeepings?.map((timeKeeping) => (
-                    <div key={timeKeeping._id} className="px-2 flex flex-col">
-                      <div className="grid space-x-3 grid-cols-4">
-                        <span>
-                          {new Intl.DateTimeFormat("de-DE", {
-                            day: "2-digit",
-                            month: "2-digit",
-                            year: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                            hour12: false,
-                          }).format(new Date(timeKeeping.updatedAt || "")).split(",")[0]}
-                        </span>
-                        <div className="text-color707070 flex col-span-3 flex-col">
-                          <div className="flex justify-between space-x-2">
-                            <div>{timeKeeping?.userId?.email}</div>
-                            <div className="flex space-x-1 col-span-3 items-center">
-                              <div>
-                                {msToHours(timeKeeping?.timeMs).split(" ")[0]}
-                              </div>
-                              <span className="cursor-pointer">
-                                <PencilIcon
-                                  color={themeColors.colorD91A32}
-                                  className="w-4 h-4"
-                                  cursor="pointer"
-                                  onClick={() => {
-                                    console.log("edited")
-                                    // setOpen(true);
-                                    // setDeleteId(timeKeeping?._id);
-                                  }}
-                                />
-                              </span>
-                              <span className="cursor-pointer">
-                                <DeleteIcon
-                                  color={themeColors.colorD91A32}
-                                  className="w-4"
-                                  cursor="pointer"
-                                  onClick={() => {
-                                    console.log("deleted")
-                                    // setOpen(true);
-                                    // setDeleteId(timeKeeping?._id);
-                                  }}
-                                />
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <ButtonDashed
-                  text="Neuen Eintrag hinzufügen"
-                  onClick={() => console.log("dashed")}
-                  containerClasses={`${timeKeepings.length && "mt-4"} mx-3`}
-                  curstomPadding="py-2 px-4"
-                />
-              </Box>
+              
             </div>
           </div>
         </div>
