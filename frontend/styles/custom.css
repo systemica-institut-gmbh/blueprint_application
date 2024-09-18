@@ -639,7 +639,7 @@ header::before {
 .custom-scrollbar::-webkit-scrollbar-track
 {
 	border-radius: 5px;
-	background-color: #EEEEEE;
+	background-color: white;
 }
  
 .custom-scrollbar::-webkit-scrollbar

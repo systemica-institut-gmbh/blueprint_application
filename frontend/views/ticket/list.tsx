@@ -235,7 +235,7 @@ export default function TicketList() {
     },
     {
       header: "Ersteller",
-      key: "creatorId?.email || deviatedCreatorId?.email",
+      key: "creatorEmail",
       sortable: true,
       sortOrder: "ascending",
       thClassName: "whitespace-nowrap",
@@ -283,7 +283,7 @@ export default function TicketList() {
     },
     {
       header: "Betreuer",
-      key: "ownerId.email",
+      key: "ownerEmail",
       sortable: true,
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
