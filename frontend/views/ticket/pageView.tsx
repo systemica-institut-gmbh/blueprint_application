@@ -1,11 +1,6 @@
 import H1 from "@blueprint/frontend/components/h1/h1";
 import TicketForm from "@blueprint/frontend/components/ticketForm/ticketForm";
-
-
-interface IOwnerUser {
-  label: string,
-  value: string
-}
+import { IOwnerUserDropDown } from "@shared/interfaces/ticketinterface";
 
 export default function TicketPageView({
   userData,
@@ -14,11 +9,8 @@ export default function TicketPageView({
 }: {
   userData: { email: string };
   owner?: boolean;
-    ownerData?: IOwnerUser[]
+  ownerData?: IOwnerUserDropDown[]
 }){
-
-
-  console.log({ownerData})
 
   return (
     <section>

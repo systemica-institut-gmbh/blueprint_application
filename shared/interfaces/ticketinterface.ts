@@ -57,3 +57,8 @@ export interface INote {
     }
     createdAt: string;
 }
+
+export interface IOwnerUserDropDown {
+  label: string;
+  value: string;
+}
