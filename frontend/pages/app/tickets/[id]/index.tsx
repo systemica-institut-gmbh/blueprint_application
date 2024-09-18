@@ -66,7 +66,7 @@ function Ticket() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [zahlungsmethode, setZahlungsmethode] = useState<string>("");
   const [creatorDetails, setCreatorDetails] = useState(null);
-  const [editOrDelete, setEditOrDelete] = useState<{from: string; id: string | undefined; timeKeepingId?: string | undefined, action: string}>({from: "", id: "", action:""})
+  const [editOrDelete, setEditOrDelete] = useState<{from: string; timeKeepingId?: string | undefined, action: string}>({from: "", action:""})
   const [userAndAnonUsers, setUserAndAnonUsers] = useState<string[]>([]);
   const [users, setUsers] = useState<{ label: string, value: string }[]>([]);
   const [search, setSearch] = useState('');
@@ -82,17 +82,16 @@ function Ticket() {
 
   const updateNewTicketTitle = async () =>{
     try {
-      if (ticketTitle && editOrDelete?.id) {
-        const res = await updateTickeTitle(editOrDelete?.id, ticketTitle)
+      if (ticketTitle) {
+        const res = await updateTickeTitle(ticket?._id!, ticketTitle)
         if (res.status === 200) {
           fetchData()
-          setEditOrDelete({ from: "", id: "", action: "" })
         }
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     } finally {
-      setEditOrDelete({ from: "", id: "", action: "" })
+      setEditOrDelete({ from: "",  action: "" })
     }
   }
 
@@ -146,7 +145,7 @@ function Ticket() {
     if (ticket?.creatorId?._id) {
       fetchUserDetailsData(ticket?.creatorId?._id);
     }
-  }, [ticket?.creatorId?._id, router]);
+  }, [ticket?.creatorId?._id]);
 
 
 
@@ -250,17 +249,16 @@ function Ticket() {
 
   const updateCreator = async ({ value }: { value: string | null }) => {
     try {
-      if (value && editOrDelete?.id) {
-        const res = await updateTicketCreator(editOrDelete?.id, value)
+      if (value) {
+        const res = await updateTicketCreator(ticket?._id!, value)
         if (res.status === 200) {
           fetchData()
-          setEditOrDelete({ from: "", id: "", action: "" })
         }
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     } finally{
-      setEditOrDelete({ from: "", id: "", action: "" })
+      setEditOrDelete({ from: "",  action: "" })
     }
   }
 
@@ -270,13 +268,12 @@ function Ticket() {
         const res = await updateTicketTimekeeping(editOrDelete?.timeKeepingId as string, { description: timeKeepingDescription, timeMs: timeKeepingHour})
         if (res.status === 200) {
           fetchTicketTimeKeepings()
-          setEditOrDelete({ from: "", id: "", action: "" })
         }
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     } finally{
-      setEditOrDelete({ from: "", id: "", action: "" })
+      setEditOrDelete({ from: "",  action: "" })
     }
   }
 
@@ -334,12 +331,11 @@ function Ticket() {
 
   // ! handle assign ticket owner
   const handleAssignTicketOwner = async (ownerId: string) => {
-    if (!editOrDelete.id || !ownerId) return;
     try {
-      const response = await assignTicketOwner(editOrDelete?.id, ownerId);
+      const response = await assignTicketOwner(ticket?._id!, ownerId);
       if (response?.status === 200) {
         fetchData();
-        setEditOrDelete({from:"",id: "",action:""})
+        setEditOrDelete({from:"",action:""})
         getUsers('');
       }
     } catch (error) {
@@ -349,14 +345,13 @@ function Ticket() {
 
   //handle category edit
   const handleCategoryChange = async (categoryId: string) => {
-    if (!ticket) return
     try {
-      const response = await updateCategory(ticket?._id, categoryId);
+      const response = await updateCategory(ticket?._id!, categoryId);
       if (response?.status === 200) {
         fetchData();
         setCategory(false);
         setSearch('');
-        setEditOrDelete({ from: "", id: "", action: "" })
+        setEditOrDelete({ from: "",  action: "" })
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
@@ -392,32 +387,16 @@ function Ticket() {
   
   const updateTicketIdName = async () => {
     try {
-      if (ticketId && editOrDelete?.id) {
-        const res = await updateTicketId(editOrDelete?.id, ticketId)
+      if (ticketId) {
+        const res = await updateTicketId(ticket?._id!, ticketId)
         if (res.status === 200) {
           fetchData()
-          setEditOrDelete({ from: "", id: "", action: "" })
         }
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     } finally {
-      setEditOrDelete({ from: "", id: "", action: "" })
-    }
-  }
-  const updateTimeKeeping = async () => {
-    try {
-      if (ticketId && editOrDelete?.id) {
-        const res = await updateTicketId(editOrDelete?.id, ticketId)
-        if (res.status === 200) {
-          fetchData()
-          setEditOrDelete({ from: "", id: "", action: "" })
-        }
-      }
-    } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
-    } finally {
-      setEditOrDelete({ from: "", id: "", action: "" })
+      setEditOrDelete({ from: "",  action: "" })
     }
   }
 
@@ -456,7 +435,7 @@ function Ticket() {
                       className="w-6 h-6"
                       cursor="pointer"
                       onClick={() => {
-                        setEditOrDelete({ from: "title", id: ticket?._id, action: "edit" });
+                        setEditOrDelete({ from: "title",  action: "edit" });
                         setTicketTitle(ticket?.title as string)
                       }}
                     />
@@ -710,7 +689,7 @@ function Ticket() {
                           className="w-4 h-4"
                           cursor="pointer"
                           onClick={() => {
-                            setEditOrDelete({from: "creator", id: ticket?._id, action: "edit" })
+                            setEditOrDelete({from: "creator", action: "edit" })
                             // setOpen(true);
                             // setDeleteId(timeKeeping?._id);
                           }}
@@ -754,7 +733,7 @@ function Ticket() {
                           className="w-4 h-4"
                           cursor="pointer"
                           onClick={() => {
-                            setEditOrDelete({ from: "assignee", id: ticket?._id, action: "edit" })
+                            setEditOrDelete({ from: "assignee",  action: "edit" })
                             // setOpen(true);
                             // setDeleteId(timeKeeping?._id);
                           }}
@@ -776,7 +755,7 @@ function Ticket() {
                             onChange={(e) => setTicketId(e.target.value)}
                           />
                         <div className="mt-2 flex justify-end space-x-2">
-                          <ButtonSecondary type="button" classes="text-xs !px-2 !py-1 !h-[24px]" text="Cancel" onClick={() => setEditOrDelete({from:"", action:"",id: ""})} />
+                          <ButtonSecondary type="button" classes="text-xs !px-2 !py-1 !h-[24px]" text="Cancel" onClick={() => setEditOrDelete({from:"", action:""})} />
                           <ButtonPrimary type="button" classes="text-xs !px-2 !py-1 !h-[24px]" text="Update" onClick={updateTicketIdName} />
                         </div>
                       </div>
@@ -789,7 +768,7 @@ function Ticket() {
                             className="w-4 h-4"
                             cursor="pointer"
                             onClick={() => {
-                              setEditOrDelete({ from: "ticketId", id: ticket?._id, action: "edit" })
+                              setEditOrDelete({ from: "ticketId",  action: "edit" })
                               setTicketId(ticket?.ticketId as string)
                               // setOpen(true);
                               // setDeleteId(timeKeeping?._id);
@@ -802,7 +781,7 @@ function Ticket() {
                             className="w-4"
                             cursor="pointer"
                             onClick={() => {
-                              setEditOrDelete({ from: "ticketId", id: ticket?._id, action: "delete" })
+                              setEditOrDelete({ from: "ticketId",  action: "delete" })
                               // setOpen(true);
                               // setDeleteId(timeKeeping?._id);
                             }}
@@ -849,7 +828,7 @@ function Ticket() {
                               className="w-4 h-4"
                               cursor="pointer"
                               onClick={() => {
-                                setEditOrDelete({ from: "category", id: ticket?._id, action: "edit" })
+                                setEditOrDelete({ from: "category",  action: "edit" })
                                 // setOpen(true);
                                 // setDeleteId(timeKeeping?._id);
                               }}
@@ -862,7 +841,7 @@ function Ticket() {
                               className="w-4"
                               cursor="pointer"
                               onClick={() => {
-                                setEditOrDelete({ from: "category", id: ticket?._id, action: "delete" })
+                                setEditOrDelete({ from: "category",  action: "delete" })
                                 // setOpen(true);
                                 // setDeleteId(timeKeeping?._id);
                               }}
@@ -906,7 +885,7 @@ function Ticket() {
                                 className="w-4 h-4"
                                 cursor="pointer"
                                 onClick={() => {
-                                  setEditOrDelete({from:"timekeeping" , action: "edit", timeKeepingId: timeKeeping._id, id: ticket?._id})
+                                  setEditOrDelete({from:"timekeeping" , action: "edit", timeKeepingId: timeKeeping._id})
                                   setTimeKeepingDescription(timeKeeping.description)
                                   // setOpen(true);
                                   // setDeleteId(timeKeeping?._id);
@@ -965,7 +944,7 @@ function Ticket() {
                       }}
                        />
                     <ButtonPrimary text="Update" onClick={updateTimekeeping} type="submit" classes="w-full" />
-                    <ButtonSecondary text="Cancel" onClick={() => setEditOrDelete({from: "", action: "", timeKeepingId: "",id: ""})} type="submit" classes="w-full" />
+                    <ButtonSecondary text="Cancel" onClick={() => setEditOrDelete({from: "", action: "", timeKeepingId: "", })} type="submit" classes="w-full" />
                   </div>}
               </Box>
               {/* Time keeping content end here */}
