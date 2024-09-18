@@ -24,9 +24,10 @@ interface PageViewProps {
   pageJson: PageJsonItem[] | null;
   isPageExist: boolean | null | undefined;
   metaPicture?: string;
+  canonicalUrl?: string;
 }
 
-const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist, metaPicture }) => {
+const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist, metaPicture, canonicalUrl }) => {
   /**
    * Renders a gap component based on the provided class name.
    *
@@ -46,22 +47,15 @@ const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist
     <>
       <Head>
         <title>{`${process?.env?.NEXT_PUBLIC_APP_NAME} ${pageSettings?.page ? ` - ${pageSettings?.page}` : ""}`}</title>
-        {pageSettings?.metaTitle && <meta name="title" content={pageSettings?.metaTitle}></meta>}
+        {pageSettings?.metaTitle && <meta name="title" content={pageSettings?.metaTitle} />}
         {pageSettings?.metaDesc && <meta name="description" content={pageSettings?.metaDesc} />}
         {pageSettings?.metaKeywords && <meta name="keywords" content={pageSettings?.metaKeywords.join(", ")} />}
-        {pageSettings?.structuredData && (
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: pageSettings.structuredData,
-            }}
-          />
-        )}
-        {pageSettings?.indexPage && <link rel="canonical" href={window.location.href} />}
-        {pageSettings?.metaTitle && <meta property="og:title" content={pageSettings?.metaTitle}></meta>}
+        {pageSettings?.structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: pageSettings.structuredData }} />}
+        {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+        {pageSettings?.metaTitle && <meta property="og:title" content={pageSettings?.metaTitle} />}
         {pageSettings?.metaDesc && <meta property="og:description" content={pageSettings?.metaDesc} />}
         {metaPicture && <meta property="og:image" content={metaPicture} />}
-        {pageSettings?.metaTitle && <meta name="twitter:title" content={pageSettings?.metaTitle}></meta>}
+        {pageSettings?.metaTitle && <meta name="twitter:title" content={pageSettings?.metaTitle} />}
         {pageSettings?.metaDesc && <meta name="twitter:description" content={pageSettings?.metaDesc} />}
         {metaPicture && <meta name="twitter:image" content={metaPicture} />}
       </Head>
@@ -70,8 +64,7 @@ const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist
       {isPageExist && (
         <>
           {pageJson &&
-            pageJson?.length > 0 &&
-            pageJson?.map((item, index) => {
+            pageJson.map((item, index) => {
               const nextComp = pageJson[index + 1]?.component;
               return (
                 <Fragment key={index}>
