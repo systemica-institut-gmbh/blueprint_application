@@ -19,6 +19,17 @@ import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autoc
 
 import { SelectChangeEvent } from '@mui/material/Select';
 import { getAllUserAndAnonUsers } from "services/user/userService";
+interface TableColumn {
+  header: string;
+  key?: string;
+  render?: (item: any) => JSX.Element;
+  thClassName?: string;
+  tdClassName?: string;
+  dropdownOptions?: string[];
+  onDropdownChange?: (selectedOption: string) => void;
+  sortable?: boolean;
+  sortOrder?: "ascending" | "descending";
+}
 export default function TicketList() {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null, roleData: null }, // Initialize roleData with null
@@ -198,7 +209,7 @@ export default function TicketList() {
   };
 
   // Column definitions for the CMS table
-  const columns = [
+  const columns: TableColumn[]  = [
     {
       header: "ID",
       key: "_id",
@@ -221,6 +232,7 @@ export default function TicketList() {
       header: "Titel",
       key: "title",
       sortable: true,
+      sortOrder: "ascending",
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
         <div
@@ -285,6 +297,7 @@ export default function TicketList() {
       header: "Betreuer",
       key: "ownerEmail",
       sortable: true,
+      sortOrder: "ascending",
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
         <div

@@ -105,7 +105,7 @@ const KontakDatenForm: React.FC<{
 
   const roleData = AuthState?.roleData;
 
-  const getInitials = (component) => {
+  const getInitials = () => {
     return AuthState?.userData?.vorname && AuthState?.userData?.nachname
       ? (AuthState?.userData?.vorname.charAt(0).toUpperCase() || "") + (AuthState?.userData?.nachname.charAt(0).toUpperCase() || "")
       : AuthState?.roleData?.roleName?.charAt(0)?.toUpperCase() || "";
