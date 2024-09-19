@@ -1,4 +1,5 @@
 import { errorResponseApiHandler } from '@blueprint/frontend/utils/errorResponseApiHandler';
+import { IOwnerUserDropDown } from '@shared/interfaces/ticketinterface';
 import { AxiosError } from 'axios';
 import { AdminLayout } from 'components/layout/layout';
 import PrivateRoute from 'components/privateRoute/privateRoute';
@@ -6,11 +7,6 @@ import { AuthContext } from 'context/auth.context';
 import React, { useContext, useEffect, useState } from 'react';
 import { getTicketOwners } from 'services/ticket/ticketService';
 import TicketPageView from 'views/ticket/pageView';
-
-interface IOwnerUser {
-    label: string,
-    value: string
-}
 
 const CreateTickets = () => {
     const { state: AuthState } = useContext(AuthContext) || {
@@ -25,7 +21,7 @@ const CreateTickets = () => {
             const response = await getTicketOwners(search as string);
 
             if (response?.status === 200) {
-                setUsers(response?.data?.data?.list?.map((item: { email: string, _id: string }) => ({ label: item?.email, value: item?._id })) as IOwnerUser[]);
+                setUsers(response?.data?.data?.list?.map((item: { email: string, _id: string }) => ({ label: item?.email, value: item?._id })) as IOwnerUserDropDown[]);
             }
         } catch (error) {
             // Handle any errors with the errorResponseApiHandler.
