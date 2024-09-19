@@ -17,19 +17,78 @@ import H1 from "@blueprint/frontend/components/h1/h1";
 import H2 from "@blueprint/frontend/components/h2/h2";
 import H3 from "@blueprint/frontend/components/h3/h3";
 import H4 from "@blueprint/frontend/components/h4/h4";
-import { Fragment } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Layout } from "components/layout/layout";
-import { PageJsonItem, PageSettingValues } from "@shared/interfaces/cmsInterface";
-import { GetServerSideProps } from "next";
-import { fetchPageData } from "services/cms/cmsService";
+import { KitItem, PageJsonItem, PageSettingValues } from "@shared/interfaces/cmsInterface";
+import { getByUrlTxtService } from "services/cms/cmsService";
+import { useRouter } from "next/router";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { AxiosError } from "axios";
 
 interface PageViewProps {
   pageJson: PageJsonItem[] | null;
   pageSettings: PageSettingValues | null;
   metaPicture: string;
+  isPageExist: boolean;
 }
 
-const PageView: React.FC<PageViewProps> = ({ pageJson, pageSettings, metaPicture }) => {
+const PageView: React.FC<PageViewProps> = () => {
+  const router = useRouter();
+  const { pageType, id } = router.query;
+  // State variables
+  const [pageJson, setPageJson] = useState<PageJsonItem[] | null>(null);
+  const [pageSettings, setPageSettings] = useState<PageSettingValues | null>(null);
+  const [isPageExist, setIsPageExist] = useState<boolean | null | undefined>(false);
+  const [metaPicture, setMetaPicture] = useState<string>("");
+  /**
+   * Effect hook to fetch data when the pageType or id changes.
+   */
+  useEffect(() => {
+    const validPageTypes = ["blog", "help", "n"];
+    if (validPageTypes.includes(pageType as string) && id) {
+      const fetchData = async () => {
+        try {
+          const response = await getByUrlTxtService({
+            urlTxt: id,
+          });
+          const responseData = response?.data?.data;
+          if (responseData && responseData?.page) {
+            let kit: Array<{
+              component: string;
+              title: string;
+              componentArr: any;
+            }> = [];
+            if (Array.isArray(responseData?.kit)) {
+              kit = responseData.kit.map(({ componentName, componentArr, componentObj }: KitItem) => {
+                return {
+                  component: componentName,
+                  componentArr: componentArr ? JSON.parse(componentArr) : null,
+                  componentObj: componentObj ? JSON.parse(componentObj) : null,
+                };
+              });
+            }
+            if (responseData?.picture) {
+              const [_, base64String] = responseData?.picture?.split(":data");
+              if (base64String) {
+                setMetaPicture("data" + base64String);
+              }
+            }
+            delete responseData?.kit;
+            delete responseData?._id;
+            setPageJson(kit);
+            setPageSettings(responseData);
+            setIsPageExist(true);
+          } else {
+            setIsPageExist(null);
+          }
+        } catch (error) {
+          setIsPageExist(null);
+          errorResponseApiHandler(error as AxiosError, router);
+        }
+      };
+      fetchData();
+    }
+  }, [id, pageType, router]);
   const gapComponent = (className?: string) => {
     if (className) {
       return <div className={className}></div>;
@@ -39,27 +98,29 @@ const PageView: React.FC<PageViewProps> = ({ pageJson, pageSettings, metaPicture
 
   return (
     <Layout>
-      {Object.keys(pageSettings || {}).length > 0 ? (
-        <>
-          <Head>
-            <title>{`${process?.env?.NEXT_PUBLIC_APP_NAME} ${pageSettings?.page ? ` - ${pageSettings?.page}` : ""}`}</title>
-            {pageSettings?.metaTitle && <meta name="title" content={pageSettings.metaTitle} />}
-            {pageSettings?.metaDesc && <meta name="description" content={pageSettings.metaDesc} />}
-            {pageSettings?.metaKeywords && <meta name="keywords" content={pageSettings.metaKeywords.join(", ")} />}
-            {pageSettings?.structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: pageSettings.structuredData }} />}
-            {pageSettings?.indexPage && <link rel="canonical" href={typeof window !== "undefined" ? window.location.href : ""} key="canonical" />}
-            {pageSettings?.metaTitle && <meta property="og:title" content={pageSettings.metaTitle} />}
-            {pageSettings?.metaDesc && <meta property="og:description" content={pageSettings.metaDesc} />}
-            {metaPicture && <meta property="og:image" content={metaPicture} />}
-            {pageSettings?.metaTitle && <meta name="twitter:title" content={pageSettings.metaTitle} />}
-            {pageSettings?.metaDesc && <meta name="twitter:description" content={pageSettings.metaDesc} />}
-            {metaPicture && <meta name="twitter:image" content={metaPicture} />}
-          </Head>
+      <Head>
+        <title>{`${process?.env?.NEXT_PUBLIC_APP_NAME} ${pageSettings?.page ? ` - ${pageSettings?.page}` : ""}`}</title>
+        {pageSettings?.metaTitle && <meta name="title" content={pageSettings?.metaTitle} key="meta-title" />}
+        {pageSettings?.metaDesc && <meta name="description" content={pageSettings?.metaDesc} key="meta-desc" />}
+        {pageSettings?.metaKeywords && <meta name="keywords" content={pageSettings?.metaKeywords.join(", ")} key="meta-keywords" />}
+        {pageSettings?.structuredData && (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: pageSettings.structuredData }} key="structured-data" />
+        )}
+        {pageSettings?.indexPage && <link rel="canonical" href={typeof window !== "undefined" ? window.location.href : ""} key="canonical" />}
+        {pageSettings?.metaTitle && <meta property="og:title" content={pageSettings?.metaTitle} key="og-title" />}
+        {pageSettings?.metaDesc && <meta property="og:description" content={pageSettings?.metaDesc} key="og-desc" />}
+        {metaPicture && <meta property="og:image" content={metaPicture} key="og-image" />}
+        {pageSettings?.metaTitle && <meta name="twitter:title" content={pageSettings?.metaTitle} key="twitter-title" />}
+        {pageSettings?.metaDesc && <meta name="twitter:description" content={pageSettings?.metaDesc} key="twitter-desc" />}
+        {metaPicture && <meta name="twitter:image" content={metaPicture} key="twitter-image" />}
+      </Head>
 
+      {isPageExist === null && <Error />}
+      {isPageExist && (
+        <>
           {pageJson &&
             pageJson.map((item, index) => {
               const nextComp = pageJson[index + 1]?.component;
-
               return (
                 <Fragment key={index}>
                   {item?.component === "H1" && <H1 text={item?.componentObj?.title || ""} className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4 pb-4" />}
@@ -100,7 +161,7 @@ const PageView: React.FC<PageViewProps> = ({ pageJson, pageSettings, metaPicture
                         ? "h-10"
                         : item?.component === "H4"
                         ? "h-4"
-                        : "h-4"
+                        : "h-4" // default added
                     )}
 
                   {!nextComp && item?.component !== "credentialBox" && gapComponent("h-16")}
@@ -108,47 +169,9 @@ const PageView: React.FC<PageViewProps> = ({ pageJson, pageSettings, metaPicture
               );
             })}
         </>
-      ) : (
-        <Error />
       )}
     </Layout>
   );
-};
-
-export const getServerSideProps: GetServerSideProps = async (context) => {
-  const id = context.query.id as string | undefined;
-
-  if (id) {
-    try {
-      const { pageJson, pageSettings, metaPicture } = await fetchPageData(id);
-
-      return {
-        props: {
-          pageJson,
-          pageSettings,
-          metaPicture,
-        },
-      };
-    } catch (error) {
-      console.error("Error in getServerSideProps:", error);
-      return {
-        props: {
-          pageJson: null,
-          pageSettings: null,
-          metaPicture: "",
-        },
-      };
-    }
-  } else {
-    console.log("id is undefined");
-    return {
-      props: {
-        pageJson: null,
-        pageSettings: null,
-        metaPicture: "",
-      },
-    };
-  }
 };
 
 export default PageView;
