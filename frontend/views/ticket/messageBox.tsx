@@ -58,7 +58,7 @@ export default function MessageBox({
   };
 
   const handleDownload = async (attachmentUrl: string) => {
-    const response = await fetch('https://res.cloudinary.com/dq9ccdd0i/image/upload/v1726655082/dummy-pdf_2_fp8lr2.pdf'); // Replace with your API call or file URL
+    const response = await fetch(attachmentUrl); // Replace with your API call or file URL
     const blob = await response.blob();
     const url = window.URL.createObjectURL(blob);
 
