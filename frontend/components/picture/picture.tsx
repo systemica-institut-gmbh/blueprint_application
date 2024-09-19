@@ -106,7 +106,6 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
     dispatch: () => {},
   };
 
-  const [isCropping, setIsCropping] = useState(false); // Flag for user-driven crop actions
   const [crop, setCrop] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const isInitialLoad = useRef(true);
@@ -177,8 +176,6 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
   const handleCropEnd = async (_: any, croppedAreaPixels: PixelCrop) => {
     if (isInitialLoad.current) return; // Skip initial load
 
-    setIsCropping(false);
-
     const image = item.componentObj?.fileOriginal ? `/components/picture/${item?.componentObj?.fileOriginal}` : "";
     const mimeType = getMimeTypeFromExtension(image);
 
@@ -213,9 +210,7 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
 
   const handleCropChange = (newCrop: { x: number; y: number }) => {
     setTimeout(() => {
-      console.log("true", true);
       setCrop(newCrop); // Update the crop state with new values
-      setIsCropping(true); // Detect when the user starts adjusting the crop
     }, 100);
   };
 

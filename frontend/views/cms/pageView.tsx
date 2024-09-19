@@ -1,6 +1,4 @@
-import { PageJsonItem, PageSettingValues } from "@shared/interfaces/cmsInterface";
-import Head from "next/head";
-import Error from "@blueprint/frontend/components/error/error";
+import { PageJsonItem } from "@shared/interfaces/cmsInterface";
 import LinkBox from "components/linkBox/linkBox";
 import MultiContactBox from "components/multiContactBox/multiContactbox";
 import BannerBox from "components/bannerBox/bannerBox";
@@ -20,13 +18,10 @@ import H4 from "@blueprint/frontend/components/h4/h4";
 import { Fragment } from "react";
 
 interface PageViewProps {
-  pageSettings: PageSettingValues | null;
   pageJson: PageJsonItem[] | null;
-  isPageExist: boolean | null | undefined;
-  metaPicture?: string;
 }
 
-const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist, metaPicture }) => {
+const PageView: React.FC<PageViewProps> = ({ pageJson }) => {
   /**
    * Renders a gap component based on the provided class name.
    *
@@ -44,76 +39,58 @@ const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist
 
   return (
     <>
-      <Head>
-        <title>{`${process?.env?.NEXT_PUBLIC_APP_NAME} ${pageSettings?.page ? ` - ${pageSettings?.page}` : ""}`}</title>
-        {pageSettings?.metaTitle && <meta name="title" content={pageSettings?.metaTitle} />}
-        {pageSettings?.metaDesc && <meta name="description" content={pageSettings?.metaDesc} />}
-        {pageSettings?.metaKeywords && <meta name="keywords" content={pageSettings?.metaKeywords.join(", ")} />}
-        {pageSettings?.structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: pageSettings.structuredData }} />}
-        {pageSettings?.indexPage && <link rel="canonical" href={window.location.href} />}
-        {pageSettings?.metaTitle && <meta property="og:title" content={pageSettings?.metaTitle} />}
-        {pageSettings?.metaDesc && <meta property="og:description" content={pageSettings?.metaDesc} />}
-        {metaPicture && <meta property="og:image" content={metaPicture} />}
-        {pageSettings?.metaTitle && <meta name="twitter:title" content={pageSettings?.metaTitle} />}
-        {pageSettings?.metaDesc && <meta name="twitter:description" content={pageSettings?.metaDesc} />}
-        {metaPicture && <meta name="twitter:image" content={metaPicture} />}
-      </Head>
+      <>
+        {pageJson &&
+          pageJson.map((item, index) => {
+            const nextComp = pageJson[index + 1]?.component;
+            return (
+              <Fragment key={index}>
+                {item?.component === "H1" && <H1 text={item?.componentObj?.title || ""} className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4 pb-4" />}
+                {item?.component === "H2" && <H2 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
+                {item?.component === "H3" && <H3 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
+                {item?.component === "H4" && <H4 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
+                {item?.component === "bodyText" && (
+                  <H4 text={item?.componentObj?.title || ""} className="sm:w-1/2 text-color707070 font-normal leading-normal" />
+                )}
+                {item?.component === "linkBox" && <LinkBox item={item} index={index} isEdit={isEdit} />}
+                {item?.component === "multiContactBox" && <MultiContactBox item={item} index={index} isEdit={isEdit} />}
+                {item?.component === "bannerBox" && <BannerBox item={item} index={index} isEdit={isEdit} />}
+                {item?.component === "contactForm" && <Contact item={item} index={index} isEdit={isEdit} />}
+                {item?.component === "link" && <LinkTag item={item} index={index} isEdit={isEdit} />}
+                {item?.component === "downloadBox" && <DownloadBox item={item} index={index} isEdit={isEdit} />}
+                {item?.component === "credentialBox" && <CredentialBox item={item} index={index} isEdit={isEdit} />}
+                {item?.component === "contactBox" && <ContactBox item={item} index={index} isEdit={isEdit} />}
+                {item?.component === "picture" && <Picture item={item} index={index} isEdit={isEdit} />}
+                {item?.component === "list" && <List item={item} index={index} isEdit={isEdit} />}
+                {item?.component === "spacer" && <Spacer item={item} index={index} isEdit={isEdit} />}
+                {item?.component === "widget" && <Widget item={item} index={index} isEdit={isEdit} />}
 
-      {isPageExist === null && <Error />}
-      {isPageExist && (
-        <>
-          {pageJson &&
-            pageJson.map((item, index) => {
-              const nextComp = pageJson[index + 1]?.component;
-              return (
-                <Fragment key={index}>
-                  {item?.component === "H1" && <H1 text={item?.componentObj?.title || ""} className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4 pb-4" />}
-                  {item?.component === "H2" && <H2 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
-                  {item?.component === "H3" && <H3 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
-                  {item?.component === "H4" && <H4 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
-                  {item?.component === "bodyText" && (
-                    <H4 text={item?.componentObj?.title || ""} className="sm:w-1/2 text-color707070 font-normal leading-normal" />
+                {nextComp &&
+                  nextComp !== "spacer" &&
+                  gapComponent(
+                    item?.component === "H1" ||
+                      item?.component === "H2" ||
+                      item?.component === "bodyText" ||
+                      item?.component === "link" ||
+                      item?.component === "list"
+                      ? "h-6"
+                      : item?.component === "H3" ||
+                        item?.component === "contactBox" ||
+                        item?.component === "contactForm" ||
+                        item?.component === "downloadBox" ||
+                        item?.component === "linkBox" ||
+                        item?.component === "picture"
+                      ? "h-10"
+                      : item?.component === "H4"
+                      ? "h-4"
+                      : "h-4" // default added
                   )}
-                  {item?.component === "linkBox" && <LinkBox item={item} index={index} isEdit={isEdit} />}
-                  {item?.component === "multiContactBox" && <MultiContactBox item={item} index={index} isEdit={isEdit} />}
-                  {item?.component === "bannerBox" && <BannerBox item={item} index={index} isEdit={isEdit} />}
-                  {item?.component === "contactForm" && <Contact item={item} index={index} isEdit={isEdit} />}
-                  {item?.component === "link" && <LinkTag item={item} index={index} isEdit={isEdit} />}
-                  {item?.component === "downloadBox" && <DownloadBox item={item} index={index} isEdit={isEdit} />}
-                  {item?.component === "credentialBox" && <CredentialBox item={item} index={index} isEdit={isEdit} />}
-                  {item?.component === "contactBox" && <ContactBox item={item} index={index} isEdit={isEdit} />}
-                  {item?.component === "picture" && <Picture item={item} index={index} isEdit={isEdit} />}
-                  {item?.component === "list" && <List item={item} index={index} isEdit={isEdit} />}
-                  {item?.component === "spacer" && <Spacer item={item} index={index} isEdit={isEdit} />}
-                  {item?.component === "widget" && <Widget item={item} index={index} isEdit={isEdit} />}
 
-                  {nextComp &&
-                    nextComp !== "spacer" &&
-                    gapComponent(
-                      item?.component === "H1" ||
-                        item?.component === "H2" ||
-                        item?.component === "bodyText" ||
-                        item?.component === "link" ||
-                        item?.component === "list"
-                        ? "h-6"
-                        : item?.component === "H3" ||
-                          item?.component === "contactBox" ||
-                          item?.component === "contactForm" ||
-                          item?.component === "downloadBox" ||
-                          item?.component === "linkBox" ||
-                          item?.component === "picture"
-                        ? "h-10"
-                        : item?.component === "H4"
-                        ? "h-4"
-                        : "h-4" // default added
-                    )}
-
-                  {!nextComp && item?.component !== "credentialBox" && gapComponent("h-16")}
-                </Fragment>
-              );
-            })}
-        </>
-      )}
+                {!nextComp && item?.component !== "credentialBox" && gapComponent("h-16")}
+              </Fragment>
+            );
+          })}
+      </>
     </>
   );
 };
