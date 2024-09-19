@@ -1,0 +1,38 @@
+import { DownloadIcon } from "@blueprint/frontend/components/icons/icons";
+import Box from "./box";
+import { themeColors } from "constants/colorCodes";
+
+type FileCardType = {
+    fileType: string;
+    size: string;
+    fileName: string;
+    downloadIcon: boolean;
+}
+
+
+const FileCard = ({ fileType, size, fileName, downloadIcon, ...rest }: FileCardType) => {
+    
+    return (
+        <Box 
+        {...rest}
+        className="shadow-sm h-full cursor-pointer"
+        >
+            <div className="grid gap-1 h-full grid-cols-5">
+                <span className={`bg-colorD91A32 text-white text-sm px-1 py-1 font-semibold h-fit`}>{fileType.split('.').pop()?.toUpperCase()}</span>
+                <div className="col-span-4">
+                    <div className="flex flex-col space-y-2">
+                        <div className="text-sm h-full text-color707070 font-medium">{fileName}</div>
+                        <div className="flex space-x-3">
+                            <div className="text text-[#A6A6A6]">{Math.floor(Number(size) / 1024) + "KB"}</div>
+                            {downloadIcon && <div>
+                                <DownloadIcon className="w-5 h-5" color={themeColors.PrimaryBtnColor} />
+                            </div>}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </Box>
+    );
+};
+
+export default FileCard;

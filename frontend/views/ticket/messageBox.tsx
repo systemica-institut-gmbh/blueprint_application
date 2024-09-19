@@ -1,6 +1,6 @@
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
-import { DownloadIcon, EyeIcon } from "@blueprint/frontend/components/icons/icons";
+import { EyeIcon } from "@blueprint/frontend/components/icons/icons";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { IMessage, ITicket } from "@shared/interfaces/ticketinterface";
@@ -9,7 +9,7 @@ import { themeColors } from "constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 import { useContext, useState } from "react";
 import { deleteTicketMessage } from "services/ticket/ticketService";
-import Box from "./box";
+import FileCard from "./fileCard";
 
 export default function MessageBox({
   ticket,
@@ -148,30 +148,26 @@ export default function MessageBox({
                 className="prose prose-sm max-w-full"
                 dangerouslySetInnerHTML={{ __html: ticket?.body || message?.messageHtml || "" }}
               />
-              <div className="grid grid-cols-3 gap-2 mt-4">
-                <Box onClick={() => handleDownload("")} onMouseLeave={()=> setHoverAttachment("")} onMouseEnter={() => setHoverAttachment("id")} className="shadow-sm cursor-pointer">
-                  <div className="grid gap-1 grid-cols-5">
-                    <span className={`bg-colorD91A32 text-white text-sm px-1 py-1 font-semibold h-fit`}>PDF</span>
-                    <div className="col-span-4">
-                      <div className="flex flex-col space-y-2">
-                          <div className="text-sm text-color707070 font-medium">anmeldeformular-fur-mietinteressenten diener8.pdf</div>
-                          <div className="flex space-x-3">
-                            <div className="text text-[#A6A6A6]">327 KB</div>
-                            { hoverAttachment === "id" && <div>
-                              <DownloadIcon className="w-5 h-5" color={themeColors.PrimaryBtnColor} />
-                            </div>}
-                          </div>
-                      </div>
-                    </div>
+              {
+                ticket?.attachments?.length  &&
+                  <div className="grid grid-cols-3 gap-2 mt-4">
+                    {
+                      ticket?.attachments?.map((t) =>(
+                        <span
+                          key={t._id}
+                          onClick={() => handleDownload(t.url)} 
+                          onMouseLeave={() => setHoverAttachment("")} 
+                          onMouseEnter={() => setHoverAttachment(t._id)} 
+                        >
+                          <FileCard
+                            downloadIcon={hoverAttachment === t._id} size={t.size}
+                            fileName={t.fileName}
+                            fileType={t.url} />
+                        </span>
+                      ))
+                    }
                   </div>
-                </Box>
-                <Box className="shadow-sm">
-                  div
-                </Box>
-                <Box className="shadow-sm">
-                  div
-                </Box>
-              </div>
+              }
               <div className="flex justify-end">
                 {message && AuthState?.roleData?.roleType !== 3 && (
                   <div onClick={() => message && toggleVisibility && toggleVisibility(message._id)}>
