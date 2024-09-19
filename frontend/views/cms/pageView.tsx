@@ -24,10 +24,9 @@ interface PageViewProps {
   pageJson: PageJsonItem[] | null;
   isPageExist: boolean | null | undefined;
   metaPicture?: string;
-  canonicalUrl?: string;
 }
 
-const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist, metaPicture, canonicalUrl }) => {
+const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist, metaPicture }) => {
   /**
    * Renders a gap component based on the provided class name.
    *
@@ -51,7 +50,7 @@ const PageView: React.FC<PageViewProps> = ({ pageSettings, pageJson, isPageExist
         {pageSettings?.metaDesc && <meta name="description" content={pageSettings?.metaDesc} />}
         {pageSettings?.metaKeywords && <meta name="keywords" content={pageSettings?.metaKeywords.join(", ")} />}
         {pageSettings?.structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: pageSettings.structuredData }} />}
-        {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+        {pageSettings?.indexPage && <link rel="canonical" href={window.location.href} />}
         {pageSettings?.metaTitle && <meta property="og:title" content={pageSettings?.metaTitle} />}
         {pageSettings?.metaDesc && <meta property="og:description" content={pageSettings?.metaDesc} />}
         {metaPicture && <meta property="og:image" content={metaPicture} />}
