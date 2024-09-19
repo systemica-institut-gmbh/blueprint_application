@@ -9,6 +9,7 @@ import DeleteElement from "views/cms/deleteElement";
 import { DeleteIcon, SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import PictureComp from "@blueprint/frontend/components/picture/picture";
+import { getMimeTypeFromExtension } from "@shared/utils/getMimeTypeExtension";
 
 interface PixelCrop {
   x: number;
@@ -42,23 +43,6 @@ const rotateSize = (width: number, height: number, rotation: number): { width: n
     width: Math.abs(Math.cos(rotRad) * width) + Math.abs(Math.sin(rotRad) * height),
     height: Math.abs(Math.sin(rotRad) * width) + Math.abs(Math.cos(rotRad) * height),
   };
-};
-
-const getMimeTypeFromExtension = (url: string): string => {
-  const ext = url.split(".").pop()?.toLowerCase();
-  switch (ext) {
-    case "jpg":
-    case "jpeg":
-      return "image/jpeg";
-    case "png":
-      return "image/png";
-    case "gif":
-      return "image/gif";
-    case "webp":
-      return "image/webp";
-    default:
-      return "image/jpeg";
-  }
 };
 
 const getCroppedImg = async (
@@ -126,7 +110,6 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
   const [crop, setCrop] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const isInitialLoad = useRef(true);
-
   /**
    * Handle changes in text area inputs and update the component state.
    *
@@ -144,44 +127,6 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
       type: "PAGE_JSON",
       payload: { pageJson: update },
     });
-  };
-
-  /**
-   * Handle file upload, validate file size, and update the component state.
-   *
-   * @param {React.ChangeEvent<HTMLInputElement>} e - The change event for the file input.
-   */
-  const handleFileUpload = async (file: File) => {
-    if (file) {
-      const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
-      // Check if file size is less than or equal to 25MB
-      const formData = new FormData();
-      formData.append("path", "components/picture");
-      formData.append("filename", `picture${Date.now().toString()}`);
-      formData.append("file", file);
-      const response = await saveFileService(formData);
-      const fileName = response?.data?.data;
-      if (response?.status === 200) {
-        // Delete the old file if it exists
-        if (update[index]?.componentObj?.file) {
-          /* await deleteFileService({
-            data: {
-              path: "components/picture",
-              filename: update[index]?.componentObj?.file,
-            },
-          }); */
-        }
-        // Update the component with the new file name
-        update[index] = {
-          ...update[index],
-          componentObj: { ...update[index].componentObj, file: fileName },
-        };
-        CMSDispatch({
-          type: "PAGE_JSON",
-          payload: { pageJson: update },
-        });
-      }
-    }
   };
 
   const handleOriginalFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -230,30 +175,35 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
   const createHandleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => handleChange(e.target.name, e);
 
   const handleCropEnd = async (_: any, croppedAreaPixels: PixelCrop) => {
-    if (isInitialLoad.current) return; // Skip if it's the initial load
+    if (isInitialLoad.current) return; // Skip initial load
 
-    if (!isCropping) return; // Skip if it's not a user-driven crop action
-
-    // Reset the flag
     setIsCropping(false);
 
     const image = item.componentObj?.fileOriginal ? `/components/picture/${item?.componentObj?.fileOriginal}` : "";
-    // Handle cropping
     const mimeType = getMimeTypeFromExtension(image);
-    const format = mimeType.split("/")[1];
-    const filename = `Picture${Date.now().toString()}.${format}`;
 
     if (croppedAreaPixels) {
       try {
+        const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
         const croppedImageBlob = await getCroppedImg(image, croppedAreaPixels, 1080, 444, mimeType);
+
+        const format = mimeType.split("/")[1];
+        const filename = `picture${Date.now().toString()}`;
         if (croppedImageBlob) {
-          const croppedImageFile = new File([croppedImageBlob], filename, {
+          const croppedImageFile = new File([croppedImageBlob], `${filename}.${format}`, {
             type: mimeType,
             lastModified: Date.now(),
           });
-          setTimeout(() => {
-            handleFileUpload(croppedImageFile);
-          }, 500);
+
+          update[index] = {
+            ...update[index],
+            componentObj: { ...update[index].componentObj, fileBlob: croppedImageFile, position: crop },
+          };
+
+          CMSDispatch({
+            type: "PAGE_JSON",
+            payload: { pageJson: update },
+          });
         }
       } catch (e) {
         console.error(e);
@@ -261,9 +211,12 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
     }
   };
 
-  const handleCropChange = (crop: { x: number; y: number }) => {
-    setCrop(crop);
-    setIsCropping(true); // Detect when the user starts adjusting the crop
+  const handleCropChange = (newCrop: { x: number; y: number }) => {
+    setTimeout(() => {
+      console.log("true", true);
+      setCrop(newCrop); // Update the crop state with new values
+      setIsCropping(true); // Detect when the user starts adjusting the crop
+    }, 100);
   };
 
   const removeCrop = () => {
@@ -281,8 +234,16 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
   useEffect(() => {
     if (isInitialLoad.current) {
       isInitialLoad.current = false; // Mark initial load as complete
+      const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
+      const position = update[index]?.componentObj?.position;
+
+      if (position) {
+        setCrop(position); // Set crop state to the retrieved position
+      }
     }
-  }, [item.componentObj?.fileOriginal]);
+  }, [item.componentObj, CMSState?.pageJson]); // Dependencies include CMSState?.pageJson and item.componentObj
+
+  console.log("crop", crop);
 
   return (
     <>

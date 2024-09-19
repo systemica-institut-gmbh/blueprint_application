@@ -90,6 +90,8 @@ export interface ComponentObject {
   code?: any;
   height?: number | null;
   fileOriginal?: string | null;
+  fileBlob?: File;
+  position?: { x: number; y: number };
 }
 
 export interface PageJsonItem {
@@ -99,6 +101,8 @@ export interface PageJsonItem {
   file?: string;
   fileName?: string;
   fileOriginal?: string;
+  fileBlob?: File;
+  position?: { x: number; y: number };
 }
 
 export interface headerListProps {
