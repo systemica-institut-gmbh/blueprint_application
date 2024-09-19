@@ -27,10 +27,9 @@ interface PageViewProps {
   pageJson: PageJsonItem[] | null;
   pageSettings: PageSettingValues | null;
   metaPicture: string;
-  isPageExist: boolean;
 }
 
-const PageView: React.FC<PageViewProps> = ({ pageJson, pageSettings, metaPicture, isPageExist }) => {
+const PageView: React.FC<PageViewProps> = ({ pageJson, pageSettings, metaPicture }) => {
   const gapComponent = (className?: string) => {
     if (className) {
       return <div className={className}></div>;
@@ -40,29 +39,27 @@ const PageView: React.FC<PageViewProps> = ({ pageJson, pageSettings, metaPicture
 
   return (
     <Layout>
-      <Head>
-        <title>{`${process?.env?.NEXT_PUBLIC_APP_NAME} ${pageSettings?.page ? ` - ${pageSettings?.page}` : ""}`}</title>
-        {pageSettings?.metaTitle && <meta name="title" content={pageSettings?.metaTitle} key="meta-title" />}
-        {pageSettings?.metaDesc && <meta name="description" content={pageSettings?.metaDesc} key="meta-desc" />}
-        {pageSettings?.metaKeywords && <meta name="keywords" content={pageSettings?.metaKeywords.join(", ")} key="meta-keywords" />}
-        {pageSettings?.structuredData && (
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: pageSettings.structuredData }} key="structured-data" />
-        )}
-        {pageSettings?.indexPage && <link rel="canonical" href={typeof window !== "undefined" ? window.location.href : ""} key="canonical" />}
-        {pageSettings?.metaTitle && <meta property="og:title" content={pageSettings?.metaTitle} key="og-title" />}
-        {pageSettings?.metaDesc && <meta property="og:description" content={pageSettings?.metaDesc} key="og-desc" />}
-        {metaPicture && <meta property="og:image" content={metaPicture} key="og-image" />}
-        {pageSettings?.metaTitle && <meta name="twitter:title" content={pageSettings?.metaTitle} key="twitter-title" />}
-        {pageSettings?.metaDesc && <meta name="twitter:description" content={pageSettings?.metaDesc} key="twitter-desc" />}
-        {metaPicture && <meta name="twitter:image" content={metaPicture} key="twitter-image" />}
-      </Head>
-
-      {isPageExist === null && <Error />}
-      {isPageExist && (
+      {Object.keys(pageSettings || {}).length > 0 ? (
         <>
+          <Head>
+            <title>{`${process?.env?.NEXT_PUBLIC_APP_NAME} ${pageSettings?.page ? ` - ${pageSettings?.page}` : ""}`}</title>
+            {pageSettings?.metaTitle && <meta name="title" content={pageSettings.metaTitle} />}
+            {pageSettings?.metaDesc && <meta name="description" content={pageSettings.metaDesc} />}
+            {pageSettings?.metaKeywords && <meta name="keywords" content={pageSettings.metaKeywords.join(", ")} />}
+            {pageSettings?.structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: pageSettings.structuredData }} />}
+            {pageSettings?.indexPage && <link rel="canonical" href={typeof window !== "undefined" ? window.location.href : ""} key="canonical" />}
+            {pageSettings?.metaTitle && <meta property="og:title" content={pageSettings.metaTitle} />}
+            {pageSettings?.metaDesc && <meta property="og:description" content={pageSettings.metaDesc} />}
+            {metaPicture && <meta property="og:image" content={metaPicture} />}
+            {pageSettings?.metaTitle && <meta name="twitter:title" content={pageSettings.metaTitle} />}
+            {pageSettings?.metaDesc && <meta name="twitter:description" content={pageSettings.metaDesc} />}
+            {metaPicture && <meta name="twitter:image" content={metaPicture} />}
+          </Head>
+
           {pageJson &&
             pageJson.map((item, index) => {
               const nextComp = pageJson[index + 1]?.component;
+
               return (
                 <Fragment key={index}>
                   {item?.component === "H1" && <H1 text={item?.componentObj?.title || ""} className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4 pb-4" />}
@@ -103,7 +100,7 @@ const PageView: React.FC<PageViewProps> = ({ pageJson, pageSettings, metaPicture
                         ? "h-10"
                         : item?.component === "H4"
                         ? "h-4"
-                        : "h-4" // default added
+                        : "h-4"
                     )}
 
                   {!nextComp && item?.component !== "credentialBox" && gapComponent("h-16")}
@@ -111,29 +108,25 @@ const PageView: React.FC<PageViewProps> = ({ pageJson, pageSettings, metaPicture
               );
             })}
         </>
+      ) : (
+        <Error />
       )}
     </Layout>
   );
 };
 
 export const getServerSideProps: GetServerSideProps = async (context) => {
-  console.log("context.query:", context.query);
   const id = context.query.id as string | undefined;
 
   if (id) {
-    console.log("id:", id);
     try {
       const { pageJson, pageSettings, metaPicture } = await fetchPageData(id);
-      console.log("pageJson", pageJson);
-      console.log("pageSettings", pageSettings);
-      const isPageExist = pageJson !== null;
 
       return {
         props: {
           pageJson,
           pageSettings,
           metaPicture,
-          isPageExist,
         },
       };
     } catch (error) {
@@ -143,7 +136,6 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
           pageJson: null,
           pageSettings: null,
           metaPicture: "",
-          isPageExist: false,
         },
       };
     }
@@ -154,7 +146,6 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
         pageJson: null,
         pageSettings: null,
         metaPicture: "",
-        isPageExist: false,
       },
     };
   }
