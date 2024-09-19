@@ -64,7 +64,7 @@ export default function MessageBox({
 
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', 'myFile.pdf'); // Set the file name
+    link.setAttribute('download', attachmentUrl); // Set the file name
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
