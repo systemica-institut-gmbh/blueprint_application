@@ -1,6 +1,6 @@
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
-import { EyeIcon } from "@blueprint/frontend/components/icons/icons";
+import { DownloadIcon, EyeIcon } from "@blueprint/frontend/components/icons/icons";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { IMessage, ITicket } from "@shared/interfaces/ticketinterface";
@@ -9,6 +9,7 @@ import { themeColors } from "constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 import { useContext, useState } from "react";
 import { deleteTicketMessage } from "services/ticket/ticketService";
+import Box from "./box";
 
 export default function MessageBox({
   ticket,
@@ -34,6 +35,7 @@ export default function MessageBox({
   };
   const [open, setOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [hoverAttachment, setHoverAttachment]= useState("");
 
   const closeModel = () => {
     setOpen(false);
@@ -53,6 +55,22 @@ export default function MessageBox({
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     }
+  };
+
+  const handleDownload = async (attachmentUrl: string) => {
+    const response = await fetch('https://res.cloudinary.com/dq9ccdd0i/image/upload/v1726655082/dummy-pdf_2_fp8lr2.pdf'); // Replace with your API call or file URL
+    const blob = await response.blob();
+    const url = window.URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'myFile.pdf'); // Set the file name
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    // Cleanup URL object
+    window.URL.revokeObjectURL(url);
   };
 
   return (
@@ -130,6 +148,30 @@ export default function MessageBox({
                 className="prose prose-sm max-w-full"
                 dangerouslySetInnerHTML={{ __html: ticket?.body || message?.messageHtml || "" }}
               />
+              <div className="grid grid-cols-3 gap-2 mt-4">
+                <Box onClick={() => handleDownload("")} onMouseLeave={()=> setHoverAttachment("")} onMouseEnter={() => setHoverAttachment("id")} className="shadow-sm cursor-pointer">
+                  <div className="grid gap-1 grid-cols-5">
+                    <span className={`bg-colorD91A32 text-white text-sm px-1 py-1 font-semibold h-fit`}>PDF</span>
+                    <div className="col-span-4">
+                      <div className="flex flex-col space-y-2">
+                          <div className="text-sm text-color707070 font-medium">anmeldeformular-fur-mietinteressenten diener8.pdf</div>
+                          <div className="flex space-x-3">
+                            <div className="text text-[#A6A6A6]">327 KB</div>
+                            { hoverAttachment === "id" && <div>
+                              <DownloadIcon className="w-5 h-5" color={themeColors.PrimaryBtnColor} />
+                            </div>}
+                          </div>
+                      </div>
+                    </div>
+                  </div>
+                </Box>
+                <Box className="shadow-sm">
+                  div
+                </Box>
+                <Box className="shadow-sm">
+                  div
+                </Box>
+              </div>
               <div className="flex justify-end">
                 {message && AuthState?.roleData?.roleType !== 3 && (
                   <div onClick={() => message && toggleVisibility && toggleVisibility(message._id)}>
