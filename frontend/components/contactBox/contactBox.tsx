@@ -92,7 +92,7 @@ const ContactBox: React.FC<ContactBoxProps> = ({ item, index, isEdit = true }) =
   };
 
   return (
-    <div className={`bg-colorF3F3F3 pt-6 px-6 flex flex-col sm:flex-row relative sm:w-full md:w-[60%] lg:w-[60%] xl:w-[60%] gap-4`}>
+    <div className={`bg-colorF3F3F3 pt-6 px-6 flex flex-col sm:flex-row relative sm:w-full md:w-[50%] lg:w-[50%] gap-1`}>
       {isEdit && (
         <div className="flex items-center gap-2 absolute right-1 top-1 z-10">
           <DeleteElement item={item} index={index} className="!pl-0" />
