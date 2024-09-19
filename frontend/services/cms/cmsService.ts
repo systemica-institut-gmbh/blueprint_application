@@ -1,5 +1,6 @@
-import { PageSettingValues, UpdateSettingsParams } from "@shared/interfaces/cmsInterface";
+import { KitItem, PageJsonItem, PageSettingValues, UpdateSettingsParams } from "@shared/interfaces/cmsInterface";
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
+import axios from "axios";
 
 /**
  * Fetches a paginated list of items from the CMS.
@@ -116,4 +117,44 @@ export const saveService = async (payload: PageSettingValues) => {
  */
 export const deleteByIdService = async (deleteId: string | null) => {
   return await axiosInstance.delete(`/cms/deleteById`, { data: { id: deleteId } });
+};
+
+/**
+ * Retrive home page
+ * @returns The response from the API call.
+ */
+export const getHomePageService = async () => {
+  return await axiosInstance.post("/cms/getHomePage");
+};
+
+export const fetchPageData = async (id: string) => {
+  try {
+    const response = await axios.post(process.env.NEXT_PUBLIC_API_URL + `/cms/getByUrlTxt`, { urlTxt: id });
+    console.log("API Response:", response.data); // Log the full response data
+    const responseData = response.data.data;
+
+    if (!responseData) {
+      throw new Error("No data received from the API");
+    }
+
+    let kit: PageJsonItem[] = [];
+    if (Array.isArray(responseData?.kit)) {
+      kit = responseData.kit.map(({ componentName, componentArr, componentObj }: KitItem) => ({
+        component: componentName,
+        componentArr: componentArr ? JSON.parse(componentArr) : null,
+        componentObj: componentObj ? JSON.parse(componentObj) : null,
+      }));
+    }
+
+    const metaPicture = responseData?.picture ? `data${responseData.picture.split(":data")[1]}` : "";
+
+    return {
+      pageJson: kit,
+      pageSettings: responseData,
+      metaPicture,
+    };
+  } catch (error) {
+    console.error("Error fetching page data:", error);
+    throw new Error("Failed to fetch page data");
+  }
 };
