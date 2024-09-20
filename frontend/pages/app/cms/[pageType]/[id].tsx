@@ -17,78 +17,27 @@ import H1 from "@blueprint/frontend/components/h1/h1";
 import H2 from "@blueprint/frontend/components/h2/h2";
 import H3 from "@blueprint/frontend/components/h3/h3";
 import H4 from "@blueprint/frontend/components/h4/h4";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment } from "react";
 import { Layout } from "components/layout/layout";
 import { KitItem, PageJsonItem, PageSettingValues } from "@shared/interfaces/cmsInterface";
-import { getByUrlTxtService } from "services/cms/cmsService";
-import { useRouter } from "next/router";
-import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { AxiosError } from "axios";
+import { GetServerSideProps } from "next";
+import { getPageDataByUrlTxtService } from "services/cms/cmsService";
 
 interface PageViewProps {
   pageJson: PageJsonItem[] | null;
   pageSettings: PageSettingValues | null;
   metaPicture: string;
-  isPageExist: boolean;
 }
 
-const PageView: React.FC<PageViewProps> = () => {
-  const router = useRouter();
-  const { pageType, id } = router.query;
-  // State variables
-  const [pageJson, setPageJson] = useState<PageJsonItem[] | null>(null);
-  const [pageSettings, setPageSettings] = useState<PageSettingValues | null>(null);
-  const [isPageExist, setIsPageExist] = useState<boolean | null | undefined>(false);
-  const [metaPicture, setMetaPicture] = useState<string>("");
-  /**
-   * Effect hook to fetch data when the pageType or id changes.
-   */
-  useEffect(() => {
-    const validPageTypes = ["blog", "help", "n"];
-    if (validPageTypes.includes(pageType as string) && id) {
-      const fetchData = async () => {
-        try {
-          const response = await getByUrlTxtService({
-            urlTxt: id,
-          });
-          const responseData = response?.data?.data;
-          if (responseData && responseData?.page) {
-            let kit: Array<{
-              component: string;
-              title: string;
-              componentArr: any;
-            }> = [];
-            if (Array.isArray(responseData?.kit)) {
-              kit = responseData.kit.map(({ componentName, componentArr, componentObj }: KitItem) => {
-                return {
-                  component: componentName,
-                  componentArr: componentArr ? JSON.parse(componentArr) : null,
-                  componentObj: componentObj ? JSON.parse(componentObj) : null,
-                };
-              });
-            }
-            if (responseData?.picture) {
-              const [_, base64String] = responseData?.picture?.split(":data");
-              if (base64String) {
-                setMetaPicture("data" + base64String);
-              }
-            }
-            delete responseData?.kit;
-            delete responseData?._id;
-            setPageJson(kit);
-            setPageSettings(responseData);
-            setIsPageExist(true);
-          } else {
-            setIsPageExist(null);
-          }
-        } catch (error) {
-          setIsPageExist(null);
-          errorResponseApiHandler(error as AxiosError, router);
-        }
-      };
-      fetchData();
-    }
-  }, [id, pageType, router]);
+const PageView: React.FC<PageViewProps> = ({ pageJson, pageSettings, metaPicture }) => {
+  if (!pageSettings || Object.keys(pageSettings).length === 0) {
+    return (
+      <Layout>
+        <Error />
+      </Layout>
+    );
+  }
+
   const gapComponent = (className?: string) => {
     if (className) {
       return <div className={className}></div>;
@@ -115,66 +64,106 @@ const PageView: React.FC<PageViewProps> = () => {
         {metaPicture && <meta name="twitter:image" content={metaPicture} key="twitter-image" />}
       </Head>
 
-      {isPageExist === null && <Error />}
-      {isPageExist && (
-        <>
-          {pageJson &&
-            pageJson.map((item, index) => {
-              const nextComp = pageJson[index + 1]?.component;
-              return (
-                <Fragment key={index}>
-                  {item?.component === "H1" && <H1 text={item?.componentObj?.title || ""} className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4" />}
-                  {item?.component === "H2" && <H2 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
-                  {item?.component === "H3" && <H3 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
-                  {item?.component === "H4" && <H4 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
-                  {item?.component === "bodyText" && (
-                    <H4 text={item?.componentObj?.title || ""} className="sm:w-1/2 text-color707070 font-normal leading-normal" />
+      <>
+        {pageJson &&
+          pageJson.map((item, index) => {
+            const nextComp = pageJson[index + 1]?.component;
+            return (
+              <Fragment key={index}>
+                {item?.component === "H1" && <H1 text={item?.componentObj?.title || ""} className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4" />}
+                {item?.component === "H2" && <H2 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
+                {item?.component === "H3" && <H3 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
+                {item?.component === "H4" && <H4 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
+                {item?.component === "bodyText" && (
+                  <H4 text={item?.componentObj?.title || ""} className="sm:w-1/2 text-color707070 font-normal leading-normal" />
+                )}
+                {item?.component === "linkBox" && <LinkBox item={item} index={index} isEdit={false} />}
+                {item?.component === "multiContactBox" && <MultiContactBox item={item} index={index} isEdit={false} />}
+                {item?.component === "bannerBox" && <BannerBox item={item} index={index} isEdit={false} />}
+                {item?.component === "contactForm" && <Contact item={item} index={index} isEdit={false} />}
+                {item?.component === "link" && <LinkTag item={item} index={index} isEdit={false} />}
+                {item?.component === "downloadBox" && <DownloadBox item={item} index={index} isEdit={false} />}
+                {item?.component === "credentialBox" && <CredentialBox item={item} index={index} isEdit={false} />}
+                {item?.component === "contactBox" && <ContactBox item={item} index={index} isEdit={false} />}
+                {item?.component === "picture" && <Picture item={item} index={index} isEdit={false} />}
+                {item?.component === "list" && <List item={item} index={index} isEdit={false} />}
+                {item?.component === "spacer" && <Spacer item={item} index={index} isEdit={false} />}
+                {item?.component === "widget" && <Widget item={item} index={index} isEdit={false} />}
+
+                {nextComp &&
+                  nextComp !== "spacer" &&
+                  gapComponent(
+                    item?.component === "H1" ||
+                      item?.component === "H2" ||
+                      item?.component === "bodyText" ||
+                      item?.component === "link" ||
+                      item?.component === "list"
+                      ? "h-6"
+                      : item?.component === "H3" ||
+                        item?.component === "contactBox" ||
+                        item?.component === "contactForm" ||
+                        item?.component === "downloadBox" ||
+                        item?.component === "linkBox"
+                      ? "h-10"
+                      : item?.component === "picture" && item?.componentObj?.pictureSubTxt
+                      ? "h-8"
+                      : item?.component === "picture" && !item?.componentObj?.pictureSubTxt
+                      ? "h-14"
+                      : item?.component === "H4"
+                      ? "h-4"
+                      : "h-4" // default added
                   )}
-                  {item?.component === "linkBox" && <LinkBox item={item} index={index} isEdit={false} />}
-                  {item?.component === "multiContactBox" && <MultiContactBox item={item} index={index} isEdit={false} />}
-                  {item?.component === "bannerBox" && <BannerBox item={item} index={index} isEdit={false} />}
-                  {item?.component === "contactForm" && <Contact item={item} index={index} isEdit={false} />}
-                  {item?.component === "link" && <LinkTag item={item} index={index} isEdit={false} />}
-                  {item?.component === "downloadBox" && <DownloadBox item={item} index={index} isEdit={false} />}
-                  {item?.component === "credentialBox" && <CredentialBox item={item} index={index} isEdit={false} />}
-                  {item?.component === "contactBox" && <ContactBox item={item} index={index} isEdit={false} />}
-                  {item?.component === "picture" && <Picture item={item} index={index} isEdit={false} />}
-                  {item?.component === "list" && <List item={item} index={index} isEdit={false} />}
-                  {item?.component === "spacer" && <Spacer item={item} index={index} isEdit={false} />}
-                  {item?.component === "widget" && <Widget item={item} index={index} isEdit={false} />}
 
-                  {nextComp &&
-                    nextComp !== "spacer" &&
-                    gapComponent(
-                      item?.component === "H1" ||
-                        item?.component === "H2" ||
-                        item?.component === "bodyText" ||
-                        item?.component === "link" ||
-                        item?.component === "list"
-                        ? "h-6"
-                        : item?.component === "H3" ||
-                          item?.component === "contactBox" ||
-                          item?.component === "contactForm" ||
-                          item?.component === "downloadBox" ||
-                          item?.component === "linkBox"
-                        ? "h-10"
-                        : item?.component === "picture" && item?.componentObj?.pictureSubTxt
-                        ? "h-8"
-                        : item?.component === "picture" && !item?.componentObj?.pictureSubTxt
-                        ? "h-14"
-                        : item?.component === "H4"
-                        ? "h-4"
-                        : "h-4" // default added
-                    )}
-
-                  {!nextComp && item?.component !== "credentialBox" && gapComponent("h-16")}
-                </Fragment>
-              );
-            })}
-        </>
-      )}
+                {!nextComp && item?.component !== "credentialBox" && gapComponent("h-16")}
+              </Fragment>
+            );
+          })}
+      </>
     </Layout>
   );
 };
 
 export default PageView;
+
+export const getServerSideProps: GetServerSideProps = async (context) => {
+  const { pageType, id } = context.params as { pageType: string; id: string };
+
+  const validPageTypes = ["blog", "help", "n"];
+
+  if (validPageTypes.includes(pageType) && id) {
+    try {
+      const response = await getPageDataByUrlTxtService(id);
+      const responseData = response.data.data;
+
+      if (!responseData) {
+        console.log("No data received from the API");
+      }
+
+      let kit: PageJsonItem[] = [];
+      if (Array.isArray(responseData?.kit)) {
+        kit = responseData.kit.map(({ componentName, componentArr, componentObj }: KitItem) => ({
+          component: componentName,
+          componentArr: componentArr ? JSON.parse(componentArr) : null,
+          componentObj: componentObj ? JSON.parse(componentObj) : null,
+        }));
+      }
+
+      const metaPicture = responseData?.picture ? `data${responseData.picture.split(":data")[1]}` : "";
+      const pageJson = kit;
+      const pageSettings = responseData as PageSettingValues;
+
+      if (!pageJson || !pageSettings) {
+        return { notFound: true };
+      }
+
+      return {
+        props: { pageJson, pageSettings, metaPicture },
+      };
+    } catch (error) {
+      console.error("Error in getServerSideProps:", error);
+      return { notFound: true };
+    }
+  }
+
+  return { notFound: true };
+};
