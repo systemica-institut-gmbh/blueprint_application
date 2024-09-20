@@ -105,8 +105,7 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
     state: {},
     dispatch: () => {},
   };
-
-  const [crop, setCrop] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
 
   const isInitialLoad = useRef(true);
   /**
@@ -116,7 +115,6 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
    * @param {React.ChangeEvent<HTMLTextAreaElement>} e - The change event for the text area.
    */
   const handleChange = (name: string, e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
     update[index] = {
       ...update[index],
       componentObj: { ...update[index].componentObj, [name]: e?.target?.value },
@@ -133,7 +131,6 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
     const file = fileInput.files?.[0];
 
     if (file && file.size <= 5120 * 5120) {
-      const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
       const formData = new FormData();
       formData.append("path", "components/picture");
       formData.append("filename", `pictureOriginal${Date.now().toString()}`);
@@ -181,7 +178,6 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
 
     if (croppedAreaPixels) {
       try {
-        const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
         const croppedImageBlob = await getCroppedImg(image, croppedAreaPixels, 1080, 444, mimeType);
 
         const format = mimeType.split("/")[1];
@@ -194,7 +190,7 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
 
           update[index] = {
             ...update[index],
-            componentObj: { ...update[index].componentObj, fileBlob: croppedImageFile, position: crop },
+            componentObj: { ...update[index].componentObj, fileBlob: croppedImageFile },
           };
 
           CMSDispatch({
@@ -210,12 +206,19 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
 
   const handleCropChange = (newCrop: { x: number; y: number }) => {
     setTimeout(() => {
-      setCrop(newCrop); // Update the crop state with new values
+      update[index] = {
+        ...update[index],
+        componentObj: { ...update[index].componentObj, position: newCrop },
+      };
+
+      CMSDispatch({
+        type: "PAGE_JSON",
+        payload: { pageJson: update },
+      });
     }, 100);
   };
 
   const removeCrop = () => {
-    const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
     update[index] = {
       ...update[index],
       componentObj: { ...update[index].componentObj, file: "", fileOriginal: "" },
@@ -229,16 +232,21 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
   useEffect(() => {
     if (isInitialLoad.current) {
       isInitialLoad.current = false; // Mark initial load as complete
-      const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
       const position = update[index]?.componentObj?.position;
 
       if (position) {
-        setCrop(position); // Set crop state to the retrieved position
+        update[index] = {
+          ...update[index],
+          componentObj: { ...update[index].componentObj, position: position },
+        };
+
+        CMSDispatch({
+          type: "PAGE_JSON",
+          payload: { pageJson: update },
+        });
       }
     }
   }, [item.componentObj, CMSState?.pageJson]); // Dependencies include CMSState?.pageJson and item.componentObj
-
-  console.log("crop", crop);
 
   return (
     <>
@@ -272,6 +280,7 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
             file: item.componentObj?.file ? `/components/picture/${item?.componentObj?.file}` : "",
             pictureAltTxt: item?.componentObj?.pictureAltTxt || "",
             pictureSubTxt: item?.componentObj?.pictureSubTxt || "",
+            fileBlob: item?.fileBlob,
             fileOriginal: item.componentObj?.fileOriginal ? `/components/picture/${item?.componentObj?.fileOriginal}` : "",
           }}
           isEdit={isEdit}
@@ -279,7 +288,7 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
           handleOriginalFileUpload={handleOriginalFileUpload}
           handleCropChange={handleCropChange}
           handleCropEnd={handleCropEnd}
-          crop={crop}
+          crop={item.componentObj?.position ? item.componentObj?.position : { x: 0, y: 0 }}
           key={index}
         />
       </div>

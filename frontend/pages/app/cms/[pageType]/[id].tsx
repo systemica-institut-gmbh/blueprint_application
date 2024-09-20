@@ -123,7 +123,7 @@ const PageView: React.FC<PageViewProps> = () => {
               const nextComp = pageJson[index + 1]?.component;
               return (
                 <Fragment key={index}>
-                  {item?.component === "H1" && <H1 text={item?.componentObj?.title || ""} className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4 pb-4" />}
+                  {item?.component === "H1" && <H1 text={item?.componentObj?.title || ""} className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4" />}
                   {item?.component === "H2" && <H2 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
                   {item?.component === "H3" && <H3 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
                   {item?.component === "H4" && <H4 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
@@ -156,9 +156,12 @@ const PageView: React.FC<PageViewProps> = () => {
                           item?.component === "contactBox" ||
                           item?.component === "contactForm" ||
                           item?.component === "downloadBox" ||
-                          item?.component === "linkBox" ||
-                          item?.component === "picture"
+                          item?.component === "linkBox"
                         ? "h-10"
+                        : item?.component === "picture" && item?.componentObj?.pictureSubTxt
+                        ? "h-8"
+                        : item?.component === "picture" && !item?.componentObj?.pictureSubTxt
+                        ? "h-14"
                         : item?.component === "H4"
                         ? "h-4"
                         : "h-4" // default added
