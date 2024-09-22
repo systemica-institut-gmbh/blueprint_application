@@ -401,16 +401,12 @@ function Ticket() {
   }
 
   return (
-    <PrivateRoute
-      allowedRoles={
-        [1, 2, 3] /* Admin, super admin and User role can access this route */
-      }
-    >
+    <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
       <AdminLayout>
         <Breadcrumbs breadcrumbs={[{ href: "/tickets", text: "Tickets" }, { text: ticket?.ticketId }]} />
         {/* Title for the ticket page */}
         <div className="flex flex-wrap gap-4 justify-between items-center xs:mb-4 sm:mb-7">
-          {editOrDelete.from === "title" && editOrDelete.action === "edit" ? 
+          {editOrDelete.from === "title" && editOrDelete.action === "edit" ? (
             <div className="w-[20%]" ref={ticketTitleRef}>
               <TextInput
                 type="text"
@@ -420,31 +416,28 @@ function Ticket() {
                 onChange={(e) => setTicketTitle(e.target.value)}
               />
             </div>
-          : 
+          ) : (
             <p
               onMouseEnter={() => setTitleHover(true)}
               onMouseLeave={() => setTitleHover(false)}
               className={`font-bold flex space-x-3 items-center xs:text-2xl sm:text-4xl text-color0E0E0E interFonts flex-1`}
             >
               <span>{ticket?.title}</span>
-              {
-                titleHover && 
+              {titleHover && (
                 <span>
-                    <PencilIcon
-                      color={themeColors.colorD91A32}
-                      className="w-6 h-6"
-                      cursor="pointer"
-                      onClick={() => {
-                        setEditOrDelete({ from: "title",  action: "edit" });
-                        setTicketTitle(ticket?.title as string)
-                      }}
-                    />
+                  <PencilIcon
+                    color={themeColors.colorD91A32}
+                    className="w-6 h-6"
+                    cursor="pointer"
+                    onClick={() => {
+                      setEditOrDelete({ from: "title", action: "edit" });
+                      setTicketTitle(ticket?.title as string);
+                    }}
+                  />
                 </span>
-              }
+              )}
             </p>
-        
-        
-        }
+          )}
           {/* <div className="text-right text-sm">
             <p className="capitalize">Status: {ticket?.status?.replace(/_/g, ' ')}</p>
             {
@@ -463,82 +456,155 @@ function Ticket() {
         </div>
         <div className="mb-4 flex items-center gap-4 flex-col-reverse lg:flex-row">
           <div className="flex-1">
-          <ul className="flex text-sm">
-            <li className="p-2 border-b cursor-pointer"
-              onClick={() => setTab('messages')}
-              style={tab === 'messages' ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 } : {}}
-            >
-              Ticket
-            </li>
-            {AuthState?.roleData?.roleType !== 3 && <li className="p-2 border-b cursor-pointer"
-              onClick={() => setTab('notes')}
-              style={tab === 'notes' ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 } : {}}
-            >
-              Notes
-            </li>}
-            {AuthState?.roleData?.roleType !== 3 && ticket?.creatorId?._id && <li className="p-2 border-b cursor-pointer"
-              onClick={() => setTab('users')}
-              style={tab === 'users' ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 } : {}}
-            >
-              Nutzer
-            </li>}
-            {AuthState?.roleData?.roleType !== 3 && <li className="p-2 border-b cursor-pointer"
-              onClick={() => setTab('internal-comment')}
-              style={tab === 'internal-comment' ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 } : {}}
-            >
-              Interne Kommentare
-            </li>}
-          </ul>
+            <ul className="flex text-sm">
+              <li
+                className="p-2 border-b cursor-pointer"
+                onClick={() => setTab("messages")}
+                style={
+                  tab === "messages" ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 } : {}
+                }
+              >
+                Ticket
+              </li>
+              {AuthState?.roleData?.roleType !== 3 && (
+                <li
+                  className="p-2 border-b cursor-pointer"
+                  onClick={() => setTab("notes")}
+                  style={
+                    tab === "notes" ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 } : {}
+                  }
+                >
+                  Notes
+                </li>
+              )}
+              {AuthState?.roleData?.roleType !== 3 && ticket?.creatorId?._id && (
+                <li
+                  className="p-2 border-b cursor-pointer"
+                  onClick={() => setTab("users")}
+                  style={
+                    tab === "users" ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 } : {}
+                  }
+                >
+                  Nutzer
+                </li>
+              )}
+              {AuthState?.roleData?.roleType !== 3 && (
+                <li
+                  className="p-2 border-b cursor-pointer"
+                  onClick={() => setTab("internal-comment")}
+                  style={
+                    tab === "internal-comment"
+                      ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 }
+                      : {}
+                  }
+                >
+                  Interne Kommentare
+                </li>
+              )}
+            </ul>
           </div>
           <div className="lg:min-w-[400px] w-full lg:max-w-[400px]">
-            <div className="flex justify-between">
-              <ButtonPrimary type="button" classes="text-xs !px-2 !py-1 !h-[28px]" text={ticket?.status as string} onClick={agreeModel} />
-              <button className="flex space-x-1 items-center">
-              <span>
-                <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M10.75 11.751L16 16.9996L21.25 11.751" stroke={themeColors.colorD91A32} strokeWidth="1.5"
-                        strokeLinecap="round" strokeLinejoin="round"/>
-                  <path d="M16 3L16 16.9963" stroke={themeColors.colorD91A32} strokeWidth="1.5" strokeLinecap="round"
-                        strokeLinejoin="round"/>
-                  <path
-                      d="M27 17V24C27 24.2652 26.8946 24.5196 26.7071 24.7071C26.5196 24.8946 26.2652 25 26 25L6 25C5.73478 25 5.48043 24.8946 5.29289 24.7071C5.10536 24.5196 5 24.2652 5 24V17"
-                      stroke={themeColors.colorD91A32} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                </svg>
-              </span>
-                <span className={"text-sm font-semibold text-colorD91A32"}>Ticket exportieren</span>
-              </button>
+            <div className="grid grid-cols-3 items-center">
+              <Dropdown
+                label="Status"
+                fullWidth
+                select={true}
+                value={ticket?.status}
+                secondarySelect={{
+                  backgroundColor: themeColors.colorD91A32,
+                  textColor: themeColors.PrimaryBtnTxtColor,
+                }}
+                onChange={(e) => {
+                  handleTicketStatus(ticket?._id!, e.target.value);
+                }}
+                options={[
+                  { label: "Open", value: "open" },
+                  { label: "In Progress", value: "in_progress" },
+                  { label: "Follow Up", value: "follow_up" },
+                  { label: "Archived", value: "archived" },
+                  { label: "Closed", value: "closed" },
+                ]}
+              />
+              <div className="col-span-2 flex justify-end">
+                <button className="flex space-x-1 items-center">
+                  <span>
+                    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M10.75 11.751L16 16.9996L21.25 11.751"
+                        stroke={themeColors.colorD91A32}
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M16 3L16 16.9963"
+                        stroke={themeColors.colorD91A32}
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M27 17V24C27 24.2652 26.8946 24.5196 26.7071 24.7071C26.5196 24.8946 26.2652 25 26 25L6 25C5.73478 25 5.48043 24.8946 5.29289 24.7071C5.10536 24.5196 5 24.2652 5 24V17"
+                        stroke={themeColors.colorD91A32}
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  <span className={"text-sm font-semibold text-colorD91A32"}>Ticket exportieren</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
         <div className="flex gap-4 flex-col-reverse lg:flex-row">
           <div className="flex-1">
-            {tab === 'messages' && <TicketMessages ticket={ticket} id={ticket?._id}/>}
-            {tab === 'notes' && AuthState?.roleData?.roleType !== 3 && <Notes id={ticket?._id}/>}
-            {tab === 'users' && AuthState?.roleData?.roleType !== 3 &&
-                (<HookFormProvider onSubmit={onSubmit}>
-                  <KontakDatenForm noteAvailability creatorDetails={creatorDetails} zahlungsmethode={zahlungsmethode}
-                                   setZahlungsmethode={setZahlungsmethode}/>
-                </HookFormProvider>)}
-            {tab === 'internal-comment' && <TicketMessages isInternalComments={true} ticket={ticket} id={ticket?._id}/>}
+            {tab === "messages" && <TicketMessages ticket={ticket} id={ticket?._id} />}
+            {tab === "notes" && AuthState?.roleData?.roleType !== 3 && <Notes id={ticket?._id} />}
+            {tab === "users" && AuthState?.roleData?.roleType !== 3 && (
+              <HookFormProvider onSubmit={onSubmit}>
+                <KontakDatenForm
+                  noteAvailability
+                  creatorDetails={creatorDetails}
+                  zahlungsmethode={zahlungsmethode}
+                  setZahlungsmethode={setZahlungsmethode}
+                />
+              </HookFormProvider>
+            )}
+            {tab === "internal-comment" && (
+              <TicketMessages isInternalComments={true} ticket={ticket} id={ticket?._id} />
+            )}
           </div>
           <div className="lg:min-w-[400px] w-full lg:max-w-[400px]">
             <div className="border">
-              {AuthState?.roleData?.roleType === 3 ? <>
-                  <div className="px-4 py-2" style={{ backgroundColor: themeColors.colorD6D8DC }}>Status & Follow Up</div>
-                <div className="p-4 space-y-2">
-                  <p className="capitalize">Status: {ticket?.status?.replace(/_/g, ' ')}</p>
-                  {ticket?.status === 'follow_up' && ticket?.followUpDate && <p className="capitalize">Follow Up: {new Intl.DateTimeFormat('de-DE', {
-                    day: '2-digit',
-                    month: '2-digit',
-                    year: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    hour12: false,
-                  }).format(new Date(ticket?.followUpDate || new Date()))}</p>}
-                </div>
-              </> :
+              {AuthState?.roleData?.roleType === 3 ? (
                 <>
-                  <div className="px-4 py-2" style={{ backgroundColor: themeColors.colorD6D8DC }}>Status & Follow Up</div>
+                  <div className="px-4 py-2" style={{ backgroundColor: themeColors.colorD6D8DC }}>
+                    Status & Follow Up
+                  </div>
+                  <div className="p-4 space-y-2">
+                    <p className="capitalize">Status: {ticket?.status?.replace(/_/g, " ")}</p>
+                    {ticket?.status === "follow_up" && ticket?.followUpDate && (
+                      <p className="capitalize">
+                        Follow Up:{" "}
+                        {new Intl.DateTimeFormat("de-DE", {
+                          day: "2-digit",
+                          month: "2-digit",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          hour12: false,
+                        }).format(new Date(ticket?.followUpDate || new Date()))}
+                      </p>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="px-4 py-2" style={{ backgroundColor: themeColors.colorD6D8DC }}>
+                    Status & Follow Up
+                  </div>
                   <div className="px-4 py-2">
                     <Dropdown
                       label="Status"
@@ -565,109 +631,146 @@ function Ticket() {
                         { label: "Closed", value: "closed" },
                       ]}
                     />
-                    {ticket?.status === 'follow_up' && (<TextInput
-                      label="Follow Up"
-                      datatype="date"
-                      type="date"
-                      fullWidth
-                      InputLabelProps={{
-                        shrink: true,
-                        className: "!ml-1",
-                      }}
-                      value={ticket?.followUpDate}
-                      onChange={(e) => {
-                        handleFollowUpDate(ticket?._id as string, e.target.value);
-                      }}
-                    />)}
+                    {ticket?.status === "follow_up" && (
+                      <TextInput
+                        label="Follow Up"
+                        datatype="date"
+                        type="date"
+                        fullWidth
+                        InputLabelProps={{
+                          shrink: true,
+                          className: "!ml-1",
+                        }}
+                        value={ticket?.followUpDate}
+                        onChange={(e) => {
+                          handleFollowUpDate(ticket?._id as string, e.target.value);
+                        }}
+                      />
+                    )}
                   </div>
                   <AssignToBox ticket={ticket} fetchData={fetchData} />
                 </>
-              }
+              )}
               {/* <CategoryBox ticket={ticket} fetchTicketData={fetchData} /> */}
               {ticket?.deviatedCreatorId && (
                 <>
-                  <div className="px-4 py-2 flex justify-between items-center" style={{ backgroundColor: themeColors.colorD6D8DC }}>
+                  <div
+                    className="px-4 py-2 flex justify-between items-center"
+                    style={{ backgroundColor: themeColors.colorD6D8DC }}
+                  >
                     <span>Deviator User</span>
                     {AuthState?.roleData?.roleType !== 3 && (
-                      <EditIcon color={themeColors.colorD91A32} className="w-4" cursor='pointer' onClick={() => {
-                        setDeviator(!isDeviator)
-                      }} />
+                      <EditIcon
+                        color={themeColors.colorD91A32}
+                        className="w-4"
+                        cursor="pointer"
+                        onClick={() => {
+                          setDeviator(!isDeviator);
+                        }}
+                      />
                     )}
                   </div>
                   <div className="px-4 py-2 text-sm">
                     <p>Email: {ticket?.deviatedCreatorId?.email}</p>
                     <p>Tel: {ticket?.deviatedCreatorId?.tel}</p>
                   </div>
-                  {
-                    isDeviator && <DeviatorInformationForm ticket={ticket} fetchData={fetchData} setDeviator={setDeviator} />
-                  }
+                  {isDeviator && (
+                    <DeviatorInformationForm ticket={ticket} fetchData={fetchData} setDeviator={setDeviator} />
+                  )}
                 </>
               )}
-              {AuthState?.roleData?.roleType !== 3 && <>
-                <div className="px-4 py-2 flex justify-between items-center" style={{ backgroundColor: themeColors.colorD6D8DC }}>
-                  <span>Time Keepings</span>
-                  {AuthState?.roleData?.roleType !== 3 && <span>
-                    <EditIcon color={themeColors.colorD91A32} className="w-4" cursor='pointer' onClick={() => setTimeKeeping(!isTimeKeeping)} />
-                  </span>}
-                </div>
-                <ul className="px-4">
-                  {timeKeepings?.map(timeKeeping => <Fragment key={timeKeeping?._id}>
-                    {deleteId === timeKeeping?._id && open ?
-                      <div className="border-b pb-2 my-2">
-                        <div className={`interFonts text-color0E0E0E text-sm font-bold mb-1`}>
-                          Are you sure?
-                        </div>
-                        <div className={`interFonts text-color707070 text-xs font-normal`}>
-                          Are you sure you want to delete this note?
-                        </div>
-                        <div className="pt-2 flex flex-wrap gap-x-3">
-                          <ButtonSecondary type="button" classes="text-xs !px-2 !py-1 !h-[24px]" text="Cancel" onClick={closeModel} />
-                          <ButtonPrimary type="button" classes="text-xs !px-2 !py-1 !h-[24px]" text="Delete" onClick={agreeModel} />
-                        </div>
-                      </div>
-                      : <li className="my-2 border-b pb-2">
-                        <h6 className="font-bold text-sm">{timeKeeping?.description}</h6>
-                        <span className="font-semibold text-xs">Creator:</span>
-                        <span className="text-xs">{timeKeeping?.userId?.email}</span>
-                        <div>
-                          <span className="font-semibold text-xs">Duration:</span>
-                          <span className="text-xs">{msToHours(timeKeeping?.timeMs)}</span>
-                        </div>
-                        <div className="flex justify-end gap-x-2">
-                          <DeleteIcon color={themeColors.colorD91A32} className="w-4" cursor='pointer'
-                            onClick={() => {
-                              setOpen(true);
-                              setDeleteId(timeKeeping?._id);
-                            }} />
-                        </div>
-                      </li>}
-                  </Fragment>)}
-                </ul>
-                {page?.total > 0 && (
-                  <div className="grid grid-cols-1 lg:grid-cols-1">
-                    <TablePagination
-                      count={page?.total || 0}
-                      page={(page?.pagenum || 1) - 1}
-                      rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
-                      onPageChange={(newPage) => fetchTicketTimeKeepings(newPage)}
-                    />
+              {AuthState?.roleData?.roleType !== 3 && (
+                <>
+                  <div
+                    className="px-4 py-2 flex justify-between items-center"
+                    style={{ backgroundColor: themeColors.colorD6D8DC }}
+                  >
+                    <span>Time Keepings</span>
+                    {AuthState?.roleData?.roleType !== 3 && (
+                      <span>
+                        <EditIcon
+                          color={themeColors.colorD91A32}
+                          className="w-4"
+                          cursor="pointer"
+                          onClick={() => setTimeKeeping(!isTimeKeeping)}
+                        />
+                      </span>
+                    )}
                   </div>
-                )}
-                {isTimeKeeping && <TimeKeepingForm ticket={ticket as ITicket} fetchData={fetchTicketTimeKeepings} />}
-              </>
-              }
+                  <ul className="px-4">
+                    {timeKeepings?.map((timeKeeping) => (
+                      <Fragment key={timeKeeping?._id}>
+                        {deleteId === timeKeeping?._id && open ? (
+                          <div className="border-b pb-2 my-2">
+                            <div className={`interFonts text-color0E0E0E text-sm font-bold mb-1`}>Are you sure?</div>
+                            <div className={`interFonts text-color707070 text-xs font-normal`}>
+                              Are you sure you want to delete this note?
+                            </div>
+                            <div className="pt-2 flex flex-wrap gap-x-3">
+                              <ButtonSecondary
+                                type="button"
+                                classes="text-xs !px-2 !py-1 !h-[24px]"
+                                text="Cancel"
+                                onClick={closeModel}
+                              />
+                              <ButtonPrimary
+                                type="button"
+                                classes="text-xs !px-2 !py-1 !h-[24px]"
+                                text="Delete"
+                                onClick={agreeModel}
+                              />
+                            </div>
+                          </div>
+                        ) : (
+                          <li className="my-2 border-b pb-2">
+                            <h6 className="font-bold text-sm">{timeKeeping?.description}</h6>
+                            <span className="font-semibold text-xs">Creator:</span>
+                            <span className="text-xs">{timeKeeping?.userId?.email}</span>
+                            <div>
+                              <span className="font-semibold text-xs">Duration:</span>
+                              <span className="text-xs">{msToHours(timeKeeping?.timeMs)}</span>
+                            </div>
+                            <div className="flex justify-end gap-x-2">
+                              <DeleteIcon
+                                color={themeColors.colorD91A32}
+                                className="w-4"
+                                cursor="pointer"
+                                onClick={() => {
+                                  setOpen(true);
+                                  setDeleteId(timeKeeping?._id);
+                                }}
+                              />
+                            </div>
+                          </li>
+                        )}
+                      </Fragment>
+                    ))}
+                  </ul>
+                  {page?.total > 0 && (
+                    <div className="grid grid-cols-1 lg:grid-cols-1">
+                      <TablePagination
+                        count={page?.total || 0}
+                        page={(page?.pagenum || 1) - 1}
+                        rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
+                        onPageChange={(newPage) => fetchTicketTimeKeepings(newPage)}
+                      />
+                    </div>
+                  )}
+                  {isTimeKeeping && <TimeKeepingForm ticket={ticket as ITicket} fetchData={fetchTicketTimeKeepings} />}
+                </>
+              )}
               <CategoryBox ticket={ticket} fetchTicketData={fetchData} />
               <ClassificationBox ticket={ticket} fetchTicketData={fetchData} />
             </div>
             {/* ============================= */}
             <div className="flex flex-col space-y-3">
-            {/* Details content here */}
-              <Box style={{background: themeColors.colorF3F3F3}} title="Details"  />
+              {/* Details content here */}
+              <Box style={{ background: themeColors.colorF3F3F3 }} title="Details" />
               <Box>
                 <div className="px-2 flex space-y-3 flex-col">
                   <div className="grid space-x-3 items-center grid-cols-4">
                     <span>Ersteller</span>
-                    {editOrDelete.from === "creator" && editOrDelete.action === "edit" ? 
+                    {editOrDelete.from === "creator" && editOrDelete.action === "edit" ? (
                       <div className="col-span-3">
                         <AutocompleteInput
                           disablePortal
@@ -677,40 +780,37 @@ function Ticket() {
                           options={userAndAnonUsers}
                           id="search"
                           onChange={(e, value) => {
-                            updateCreator(value)
+                            updateCreator(value);
                           }}
                         />
                       </div>
-                    : <div className="flex space-x-1 col-span-3 items-center">
-                      <span className="text-color707070">{ticket?.creatorId?.email || ticket?.deviatedCreatorId?.email}</span>
-                      <span className="cursor-pointer">
-                        <PencilIcon
-                          color={themeColors.colorD91A32}
-                          className="w-4 h-4"
-                          cursor="pointer"
-                          onClick={() => {
-                            setEditOrDelete({from: "creator", action: "edit" })
-                            // setOpen(true);
-                            // setDeleteId(timeKeeping?._id);
-                          }}
-                        />
-                      </span>
-                    </div>}
-                    
-                    </div>
+                    ) : (
+                      <div className="flex space-x-1 col-span-3 items-center">
+                        <span className="text-color707070">
+                          {ticket?.creatorId?.email || ticket?.deviatedCreatorId?.email}
+                        </span>
+                        <span className="cursor-pointer">
+                          <PencilIcon
+                            color={themeColors.colorD91A32}
+                            className="w-4 h-4"
+                            cursor="pointer"
+                            onClick={() => {
+                              setEditOrDelete({ from: "creator", action: "edit" });
+                              // setOpen(true);
+                              // setDeleteId(timeKeeping?._id);
+                            }}
+                          />
+                        </span>
+                      </div>
+                    )}
+                  </div>
                   <div className="grid space-x-3 items-center grid-cols-4">
                     <span>Betreuer</span>
-                    {editOrDelete.from === "assignee" && editOrDelete.action === "edit" ? 
+                    {editOrDelete.from === "assignee" && editOrDelete.action === "edit" ? (
                       <div className="col-span-3">
                         <AutocompleteInput
                           disablePortal
-                          renderInput={(params) => (
-                            <TextInput
-                              {...params}
-                              label="Search"
-                              fullWidth
-                            />
-                          )}
+                          renderInput={(params) => <TextInput {...params} label="Search" fullWidth />}
                           fullWidth
                           freeSolo={false}
                           label="Search"
@@ -723,43 +823,53 @@ function Ticket() {
                             handleAssignTicketOwner(value?.value as string);
                           }}
                         />
-                        </div>
-                        :
-                    <div className="flex space-x-1 col-span-3 items-center">
-                      <span className="text-color707070">{ticket?.ownerId?.email}</span>
-                      <span className="cursor-pointer">
-                        <PencilIcon
-                          color={themeColors.colorD91A32}
-                          className="w-4 h-4"
-                          cursor="pointer"
-                          onClick={() => {
-                            setEditOrDelete({ from: "assignee",  action: "edit" })
-                            // setOpen(true);
-                            // setDeleteId(timeKeeping?._id);
-                          }}
-                        />
-                      </span>
-                    </div>}
-                    
+                      </div>
+                    ) : (
+                      <div className="flex space-x-1 col-span-3 items-center">
+                        <span className="text-color707070">{ticket?.ownerId?.email}</span>
+                        <span className="cursor-pointer">
+                          <PencilIcon
+                            color={themeColors.colorD91A32}
+                            className="w-4 h-4"
+                            cursor="pointer"
+                            onClick={() => {
+                              setEditOrDelete({ from: "assignee", action: "edit" });
+                              // setOpen(true);
+                              // setDeleteId(timeKeeping?._id);
+                            }}
+                          />
+                        </span>
+                      </div>
+                    )}
                   </div>
-                    
+
                   <div className="grid space-x-3 grid-cols-4">
                     <span>ID</span>
-                    {editOrDelete.from === "ticketId" && editOrDelete.action === "edit" ? 
+                    {editOrDelete.from === "ticketId" && editOrDelete.action === "edit" ? (
                       <div className="col-span-3">
-                          <TextInput
-                            type="text"
-                            label="ID"
-                            name="ID"
-                            value={ticketId}
-                            onChange={(e) => setTicketId(e.target.value)}
-                          />
+                        <TextInput
+                          type="text"
+                          label="ID"
+                          name="ID"
+                          value={ticketId}
+                          onChange={(e) => setTicketId(e.target.value)}
+                        />
                         <div className="mt-2 flex justify-end space-x-2">
-                          <ButtonSecondary type="button" classes="text-xs !px-2 !py-1 !h-[24px]" text="Cancel" onClick={() => setEditOrDelete({from:"", action:""})} />
-                          <ButtonPrimary type="button" classes="text-xs !px-2 !py-1 !h-[24px]" text="Update" onClick={updateTicketIdName} />
+                          <ButtonSecondary
+                            type="button"
+                            classes="text-xs !px-2 !py-1 !h-[24px]"
+                            text="Cancel"
+                            onClick={() => setEditOrDelete({ from: "", action: "" })}
+                          />
+                          <ButtonPrimary
+                            type="button"
+                            classes="text-xs !px-2 !py-1 !h-[24px]"
+                            text="Update"
+                            onClick={updateTicketIdName}
+                          />
                         </div>
                       </div>
-                      : 
+                    ) : (
                       <div className="flex space-x-1 col-span-3 items-center">
                         <span className="text-color707070">{ticket?.ticketId}</span>
                         <span className="cursor-pointer">
@@ -768,8 +878,8 @@ function Ticket() {
                             className="w-4 h-4"
                             cursor="pointer"
                             onClick={() => {
-                              setEditOrDelete({ from: "ticketId",  action: "edit" })
-                              setTicketId(ticket?.ticketId as string)
+                              setEditOrDelete({ from: "ticketId", action: "edit" });
+                              setTicketId(ticket?.ticketId as string);
                               // setOpen(true);
                               // setDeleteId(timeKeeping?._id);
                             }}
@@ -781,30 +891,23 @@ function Ticket() {
                             className="w-4"
                             cursor="pointer"
                             onClick={() => {
-                              setEditOrDelete({ from: "ticketId",  action: "delete" })
+                              setEditOrDelete({ from: "ticketId", action: "delete" });
                               // setOpen(true);
                               // setDeleteId(timeKeeping?._id);
                             }}
                           />
                         </span>
                       </div>
-                      }
-
-                    
-                    
-                    </div>
-                  <div className="grid space-x-3 items-center grid-cols-4"> <span>Kategorien</span>
-                    {editOrDelete.from === "category" && editOrDelete.action === "edit" ?
+                    )}
+                  </div>
+                  <div className="grid space-x-3 items-center grid-cols-4">
+                    {" "}
+                    <span>Kategorien</span>
+                    {editOrDelete.from === "category" && editOrDelete.action === "edit" ? (
                       <div className="col-span-3">
                         <AutocompleteInput
                           disablePortal
-                          renderInput={(params) => (
-                            <TextInput
-                              {...params}
-                              label="Search"
-                              fullWidth
-                            />
-                          )}
+                          renderInput={(params) => <TextInput {...params} label="Search" fullWidth />}
                           options={categories || []}
                           id="search"
                           onInputChange={(e, value) => {
@@ -818,7 +921,7 @@ function Ticket() {
                           label="Search"
                         />
                       </div>
-                      :
+                    ) : (
                       <div className="text-color707070 col-span-3 flex flex-col">
                         <div className="flex space-x-1 items-center">
                           <div>{ticket?.categoryId?.name}</div>
@@ -828,7 +931,7 @@ function Ticket() {
                               className="w-4 h-4"
                               cursor="pointer"
                               onClick={() => {
-                                setEditOrDelete({ from: "category",  action: "edit" })
+                                setEditOrDelete({ from: "category", action: "edit" });
                                 // setOpen(true);
                                 // setDeleteId(timeKeeping?._id);
                               }}
@@ -841,83 +944,102 @@ function Ticket() {
                               className="w-4"
                               cursor="pointer"
                               onClick={() => {
-                                setEditOrDelete({ from: "category",  action: "delete" })
+                                setEditOrDelete({ from: "category", action: "delete" });
                                 // setOpen(true);
                                 // setDeleteId(timeKeeping?._id);
                               }}
                             />
                           </span>
                         </div>
-                      </div>}
-                    
+                      </div>
+                    )}
                   </div>
                 </div>
               </Box>
               {/* Details Content End Here */}
               {/* Time keeping content start here */}
-              <Box style={{background: themeColors.colorF3F3F3}} title="Bearbeitungshistorie"  />
+              <Box style={{ background: themeColors.colorF3F3F3 }} title="Bearbeitungshistorie" />
               <Box>
                 <div className="flex space-y-3 flex-col">
-                  {timeKeepings?.map(timeKeeping => <Fragment key={timeKeeping?._id}>
-                    {deleteId === timeKeeping?._id && open ?
-                      <div className="border-b pb-2 my-2">
-                        <div className={`interFonts text-color0E0E0E text-sm font-bold mb-1`}>
-                          Are you sure?
-                        </div>
-                        <div className={`interFonts text-color707070 text-xs font-normal`}>
-                          Are you sure you want to delete this note?
-                        </div>
-                        <div className="pt-2 flex flex-wrap gap-x-3">
-                          <ButtonSecondary type="button" classes="text-xs !px-2 !py-1 !h-[24px]" text="Cancel" onClick={closeModel} />
-                          <ButtonPrimary type="button" classes="text-xs !px-2 !py-1 !h-[24px]" text="Delete" onClick={agreeModel} />
-                        </div>
-                      </div>
-                      : <div className="text-color707070 flex col-span-3 flex-col">
-                        <div className="flex justify-between space-x-2">
-                          <div>{timeKeeping?.userId?.email}</div>
-                          <div className="flex space-x-1 col-span-3 items-center">
-                            <div>
-                              {msToHours(timeKeeping?.timeMs).split(" ")[0]}
-                            </div>
-                            <span className="cursor-pointer">
-                              <PencilIcon
-                                color={themeColors.colorD91A32}
-                                className="w-4 h-4"
-                                cursor="pointer"
-                                onClick={() => {
-                                  setEditOrDelete({from:"timekeeping" , action: "edit", timeKeepingId: timeKeeping._id})
-                                  setTimeKeepingDescription(timeKeeping.description)
-                                  // setOpen(true);
-                                  // setDeleteId(timeKeeping?._id);
-                                }}
-                              />
-                            </span>
-                            <span className="cursor-pointer">
-                              <DeleteIcon color={themeColors.colorD91A32} className="w-4" cursor='pointer'
-                                onClick={() => {
-                                  setOpen(true);
-                                  setDeleteId(timeKeeping?._id);
-                                }} />
-                            </span>
+                  {timeKeepings?.map((timeKeeping) => (
+                    <Fragment key={timeKeeping?._id}>
+                      {deleteId === timeKeeping?._id && open ? (
+                        <div className="border-b pb-2 my-2">
+                          <div className={`interFonts text-color0E0E0E text-sm font-bold mb-1`}>Are you sure?</div>
+                          <div className={`interFonts text-color707070 text-xs font-normal`}>
+                            Are you sure you want to delete this note?
                           </div>
-                          
+                          <div className="pt-2 flex flex-wrap gap-x-3">
+                            <ButtonSecondary
+                              type="button"
+                              classes="text-xs !px-2 !py-1 !h-[24px]"
+                              text="Cancel"
+                              onClick={closeModel}
+                            />
+                            <ButtonPrimary
+                              type="button"
+                              classes="text-xs !px-2 !py-1 !h-[24px]"
+                              text="Delete"
+                              onClick={agreeModel}
+                            />
+                          </div>
                         </div>
-                        <h6 className="font-bold text-sm">{timeKeeping?.description}</h6>
-                      </div>}
-                  </Fragment>)}
+                      ) : (
+                        <div className="text-color707070 flex col-span-3 flex-col">
+                          <div className="flex justify-between space-x-2">
+                            <div>{timeKeeping?.userId?.email}</div>
+                            <div className="flex space-x-1 col-span-3 items-center">
+                              <div>{msToHours(timeKeeping?.timeMs).split(" ")[0]}</div>
+                              <span className="cursor-pointer">
+                                <PencilIcon
+                                  color={themeColors.colorD91A32}
+                                  className="w-4 h-4"
+                                  cursor="pointer"
+                                  onClick={() => {
+                                    setEditOrDelete({
+                                      from: "timekeeping",
+                                      action: "edit",
+                                      timeKeepingId: timeKeeping._id,
+                                    });
+                                    setTimeKeepingDescription(timeKeeping.description);
+                                    // setOpen(true);
+                                    // setDeleteId(timeKeeping?._id);
+                                  }}
+                                />
+                              </span>
+                              <span className="cursor-pointer">
+                                <DeleteIcon
+                                  color={themeColors.colorD91A32}
+                                  className="w-4"
+                                  cursor="pointer"
+                                  onClick={() => {
+                                    setOpen(true);
+                                    setDeleteId(timeKeeping?._id);
+                                  }}
+                                />
+                              </span>
+                            </div>
+                          </div>
+                          <h6 className="font-bold text-sm">{timeKeeping?.description}</h6>
+                        </div>
+                      )}
+                    </Fragment>
+                  ))}
                 </div>
-                {isTimeKeeping ? <TimeKeepingForm ticket={ticket as ITicket} fetchData={fetchTicketTimeKeepings} /> : 
-                <ButtonDashed
-                  onClick={() => setTimeKeeping(!isTimeKeeping)}
-                  text="Neuen Eintrag hinzufügen"
-                  containerClasses={`${timeKeepings.length && "mt-4"} mx-3`}
-                // curstomPadding="py-2 px-4"
-                />
-                }
-                {editOrDelete.from === "timekeeping" && editOrDelete.action === "edit" && 
-                  <div className="space-y-4" >
+                {isTimeKeeping ? (
+                  <TimeKeepingForm ticket={ticket as ITicket} fetchData={fetchTicketTimeKeepings} />
+                ) : (
+                  <ButtonDashed
+                    onClick={() => setTimeKeeping(!isTimeKeeping)}
+                    text="Neuen Eintrag hinzufügen"
+                    containerClasses={`${timeKeepings.length && "mt-4"} mx-3`}
+                    // curstomPadding="py-2 px-4"
+                  />
+                )}
+                {editOrDelete.from === "timekeeping" && editOrDelete.action === "edit" && (
+                  <div className="space-y-4">
                     <TextInput
-                      label='Description'
+                      label="Description"
                       multiline
                       rows={3}
                       fullWidth
@@ -934,22 +1056,28 @@ function Ticket() {
                     {/*    error={!!errors.time}*/}
                     {/*    errorMessage={errors?.time?.message as string}*/}
                     {/*/>*/}
-                    <TimeInput label="24 hours"
+                    <TimeInput
+                      label="24 hours"
                       ampm={false}
                       // value={timeKeepingHour}  // assuming timeKeepingHour is a Dayjs object
                       onChange={(newValue) => {
                         if (newValue) {
-                          setTimeKeepingHour(convertToMilliseconds(newValue.format('HH:mm')));
+                          setTimeKeepingHour(convertToMilliseconds(newValue.format("HH:mm")));
                         }
                       }}
-                       />
+                    />
                     <ButtonPrimary text="Update" onClick={updateTimekeeping} type="submit" classes="w-full" />
-                    <ButtonSecondary text="Cancel" onClick={() => setEditOrDelete({from: "", action: "", timeKeepingId: "", })} type="submit" classes="w-full" />
-                  </div>}
+                    <ButtonSecondary
+                      text="Cancel"
+                      onClick={() => setEditOrDelete({ from: "", action: "", timeKeepingId: "" })}
+                      type="submit"
+                      classes="w-full"
+                    />
+                  </div>
+                )}
               </Box>
               {/* Time keeping content end here */}
               {/* last content here */}
-              
             </div>
           </div>
         </div>

@@ -476,7 +476,7 @@ export default function TicketList() {
 
   return (
     <>
-      <Breadcrumbs breadcrumbs={[{ href: "/tickets", text: "Tickets" }]} />
+      <Breadcrumbs breadcrumbs={[{ href: "tickets", text: "Tickets" }]} />
       {/* Title for the ticket page */}
       <div className="flex items-center justify-between pb-3">
         <p
