@@ -21,7 +21,7 @@ import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import fileToBase64 from "@shared/utils/fileToBase64";
 import { updateUserDetailsService } from "@blueprint/frontend/services/user/userService";
 import { getAllUserAndAnonUsers, getByIdService } from "services/user/userService";
-import TicketDetailsRightSidebar from "@/views/ticket/detailsRightSidebar";
+import TicketDetailsRightSidebar from "views/ticket/detailsRightSidebar";
 function Ticket() {
   const { state: AuthState, dispatch: AuthDispatch } = useContext(AuthContext) || {
     state: { userData: { email: "" } },
@@ -202,17 +202,6 @@ function Ticket() {
     }
   }
 
-  // ! update follow up date
-  const handleFollowUpDate = async (ticketId: string, followUpDate: string) => {
-    try {
-      const response = await updateFollowUpDate(ticketId, followUpDate);
-      if (response?.status === 200) {
-        fetchData();
-      }
-    } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
-    }
-  }
 
   const closeModel = () => {
     setOpen(false);

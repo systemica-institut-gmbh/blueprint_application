@@ -28,7 +28,7 @@ const TicketDetailsRightSidebar = ({ ticket, userAndAnonUsers, users, categories
                 <Box style={{ background: themeColors.colorF3F3F3 }} title="Details" />
                 <Box>
                     <div className="px-2 flex space-y-3 flex-col">
-                        <div className="grid space-x-3 items-center grid-cols-4">
+                        <div className="grid space-x-5 items-center grid-cols-4">
                             <span>Ersteller</span>
                             {editOrDelete.from === "creator" && editOrDelete.action === "edit" ? (
                                 <div className="col-span-3">
@@ -64,7 +64,7 @@ const TicketDetailsRightSidebar = ({ ticket, userAndAnonUsers, users, categories
                                 </div>
                             )}
                         </div>
-                        <div className="grid space-x-3 items-center grid-cols-4">
+                        <div className="grid space-x-5 items-center grid-cols-4">
                             <span>Betreuer</span>
                             {editOrDelete.from === "assignee" && editOrDelete.action === "edit" ? (
                                 <div className="col-span-3">
@@ -103,10 +103,10 @@ const TicketDetailsRightSidebar = ({ ticket, userAndAnonUsers, users, categories
                             )}
                         </div>
 
-                        <div className="grid space-x-3 items-center grid-cols-4">
+                        <div className="grid space-x-5 items-center grid-cols-4">
                             <div className="col-span-4">
                                 {ticketProperties.map((ticketProperty, index) => (
-                                    <div key={ticketProperty._id} className="grid grid-cols-4 space-x-3 items-center">
+                                    <div key={ticketProperty._id} className="grid grid-cols-4 space-x-5 items-center">
                                         {/* ID label with its number */}
                                         <span className="col-span-1">
           {`ID${index + 1}`}
@@ -171,7 +171,7 @@ const TicketDetailsRightSidebar = ({ ticket, userAndAnonUsers, users, categories
                             </div>
                         </div>
 
-                        <div className="grid space-x-3 items-center grid-cols-4">
+                        <div className="grid space-x-5 items-center grid-cols-4">
                             {" "}
                             <span>Kategorien</span>
                             {editOrDelete.from === "category" && editOrDelete.action === "edit" ? (
@@ -195,7 +195,7 @@ const TicketDetailsRightSidebar = ({ ticket, userAndAnonUsers, users, categories
                             ) : (
                                 <div className="text-color707070 col-span-3 flex flex-col">
                                     <div className="flex space-x-1 items-center">
-                                        <div>{ticket?.categoryId?.name}</div>
+                                        <div>{ticket?.categoryId?.name || "N/A"}</div>
                                         <span className="cursor-pointer">
                             <PencilIcon
                                 color={themeColors.colorD91A32}
