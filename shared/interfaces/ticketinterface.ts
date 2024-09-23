@@ -69,3 +69,37 @@ export interface IOwnerUserDropDown {
   label: string;
   value: string;
 }
+
+// @shared/interfaces/ticketInterface.ts
+
+export interface TicketCountByStatus {
+    total: number;
+    open: number;
+    inProgress: number;
+    followUp: number;
+}
+
+export interface TicketCountState {
+    totalTicketsByStatus: TicketCountByStatus;
+    ownersTicketsByStatus: TicketCountByStatus;
+    loading: boolean;
+    error: string | null;
+}
+
+export interface TicketCountAction {
+    type: "FETCH_TICKET_STATS_SUCCESS" | "FETCH_TICKET_STATS_ERROR" | "RESET_TICKET_STATS";
+    payload?: {
+        totalTicketsByStatus?: TicketCountByStatus;
+        ownersTicketsByStatus?: TicketCountByStatus;
+        error?: string;
+    };
+}
+
+export interface TicketContextType {
+    state: TicketCountState;
+    dispatch: React.Dispatch<TicketCountAction>;
+}
+
+export interface TicketProviderProps {
+    children: React.ReactNode;
+}

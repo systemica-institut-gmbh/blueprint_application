@@ -109,3 +109,9 @@ export const updateTickeTitle = async (id: string, newTicketTitle: string) => {
     newTicketTitle,
   });
 };
+
+export const getTicketStatsCount = async (ownerId: string) => {
+  return await axiosInstance.post(`/ticket/getTicketsCount`, {
+    ownerId,
+  });
+};

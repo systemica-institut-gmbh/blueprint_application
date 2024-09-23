@@ -1,0 +1,101 @@
+import React, { createContext, useReducer, useEffect } from "react";
+import { TicketCountAction, TicketContextType, TicketProviderProps, TicketCountState } from "@shared/interfaces/ticketInterface";
+import { getTicketStatsCount } from "../../frontend/services/ticket/ticketService"; // Assuming you have a service to fetch this data
+
+/**
+ * Creates a Ticket context to be used throughout the application.
+ */
+const TicketContext = createContext<TicketContextType | undefined>(undefined);
+const { Provider } = TicketContext;
+
+/**
+ * Initial state for the Ticket context.
+ */
+const initialState: TicketCountState = {
+    totalTicketsByStatus: {
+        total: 0,
+        open: 0,
+        inProgress: 0,
+        followUp: 0,
+    },
+    ownersTicketsByStatus: {
+        total: 0,
+        open: 0,
+        inProgress: 0,
+        followUp: 0,
+    },
+    loading: true,
+    error: null,
+};
+
+/**
+ * Reducer function to handle Ticket state changes.
+ *
+ * @param {TicketCountState} state - The current state.
+ * @param {TicketCountAction} action - The action to be processed.
+ * @returns {TicketCountState} The new state after applying the action.
+ */
+const ticketReducer = (state: TicketCountState, action: TicketCountAction): TicketCountState => {
+    switch (action?.type) {
+        case "FETCH_TICKET_STATS_SUCCESS":
+            return {
+                ...state,
+                totalTicketsByStatus: action?.payload?.totalTicketsByStatus ?? state.totalTicketsByStatus,
+                ownersTicketsByStatus: action?.payload?.ownersTicketsByStatus ?? state.ownersTicketsByStatus,
+                loading: false,
+                error: null,
+            };
+        case "FETCH_TICKET_STATS_ERROR":
+            return {
+                ...state,
+                loading: false,
+                error: action?.payload?.error ?? state.error,
+            };
+        case "RESET_TICKET_STATS":
+            return {
+                ...initialState,
+            };
+        default:
+            return state;
+    }
+};
+
+/**
+ * TicketProvider component to provide Ticket context to child components.
+ *
+ * @param {TicketProviderProps} props - The props for the TicketProvider component.
+ * @param {React.ReactNode} props.children - Child components to be rendered within the provider.
+ * @returns {JSX.Element} The TicketProvider component wrapping its children.
+ */
+const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
+    // Initialize state and dispatch function using useReducer
+    const [state, dispatch] = useReducer(ticketReducer, initialState);
+
+    useEffect(() => {
+        // Fetch ticket statistics when the component is mounted
+        const fetchTicketStats = async () => {
+            try {
+                const data = await getTicketStatsCount("66c964041f6291aa1754f6dd"); // Fetch stats from API
+                dispatch({
+                    type: "FETCH_TICKET_STATS_SUCCESS",
+                    payload: {
+                        totalTicketsByStatus: data.data.data.totalTicketsByStatus,
+                        ownersTicketsByStatus: data.data.data.ownersTicketsByStatus,
+                    },
+                });
+            } catch (error) {
+                dispatch({
+                    type: "FETCH_TICKET_STATS_ERROR",
+                    payload: { error: error.message },
+                });
+            }
+        };
+
+        fetchTicketStats();
+    }, []);
+
+    // Provide the Ticket context to child components
+    return <Provider value={{ state, dispatch }}>{children}</Provider>;
+};
+
+export { TicketProvider, TicketContext };

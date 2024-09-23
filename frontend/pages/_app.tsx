@@ -12,6 +12,7 @@ import { HeaderProvider } from "context/header.context";
 import { AuthProvider } from "context/auth.context";
 import { CMSProvider } from "context/cms.context";
 import CookieBox from "components/cookieBox/cookieBox";
+import {TicketProvider} from "context/ticket.context";
 
 /**
  * Custom theme configuration for Material-UI.
@@ -55,7 +56,9 @@ export default function App({ Component, pageProps }: AppProps) {
       <AuthProvider>
         <HeaderProvider>
           <CMSProvider>
-            <Component {...pageProps} />
+              <TicketProvider>
+                 <Component {...pageProps} />
+              </TicketProvider>
           </CMSProvider>
         </HeaderProvider>
       </AuthProvider>

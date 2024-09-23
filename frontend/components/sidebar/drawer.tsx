@@ -6,6 +6,7 @@ import { AuthContext } from "context/auth.context";
 import { CMSContext } from "context/cms.context";
 import { useRouter } from "next/router";
 import { useContext, useState } from "react";
+import {TicketContext} from "../../context/ticket.context";
 
 /**
  * SidebarDrawer component renders a sidebar with navigation options and user profile information.
@@ -22,6 +23,16 @@ const SidebarDrawer = () => {
   const { dispatch: CMSDispatch } = useContext(CMSContext) || {
     dispatch: () => {},
   };
+  const { dispatch: TicketDispatch, state: TicketState } = useContext(TicketContext) || {
+    dispatch: () => {},
+    state: {
+      totalTicketsByStatus: { total: 0, open: 0, inProgress: 0, followUp: 0 },
+      ownersTicketsByStatus: { total: 0, open: 0, inProgress: 0, followUp: 0 },
+      loading: true,
+      error: null,
+    },
+  };
+
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null, roleData: null },
   };
@@ -301,7 +312,7 @@ const SidebarDrawer = () => {
         {
           text: "Offen",
           path: "/app/tickets?status=open",
-          notification: 10,
+          notification: TicketState.totalTicketsByStatus.open,
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
@@ -313,7 +324,7 @@ const SidebarDrawer = () => {
         },
         {
           text: "In Bearbeitung",
-          notification: 1,
+          notification: TicketState.totalTicketsByStatus.inProgress,
           path: "/app/tickets?status=inProgress",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
@@ -326,7 +337,7 @@ const SidebarDrawer = () => {
         },
         {
           text: "Follow-up",
-          notification: 1,
+          notification: TicketState.totalTicketsByStatus.followUp,
           path: "/app/tickets?status=followUp",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
@@ -396,7 +407,7 @@ const SidebarDrawer = () => {
       subOptions: [
         {
           text: "Offen",
-          notification: 10,
+          notification: TicketState.ownersTicketsByStatus.open,
           path: "/app/tickets/my?status=open",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
@@ -409,7 +420,7 @@ const SidebarDrawer = () => {
         },
         {
           text: "In Bearbeitung",
-          notification: 1,
+          notification: TicketState.ownersTicketsByStatus.inProgress,
           path: "/app/tickets/my?status=inProgress",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
@@ -422,7 +433,7 @@ const SidebarDrawer = () => {
         },
         {
           text: "Follow-up",
-          notification: 1,
+          notification: TicketState.ownersTicketsByStatus.followUp,
           path: "/app/tickets/my?status=followUp",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
