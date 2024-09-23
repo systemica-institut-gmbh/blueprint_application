@@ -36,6 +36,7 @@ yarn-error.log*
 next-env.d.ts
 
 public/components/*
+public/meta/*
 public/contact/*
 public/sitemap.xml
 public/robots.txt

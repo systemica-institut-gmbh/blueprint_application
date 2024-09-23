@@ -1,4 +1,3 @@
-// pages/[id].tsx
 import Head from "next/head";
 import Error from "@blueprint/frontend/components/error/error";
 import LinkBox from "components/linkBox/linkBox";
@@ -58,10 +57,14 @@ const PageView: React.FC<PageViewProps> = ({ pageJson, pageSettings, metaPicture
         {pageSettings?.indexPage && <link rel="canonical" href={typeof window !== "undefined" ? window.location.href : ""} key="canonical" />}
         {pageSettings?.metaTitle && <meta property="og:title" content={pageSettings?.metaTitle} key="og-title" />}
         {pageSettings?.metaDesc && <meta property="og:description" content={pageSettings?.metaDesc} key="og-desc" />}
-        {metaPicture && <meta property="og:image" content={metaPicture} key="og-image" />}
+        {metaPicture && (
+          <meta property="og:image" content={typeof window !== "undefined" ? `${window.location.origin}${metaPicture}` : metaPicture} key="og-image" />
+        )}
         {pageSettings?.metaTitle && <meta name="twitter:title" content={pageSettings?.metaTitle} key="twitter-title" />}
         {pageSettings?.metaDesc && <meta name="twitter:description" content={pageSettings?.metaDesc} key="twitter-desc" />}
-        {metaPicture && <meta name="twitter:image" content={metaPicture} key="twitter-image" />}
+        {metaPicture && (
+          <meta name="twitter:image" content={typeof window !== "undefined" ? `${window.location.origin}${metaPicture}` : metaPicture} key="twitter-image" />
+        )}
       </Head>
 
       <>
@@ -148,7 +151,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
         }));
       }
 
-      const metaPicture = responseData?.picture ? `data${responseData.picture.split(":data")[1]}` : "";
+      const metaPicture = `/meta/${responseData?.picture}`;
       const pageJson = kit;
       const pageSettings = responseData as PageSettingValues;
 
