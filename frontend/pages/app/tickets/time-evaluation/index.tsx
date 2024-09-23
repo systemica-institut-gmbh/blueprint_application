@@ -4,9 +4,36 @@ import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import { useState } from "react";
 import { themeColors } from "constants/colorCodes";
-
+import * as XLSX from 'xlsx';
 const TimeEvaluation = () => {
   const [data, setData] = useState("");
+  const jsonData = [
+    { name: 'John Doe', age: 30, email: 'john@example.com' },
+    { name: 'Jane Smith', age: 25, email: 'jane@example.com' },
+  ];
+  function handleDownload() {
+    const worksheet = XLSX.utils.json_to_sheet(jsonData);
+
+    // Create a new workbook
+    const workbook = XLSX.utils.book_new();
+
+    // Append the worksheet to the workbook
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Data');
+
+    // Generate a binary string representation of the workbook
+    const excelBuffer = XLSX.write(workbook, { bookType: 'xlsx', type: 'array' });
+
+    // Create a Blob from the buffer and create a link to download
+    const blob = new Blob([excelBuffer], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', 'data.xlsx'); // Specify the file name
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
   return (
     <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
       <AdminLayout>
@@ -81,7 +108,7 @@ const TimeEvaluation = () => {
               options={[{ label: "data", value: "pata" }]}
             />
           </div>
-          <div className="flex space-x-3 items-center">
+          <button className="flex space-x-3 items-center" onClick={handleDownload}>
             <span>
               <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
@@ -108,7 +135,7 @@ const TimeEvaluation = () => {
               </svg>
             </span>
             <h3 className="font-medium text-colorD91A32">Zeitauswertung exportieren</h3>
-          </div>
+          </button>
         </div>
       </AdminLayout>
     </PrivateRoute>
