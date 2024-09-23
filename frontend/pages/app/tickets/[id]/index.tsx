@@ -438,22 +438,8 @@ function Ticket() {
               )}
             </p>
           )}
-          {/* <div className="text-right text-sm">
-            <p className="capitalize">Status: {ticket?.status?.replace(/_/g, ' ')}</p>
-            {
-              ticket?.createdAt && <span className="whitespace-nowrap">
-                {new Intl.DateTimeFormat('de-DE', {
-                  day: '2-digit',
-                  month: '2-digit',
-                  year: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  hour12: false,
-                }).format(new Date(ticket?.createdAt))}
-              </span>
-            }
-          </div> */}
         </div>
+        {/* Tabs title, status and download button in a row*/}
         <div className="mb-4 flex items-center gap-4 flex-col-reverse lg:flex-row">
           <div className="flex-1">
             <ul className="flex text-sm">
@@ -558,7 +544,9 @@ function Ticket() {
             </div>
           </div>
         </div>
+        {/* Tabs detail*/}
         <div className="flex gap-4 flex-col-reverse lg:flex-row">
+          {/* Tabs detail and text editor*/}
           <div className="flex-1">
             {tab === "messages" && <TicketMessages ticket={ticket} id={ticket?._id} />}
             {tab === "notes" && AuthState?.roleData?.roleType !== 3 && <Notes id={ticket?._id} />}
@@ -576,7 +564,9 @@ function Ticket() {
               <TicketMessages isInternalComments={true} ticket={ticket} id={ticket?._id} />
             )}
           </div>
+          {/* Details Sidebar*/}
           <div className="lg:min-w-[400px] w-full lg:max-w-[400px]">
+            {/* ============================= */}
             <div className="border">
               {AuthState?.roleData?.roleType === 3 ? (
                 <>
@@ -954,6 +944,7 @@ function Ticket() {
                       </div>
                     )}
                   </div>
+                  <ClassificationBox ticket={ticket} fetchTicketData={fetchData} />
                 </div>
               </Box>
               {/* Details Content End Here */}

@@ -36,6 +36,12 @@ export interface ITicket {
   classification3Id?: {
     name: string;
   };
+    classification4Id?: {
+        name: string;
+    };
+    classification5Id?: {
+        name: string;
+    };
   createdAt: string;
   attachments?: [{fileName: string, size: string, url: string, _id: string}]
 }

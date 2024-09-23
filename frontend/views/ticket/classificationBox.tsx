@@ -17,10 +17,14 @@ export default function ClassificationBox({ ticket, fetchTicketData } : { ticket
     const [classifications1, setClassifications1] = useState<{label: string, value: string}[]>([]);
     const [classifications2, setClassifications2] = useState<{label: string, value: string}[]>([]);
     const [classifications3, setClassifications3] = useState<{label: string, value: string}[]>([]);
+    const [classifications4, setClassifications4] = useState<{label: string, value: string}[]>([]);
+    const [classifications5, setClassifications5] = useState<{label: string, value: string}[]>([]);
     const [page, setPage] = useState({ pagenum: 1, total: 0 });
     const [search1, setSearch1] = useState('');
     const [search2, setSearch2] = useState('');
     const [search3, setSearch3] = useState('');
+    const [search4, setSearch4] = useState('');
+    const [search5, setSearch5] = useState('');
 
     // ! fetch classifications 1
     const fetchData1 = useCallback(async (pagenum: number = 1) => {
@@ -32,7 +36,6 @@ export default function ClassificationBox({ ticket, fetchTicketData } : { ticket
             search1
           );
           const responseData = response?.data?.data;
-          console.log({classifications1: responseData});
           
           if (response?.status === 200) {        
             setClassifications1(responseData?.list?.map((classification: {name: string, _id: string}) => ({ label: classification.name, value: classification._id })));
@@ -60,7 +63,6 @@ export default function ClassificationBox({ ticket, fetchTicketData } : { ticket
             search2
           );
           const responseData = response?.data?.data;
-          console.log({classifications2: responseData});
           
           if (response?.status === 200) {        
             setClassifications2(responseData?.list?.map((classification: {name: string, _id: string}) => ({ label: classification.name, value: classification._id })));
@@ -88,7 +90,6 @@ export default function ClassificationBox({ ticket, fetchTicketData } : { ticket
             search3
           );
           const responseData = response?.data?.data;
-          console.log({classifications3: responseData});
           
           if (response?.status === 200) {        
             setClassifications3(responseData?.list?.map((classification: {name: string, _id: string}) => ({ label: classification.name, value: classification._id })));
@@ -106,6 +107,58 @@ export default function ClassificationBox({ ticket, fetchTicketData } : { ticket
         fetchData3();
       }, [fetchData3]);
 
+    const fetchData4 = useCallback(async (pagenum: number = 1) => {
+        try {
+            const response = await getClassifications(
+                4,
+                pagenum,
+                process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+                search4
+            );
+            const responseData = response?.data?.data;
+
+            if (response?.status === 200) {
+                setClassifications4(responseData?.list?.map((classification: {name: string, _id: string}) => ({ label: classification.name, value: classification._id })));
+                setPage({
+                    pagenum: responseData?.page,
+                    total: responseData?.totalCount,
+                });
+            }
+        } catch (error) {
+            errorResponseApiHandler(error as AxiosError);
+        }
+    }, [ticket?._id, search4]);
+
+    useEffect(() => {
+        fetchData4();
+    }, [fetchData4]);
+
+    const fetchData5 = useCallback(async (pagenum: number = 1) => {
+        try {
+            const response = await getClassifications(
+                5,
+                pagenum,
+                process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+                search5
+            );
+            const responseData = response?.data?.data;
+
+            if (response?.status === 200) {
+                setClassifications5(responseData?.list?.map((classification: {name: string, _id: string}) => ({ label: classification.name, value: classification._id })));
+                setPage({
+                    pagenum: responseData?.page,
+                    total: responseData?.totalCount,
+                });
+            }
+        } catch (error) {
+            errorResponseApiHandler(error as AxiosError);
+        }
+    }, [ticket?._id, search5]);
+
+    useEffect(() => {
+        fetchData5();
+    }, [fetchData5]);
+
       // ! update classification
       
       const handleClassificationChange = async (classificationNo: string, classificationId: string) => {
@@ -118,6 +171,8 @@ export default function ClassificationBox({ ticket, fetchTicketData } : { ticket
             setSearch1('');
             setSearch2('');
             setSearch3('');
+              setSearch4('');
+              setSearch5('');
           }
         } catch (error) {
           errorResponseApiHandler(error as AxiosError);
@@ -200,6 +255,52 @@ export default function ClassificationBox({ ticket, fetchTicketData } : { ticket
                     }}
                 />
             }
+          {<div className="px-4 py-2">
+              <p className='text-sm'><strong>Classification 4 :</strong> {ticket?.classification4Id?.name || 'N/A'}</p>
+          </div>}
+          {AuthState?.roleData?.roleType !== 3 && isClassification &&
+              <Autocomplete
+                  disablePortal
+                  renderInput={(params) => (
+                      <TextInput
+                          {...params}
+                          label="Search"
+                          fullWidth
+                      />
+                  )}
+                  options={classifications4 || []}
+                  id="search"
+                  onInputChange={(e, value)=> {
+                      setSearch4(value);
+                  }}
+                  onChange={(e, value) => {
+                      handleClassificationChange('4', value?.value as string);
+                  }}
+              />
+          }
+          {<div className="px-4 py-2">
+              <p className='text-sm'><strong>Classification 5 :</strong> {ticket?.classification5Id?.name || 'N/A'}</p>
+          </div>}
+          {AuthState?.roleData?.roleType !== 3 && isClassification &&
+              <Autocomplete
+                  disablePortal
+                  renderInput={(params) => (
+                      <TextInput
+                          {...params}
+                          label="Search"
+                          fullWidth
+                      />
+                  )}
+                  options={classifications5 || []}
+                  id="search"
+                  onInputChange={(e, value)=> {
+                      setSearch5(value);
+                  }}
+                  onChange={(e, value) => {
+                      handleClassificationChange('5', value?.value as string);
+                  }}
+              />
+          }
         </>
   )
 }
