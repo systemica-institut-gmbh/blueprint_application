@@ -108,7 +108,7 @@ const KontakDatenForm: React.FC<{
 
   const getInitials = () => {
     return userData?.vorname && userData?.nachname
-      ? (userData?.vorname.charAt(0).toUpperCase() || "") + (userData?.nachname.charAt(0).toUpperCase() || "")
+      ? (userData?.vorname?.charAt(0).toUpperCase() || "") + (userData?.nachname.charAt(0).toUpperCase() || "")
       : roleData?.roleName?.charAt(0)?.toUpperCase() || "";
   };
 
@@ -125,11 +125,16 @@ const KontakDatenForm: React.FC<{
           </div>
           <div className="flex flex-grow space-y-2 flex-col">
             <div className="flex justify-between">
-              <div className="text-color3C3C3C text-sm font-bold">{userData?.vorname+ " " + userData?.nachname}</div>
+              <div className="text-color3C3C3C text-sm font-bold">
+                {userData?.vorname || userData?.nachname
+                    ? `${userData?.vorname || ""} ${userData?.nachname || ""}`.trim()
+                    : "No Name"}
+              </div>
               <div className="text-color3C3C3C text-sm font-bold">STICKY NOTE</div>
             </div>
             <div>
-              <TextArea className="bg-transparent placeholder:font-normal placeholder:text-color707070 placeholder:text-sm text-sm text-FilledInputInputLabelColor" value={note} rows={6}  onChange={(e) =>setNote(e.target.value)} placeholder="Write your note here.." />
+              <TextArea
+                  className="bg-transparent placeholder:font-normal placeholder:text-color707070 placeholder:text-sm text-sm text-FilledInputInputLabelColor" value={note} rows={6}  onChange={(e) =>setNote(e.target.value)} placeholder="Write your note here.." />
             </div>
           </div>
         </div>
