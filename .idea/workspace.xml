@@ -6,8 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="0df7625c-1da7-4a7f-8d7d-6acf2100b618" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/blueprint" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/blueprint/shared/middleware/rateLimiterMiddleware.ts" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint/shared/middleware/rateLimiterMiddleware.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/views/userSettings/kontakDaten/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/views/userSettings/kontakDaten/index.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/views/ticket/detailsRightSidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/views/ticket/detailsRightSidebar.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

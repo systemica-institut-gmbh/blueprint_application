@@ -2,7 +2,7 @@
 import {DeleteIcon, PencilIcon} from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { ITicket } from "@shared/interfaces/ticketinterface";
-import { Fragment} from "react";
+import {Fragment, useState} from "react";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import TimeKeepingForm from "views/ticket/timeKeepingForm";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
@@ -14,6 +14,13 @@ import TimeInput from "@blueprint/frontend/components/timeInput/timeInput";
 import { convertToMilliseconds, msToHours } from "@shared/utils/timeConversion";
 import { themeColors } from "constants/colorCodes";
 const TicketDetailsRightSidebar = ({ ticket, userAndAnonUsers, users, categories, timeKeepings, isTimeKeeping, setTimeKeeping, fetchData, fetchTicketTimeKeepings, handleAssignTicketOwner, handleCategoryChange, getUsers, updateCreator, updateTicketIdName, setEditOrDelete, editOrDelete, ticketId, setTicketId, timeKeepingDescription, setTimeKeepingDescription, setTimeKeepingHour, updateTimekeeping, open, setOpen, agreeModel, closeModel, deleteId, setDeleteId }) => {
+    const [ticketProperties, setTicketProperties] = useState([
+        { _id: "ID1", address: "123 Main St" },
+        { _id: "ID2", address: "456 Oak Ave" },
+        { _id: "ID3", address: "789 Maple Dr" },
+        { _id: "ID4", address: "101 Pine Rd" },
+        { _id: "ID5", address: "202 Birch Blvd" },
+    ]);
     return (
         <div className="lg:min-w-[400px] w-full lg:max-w-[400px]">
             <div className="flex flex-col space-y-3">
@@ -96,63 +103,74 @@ const TicketDetailsRightSidebar = ({ ticket, userAndAnonUsers, users, categories
                             )}
                         </div>
 
-                        <div className="grid space-x-3 grid-cols-4">
-                            <span>ID</span>
-                            {editOrDelete.from === "ticketId" && editOrDelete.action === "edit" ? (
-                                <div className="col-span-3">
-                                    <TextInput
-                                        type="text"
-                                        label="ID"
-                                        name="ID"
-                                        value={ticketId}
-                                        onChange={(e) => setTicketId(e.target.value)}
-                                    />
-                                    <div className="mt-2 flex justify-end space-x-2">
-                                        <ButtonSecondary
-                                            type="button"
-                                            classes="text-xs !px-2 !py-1 !h-[24px]"
-                                            text="Cancel"
-                                            onClick={() => setEditOrDelete({ from: "", action: "" })}
-                                        />
-                                        <ButtonPrimary
-                                            type="button"
-                                            classes="text-xs !px-2 !py-1 !h-[24px]"
-                                            text="Update"
-                                            onClick={updateTicketIdName}
-                                        />
+                        <div className="grid space-x-3 items-center grid-cols-4">
+                            <div className="col-span-4">
+                                {ticketProperties.map((ticketProperty, index) => (
+                                    <div key={ticketProperty._id} className="grid grid-cols-4 space-x-3 items-center">
+                                        {/* ID label with its number */}
+                                        <span className="col-span-1">
+          {`ID${index + 1}`}
+        </span>
+
+                                        {/* Editable or static value */}
+                                        {editOrDelete.from === `ticketId-${ticketProperty._id}` && editOrDelete.action === "edit" ? (
+                                            <div className="col-span-3">
+                                                <TextInput
+                                                    type="text"
+                                                    label="ID"
+                                                    name="ID"
+                                                    value={ticketProperty._id}
+                                                    onChange={(e) => {
+                                                        const updatedProperties = [...ticketProperties];
+                                                        updatedProperties[index]._id = e.target.value;
+                                                        setTicketProperties(updatedProperties);
+                                                    }}
+                                                />
+                                                <div className="mt-2 flex justify-end space-x-2">
+                                                    <ButtonSecondary
+                                                        type="button"
+                                                        classes="text-xs !px-2 !py-1 !h-[24px]"
+                                                        text="Cancel"
+                                                        onClick={() => setEditOrDelete({from: "", action: ""})}
+                                                    />
+                                                    <ButtonPrimary
+                                                        type="button"
+                                                        classes="text-xs !px-2 !py-1 !h-[24px]"
+                                                        text="Update"
+                                                        onClick={() => updateTicketIdName(ticketProperty._id)}
+                                                    />
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div className="col-span-3 flex items-center space-x-1">
+                                                <span className="text-color707070">{ticketProperty._id}</span>
+                                                <span className="cursor-pointer">
+              <PencilIcon
+                  color={themeColors.colorD91A32}
+                  className="w-4 h-4"
+                  cursor="pointer"
+                  onClick={() => {
+                      setEditOrDelete({from: `ticketId-${ticketProperty._id}`, action: "edit"});
+                  }}
+              />
+            </span>
+                                                <span className="cursor-pointer">
+              <DeleteIcon
+                  color={themeColors.colorD91A32}
+                  className="w-4"
+                  cursor="pointer"
+                  onClick={() => {
+                      setEditOrDelete({from: `ticketId-${ticketProperty._id}`, action: "delete"});
+                  }}
+              />
+            </span>
+                                            </div>
+                                        )}
                                     </div>
-                                </div>
-                            ) : (
-                                <div className="flex space-x-1 col-span-3 items-center">
-                                    <span className="text-color707070">{ticket?.ticketId}</span>
-                                    <span className="cursor-pointer">
-                          <PencilIcon
-                              color={themeColors.colorD91A32}
-                              className="w-4 h-4"
-                              cursor="pointer"
-                              onClick={() => {
-                                  setEditOrDelete({ from: "ticketId", action: "edit" });
-                                  setTicketId(ticket?.ticketId as string);
-                                  // setOpen(true);
-                                  // setDeleteId(timeKeeping?._id);
-                              }}
-                          />
-                        </span>
-                                    <span className="cursor-pointer">
-                          <DeleteIcon
-                              color={themeColors.colorD91A32}
-                              className="w-4"
-                              cursor="pointer"
-                              onClick={() => {
-                                  setEditOrDelete({ from: "ticketId", action: "delete" });
-                                  // setOpen(true);
-                                  // setDeleteId(timeKeeping?._id);
-                              }}
-                          />
-                        </span>
-                                </div>
-                            )}
+                                ))}
+                            </div>
                         </div>
+
                         <div className="grid space-x-3 items-center grid-cols-4">
                             {" "}
                             <span>Kategorien</span>
@@ -160,7 +178,7 @@ const TicketDetailsRightSidebar = ({ ticket, userAndAnonUsers, users, categories
                                 <div className="col-span-3">
                                     <AutocompleteInput
                                         disablePortal
-                                        renderInput={(params) => <TextInput {...params} label="Search" fullWidth />}
+                                        renderInput={(params) => <TextInput {...params} label="Search" fullWidth/>}
                                         options={categories || []}
                                         id="search"
                                         onInputChange={(e, value) => {
@@ -184,7 +202,7 @@ const TicketDetailsRightSidebar = ({ ticket, userAndAnonUsers, users, categories
                                 className="w-4 h-4"
                                 cursor="pointer"
                                 onClick={() => {
-                                    setEditOrDelete({ from: "category", action: "edit" });
+                                    setEditOrDelete({from: "category", action: "edit"});
                                     // setOpen(true);
                                     // setDeleteId(timeKeeping?._id);
                                 }}
