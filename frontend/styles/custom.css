@@ -594,3 +594,11 @@ header::before {
 	background-color: #3C3C3C;
 }
 
+.MuiOutlinedInput-notchedOutline{
+  border: none;
+}
+
+.secondaryDropdownMultiSelect{
+  background-color: rgba(217, 26, 50, 0.1);
+  color: #D91A32;
+}

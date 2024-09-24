@@ -6,10 +6,10 @@
   <component name="ChangeListManager">
     <list default="true" id="0df7625c-1da7-4a7f-8d7d-6acf2100b618" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/.env" beforeDir="false" afterPath="$PROJECT_DIR$/backend/.env" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/blueprint/backend/seeders/rolesSeeder.ts" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint/backend/seeders/rolesSeeder.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/context/ticket.context.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/context/ticket.context.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/services/ticket/ticketService.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/services/ticket/ticketService.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/blueprint/backend/api/models/ticketIDModel.ts" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint/backend/api/models/ticketIDModel.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/blueprint/frontend/components/dropdown/dropdownMulti.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/blueprint/frontend/components/dropdown/dropdownMulti.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/styles/custom.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/styles/custom.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/views/ticket/list.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/views/ticket/list.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -35,7 +35,7 @@
   "keyToString": {
     "RunOnceActivity.OpenProjectViewOnStart": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
-    "git-widget-placeholder": "6664889d",
+    "git-widget-placeholder": "nadia-tickets",
     "last_opened_file_path": "F:/blueprint_function",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -99,7 +99,7 @@
       <workItem from="1726212973951" duration="23579000" />
       <workItem from="1726395048168" duration="12023000" />
       <workItem from="1726458443137" duration="29828000" />
-      <workItem from="1727155342028" duration="8937000" />
+      <workItem from="1727155342028" duration="21898000" />
     </task>
     <servers />
   </component>
@@ -159,7 +159,7 @@
       <breakpoints>
         <line-breakpoint enabled="true" type="javascript">
           <url>file://$PROJECT_DIR$/frontend/pages/app/tickets/[id]/index.tsx</url>
-          <line>555</line>
+          <line>567</line>
           <option name="timeStamp" value="1" />
         </line-breakpoint>
         <line-breakpoint enabled="true" type="javascript">
