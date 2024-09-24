@@ -28,7 +28,8 @@ const KontakDatenForm: React.FC<{
   setZahlungsmethode: React.Dispatch<React.SetStateAction<string>>;
   creatorDetails?: UserSettingValues | null;
   noteAvailability?: boolean;
-}> = ({ zahlungsmethode, setZahlungsmethode,creatorDetails, noteAvailability=false }) => {
+  setIsUpdateNote?: React.Dispatch<React.SetStateAction<boolean>>;
+}> = ({ zahlungsmethode, setZahlungsmethode, creatorDetails, noteAvailability = false, setIsUpdateNote }) => {
   const router = useRouter();
   const [logoName, setLogoName] = useState<string>("");
   const [tfaEnabled, setTfaEnabled] = useState<boolean>(false);
@@ -42,20 +43,21 @@ const KontakDatenForm: React.FC<{
 
   const userData = creatorDetails ? creatorDetails : (AuthState?.userData as UserSettingValues);
 
-    const handleUserNote = async () => {
-      try {
-        await updateUserNote(userData?._id!, note);
-      } catch (error) {
-        console.log(error)
-      }
-    };
+  const handleUserNote = async () => {
+    try {
+      await updateUserNote(userData?._id!, note);
+      setIsUpdateNote?.((prev) => !prev)
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   // Handle outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (userNoteRef.current && !userNoteRef.current.contains(event.target as Node)) {
         handleUserNote();
-        setEditNote(false)
+        setEditNote(false);
       }
     };
 

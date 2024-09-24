@@ -3,7 +3,7 @@ import {PencilIcon} from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { ITicket } from "@shared/interfaces/ticketinterface";
+import { ITicket } from "@shared/interfaces/ticketInterface";
 import { AxiosError } from "axios";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { AdminLayout } from "components/layout/layout";
@@ -66,6 +66,7 @@ function Ticket() {
   const [ticketTitle, setTicketTitle] = useState("");
   const [titleHover, setTitleHover] = useState(false);
   const ticketTitleRef = useRef<HTMLDivElement | null>(null);
+  const [isUpdateNote, setIsUpdateNote] = useState(false);
 
   const updateNewTicketTitle = async () =>{
     try {
@@ -132,7 +133,7 @@ function Ticket() {
     if (ticket?.creatorId?._id) {
       fetchUserDetailsData(ticket?.creatorId?._id);
     }
-  }, [ticket?.creatorId?._id]);
+  }, [ticket?.creatorId?._id, isUpdateNote]);
 
 
 
@@ -530,6 +531,7 @@ function Ticket() {
               <HookFormProvider onSubmit={onSubmit}>
                 <KontakDatenForm
                   noteAvailability
+                  setIsUpdateNote={setIsUpdateNote}
                   creatorDetails={creatorDetails}
                   zahlungsmethode={zahlungsmethode}
                   setZahlungsmethode={setZahlungsmethode}
@@ -541,34 +543,36 @@ function Ticket() {
             )}
           </div>
           {/* Details Sidebar*/}
-          <TicketDetailsRightSidebar   ticket={ticket}
-                                       userAndAnonUsers={userAndAnonUsers}
-                                       users={users}
-                                       categories={categories}
-                                       timeKeepings={timeKeepings}
-                                       isTimeKeeping={isTimeKeeping}
-                                       setTimeKeeping={setTimeKeeping}
-                                       fetchData={fetchData}
-                                       fetchTicketTimeKeepings={fetchTicketTimeKeepings}
-                                       handleAssignTicketOwner={handleAssignTicketOwner}
-                                       handleCategoryChange={handleCategoryChange}
-                                       getUsers={getUsers}
-                                       updateCreator={updateCreator}
-                                       updateTicketIdName={updateTicketIdName}
-                                       setEditOrDelete={setEditOrDelete}
-                                       editOrDelete={editOrDelete}
-                                       ticketId={ticketId}
-                                       setTicketId={setTicketId}
-                                       timeKeepingDescription={timeKeepingDescription}
-                                       setTimeKeepingDescription={setTimeKeepingDescription}
-                                       setTimeKeepingHour={setTimeKeepingHour}
-                                       updateTimekeeping={updateTimekeeping}
-                                       open={open}
-                                       setOpen={setOpen}
-                                       agreeModel={agreeModel}
-                                       closeModel={closeModel}
-                                       deleteId={deleteId}
-                                       setDeleteId={setDeleteId}/>
+          <TicketDetailsRightSidebar
+            ticket={ticket}
+            userAndAnonUsers={userAndAnonUsers}
+            users={users}
+            categories={categories}
+            timeKeepings={timeKeepings}
+            isTimeKeeping={isTimeKeeping}
+            setTimeKeeping={setTimeKeeping}
+            fetchData={fetchData}
+            fetchTicketTimeKeepings={fetchTicketTimeKeepings}
+            handleAssignTicketOwner={handleAssignTicketOwner}
+            handleCategoryChange={handleCategoryChange}
+            getUsers={getUsers}
+            updateCreator={updateCreator}
+            updateTicketIdName={updateTicketIdName}
+            setEditOrDelete={setEditOrDelete}
+            editOrDelete={editOrDelete}
+            ticketId={ticketId}
+            setTicketId={setTicketId}
+            timeKeepingDescription={timeKeepingDescription}
+            setTimeKeepingDescription={setTimeKeepingDescription}
+            setTimeKeepingHour={setTimeKeepingHour}
+            updateTimekeeping={updateTimekeeping}
+            open={open}
+            setOpen={setOpen}
+            agreeModel={agreeModel}
+            closeModel={closeModel}
+            deleteId={deleteId}
+            setDeleteId={setDeleteId}
+          />
         </div>
       </AdminLayout>
     </PrivateRoute>
