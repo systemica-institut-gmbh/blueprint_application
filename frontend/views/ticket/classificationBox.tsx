@@ -2,7 +2,7 @@ import { DeleteIcon, EditIcon, PencilIcon } from "@blueprint/frontend/components
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { Autocomplete } from "@mui/material";
-import { ITicket } from "@shared/interfaces/ticketinterface";
+import { ITicket } from "@shared/interfaces/ticketInterface";
 import { AxiosError } from "axios";
 import { themeColors } from "constants/colorCodes";
 import { AuthContext } from "context/auth.context";
