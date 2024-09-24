@@ -55,7 +55,7 @@ export default function MessageReplyBox({ id, fetchData }: { id?: string , fetch
 
       if (res.status === 200) {
         // let resData = res?.data?.data;
-        toast.custom(<Toast message={themeMessages?.Success} />);
+        // toast.custom(<Toast message={themeMessages?.Success} />);
         fetchData();
         reset();
         return true;

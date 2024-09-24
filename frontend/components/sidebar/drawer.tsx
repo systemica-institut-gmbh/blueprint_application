@@ -356,15 +356,15 @@ const SidebarDrawer = () => {
         const dropdown = parent.lastElementChild as HTMLUListElement;
         console.log(target.dataset.dropdown);
 
-        if (target.dataset.dropdown === "active") {
-          dropdown.style.height = "0px";
-          target.dataset.dropdown = "inactive";
-          // arrow.style.transform = "rotate(-90deg)";
-        } else {
-          dropdown.style.height = dropdown.scrollHeight + "px";
-          target.dataset.dropdown = "active";
-          // arrow.style.transform = "rotate(0deg)";
-        }
+        // if (target.dataset.dropdown === "active") {
+        //   dropdown.style.height = "0px";
+        //   target.dataset.dropdown = "inactive";
+        //   // arrow.style.transform = "rotate(-90deg)";
+        // } else {
+        //   dropdown.style.height = dropdown.scrollHeight + "px";
+        //   target.dataset.dropdown = "active";
+        //   // arrow.style.transform = "rotate(0deg)";
+        // }
         router.push("/app/tickets");
       },
       iconRedirect: () => {
@@ -452,15 +452,15 @@ const SidebarDrawer = () => {
         const dropdown = parent.lastElementChild as HTMLUListElement;
         console.log(target.dataset.dropdown);
 
-        if (target.dataset.dropdown === "active") {
-          dropdown.style.height = "0px";
-          target.dataset.dropdown = "inactive";
-          // arrow.style.transform = "rotate(-90deg)";
-        } else {
-          dropdown.style.height = dropdown.scrollHeight + "px";
-          target.dataset.dropdown = "active";
-          // arrow.style.transform = "rotate(0deg)";
-        }
+        // if (target.dataset.dropdown === "active") {
+        //   dropdown.style.height = "0px";
+        //   target.dataset.dropdown = "inactive";
+        //   // arrow.style.transform = "rotate(-90deg)";
+        // } else {
+        //   dropdown.style.height = dropdown.scrollHeight + "px";
+        //   target.dataset.dropdown = "active";
+        //   // arrow.style.transform = "rotate(0deg)";
+        // }
         router.push("/app/tickets/my");
       },
       iconRedirect: () => {
