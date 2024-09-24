@@ -528,10 +528,20 @@ export default function TicketList() {
           />
         </div>
         <div className="col-span-3 h-full">
-          <DateRangePicker label="Erstelldatum" name="Suche" onDateChange={handleDateChange} />
+          <DateRangePicker
+            styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
+            label="Erstelldatum"
+            name="Suche"
+            onDateChange={handleDateChange}
+          />
         </div>
         <div className="col-span-3 h-full">
-          <DateRangePicker label="Wiedervorlage" name="FllowUp" onDateChange={handleFolloUpDateChange} />
+          <DateRangePicker
+            styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
+            label="Wiedervorlage"
+            name="FllowUp"
+            onDateChange={handleFolloUpDateChange}
+          />
         </div>
         <div className="col-span-3">
           {status !== "open" && status !== "inProgress" && status !== "followUp" && (
