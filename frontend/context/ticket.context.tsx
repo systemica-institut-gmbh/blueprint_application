@@ -1,4 +1,4 @@
-import React, { createContext, useReducer, useEffect } from "react";
+import React, {createContext, useReducer, useEffect, useMemo} from "react";
 import { TicketCountAction, TicketContextType, TicketProviderProps, TicketCountState } from "@shared/interfaces/ticketInterface";
 import { getTicketStatsCount } from "../../frontend/services/ticket/ticketService"; // Assuming you have a service to fetch this data
 
@@ -70,6 +70,7 @@ const ticketReducer = (state: TicketCountState, action: TicketCountAction): Tick
 const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
     // Initialize state and dispatch function using useReducer
     const [state, dispatch] = useReducer(ticketReducer, initialState);
+    const value = useMemo(() => ({ state, dispatch }), [state, dispatch]);
 
     useEffect(() => {
         // Fetch ticket statistics when the component is mounted
@@ -90,12 +91,19 @@ const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
                 });
             }
         };
-
         fetchTicketStats();
+        //uncomment this to enable polling
+        // const intervalId =setInterval(()=>{
+        //     fetchTicketStats();
+        // },60000)
+        // return () => {
+        //     console.log("Clearing interval");
+        //     if (intervalId) clearInterval(intervalId);
+        // };
     }, []);
 
     // Provide the Ticket context to child components
-    return <Provider value={{ state, dispatch }}>{children}</Provider>;
+    return <Provider value={value}>{children}</Provider>;
 };
 
 export { TicketProvider, TicketContext };
