@@ -20,6 +20,7 @@ export default function MessageBox({
   index,
   messagesCount,
   isMessageAvailable,
+  isAnlagen,
 }: {
   ticket?: Omit<ITicket, "creatorId"> | null;
   message?: IMessage;
@@ -28,14 +29,15 @@ export default function MessageBox({
   toggleVisibility?: (messageId: string) => void;
   index?: number;
   messagesCount?: number;
-  isMessageAvailable?: boolean
+  isMessageAvailable?: boolean;
+  isAnlagen?: boolean;
 }) {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null }, // Initialize roleData with null
   };
   const [open, setOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [hoverAttachment, setHoverAttachment]= useState("");
+  const [hoverAttachment, setHoverAttachment] = useState("");
 
   const closeModel = () => {
     setOpen(false);
@@ -62,9 +64,9 @@ export default function MessageBox({
     const blob = await response.blob();
     const url = window.URL.createObjectURL(blob);
 
-    const link = document.createElement('a');
+    const link = document.createElement("a");
     link.href = url;
-    link.setAttribute('download', attachmentUrl); // Set the file name
+    link.setAttribute("download", attachmentUrl); // Set the file name
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -76,7 +78,7 @@ export default function MessageBox({
   return (
     <div
       className={`border border-colorD6D8DC ${
-        index === (messagesCount ?? 0) - 1 || !isMessageAvailable ? "border-b mb-4" : "border-b-0"
+        isAnlagen ||  index === (messagesCount ?? 0) - 1 || !isMessageAvailable ? "border-b mb-4" : "border-b-0"
       } p-3 ${message?.messageType === "internal_comment" ? "bg-[#fafafa]" : ""}`}
     >
       {open ? (
@@ -148,26 +150,25 @@ export default function MessageBox({
                 className="prose prose-sm max-w-full"
                 dangerouslySetInnerHTML={{ __html: ticket?.body || message?.messageHtml || "" }}
               />
-              {
-                ticket?.attachments?.length  &&
-                  <div className="grid grid-cols-3 gap-2 mt-4">
-                    {
-                      ticket?.attachments?.map((t) =>(
-                        <span
-                          key={t._id}
-                          onClick={() => handleDownload(t.url)} 
-                          onMouseLeave={() => setHoverAttachment("")} 
-                          onMouseEnter={() => setHoverAttachment(t._id)} 
-                        >
-                          <FileCard
-                            downloadIcon={hoverAttachment === t._id} size={t.size}
-                            fileName={t.fileName}
-                            fileType={t.url} />
-                        </span>
-                      ))
-                    }
-                  </div>
-              }
+              {ticket?.attachments?.length && (
+                <div className="grid grid-cols-3 gap-2 mt-4">
+                  {ticket?.attachments?.map((t) => (
+                    <span
+                      key={t._id}
+                      onClick={() => handleDownload(t.url)}
+                      onMouseLeave={() => setHoverAttachment("")}
+                      onMouseEnter={() => setHoverAttachment(t._id)}
+                    >
+                      <FileCard
+                        downloadIcon={hoverAttachment === t._id}
+                        size={t.size}
+                        fileName={t.fileName}
+                        fileType={t.url}
+                      />
+                    </span>
+                  ))}
+                </div>
+              )}
               <div className="flex justify-end">
                 {message && AuthState?.roleData?.roleType !== 3 && (
                   <div onClick={() => message && toggleVisibility && toggleVisibility(message._id)}>

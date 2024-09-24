@@ -510,8 +510,8 @@ export default function TicketList() {
           />
         </div>
       </div>
-      <div className="grid mb-4 mt-4 items-end grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="col-span-3">
+      <div className="grid mb-4 mt-4 items-end grid-cols-1 lg:grid-cols-8 gap-4">
+        <div className="col-span-1">
           <Dropdown
             secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
             label="Zuweisung"
@@ -527,23 +527,7 @@ export default function TicketList() {
             ]}
           />
         </div>
-        <div className="col-span-3 h-full">
-          <DateRangePicker
-            styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
-            label="Erstelldatum"
-            name="Suche"
-            onDateChange={handleDateChange}
-          />
-        </div>
-        <div className="col-span-3 h-full">
-          <DateRangePicker
-            styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
-            label="Wiedervorlage"
-            name="FllowUp"
-            onDateChange={handleFolloUpDateChange}
-          />
-        </div>
-        <div className="col-span-3">
+        <div className="col-span-1">
           {status !== "open" && status !== "inProgress" && status !== "followUp" && (
             <DropdownMultiSelect
               secondaryDropdownMulti
@@ -572,6 +556,24 @@ export default function TicketList() {
               ]}
             />
           )}
+        </div>
+        <div className="space-x-4 grid grid-cols-5 col-span-6">
+          <div className="h-full">
+            <DateRangePicker
+              styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
+              label="Erstelldatum"
+              name="Suche"
+              onDateChange={handleDateChange}
+            />
+          </div>
+          <div className="h-full">
+            <DateRangePicker
+              styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
+              label="Wiedervorlage"
+              name="FllowUp"
+              onDateChange={handleFolloUpDateChange}
+            />
+          </div>
         </div>
       </div>
       {page?.total >= 0 && (

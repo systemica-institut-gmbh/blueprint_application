@@ -454,6 +454,17 @@ function Ticket() {
               {AuthState?.roleData?.roleType !== 3 && (
                 <li
                   className="p-2 border-b cursor-pointer"
+                  onClick={() => setTab("anlagen")}
+                  style={
+                    tab === "anlagen" ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 } : {}
+                  }
+                >
+                  Anlagen
+                </li>
+              )}
+              {AuthState?.roleData?.roleType !== 3 && (
+                <li
+                  className="p-2 border-b cursor-pointer"
                   onClick={() => setTab("internal-comment")}
                   style={
                     tab === "internal-comment"
@@ -538,6 +549,7 @@ function Ticket() {
                 />
               </HookFormProvider>
             )}
+            {tab === "anlagen" && <TicketMessages isAnlagen={true} ticket={ticket} id={ticket?._id} />}
             {tab === "internal-comment" && (
               <TicketMessages isInternalComments={true} ticket={ticket} id={ticket?._id} />
             )}

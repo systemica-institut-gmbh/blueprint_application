@@ -7,36 +7,45 @@ import { IMessage, ITicket } from "@shared/interfaces/ticketinterface";
 import MessageReplyBox from "./messageReplyBox";
 import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
 
-export default function TicketMessages({ ticket, id, isInternalComments }: { ticket: Omit<ITicket, 'creatorId'> | null, id?: string, isInternalComments?: boolean }) {
+export default function TicketMessages({
+  ticket,
+  id,
+  isInternalComments,
+  isAnlagen,
+}: {
+  ticket: Omit<ITicket, "creatorId"> | null;
+  id?: string;
+  isInternalComments?: boolean;
+  isAnlagen?: boolean;
+}) {
   const [messages, setMessages] = useState<IMessage[]>([]);
   const [hiddenMessages, setHiddenMessages] = useState<Set<string>>(new Set());
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
 
   /**
-  * Fetches CMS list data with pagination and search query.
-  * @param {number} pagenum - The page number to fetch.
-  */
-  const fetchData = useCallback(async (pagenum: number = 1) => {
-    if (!id) return
-    try {
-      const response = await getTicketMessagesById(
-        pagenum,
-        process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
-        id
-      );
-      const responseData = response?.data?.data;
+   * Fetches CMS list data with pagination and search query.
+   * @param {number} pagenum - The page number to fetch.
+   */
+  const fetchData = useCallback(
+    async (pagenum: number = 1) => {
+      if (!id) return;
+      try {
+        const response = await getTicketMessagesById(pagenum, process.env.NEXT_PUBLIC_PAGINATION_LIMIT, id);
+        const responseData = response?.data?.data;
 
-      if (response?.status === 200) {
-        setMessages(responseData?.list);
-        setPage({
-          pagenum: responseData?.page,
-          total: responseData?.totalCount,
-        });
+        if (response?.status === 200) {
+          setMessages(responseData?.list);
+          setPage({
+            pagenum: responseData?.page,
+            total: responseData?.totalCount,
+          });
+        }
+      } catch (error) {
+        errorResponseApiHandler(error as AxiosError);
       }
-    } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
-    }
-  }, [id]);
+    },
+    [id]
+  );
 
   useEffect(() => {
     fetchData();
@@ -56,12 +65,47 @@ export default function TicketMessages({ ticket, id, isInternalComments }: { tic
   return (
     <>
       <div className="h-[30dvh] custom-scrollbar overflow-auto">
-        {!isInternalComments && <MessageBox isMessageAvailable={messages?.length ? true : false} ticket={ticket} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />}
-        {isInternalComments ? messages?.filter((m: IMessage) => m?.messageType === 'internal_comment').map((message: IMessage, index: number, allmessages: IMessage[]) => !hiddenMessages.has(message._id) ? (
-          <MessageBox isMessageAvailable={messages?.length ? true : false} messagesCount={allmessages?.length} index={index} key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />
-        ) : null) : messages?.map((message: IMessage, index: number, allmessages: IMessage[]) => !hiddenMessages.has(message._id) ? (
-          <MessageBox isMessageAvailable={messages?.length ? true : false} messagesCount={allmessages?.length} index={index} key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />
-        ) : null)}
+        {!isInternalComments && (
+          <MessageBox
+            isAnlagen={isAnlagen}
+            isMessageAvailable={messages?.length ? true : false}
+            ticket={ticket}
+            replyEmail={ticket?.replyEmail}
+            toggleVisibility={toggleMessageVisibility}
+          />
+        )}
+        {!isAnlagen &&
+          (isInternalComments
+            ? messages
+                ?.filter((m: IMessage) => m?.messageType === "internal_comment")
+                .map((message: IMessage, index: number, allmessages: IMessage[]) =>
+                  !hiddenMessages.has(message._id) ? (
+                    <MessageBox
+                      isMessageAvailable={messages?.length ? true : false}
+                      messagesCount={allmessages?.length}
+                      index={index}
+                      key={message?._id}
+                      message={message}
+                      fetchData={fetchData}
+                      replyEmail={ticket?.replyEmail}
+                      toggleVisibility={toggleMessageVisibility}
+                    />
+                  ) : null
+                )
+            : messages?.map((message: IMessage, index: number, allmessages: IMessage[]) =>
+                !hiddenMessages.has(message._id) ? (
+                  <MessageBox
+                    isMessageAvailable={messages?.length ? true : false}
+                    messagesCount={allmessages?.length}
+                    index={index}
+                    key={message?._id}
+                    message={message}
+                    fetchData={fetchData}
+                    replyEmail={ticket?.replyEmail}
+                    toggleVisibility={toggleMessageVisibility}
+                  />
+                ) : null
+              ))}
       </div>
 
       {page?.total > 0 && (
@@ -76,5 +120,5 @@ export default function TicketMessages({ ticket, id, isInternalComments }: { tic
       )}
       {ticket?.status !== "closed" && <MessageReplyBox id={id} fetchData={fetchData} />}
     </>
-  )
+  );
 }
