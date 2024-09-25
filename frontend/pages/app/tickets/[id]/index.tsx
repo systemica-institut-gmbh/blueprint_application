@@ -451,7 +451,7 @@ function Ticket() {
                   Nutzer
                 </li>
               )}
-              {AuthState?.roleData?.roleType !== 3 && (
+              {AuthState?.roleData?.roleType !== 3 && ticket?.attachments?.length ? (
                 <li
                   className="p-2 border-b cursor-pointer"
                   onClick={() => setTab("anlagen")}
@@ -461,7 +461,7 @@ function Ticket() {
                 >
                   Anlagen
                 </li>
-              )}
+              ) : null}
               {AuthState?.roleData?.roleType !== 3 && (
                 <li
                   className="p-2 border-b cursor-pointer"
