@@ -46,7 +46,7 @@ function Ticket() {
   const [tab, setTab] = useState("messages");
   const [isAssign, setAssign] = useState(false);
   const [isDeviator, setDeviator] = useState(false);
-  const [isTimeKeeping, setTimeKeeping] = useState(false);
+  const [isTimeKeeping, setIsTimeKeeping] = useState(false);
   const [timeKeepings, setTimeKeepings] = useState<TimeKeeping[]>([]);
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
   const [open, setOpen] = useState(false);
@@ -562,7 +562,7 @@ function Ticket() {
             categories={categories}
             timeKeepings={timeKeepings}
             isTimeKeeping={isTimeKeeping}
-            setTimeKeeping={setTimeKeeping}
+            setIsTimeKeeping={setIsTimeKeeping}
             fetchData={fetchData}
             fetchTicketTimeKeepings={fetchTicketTimeKeepings}
             handleAssignTicketOwner={handleAssignTicketOwner}
