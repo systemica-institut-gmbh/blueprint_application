@@ -214,7 +214,7 @@ const SidebarDrawer = () => {
       iconRedirect: () => {
         return false;
       },
-      allowedRoles: [1, 2, 3], // Super admin, Admin and user can access
+      allowedRoles: [2, 5], // Super admin, Admin and user can access
       separator: "Tickets",
       path: ["/app/tickets/time-evaluation"],
     },
