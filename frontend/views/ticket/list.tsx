@@ -510,7 +510,7 @@ export default function TicketList() {
           />
         </div>
       </div>
-      <div className="grid mb-4 mt-4 items-end grid-cols-1 lg:grid-cols-8 gap-4">
+      <div className="grid mb-4 mt-4 items-end grid-cols-1 lg:grid-cols-7 gap-4">
         <div className="col-span-1">
           <Dropdown
             secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
@@ -557,7 +557,7 @@ export default function TicketList() {
             />
           )}
         </div>
-        <div className="space-x-4 grid grid-cols-5 col-span-6">
+        <div className="space-x-4 grid grid-cols-4 col-span-5">
           <div className="h-full">
             <DateRangePicker
               styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
