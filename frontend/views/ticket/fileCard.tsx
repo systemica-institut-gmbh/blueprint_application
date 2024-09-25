@@ -22,7 +22,7 @@ const FileCard = ({ fileType, size, fileName, downloadIcon, ...rest }: FileCardT
             <div className="flex flex-col space-y-2">
               <div className="text-sm h-full text-color707070 break-words font-medium">
                 {fileName.length > 60
-                  ? `${fileName.slice(0, 50)} ...${fileType.split(".").pop()?.toLocaleLowerCase()}`
+                  ? `${fileName.slice(0, 50)}...${fileType.split(".").pop()?.toLocaleLowerCase()}`
                   : fileName}
               </div>
               <div className="flex space-x-3">
