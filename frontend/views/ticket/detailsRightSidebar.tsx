@@ -12,6 +12,9 @@ import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autoc
 import TimeInput from "@blueprint/frontend/components/timeInput/timeInput";
 import { convertToMilliseconds, msToHours } from "@shared/utils/timeConversion";
 import { themeColors } from "constants/colorCodes";
+import { deleteCategory } from "services/ticket/ticketService";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { AxiosError } from "axios";
 const TicketDetailsRightSidebar = ({
   ticket,
   userAndAnonUsers,
@@ -49,6 +52,21 @@ const TicketDetailsRightSidebar = ({
     { _id: "ID4", address: "101 Pine Rd" },
     { _id: "ID5", address: "202 Birch Blvd" },
   ]);
+
+  const [deleteCategoryModalOpen, setDeleteCategoryModalOpen] = useState(false);
+
+  const handleCategoryDelete = async () =>{
+    try {
+      const response = await deleteCategory(ticket?._id!);
+      if (response?.status === 200) {
+        fetchData();
+        setDeleteCategoryModalOpen(false);
+      }
+    } catch (error) {
+      errorResponseApiHandler(error as AxiosError);
+    }
+  }
+
   return (
     <div className="lg:min-w-[400px] w-full lg:max-w-[400px]">
       <div className="flex flex-col space-y-3">
@@ -197,7 +215,7 @@ const TicketDetailsRightSidebar = ({
               </div>
             </div>
 
-            <div className="grid space-x-5 items-center grid-cols-4">
+            <div className="grid space-x-5 grid-cols-4">
               {" "}
               <span>Kategorien</span>
               {editOrDelete.from === "category" && editOrDelete.action === "edit" ? (
@@ -217,6 +235,29 @@ const TicketDetailsRightSidebar = ({
                     freeSolo={false}
                     label="Search"
                   />
+                </div>
+              ) : editOrDelete.from === "category" && editOrDelete.action === "delete" && deleteCategoryModalOpen ? (
+                <div className="col-span-3">
+                  <div className="border-b pb-2 my-2">
+                    <div className={`interFonts text-color0E0E0E text-sm font-bold mb-1`}>Are you sure?</div>
+                    <div className={`interFonts text-color707070 text-xs font-normal`}>
+                      Are you sure you want to delete this kategorien?
+                    </div>
+                    <div className="pt-2 flex flex-wrap gap-x-3">
+                      <ButtonSecondary
+                        type="button"
+                        classes="text-xs !px-2 !py-1 !h-[24px]"
+                        text="Cancel"
+                        onClick={() => setDeleteCategoryModalOpen(false)}
+                      />
+                      <ButtonPrimary
+                        type="button"
+                        classes="text-xs !px-2 !py-1 !h-[24px]"
+                        text="Delete"
+                        onClick={handleCategoryDelete}
+                      />
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <div className="text-color707070 col-span-3 flex flex-col">
@@ -242,6 +283,7 @@ const TicketDetailsRightSidebar = ({
                         cursor="pointer"
                         onClick={() => {
                           setEditOrDelete({ from: "category", action: "delete" });
+                          setDeleteCategoryModalOpen(true);
                           // setOpen(true);
                           // setDeleteId(timeKeeping?._id);
                         }}

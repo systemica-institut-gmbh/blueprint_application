@@ -119,4 +119,7 @@ export const getTicketStatsCount = async (ownerId: string) => {
 export const deleteClassification = async (ticketId: string, classificationNumber: string) =>{
   return await axiosInstance.delete(`/ticket/deleteClassification/${ticketId}`, { data: { classificationNumber } });
 }
+export const deleteCategory = async (ticketId: string) => {
+  return await axiosInstance.delete(`/ticket/deleteCategory/${ticketId}`)
+};
 
