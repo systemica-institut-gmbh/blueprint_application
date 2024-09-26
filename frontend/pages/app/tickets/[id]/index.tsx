@@ -21,6 +21,7 @@ import fileToBase64 from "@shared/utils/fileToBase64";
 import { updateUserDetailsService } from "@blueprint/frontend/services/user/userService";
 import { getAllUserAndAnonUsers, getByIdService } from "services/user/userService";
 import TicketDetailsRightSidebar from "views/ticket/detailsRightSidebar";
+import MergeModal from "views/ticket/mergeModal";
 function Ticket() {
   const { state: AuthState, dispatch: AuthDispatch } = useContext(AuthContext) || {
     state: { userData: { email: "" } },
@@ -66,6 +67,7 @@ function Ticket() {
   const [titleHover, setTitleHover] = useState(false);
   const ticketTitleRef = useRef<HTMLDivElement | null>(null);
   const [isUpdateNote, setIsUpdateNote] = useState(false);
+  const [showMergeOption, setShowMergeOption] = useState(false)
 
   const updateNewTicketTitle = async () =>{
     try {
@@ -414,6 +416,30 @@ function Ticket() {
               )}
             </p>
           )}
+          <button
+            onClick={() => setShowMergeOption(true)}
+            className="bg-colorD91A32 flex text-sm space-x-2 items-center px-4 py-2 text-white font-medium"
+          >
+            <svg
+              version="1.1"
+              xmlns="http://www.w3.org/2000/svg"
+              width="20px"
+              height="20px"
+              viewBox="0 0 32.00 32.00"
+              fill={themeColors.PrimaryBtnTxtColor}
+              stroke={themeColors.PrimaryBtnTxtColor}
+              stroke-width="0.00032"
+            >
+              <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+              <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+              <g id="SVGRepo_iconCarrier">
+                {" "}
+                <style type="text/css"> </style>{" "}
+                <path d="M25,4v4.101c0,2.137-0.832,4.146-2.343,5.657l-3.9,3.899c-0.477,0.477-0.858,1.023-1.146,1.612 c-0.232-0.764-0.573-1.49-1.003-2.168c0.225-0.299,0.465-0.589,0.734-0.858l3.9-3.899C22.376,11.21,23,9.703,23,8.101V4H25z M17,25.586v-3.687c0-2.137-0.832-4.146-2.343-5.657l-3.9-3.899C9.624,11.21,9,9.703,9,8.101V4H7v4.101 c0,2.137,0.832,4.146,2.343,5.657l3.9,3.899C14.376,18.79,15,20.297,15,21.899v3.687l-2.293-2.293l-1.414,1.414L16,29.414 l4.707-4.707l-1.414-1.414L17,25.586z"></path>{" "}
+              </g>
+            </svg>
+            Merge
+          </button>
         </div>
         {/* Tabs title, status and download button in a row*/}
         <div className="mb-4 flex items-center gap-4 flex-col-reverse lg:flex-row">
@@ -573,6 +599,7 @@ function Ticket() {
             setDeleteId={setDeleteId}
           />
         </div>
+        <MergeModal onClose={() => setShowMergeOption(false)} open={showMergeOption} ticket={ticket} />
       </AdminLayout>
     </PrivateRoute>
   );

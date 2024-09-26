@@ -657,8 +657,8 @@ export default function TicketList() {
             ]}
           />
         </div>
-        <div className="col-span-1">
           {status !== "open" && status !== "inProgress" && status !== "followUp" && (
+        <div className="col-span-1">
             <DropdownMultiSelect
               secondaryDropdownMulti
               secondaryDropdownMultiProps={{
@@ -685,8 +685,8 @@ export default function TicketList() {
                 },
               ]}
             />
-          )}
         </div>
+          )}
         <div className="space-x-4 grid grid-cols-4 col-span-5">
           <div className="h-full">
             <DateRangePicker
