@@ -228,7 +228,7 @@ export default function ClassificationBox({
 
   return (
     <div className="grid space-x-5 grid-cols-4">
-      <div>Classifications</div>
+      <div>Kategorien</div>
       <div className="col-span-3">
         <div className="flex flex-col">
           {/* {editClassification === 1 ? (

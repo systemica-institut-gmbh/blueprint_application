@@ -14,7 +14,6 @@ import { useRouter } from "next/router";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { assignTicketOwner, deleteTicketTimekeeping, getTicketById, getTicketCategories, getTicketOwners, getTicketTimeKeepings, updateCategory, updateFollowUpDate, updateTicketCreator, updateTicketId, updateTickeTitle, updateTicketStatus, updateTicketTimekeeping } from "services/ticket/ticketService";
 import TicketMessages from "views/ticket/messages";
-import Notes from "views/ticket/notes";
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
 import KontakDatenForm from "views/userSettings/kontakDaten";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
@@ -429,17 +428,6 @@ function Ticket() {
               >
                 Ticket
               </li>
-              {AuthState?.roleData?.roleType !== 3 && (
-                <li
-                  className="p-2 border-b cursor-pointer"
-                  onClick={() => setTab("notes")}
-                  style={
-                    tab === "notes" ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 } : {}
-                  }
-                >
-                  Notes
-                </li>
-              )}
               {AuthState?.roleData?.roleType !== 3 && ticket?.creatorId?._id && (
                 <li
                   className="p-2 border-b cursor-pointer"
@@ -537,7 +525,6 @@ function Ticket() {
           {/* Tabs detail and text editor*/}
           <div className="flex-1">
             {tab === "messages" && <TicketMessages ticket={ticket} id={ticket?._id} />}
-            {tab === "notes" && AuthState?.roleData?.roleType !== 3 && <Notes id={ticket?._id} />}
             {tab === "users" && AuthState?.roleData?.roleType !== 3 && (
               <HookFormProvider onSubmit={onSubmit}>
                 <KontakDatenForm

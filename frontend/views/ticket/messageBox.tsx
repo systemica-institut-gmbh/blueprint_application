@@ -150,7 +150,7 @@ export default function MessageBox({
                 className="prose prose-sm max-w-full"
                 dangerouslySetInnerHTML={{ __html: ticket?.body || message?.messageHtml || "" }}
               />
-              {ticket?.attachments?.length && (
+              {ticket?.attachments?.length ? (
                 <div className="grid grid-cols-3 gap-2 mt-4">
                   {ticket?.attachments?.map((t) => (
                     <span
@@ -168,7 +168,7 @@ export default function MessageBox({
                     </span>
                   ))}
                 </div>
-              )}
+              ) : null}
               <div className="flex justify-end">
                 {message && AuthState?.roleData?.roleType !== 3 && (
                   <div onClick={() => message && toggleVisibility && toggleVisibility(message._id)}>
