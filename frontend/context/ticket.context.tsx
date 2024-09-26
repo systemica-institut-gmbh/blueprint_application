@@ -1,6 +1,7 @@
-import React, {createContext, useReducer, useEffect, useMemo} from "react";
+import React, {createContext, useReducer, useEffect, useMemo, useContext} from "react";
 import { TicketCountAction, TicketContextType, TicketProviderProps, TicketCountState } from "@shared/interfaces/ticketInterface";
-import { getTicketStatsCount } from "../../frontend/services/ticket/ticketService"; // Assuming you have a service to fetch this data
+import { getTicketStatsCount } from "../../frontend/services/ticket/ticketService";
+import {AuthContext} from "@/context/auth.context"; // Assuming you have a service to fetch this data
 
 /**
  * Creates a Ticket context to be used throughout the application.
@@ -70,13 +71,15 @@ const ticketReducer = (state: TicketCountState, action: TicketCountAction): Tick
 const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
     // Initialize state and dispatch function using useReducer
     const [state, dispatch] = useReducer(ticketReducer, initialState);
+    const { state: AuthState } = useContext(AuthContext);
+    const _id = AuthState?.userData?._id;
     const value = useMemo(() => ({ state, dispatch }), [state, dispatch]);
 
     useEffect(() => {
         // Fetch ticket statistics when the component is mounted
-        const fetchTicketStats = async () => {
+        const fetchTicketStats = async (instantFetch:boolean) => {
             try {
-                const data = await getTicketStatsCount("66c964041f6291aa1754f6dd"); // Fetch stats from API
+                const data = await getTicketStatsCount(_id,instantFetch); // Fetch stats from API
                 dispatch({
                     type: "FETCH_TICKET_STATS_SUCCESS",
                     payload: {
@@ -91,16 +94,16 @@ const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
                 });
             }
         };
-        fetchTicketStats();
+        fetchTicketStats(true);
         //uncomment this to enable polling
-        // const intervalId =setInterval(()=>{
-        //     fetchTicketStats();
-        // },60000)
-        // return () => {
-        //     console.log("Clearing interval");
-        //     if (intervalId) clearInterval(intervalId);
-        // };
-    }, []);
+        const intervalId =setInterval(()=>{
+            fetchTicketStats(false);
+        },60000)
+        return () => {
+            console.log("Clearing interval");
+            if (intervalId) clearInterval(intervalId);
+        };
+    }, [AuthState]);
 
     // Provide the Ticket context to child components
     return <Provider value={value}>{children}</Provider>;

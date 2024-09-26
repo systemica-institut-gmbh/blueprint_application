@@ -4,7 +4,7 @@ import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponse
 import { AxiosError } from "axios";
 import { themeColors } from "constants/colorCodes";
 import { useRouter } from "next/router";
-import { useCallback, useContext, useEffect, useState } from "react";
+import {useCallback, useContext, useEffect, useRef, useState} from "react";
 import { assignTicketOwner, getTicketOwners, getTickets, updateTicketCreator, updateTicketStatus } from "services/ticket/ticketService";
 import { ITicket } from "@shared/interfaces/ticketinterface";
 import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
@@ -19,6 +19,7 @@ import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autoc
 
 import { SelectChangeEvent } from '@mui/material/Select';
 import { getAllUserAndAnonUsers } from "services/user/userService";
+import {TicketContext} from "@/context/ticket.context";
 interface TableColumn {
   header: string;
   key?: string;
@@ -55,9 +56,51 @@ export default function TicketList() {
   const [allocation, setAllocation] = useState("");
   const [userAndAnonUsers, setUserAndAnonUsers] = useState<string[]>([]);
   const [users, setUsers] = useState<{label: string, value: string}[]>([]);
+  const ticketContext = useContext(TicketContext);
+  const { pathname, query } = useRouter();
+  const deepEqual = (obj1: any, obj2: any) => {
+    // If both are the same reference or both are undefined, return true
+    if (obj1 === obj2) return true;
 
-  const { pathname } = useRouter();
+    // If either is not an object or null, return false
+    if (typeof obj1 !== 'object' || obj1 === null || typeof obj2 !== 'object' || obj2 === null) return false;
 
+    // Compare the keys of both objects
+    const keys1 = Object.keys(obj1);
+    const keys2 = Object.keys(obj2);
+
+    // If they don't have the same number of keys, they are not equal
+    if (keys1.length !== keys2.length) return false;
+
+    // Compare each key's value
+    for (let key of keys1) {
+      if (!deepEqual(obj1[key], obj2[key])) {
+        return false;
+      }
+    }
+
+    return true;
+  };
+  const prevTicketStatus = useRef(ticketContext?.state.totalTicketsByStatus);
+  const prevOwnersTicketStatus = useRef(ticketContext?.state.ownersTicketsByStatus);
+  useEffect(() => {
+    if (ticketContext) {
+      const { totalTicketsByStatus, ownersTicketsByStatus } = ticketContext?.state;
+
+      // Manually compare the previous and current ticket statuses
+      if (
+          !deepEqual(totalTicketsByStatus, prevTicketStatus.current) ||
+          !deepEqual(ownersTicketsByStatus, prevOwnersTicketStatus.current)
+      ) {
+        // Update previous state references
+        prevTicketStatus.current = totalTicketsByStatus;
+        prevOwnersTicketStatus.current = ownersTicketsByStatus;
+
+        // Re-fetch the ticket list if the ticket counts have changed
+        fetchData();
+      }
+    }
+  }, [ticketContext?.state.totalTicketsByStatus, ticketContext?.state.ownersTicketsByStatus]);
     // ! get users
     async function getUsers(search: string) {
 
