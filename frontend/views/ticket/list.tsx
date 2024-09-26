@@ -58,6 +58,24 @@ export default function TicketList() {
   const [users, setUsers] = useState<{label: string, value: string}[]>([]);
   const ticketContext = useContext(TicketContext);
   const { pathname, query } = useRouter();
+  useEffect(() => {
+    if (pathname === '/app/tickets/my') {
+      setSearchQueryPerson(AuthState.userData.email);
+      setFilter([]);
+    }
+  }, [pathname]);
+  useEffect(() => {
+
+    if (status === "open") {
+      setFilter(["open"]);
+    } else if (status === "inProgress") {
+      setFilter(["in_progress"]);
+    } else if (status === "followUp") {
+      setFilter(["follow_up"]);
+    }
+
+
+  }, [query]);
   const deepEqual = (obj1: any, obj2: any) => {
     // If both are the same reference or both are undefined, return true
     if (obj1 === obj2) return true;
@@ -157,19 +175,7 @@ export default function TicketList() {
         );
         let responseList;
         const responseData = response?.data?.data;
-        if (pathname === '/app/tickets/my') {
-          if (status === "open") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "open" && ticket?.ownerId?._id === _id); }
-          else if (status === "inProgress") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "in_progress" && ticket?.ownerId?._id === _id); }
-          else if (status === "followUp") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "follow_up" && ticket?.ownerId?._id === _id); }
-          else responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.ownerId?._id === _id);
-        }
-        else if (pathname === '/app/tickets') {
-          if (status === "open") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "open"); }
-          else if (status === "inProgress") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "in_progress"); }
-          else if (status === "followUp") { responseList = response?.data?.data?.list?.filter((ticket:ITicket)=> ticket?.status === "follow_up"); }
-          else responseList = response?.data?.data?.list;
-        }
-        else responseList = response?.data?.data?.list;
+        responseList = response?.data?.data?.list;
 
         if (response?.status === 200) {
           if (scrolled) setTicketList((prev) => [...prev, ...responseList]);
@@ -191,7 +197,7 @@ export default function TicketList() {
         scrolled = false;
       }
     },
-    [AuthState?.userData?._id, searchQuery, searchByDate, searchByFollowUpDate, filter, status, searchQueryPerson,allocation]
+    [AuthState?.userData?._id, searchQuery, searchByDate, searchByFollowUpDate, filter, status, searchQueryPerson,allocation, query]
   );
 
   const handleScroll = () => {
