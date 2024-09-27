@@ -26,8 +26,8 @@ const SidebarDrawer = () => {
   const { dispatch: TicketDispatch, state: TicketState } = useContext(TicketContext) || {
     dispatch: () => {},
     state: {
-      totalTicketsByStatus: { total: 0, open: 0, inProgress: 0, followUp: 0 },
-      ownersTicketsByStatus: { total: 0, open: 0, inProgress: 0, followUp: 0 },
+      totalTicketsByStatus: { total: 0, open: 0, inProgress: 0, followUp: 0, archived: 0, closed:0 },
+      ownersTicketsByStatus: { total: 0, open: 0, inProgress: 0, followUp: 0, archived: 0, closed:0 },
       loading: true,
       error: null,
     },
@@ -361,6 +361,32 @@ const SidebarDrawer = () => {
             });
           },
         },
+        {
+          text: "Geschlossen",
+          notification: TicketState.totalTicketsByStatus.closed,
+          path: "/app/tickets?status=closed",
+          // indicator: 10,
+          indicatorColor: themeColors?.colorD91A32,
+          onClick: () => {
+            router.push({
+              pathname: "/app/tickets",
+              query: { status: "closed" },
+            });
+          },
+        },
+        {
+          text: "Archiviert",
+          notification: TicketState.totalTicketsByStatus.archived,
+          path: "/app/tickets?status=archived",
+          // indicator: 10,
+          indicatorColor: themeColors?.colorD91A32,
+          onClick: () => {
+            router.push({
+              pathname: "/app/tickets",
+              query: { status: "archived" },
+            });
+          },
+        },
       ],
       plusIcon: true,
       onClick: (e: React.MouseEvent<HTMLElement>) => {
@@ -368,16 +394,6 @@ const SidebarDrawer = () => {
         const parent = target.parentElement as HTMLDivElement;
         const dropdown = parent.lastElementChild as HTMLUListElement;
         console.log(target.dataset.dropdown);
-
-        // if (target.dataset.dropdown === "active") {
-        //   dropdown.style.height = "0px";
-        //   target.dataset.dropdown = "inactive";
-        //   // arrow.style.transform = "rotate(-90deg)";
-        // } else {
-        //   dropdown.style.height = dropdown.scrollHeight + "px";
-        //   target.dataset.dropdown = "active";
-        //   // arrow.style.transform = "rotate(0deg)";
-        // }
         router.push("/app/tickets");
       },
       iconRedirect: () => {
@@ -387,6 +403,7 @@ const SidebarDrawer = () => {
       // separator: "Konto",
       path: ["/app/tickets"],
     },
+
     {
       icon: (
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -454,6 +471,32 @@ const SidebarDrawer = () => {
             router.push({
               pathname: "/app/tickets/my",
               query: { status: "followUp" },
+            });
+          },
+        },
+        {
+          text: "Geschlossen",
+          notification: TicketState.ownersTicketsByStatus.closed,
+          path: "/app/tickets/my?status=closed",
+          // indicator: 10,
+          indicatorColor: themeColors?.colorD91A32,
+          onClick: () => {
+            router.push({
+              pathname: "/app/tickets/my",
+              query: { status: "closed" },
+            });
+          },
+        },
+        {
+          text: "Archiviert",
+          notification: TicketState.ownersTicketsByStatus.archived,
+          path: "/app/tickets/my?status=archived",
+          // indicator: 10,
+          indicatorColor: themeColors?.colorD91A32,
+          onClick: () => {
+            router.push({
+              pathname: "/app/tickets/my",
+              query: { status: "archived" },
             });
           },
         },

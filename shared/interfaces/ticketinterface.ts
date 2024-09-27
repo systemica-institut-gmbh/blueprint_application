@@ -77,6 +77,8 @@ export interface TicketCountByStatus {
     open: number;
     inProgress: number;
     followUp: number;
+    closed: number;
+    archived: number;
 }
 
 export interface TicketCountState {

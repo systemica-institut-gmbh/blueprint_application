@@ -18,12 +18,16 @@ const initialState: TicketCountState = {
         open: 0,
         inProgress: 0,
         followUp: 0,
+        closed: 0,
+        archived:0
     },
     ownersTicketsByStatus: {
         total: 0,
         open: 0,
         inProgress: 0,
         followUp: 0,
+        closed: 0,
+        archived:0
     },
     loading: true,
     error: null,
