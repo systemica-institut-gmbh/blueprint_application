@@ -16,7 +16,6 @@ import H1 from "@blueprint/frontend/components/h1/h1";
 import H2 from "@blueprint/frontend/components/h2/h2";
 import H3 from "@blueprint/frontend/components/h3/h3";
 import H4 from "@blueprint/frontend/components/h4/h4";
-import { Fragment } from "react";
 import { Layout } from "components/layout/layout";
 import { KitItem, PageJsonItem, PageSettingValues } from "@shared/interfaces/cmsInterface";
 import { GetServerSideProps } from "next";
@@ -72,7 +71,7 @@ const PageView: React.FC<PageViewProps> = ({ pageJson, pageSettings, metaPicture
           pageJson.map((item, index) => {
             const nextComp = pageJson[index + 1]?.component;
             return (
-              <Fragment key={index}>
+              <div key={index} className="transition-opacity duration-500 opacity-0 animate-fade-in">
                 {item?.component === "H1" && <H1 text={item?.componentObj?.title || ""} className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4" />}
                 {item?.component === "H2" && <H2 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
                 {item?.component === "H3" && <H3 text={item?.componentObj?.title || ""} className="sm:w-1/2" />}
@@ -118,7 +117,7 @@ const PageView: React.FC<PageViewProps> = ({ pageJson, pageSettings, metaPicture
                   )}
 
                 {!nextComp && item?.component !== "credentialBox" && gapComponent("h-16")}
-              </Fragment>
+              </div>
             );
           })}
       </>
