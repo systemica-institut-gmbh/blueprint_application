@@ -325,7 +325,7 @@ const SidebarDrawer = () => {
         {
           text: "Offen",
           path: "/app/tickets?status=open",
-          notification: TicketState.totalTicketsByStatus.open,
+          notification: TicketState.totalTicketsByStatus?.open || "0",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
@@ -337,7 +337,7 @@ const SidebarDrawer = () => {
         },
         {
           text: "In Bearbeitung",
-          notification: TicketState.totalTicketsByStatus.inProgress,
+          notification: TicketState.totalTicketsByStatus?.inProgress || "0",
           path: "/app/tickets?status=inProgress",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
@@ -350,7 +350,7 @@ const SidebarDrawer = () => {
         },
         {
           text: "Follow-up",
-          notification: TicketState.totalTicketsByStatus.followUp,
+          notification: TicketState.totalTicketsByStatus?.followUp || "0",
           path: "/app/tickets?status=followUp",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
@@ -363,7 +363,7 @@ const SidebarDrawer = () => {
         },
         {
           text: "Geschlossen",
-          notification: TicketState.totalTicketsByStatus.closed,
+          notification: TicketState.totalTicketsByStatus?.closed || "0",
           path: "/app/tickets?status=closed",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
@@ -376,7 +376,7 @@ const SidebarDrawer = () => {
         },
         {
           text: "Archiviert",
-          notification: TicketState.totalTicketsByStatus.archived,
+          notification: TicketState.totalTicketsByStatus?.archived || "0",
           path: "/app/tickets?status=archived",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
@@ -437,7 +437,7 @@ const SidebarDrawer = () => {
       subOptions: [
         {
           text: "Offen",
-          notification: TicketState.ownersTicketsByStatus.open,
+          notification: TicketState.ownersTicketsByStatus?.open || "0",
           path: "/app/tickets/my?status=open",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
@@ -450,7 +450,7 @@ const SidebarDrawer = () => {
         },
         {
           text: "In Bearbeitung",
-          notification: TicketState.ownersTicketsByStatus.inProgress,
+          notification: TicketState.ownersTicketsByStatus?.inProgress || "0",
           path: "/app/tickets/my?status=inProgress",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
@@ -463,7 +463,7 @@ const SidebarDrawer = () => {
         },
         {
           text: "Follow-up",
-          notification: TicketState.ownersTicketsByStatus.followUp,
+          notification: TicketState.ownersTicketsByStatus?.followUp || "0",
           path: "/app/tickets/my?status=followUp",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
@@ -476,7 +476,7 @@ const SidebarDrawer = () => {
         },
         {
           text: "Geschlossen",
-          notification: TicketState.ownersTicketsByStatus.closed,
+          notification: TicketState.ownersTicketsByStatus?.closed || "0",
           path: "/app/tickets/my?status=closed",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
@@ -489,7 +489,7 @@ const SidebarDrawer = () => {
         },
         {
           text: "Archiviert",
-          notification: TicketState.ownersTicketsByStatus.archived,
+          notification: TicketState.ownersTicketsByStatus?.archived || "0",
           path: "/app/tickets/my?status=archived",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,

@@ -58,9 +58,11 @@ export default function TicketList() {
   const [users, setUsers] = useState<{label: string, value: string}[]>([]);
   const ticketContext = useContext(TicketContext);
   const { pathname, query } = useRouter();
+  const [ownerOnly, setOwnerOnly] =useState(false);
   useEffect(() => {
     if (pathname === '/app/tickets/my') {
       setSearchQueryPerson(AuthState.userData.email);
+      setOwnerOnly(true);
       setFilter([]);
     }
   }, [pathname]);
@@ -77,26 +79,17 @@ export default function TicketList() {
 
   }, [query]);
   const deepEqual = (obj1: any, obj2: any) => {
-    // If both are the same reference or both are undefined, return true
     if (obj1 === obj2) return true;
-
-    // If either is not an object or null, return false
     if (typeof obj1 !== 'object' || obj1 === null || typeof obj2 !== 'object' || obj2 === null) return false;
 
-    // Compare the keys of both objects
     const keys1 = Object.keys(obj1);
     const keys2 = Object.keys(obj2);
-
-    // If they don't have the same number of keys, they are not equal
     if (keys1.length !== keys2.length) return false;
-
-    // Compare each key's value
     for (let key of keys1) {
       if (!deepEqual(obj1[key], obj2[key])) {
         return false;
       }
     }
-
     return true;
   };
   const prevTicketStatus = useRef(ticketContext?.state.totalTicketsByStatus);
@@ -171,7 +164,8 @@ export default function TicketList() {
           allocation,
           filter,
           searchByDate,
-          searchByFollowUpDate
+          searchByFollowUpDate,
+            ownerOnly
         );
         let responseList;
         const responseData = response?.data?.data;
@@ -197,7 +191,7 @@ export default function TicketList() {
         scrolled = false;
       }
     },
-    [AuthState?.userData?._id, searchQuery, searchByDate, searchByFollowUpDate, filter, status, searchQueryPerson,allocation, query]
+    [AuthState?.userData?._id, searchQuery, searchByDate, searchByFollowUpDate, filter, status, searchQueryPerson,allocation, query, ownerOnly]
   );
 
   const handleScroll = () => {

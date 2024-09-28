@@ -1,5 +1,5 @@
 import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
-import {PencilIcon} from "@blueprint/frontend/components/icons/icons";
+import {MergeIcon, PencilIcon} from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
@@ -418,27 +418,10 @@ function Ticket() {
           )}
           <button
             onClick={() => setShowMergeOption(true)}
-            className="bg-colorD91A32 flex text-sm space-x-2 items-center px-4 py-2 text-white font-medium"
+            className="flex space-x-1 items-center"
           >
-            <svg
-              version="1.1"
-              xmlns="http://www.w3.org/2000/svg"
-              width="20px"
-              height="20px"
-              viewBox="0 0 32.00 32.00"
-              fill={themeColors.PrimaryBtnTxtColor}
-              stroke={themeColors.PrimaryBtnTxtColor}
-              stroke-width="0.00032"
-            >
-              <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-              <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
-              <g id="SVGRepo_iconCarrier">
-                {" "}
-                <style type="text/css"> </style>{" "}
-                <path d="M25,4v4.101c0,2.137-0.832,4.146-2.343,5.657l-3.9,3.899c-0.477,0.477-0.858,1.023-1.146,1.612 c-0.232-0.764-0.573-1.49-1.003-2.168c0.225-0.299,0.465-0.589,0.734-0.858l3.9-3.899C22.376,11.21,23,9.703,23,8.101V4H25z M17,25.586v-3.687c0-2.137-0.832-4.146-2.343-5.657l-3.9-3.899C9.624,11.21,9,9.703,9,8.101V4H7v4.101 c0,2.137,0.832,4.146,2.343,5.657l3.9,3.899C14.376,18.79,15,20.297,15,21.899v3.687l-2.293-2.293l-1.414,1.414L16,29.414 l4.707-4.707l-1.414-1.414L17,25.586z"></path>{" "}
-              </g>
-            </svg>
-            Merge
+           <span> <MergeIcon color={themeColors.colorD91A32}/></span>
+            <span className="text-sm font-semibold text-colorD91A32">Merge</span>
           </button>
         </div>
         {/* Tabs title, status and download button in a row*/}

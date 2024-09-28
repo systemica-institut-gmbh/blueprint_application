@@ -8,10 +8,11 @@ export const getTickets = async (
   allocation:string,
   filter: string[],
   searchByDate: string[],
-  searchByFollowUpDate: string[]
+  searchByFollowUpDate: string[],
+  ownerOnly: boolean
 ) => {
   return await axiosInstance.get(
-    `/ticket/getTickets?page=${pagenum}&limit=${limit}&search=${searchQuery}&filter=${filter}&person=${searchQueryPerson}&allocation=${allocation}&searchByDate=${searchByDate}&searchByFollowUpDate=${searchByFollowUpDate}`
+    `/ticket/getTickets?page=${pagenum}&limit=${limit}&search=${searchQuery}&filter=${filter}&person=${searchQueryPerson}&allocation=${allocation}&searchByDate=${searchByDate}&searchByFollowUpDate=${searchByFollowUpDate}&ownerOnly=${ownerOnly}`
   );
 };
 
