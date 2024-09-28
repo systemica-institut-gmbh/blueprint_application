@@ -129,15 +129,7 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
               onClick={() => {
                 if (!isEdit && row?.link) {
                   const link = row.link.startsWith("http") ? row.link : `https://${row.link}`;
-                  const currentDomain = window.location.origin.replace(/^www\./, "");
-                  const linkDomain = new URL(link).origin.replace(/^www\./, "");
-                  if (linkDomain === currentDomain) {
-                    // Open in the same tab if the domains match (ignoring www)
-                    window.location.href = link;
-                  } else {
-                    // Open in a new tab if the domains are different
-                    window.open(link, "_blank");
-                  }
+                  window.location.href = link;
                 }
               }}>
               {isEdit && (
