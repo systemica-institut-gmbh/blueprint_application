@@ -20,6 +20,7 @@ import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autoc
 import { SelectChangeEvent } from '@mui/material/Select';
 import { getAllUserAndAnonUsers } from "services/user/userService";
 import {TicketContext} from "@/context/ticket.context";
+import Chip from "@blueprint/frontend/components/chip/chip";
 interface TableColumn {
   header: string;
   key?: string;
@@ -35,6 +36,22 @@ interface TableColumn {
 function validateEmail(email: string) {
   const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return regex.test(email);
+}
+
+function formatDateRange(dates: string[], labelName: string): string {
+  // Helper function to format a single date
+  const formatDate = (dateString: string): string => {
+    const date = new Date(dateString);
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are 0-based
+    const year = String(date.getFullYear()).slice(2); // Get last two digits of the year
+    return `${day}.${month}.${year}`;
+  };
+
+  const startDate = formatDate(dates[0]);
+  const endDate = formatDate(dates[1]);
+
+  return `${labelName} zwischen ${startDate} - ${endDate}`;
 }
 
 export default function TicketList() {
@@ -59,6 +76,8 @@ export default function TicketList() {
   const ticketContext = useContext(TicketContext);
   const { pathname, query } = useRouter();
   const [ownerOnly, setOwnerOnly] =useState(false);
+  const [filterOptions, setFilterOptions] = useState<string[]>([]);
+  const [deleteFilter, setDeleteFilter] = useState("")
   useEffect(() => {
     if (pathname === '/app/tickets/my') {
       setSearchQueryPerson(AuthState.userData.email);
@@ -588,9 +607,11 @@ export default function TicketList() {
     const [startDate, endDate] = dateRange;
     // Filter out null values and ensure the result is an array of strings
     const validDateRange: string[] = [startDate, endDate].filter((date): date is string => date !== null);
-    // Only set the state if both dates are valid strings
+    const deletedPrevioiusData = filterOptions.filter((item) => !item.includes("Erstellt zwischen"));
+
     if (validDateRange.length === 2) {
       setSearchByDate(validDateRange);
+      setFilterOptions([...deletedPrevioiusData, formatDateRange(validDateRange, "Erstellt")]);
     } 
   };
 
@@ -598,11 +619,66 @@ export default function TicketList() {
     const [startDate, endDate] = followUpDateRange;
     // Filter out null values and ensure the result is an array of strings
     const validFollowUpDateRange: string[] = [startDate, endDate].filter((date): date is string => date !== null);
+    const deletedPrevioiusData = filterOptions.filter((item) => !item.includes("Wiedervorlage"));
     // Only set the state if both dates are valid strings
     if (validFollowUpDateRange.length === 2) {
       setSearchByFollowUpDate(validFollowUpDateRange);
+      setFilterOptions([...deletedPrevioiusData, formatDateRange(validFollowUpDateRange, "Wiedervorlage")]);
     } 
   };
+
+  useEffect(() => {
+    const isAlreadyExist = filterOptions.some((d) => d === deleteFilter);
+    if(isAlreadyExist){
+      setFilterOptions(filterOptions.filter((d) => d !== deleteFilter));
+    }
+  }, [deleteFilter]); 
+
+  const allocationDropdownData = [
+    { label: "Assigned", value: "assigned" },
+    { label: "Unassigned", value: "unassigned" },
+  ];
+
+  const statusDropDownData = [
+    { value: "open", label: "open" },
+    {
+      value: "in_progress",
+      label: "in_progress",
+    },
+    { value: "follow_up", label: "follow_up" },
+    { value: "archived", label: "archived" },
+    {
+      value: "closed",
+      label: "closed",
+    },
+  ];
+
+  const handleDeleteFilterOptions = (value: string) =>{
+   const isExitOnAlocationDropdownData = allocationDropdownData.some((d) => d.value === value)
+   const isExitOnStatusDropdownData = statusDropDownData.some((d) => d.value === value)
+   const isExitOnDateRange = filterOptions.some((d) => d === value);
+   const isExitOnFollowUpDateRange = filterOptions.some((d) => d === value);
+   if (isExitOnAlocationDropdownData) {
+     setAllocation("");
+     const existingData = filterOptions.filter((d) => d !== value);
+     setFilterOptions(existingData);
+   } else if (isExitOnStatusDropdownData) {
+     const existingStatusData = filter.filter((d) => d !== value);
+     const existingFilterOptions = filterOptions.filter((d) => d !== value);
+     setFilter(existingStatusData);
+     setFilterOptions([...existingFilterOptions]);
+   } else if (isExitOnDateRange) {
+     setSearchByDate([]);
+     const existingFilterOptions = filterOptions.filter((d) => d !== value);
+     setFilterOptions([...existingFilterOptions]);
+   } else if (isExitOnFollowUpDateRange) {
+     setSearchByFollowUpDate([]);
+     const existingFilterOptions = filterOptions.filter((d) => d !== value);
+     setFilterOptions([...existingFilterOptions]);
+   }
+  }
+
+
 
   return (
     <>
@@ -650,15 +726,16 @@ export default function TicketList() {
             value={allocation}
             onChange={(e) => {
               setAllocation(e.target.value);
+              const deletedPrevioiusData = filterOptions.filter(
+                (item) => !allocationDropdownData.some((d: { value: string }) => d.value === item)
+              );
+              setFilterOptions([...deletedPrevioiusData, e.target.value]);
             }}
-            options={[
-              { label: "Assigned", value: "assigned" },
-              { label: "Unassigned", value: "unassigned" },
-            ]}
+            options={allocationDropdownData}
           />
         </div>
-          {status !== "open" && status !== "inProgress" && status !== "followUp" && (
-        <div className="col-span-1">
+        {status !== "open" && status !== "inProgress" && status !== "followUp" && (
+          <div className="col-span-1">
             <DropdownMultiSelect
               secondaryDropdownMulti
               secondaryDropdownMultiProps={{
@@ -669,24 +746,17 @@ export default function TicketList() {
               value={filter || ""}
               onChange={(e) => {
                 const { value } = e.target;
+                const deletedPrevioiusData = filterOptions.filter(
+                  (item) => !statusDropDownData.some((d: { value: string }) => d.value === item)
+                );
+                setFilterOptions([...deletedPrevioiusData, ...value]);
+
                 setFilter(typeof value === "string" ? value.split(",") : value);
               }}
-              options={[
-                { value: "open", label: "open" },
-                {
-                  value: "in_progress",
-                  label: "in_progress",
-                },
-                { value: "follow_up", label: "follow_up" },
-                { value: "archived", label: "archived" },
-                {
-                  value: "closed",
-                  label: "closed",
-                },
-              ]}
+              options={statusDropDownData}
             />
-        </div>
-          )}
+          </div>
+        )}
         <div className="space-x-4 grid grid-cols-4 col-span-5">
           <div className="h-full">
             <DateRangePicker
@@ -705,6 +775,11 @@ export default function TicketList() {
             />
           </div>
         </div>
+      </div>
+      <div className="flex flex-wrap gap-4">
+        {filterOptions?.map((d, i) => (
+          <Chip key={i} label={d} onDelete={() => handleDeleteFilterOptions(d)} />
+        ))}
       </div>
       {page?.total >= 0 && (
         <div className="flex justify-between items-center gap-4 whitespace-nowrap">
