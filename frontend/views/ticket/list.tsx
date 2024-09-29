@@ -16,6 +16,7 @@ import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autoCo
 import DateRangePicker from "@blueprint/frontend/components/dateRangePicker/dateRangePicker";
 import DropdownMultiSelect from "@blueprint/frontend/components/dropdown/dropdownMulti";
 import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autocomplete";
+import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 
 import { SelectChangeEvent } from '@mui/material/Select';
 import { getAllUserAndAnonUsers } from "services/user/userService";
@@ -32,6 +33,24 @@ interface TableColumn {
   sortable?: boolean;
   sortOrder?: "ascending" | "descending";
 }
+
+const allocationDropdownData = [
+  { label: "Assigned", value: "assigned" },
+  { label: "Unassigned", value: "unassigned" },
+];
+const statusDropDownData = [
+  { value: "open", label: "open" },
+  {
+    value: "in_progress",
+    label: "in_progress",
+  },
+  { value: "follow_up", label: "follow_up" },
+  { value: "archived", label: "archived" },
+  {
+    value: "closed",
+    label: "closed",
+  },
+];
 
 function validateEmail(email: string) {
   const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -71,13 +90,40 @@ export default function TicketList() {
   const { status } = router.query;
   const [edit, setEdit] = useState<{ hoverEditCreator: boolean; itemId:string | undefined ; id: string | undefined; hoverEditAssignee: boolean; isEdit: { editFor?: string; editForId?: string } }>({ hoverEditCreator: false, itemId:"", id: "", hoverEditAssignee: false, isEdit: {} });
   const [allocation, setAllocation] = useState("");
-  const [userAndAnonUsers, setUserAndAnonUsers] = useState<string[]>([]);
+  const [userAndAnonUsers, setUserAndAnonUsers] = useState<{label: string, value: string}[]>([]);
   const [users, setUsers] = useState<{label: string, value: string}[]>([]);
   const ticketContext = useContext(TicketContext);
   const { pathname, query } = useRouter();
   const [ownerOnly, setOwnerOnly] =useState(false);
   const [filterOptions, setFilterOptions] = useState<string[]>([]);
-  const [deleteFilter, setDeleteFilter] = useState("")
+  const [deleteFilter, setDeleteFilter] = useState("");
+  const creatorRef = useRef<HTMLDivElement | null>(null);
+  const assigneeRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (creatorRef.current && !creatorRef.current.contains(event.target as Node)) {
+        setEdit({ hoverEditCreator: false, itemId: "", id: "", hoverEditAssignee: false, isEdit: {} });
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [creatorRef]);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (assigneeRef.current && !assigneeRef.current.contains(event.target as Node)) {
+        setEdit({ hoverEditCreator: false, itemId: "", id: "", hoverEditAssignee: false, isEdit: {} });
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [assigneeRef]);
+
   useEffect(() => {
     if (pathname === '/app/tickets/my') {
       setSearchQueryPerson(AuthState.userData.email);
@@ -331,7 +377,7 @@ export default function TicketList() {
               ? () => setEdit({ ...edit, hoverEditCreator: false, id: "", hoverEditAssignee: false })
               : undefined
           }
-          className="cursor-pointer items-center"
+          className="cursor-pointer relative items-center"
           onClick={(e) => {
             if (edit.isEdit?.editForId === item._id) {
               e.stopPropagation();
@@ -340,63 +386,68 @@ export default function TicketList() {
             }
           }}
         >
-          {edit.isEdit?.editForId === item._id && edit.isEdit?.editFor === "creator" ? (
+          {/* {edit.isEdit?.editForId === item._id && edit.isEdit?.editFor === "creator" ? (
             ""
-          ) : (
-            <span className="pt-4 col-span-5">
-              <div className="pr-8">
-                <span className="relative">
-                  {item?.creatorId?.email || item?.deviatedCreatorId?.email || "N/A"}
-                  {edit.hoverEditCreator && item._id === edit.id && (
-                    <span
-                      className={`absolute top-[50%] translate-y-[-50%] ${
-                        validateEmail(item?.creatorId?.email! || item?.deviatedCreatorId?.email!)
-                          ? "right-[-15%]"
-                          : "right-[-20%]"
-                      }`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setEdit({ ...edit, isEdit: { editFor: "creator", editForId: item._id } });
+          ) : ( */}
+          <span className="pt-4 col-span-5">
+            <div className="pr-8">
+              <span className="relative">
+                {item?.creatorId?.email || item?.deviatedCreatorId?.email || "N/A"}
+                {edit.hoverEditCreator && item._id === edit.id && edit.id !== edit?.isEdit?.editForId && (
+                  <span
+                    className={`absolute top-[50%] translate-y-[-50%] ${
+                      validateEmail(item?.creatorId?.email! || item?.deviatedCreatorId?.email!)
+                        ? "right-[-15%]"
+                        : "right-[-20%]"
+                    }`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setEdit({ ...edit, isEdit: { editFor: "creator", editForId: item._id } });
+                    }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z"
+                        stroke="#D91A32"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path d="M7.4375 3.5L10.5 6.5625" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
+                      <path
+                        d="M11.813 11.813H5.25048L2.21582 8.77832"
+                        stroke="#D91A32"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                )}
+                {item._id === edit?.isEdit?.editForId && edit.isEdit.editFor === "creator" && (
+                  <div
+                    ref={creatorRef}
+                    onClick={(e) => e.stopPropagation()}
+                    className="absolute top-[180%] left-0 w-[400px] z-10 bg-white"
+                  >
+                    <CustomAutoComplete
+                      options={userAndAnonUsers}
+                      onChange={(e, value: any) => {
+                        updateCreator(value);
                       }}
-                    >
-                      <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                          d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M7.4375 3.5L10.5 6.5625"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M11.813 11.813H5.25048L2.21582 8.77832"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </span>
-                  )}
-                </span>
-              </div>
-            </span>
-          )}
-          {edit.isEdit?.editForId === item._id && edit.isEdit?.editFor === "creator" && (
-            <AutocompleteInput
-              disablePortal
-              freeSolo={false}
-              label="Search"
+                    />
+                  </div>
+                )}
+              </span>
+            </div>
+          </span>
+          {/* )} */}
+          {/* {edit.isEdit?.editForId === item._id && edit.isEdit?.editFor === "creator" && (
+            <CustomAutoComplete
               options={userAndAnonUsers}
-              id="search"
               onChange={(e, value) => {
                 updateCreator(value);
               }}
             />
-          )}
+          )} */}
         </div>
       ),
     },
@@ -434,50 +485,56 @@ export default function TicketList() {
             }
           }}
         >
-          {edit.isEdit?.editForId === item._id && edit.isEdit?.editFor === "assignee" ? (
-            ""
-          ) : (
-            <span className="pt-4 col-span-5">
-              <div className="pr-8">
-                <span className="relative">
-                  {item?.ownerId?.email || "N/A"}
-                  {edit.hoverEditAssignee && item?._id === edit.id && (
-                    <span
-                      className={`absolute top-[50%] translate-y-[-50%] ${
-                        validateEmail(item?.ownerId?.email) ? "right-[-15%]" : "left-[115%]"
-                      }`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setEdit({ ...edit, isEdit: { editFor: "assignee", editForId: item?._id } });
+          <span className="pt-4 col-span-5">
+            <div className="pr-8">
+              <span className="relative">
+                {item?.ownerId?.email || "N/A"}
+                {edit.hoverEditAssignee && item?._id === edit.id && edit.id !== edit.isEdit.editForId && (
+                  <span
+                    className={`absolute top-[50%] translate-y-[-50%] ${
+                      validateEmail(item?.ownerId?.email) ? "right-[-15%]" : "left-[115%]"
+                    }`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setEdit({ ...edit, isEdit: { editFor: "assignee", editForId: item?._id } });
+                    }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z"
+                        stroke="#D91A32"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <path d="M7.4375 3.5L10.5 6.5625" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
+                      <path
+                        d="M11.813 11.813H5.25048L2.21582 8.77832"
+                        stroke="#D91A32"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                )}
+
+                {item._id === edit?.isEdit?.editForId && edit.isEdit.editFor === "assignee" && (
+                  <div
+                    ref={assigneeRef}
+                    onClick={(e) => e.stopPropagation()}
+                    className="absolute top-[180%] left-0 w-[400px] z-10 bg-white"
+                  >
+                    <CustomAutoComplete
+                      options={users}
+                      onChange={(e, value: any) => {
+                        handleAssignTicketOwner(value?.value);
                       }}
-                    >
-                      <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path
-                          d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M7.4375 3.5L10.5 6.5625"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M11.813 11.813H5.25048L2.21582 8.77832"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </span>
-                  )}
-                </span>
-              </div>
-            </span>
-          )}
-          {edit.isEdit?.editForId === item?._id && edit.isEdit?.editFor === "assignee" ? (
+                    />
+                  </div>
+                )}
+              </span>
+            </div>
+          </span>
+          {/* {edit.isEdit?.editForId === item?._id && edit.isEdit?.editFor === "assignee" ? (
             <AutocompleteInput
               disablePortal
               renderInput={(params) => <TextInput {...params} label="Search" fullWidth />}
@@ -494,7 +551,7 @@ export default function TicketList() {
             />
           ) : (
             edit.hoverEditAssignee && item?._id === edit.id && ""
-          )}
+          )} */}
         </div>
       ),
     },
@@ -634,25 +691,6 @@ export default function TicketList() {
     }
   }, [deleteFilter]); 
 
-  const allocationDropdownData = [
-    { label: "Assigned", value: "assigned" },
-    { label: "Unassigned", value: "unassigned" },
-  ];
-
-  const statusDropDownData = [
-    { value: "open", label: "open" },
-    {
-      value: "in_progress",
-      label: "in_progress",
-    },
-    { value: "follow_up", label: "follow_up" },
-    { value: "archived", label: "archived" },
-    {
-      value: "closed",
-      label: "closed",
-    },
-  ];
-
   const handleDeleteFilterOptions = (value: string) =>{
    const isExitOnAlocationDropdownData = allocationDropdownData.some((d) => d.value === value)
    const isExitOnStatusDropdownData = statusDropDownData.some((d) => d.value === value)
@@ -683,6 +721,7 @@ export default function TicketList() {
   return (
     <>
       <Breadcrumbs breadcrumbs={[{ href: "tickets", text: "Tickets" }]} />
+
       {/* Title for the ticket page */}
       <div className="flex items-center justify-between pb-3">
         <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}>
