@@ -125,3 +125,9 @@ export const deleteCategory = async (ticketId: string) => {
   return await axiosInstance.delete(`/ticket/deleteCategory/${ticketId}`)
 };
 
+export const mergeTickets = async (sourceTicketId: string, destinationTicketId: string): Promise<any> => {
+    return await axiosInstance.post(`/ticket/merge`, {
+      sourceTicketId,
+      destinationTicketId,
+    });
+};
