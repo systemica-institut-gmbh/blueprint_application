@@ -874,6 +874,7 @@ export default function TicketList() {
                       );
                       setFilterOptions([...deletedPrevioiusData, value?.label]);
                       setOpenPersonSelect(false);
+                      setSearchPerson("");
                     }}
                     onInputChange={(e, value: any) => {
                       setSearchPerson(value);
