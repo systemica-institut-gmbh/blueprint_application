@@ -22,6 +22,8 @@ import { SelectChangeEvent } from '@mui/material/Select';
 import { getAllUserAndAnonUsers } from "services/user/userService";
 import {TicketContext} from "@/context/ticket.context";
 import Chip from "@blueprint/frontend/components/chip/chip";
+import CustomDropdown from "./CustomDropdown";
+import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
 interface TableColumn {
   header: string;
   key?: string;
@@ -99,6 +101,10 @@ export default function TicketList() {
   const [deleteFilter, setDeleteFilter] = useState("");
   const creatorRef = useRef<HTMLDivElement | null>(null);
   const assigneeRef = useRef<HTMLDivElement | null>(null);
+  const [searchCreator, setSearchCreator] = useState("")
+  const [searchAssignee, setSearchAssignee] = useState("");
+  const [searchPerson, setSearchPerson] = useState("");
+  const [openPersonSelect, setOpenPersonSelect] = useState(false)
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -322,6 +328,8 @@ export default function TicketList() {
     }
   };
 
+  console.log({searchPerson})
+
   // Column definitions for the CMS table
   const columns: TableColumn[] = [
     {
@@ -426,14 +434,27 @@ export default function TicketList() {
                   <div
                     ref={creatorRef}
                     onClick={(e) => e.stopPropagation()}
-                    className="absolute top-[180%] left-0 w-[400px] z-10 bg-white"
+                    className="absolute top-[180%] left-0 w-[350px] z-10 bg-white"
                   >
                     <CustomAutoComplete
+                      options={
+                        searchCreator
+                          ? userAndAnonUsers
+                          : [{ label: AuthState.userData?.email, value: AuthState.userData?.email }]
+                      }
+                      onChange={(e, value: any) => {
+                        updateCreator(value);
+                      }}
+                      onInputChange={(e, value: any) => {
+                        setSearchCreator(value);
+                      }}
+                    />
+                    {/* <CustomAutoComplete
                       options={userAndAnonUsers}
                       onChange={(e, value: any) => {
                         updateCreator(value);
                       }}
-                    />
+                    /> */}
                   </div>
                 )}
               </span>
@@ -521,10 +542,17 @@ export default function TicketList() {
                   <div
                     ref={assigneeRef}
                     onClick={(e) => e.stopPropagation()}
-                    className="absolute top-[180%] left-0 w-[400px] z-10 bg-white"
+                    className="absolute top-[180%] left-0 w-[350px] z-10 bg-white"
                   >
                     <CustomAutoComplete
-                      options={users}
+                      options={
+                        searchAssignee
+                          ? users
+                          : [{ label: AuthState.userData?.email, value: AuthState.userData?.email }]
+                      }
+                      onInputChange={(e, value: any) => {
+                        setSearchAssignee(value);
+                      }}
                       onChange={(e, value: any) => {
                         handleAssignTicketOwner(value?.value);
                       }}
@@ -694,8 +722,10 @@ export default function TicketList() {
   const handleDeleteFilterOptions = (value: string) =>{
    const isExitOnAlocationDropdownData = allocationDropdownData.some((d) => d.value === value)
    const isExitOnStatusDropdownData = statusDropDownData.some((d) => d.value === value)
-   const isExitOnDateRange = filterOptions.some((d) => d === value);
-   const isExitOnFollowUpDateRange = filterOptions.some((d) => d === value);
+   const isExitOnDateRange = value.includes("Erstellt");
+   const isExitOnFollowUpDateRange = value.includes("Wiedervorlage");
+   const isExistOnPerson = userAndAnonUsers?.some((d: { label: string }) => d.label === value);
+
    if (isExitOnAlocationDropdownData) {
      setAllocation("");
      const existingData = filterOptions.filter((d) => d !== value);
@@ -705,6 +735,10 @@ export default function TicketList() {
      const existingFilterOptions = filterOptions.filter((d) => d !== value);
      setFilter(existingStatusData);
      setFilterOptions([...existingFilterOptions]);
+   } else if (isExistOnPerson) {
+     setSearchQueryPerson("");
+     const existingFilterOptions = filterOptions.filter((d) => d !== value);
+     setFilterOptions([...existingFilterOptions]);
    } else if (isExitOnDateRange) {
      setSearchByDate([]);
      const existingFilterOptions = filterOptions.filter((d) => d !== value);
@@ -713,8 +747,17 @@ export default function TicketList() {
      setSearchByFollowUpDate([]);
      const existingFilterOptions = filterOptions.filter((d) => d !== value);
      setFilterOptions([...existingFilterOptions]);
-   }
+   } 
   }
+
+  const handlePersonSelect = () =>{
+    setOpenPersonSelect((prev) => !prev);
+  }
+
+  const handleOutsideClick = () => {
+    setOpenPersonSelect(false);
+    setSearchPerson("");
+  };
 
 
 
@@ -740,7 +783,7 @@ export default function TicketList() {
             value={searchQuery || ""}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-          <TextInput
+          {/* <TextInput
             secondaryTextInput
             secondaryTextInputProps={{
               backgroundColor: themeColors.PrimaryBtnTxtColor,
@@ -752,7 +795,7 @@ export default function TicketList() {
             value={searchQueryPerson || ""}
             onChange={(e) => setSearchQueryPerson(e.target.value)}
             fullWidth
-          />
+          /> */}
         </div>
       </div>
       <div className="grid mb-4 mt-4 items-end grid-cols-1 lg:grid-cols-7 gap-4">
@@ -812,6 +855,33 @@ export default function TicketList() {
               name="FllowUp"
               onDateChange={handleFolloUpDateChange}
             />
+          </div>
+          <div className="h-full relative">
+            <CustomDropdown onClick={handlePersonSelect} label="Personen" />
+            {openPersonSelect && (
+              <OutsideClickHandler onOutsideClick={handleOutsideClick}>
+                <div className="absolute top-[107%] left-0 w-[350px] z-10 bg-white">
+                  <CustomAutoComplete
+                    options={
+                      searchPerson
+                        ? userAndAnonUsers
+                        : [{ label: AuthState.userData?.email, value: AuthState.userData?.email }]
+                    }
+                    onChange={(e, value: any) => {
+                      setSearchQueryPerson(value?.label);
+                      const deletedPrevioiusData = filterOptions.filter(
+                        (item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item)
+                      );
+                      setFilterOptions([...deletedPrevioiusData, value?.label]);
+                      setOpenPersonSelect(false);
+                    }}
+                    onInputChange={(e, value: any) => {
+                      setSearchPerson(value);
+                    }}
+                  />
+                </div>
+              </OutsideClickHandler>
+            )}
           </div>
         </div>
       </div>
