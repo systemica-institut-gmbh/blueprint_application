@@ -131,3 +131,6 @@ export const mergeTickets = async (sourceTicketId: string, destinationTicketId: 
       destinationTicketId,
     });
 };
+export const getTicketId = async (): Promise<any> => {
+  return await axiosInstance.get(`/ticket/get-ticket-ids`);
+};
