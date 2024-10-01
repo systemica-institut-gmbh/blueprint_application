@@ -6,12 +6,14 @@ import PrivateRoute from 'components/privateRoute/privateRoute';
 import { AuthContext } from 'context/auth.context';
 import React, { useContext, useEffect, useState } from 'react';
 import { getTicketOwners } from 'services/ticket/ticketService';
+import { getAllUserAndAnonUsers } from 'services/user/userService';
 import TicketPageView from 'views/ticket/pageView';
 
 const CreateTickets = () => {
     const { state: AuthState } = useContext(AuthContext) || {
         state: { userData: { email: "" } },
       };
+    const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string }[]>([]);
 
     const [users, setUsers] = useState<{ label: string, value: string }[]>([]);
 
@@ -32,12 +34,36 @@ const CreateTickets = () => {
         getUsers("")
     }, [])
 
+      useEffect(() => {
+        const fetchUserAndAnonUsersData = async () => {
+          // Dispatch an action to reset authentication state
+          try {
+            const response = await getAllUserAndAnonUsers();
+            setUserAndAnonUsers(
+              response?.data?.data.map((item: { email: string; _id: string }) => ({
+                label: item?.email,
+                value: item?._id,
+              })) as any[]
+            );
+          } catch (error) {
+            errorResponseApiHandler(error as AxiosError);
+          } 
+        };
+
+        fetchUserAndAnonUsersData();
+      }, []);
+
     return (
-    <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */} >
+      <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
         <AdminLayout>
-        <TicketPageView ownerData={users} owner={true} userData={AuthState?.userData as { email: string }} />
+          <TicketPageView
+            creatorData={userAndAnonUsers}
+            ownerData={users}
+            owner={true}
+            userData={AuthState?.userData as { email: string }}
+          />
         </AdminLayout>
-    </PrivateRoute>
+      </PrivateRoute>
     );
 };
 

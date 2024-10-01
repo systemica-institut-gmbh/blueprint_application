@@ -105,7 +105,7 @@ export default function TicketList() {
   const [searchCreator, setSearchCreator] = useState("")
   const [searchAssignee, setSearchAssignee] = useState("");
   const [searchPerson, setSearchPerson] = useState("");
-  const [openPersonSelect, setOpenPersonSelect] = useState(false)
+  const [openPersonSelect, setOpenPersonSelect] = useState(false);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
