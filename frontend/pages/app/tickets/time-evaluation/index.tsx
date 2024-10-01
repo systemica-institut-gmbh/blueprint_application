@@ -14,6 +14,25 @@ import OutsideClickHandler from "components/outsideClickHandler/outsideClickHand
 import CustomizedAutocomplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 import { getAllUserAndAnonUsers } from "services/user/userService";
 import { AuthContext } from "context/auth.context";
+import Chip from "@blueprint/frontend/components/chip/chip";
+import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
+
+function formatDateRange(dates: string[], labelName: string): string {
+  // Helper function to format a single date
+  const formatDate = (dateString: string): string => {
+    const date = new Date(dateString);
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are 0-based
+    const year = String(date.getFullYear()).slice(2); // Get last two digits of the year
+    return `${day}.${month}.${year}`;
+  };
+
+  const startDate = formatDate(dates[0]);
+  const endDate = formatDate(dates[1]);
+
+  return `${labelName} zwischen ${startDate} - ${endDate}`;
+}
+
 const TimeEvaluation = () => {
   const [data, setData] = useState("");
   const [categories, setCategories] = useState<{ label: string; value: string }[]>([]);
@@ -28,6 +47,7 @@ const TimeEvaluation = () => {
   const [id1Value, setId1Value] = useState("")
   const [id2Value, setId2Value] = useState("")
   const [id3Value, setId3Value] = useState("")
+  const [filterOptions, setFilterOptions] = useState<string[]>([]);
 
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null, roleData: null }, // Initialize roleData with null
@@ -70,7 +90,7 @@ const TimeEvaluation = () => {
         setCategories(
           responseData?.list?.map((category: { name: string; _id: string }) => ({
             label: category.name,
-            value: category._id,
+            value: category.name,
           }))
         );
         setPage({
@@ -89,9 +109,13 @@ const TimeEvaluation = () => {
 
   const handleDateChange = (dateRange: [string | null, string | null]) => {
     const [startDate, endDate] = dateRange;
+    // Filter out null values and ensure the result is an array of strings
     const validDateRange: string[] = [startDate, endDate].filter((date): date is string => date !== null);
+    const deletedPrevioiusData = filterOptions.filter((item) => !item.includes("Erstellt zwischen"));
+
     if (validDateRange.length === 2) {
       setSearchByDate(validDateRange);
+      setFilterOptions([...deletedPrevioiusData, formatDateRange(validDateRange, "Erstellt")]);
     }
   };
 
@@ -137,6 +161,31 @@ const TimeEvaluation = () => {
     fetchTicketIds();
   }, []);
 
+ const handleDeleteFilterOptions = (value: string) => {
+   const isExitOnDateRange = value.includes("Erstellt");
+   const isExistOnPerson = userAndAnonUsers?.some((d: { label: string }) => d.label === value);
+   const isExistOnId = (idName: string) => ids?.some((d: any) => d.idName === idName && d.idValue === value);
+   const isExisOnCategory = categories?.some((d: { label: string }) => d.label === value);
+
+   if (isExistOnPerson) {
+     setSearchQueryPerson("");
+   } else if (isExitOnDateRange) {
+     setSearchByDate([]);
+   } else if (isExistOnId("ID1")) {
+     setId1Value("");
+   } else if (isExistOnId("ID2")) {
+     setId2Value("");
+   } else if (isExistOnId("ID3")) {
+     setId3Value("");
+   } else if (isExisOnCategory) {
+     setCategoryValue("");
+   }
+
+   // Remove the value from filter options regardless of condition
+   const existingFilterOptions = filterOptions.filter((d) => d !== value);
+   setFilterOptions(existingFilterOptions);
+ };
+
   return (
     <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
       <AdminLayout>
@@ -150,102 +199,122 @@ const TimeEvaluation = () => {
               .xlsx Dokument heruntergeladen werden.
             </p>
           </div>
-          <div className="grid grid-cols-12 gap-4">
+          <div className="flex flex-wrap gap-4">
             <Dropdown
               secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
               value={id1Value}
               label="ID1"
-              onChange={(e) => setId1Value(e.target.value)}
+              className="w-[64px]"
+              onChange={(e) => {
+                const deletedPrevioiusData = filterOptions.filter(
+                  (item) => !ids?.filter((d: any) => d.idName === "ID1").some((d: any) => d.idValue === item)
+                );
+                setFilterOptions([...deletedPrevioiusData, e.target.value]);
+                setId1Value(e.target.value);
+              }}
               options={ids
                 .filter((d: any) => d.idName === "ID1")
                 .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
             />
             <Dropdown
               secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
-              className=""
+              className="w-[67px]"
               value={id2Value}
               label="ID2"
-              onChange={(e) => setId2Value(e.target.value)}
+              onChange={(e) => {
+                const deletedPrevioiusData = filterOptions.filter(
+                  (item) => !ids?.filter((d: any) => d.idName === "ID2").some((d: any) => d.idValue === item)
+                );
+                setFilterOptions([...deletedPrevioiusData, e.target.value]);
+                setId2Value(e.target.value);
+              }}
               options={ids
                 .filter((d: any) => d.idName === "ID2")
                 .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
             />
             <Dropdown
               secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
-              className=""
+              className="w-[67px]"
               value={id3Value}
               label="ID3"
-              onChange={(e) => setId3Value(e.target.value)}
+              onChange={(e) => {
+                const deletedPrevioiusData = filterOptions.filter(
+                  (item) => !ids?.filter((d: any) => d.idName === "ID3").some((d: any) => d.idValue === item)
+                );
+                setFilterOptions([...deletedPrevioiusData, e.target.value]);
+                setId3Value(e.target.value);
+              }}
               options={ids
                 .filter((d: any) => d.idName === "ID3")
                 .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
             />
             <Dropdown
               secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
-              className="col-span-2"
               value={categoryValue}
+              className="w-[113px]"
               label="Kateorien"
-              onChange={(e) => setCategoryValue(e.target.value)}
+              onChange={(e) => {
+                const deletedPrevioiusData = filterOptions.filter(
+                  (item) => !categories?.some((d: { label: string }) => d.label === item)
+                );
+                setFilterOptions([...deletedPrevioiusData, e.target.value]);
+                setCategoryValue(e.target.value);
+              }}
               options={categories}
             />
-            {/* <Dropdown
-              secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
-              className="col-span-2"
-              value={data}
-              label="Personen"
-              onChange={() => console.log("")}
-              options={[{ label: "data", value: "pata" }]}
-            /> */}
-            {/* <Dropdown
-              secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
-              className="col-span-2"
-              value={data}
-              label="Datusbereich"
-              onChange={() => console.log("")}
-              options={[{ label: "data", value: "pata" }]}
-            />
-            <Dropdown
-              secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
-              className="col-span-2"
-              value={data}
-              label="Daue"
-              onChange={() => console.log("")}
-              options={[{ label: "data", value: "pata" }]}
-            /> */}
-            <div className="col-span-2">
-              <DateRangePicker
-                styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
-                label="Erstelldatum"
-                name="Suche"
-                onDateChange={handleDateChange}
-              />
+
+            <div className="w-full md:w-fit">
+              <div className="h-[50px] md:h-full">
+                <DateRangePicker
+                  styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
+                  label="Erstelldatum"
+                  name="Suche"
+                  onDateChange={handleDateChange}
+                />
+              </div>
             </div>
-            <div className="h-full col-span-2 relative">
-              <CustomDropdown onClick={handlePersonSelect} label="Personen" />
-              {openPersonSelect && (
-                <OutsideClickHandler onOutsideClick={handleOutsideClick}>
-                  <div className="absolute top-[107%] left-0 w-[350px] z-10 bg-white">
-                    <CustomizedAutocomplete
-                      options={
-                        searchPerson
-                          ? userAndAnonUsers
-                          : [{ label: AuthState.userData?.email, value: AuthState.userData?.email }]
-                      }
-                      onChange={(e, value: any) => {
-                        setSearchQueryPerson(value?.label);
-                        setOpenPersonSelect(false);
-                        setSearchPerson("");
-                      }}
-                      onInputChange={(e, value: any) => {
-                        setSearchPerson(value);
-                      }}
-                    />
-                  </div>
-                </OutsideClickHandler>
-              )}
+
+            <div className="w-full md:w-fit">
+              <div className="h-fit relative">
+                <CustomDropdown onClick={handlePersonSelect} label="Personen" />
+                {openPersonSelect && (
+                  <OutsideClickHandler onOutsideClick={handleOutsideClick}>
+                    <div className="absolute top-[107%] left-0 w-[350px] z-10 bg-white">
+                      <CustomAutoComplete
+                        options={
+                          searchPerson
+                            ? userAndAnonUsers
+                            : [{ label: AuthState.userData?.email, value: AuthState.userData?.email }]
+                        }
+                        onChange={(e, value: any) => {
+                          setSearchQueryPerson(value?.label);
+                          const deletedPrevioiusData = filterOptions.filter(
+                            (item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item)
+                          );
+                          setFilterOptions([...deletedPrevioiusData, value?.label]);
+                          setOpenPersonSelect(false);
+                          setSearchPerson("");
+                        }}
+                        onInputChange={(e, value: any) => {
+                          setSearchPerson(value);
+                        }}
+                      />
+                    </div>
+                  </OutsideClickHandler>
+                )}
+              </div>
             </div>
           </div>
-          <button className="flex space-x-3 w-fit items-center" onClick={handleDownload}>
+
+          {filterOptions.length ? (
+            <div className="flex translate-y-[-7px] !mt-0 flex-wrap gap-4">
+              {filterOptions?.map((d, i) => (
+                <Chip key={i} label={d} onDelete={() => handleDeleteFilterOptions(d)} />
+              ))}
+            </div>
+          ) : null}
+
+          <button className="flex space-x-3 w-full md:w-fit items-center" onClick={handleDownload}>
             <span>
               <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path

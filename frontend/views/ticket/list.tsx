@@ -332,8 +332,6 @@ export default function TicketList() {
     }
   };
 
-  console.log({searchPerson})
-
   // Column definitions for the CMS table
   const columns: TableColumn[] = [
     {
@@ -725,36 +723,30 @@ export default function TicketList() {
     }
   }, [deleteFilter]); 
 
-  const handleDeleteFilterOptions = (value: string) =>{
-   const isExitOnAlocationDropdownData = allocationDropdownData.some((d) => d.value === value)
-   const isExitOnStatusDropdownData = statusDropDownData.some((d) => d.value === value)
-   const isExitOnDateRange = value.includes("Erstellt");
-   const isExitOnFollowUpDateRange = value.includes("Wiedervorlage");
-   const isExistOnPerson = userAndAnonUsers?.some((d: { label: string }) => d.label === value);
+const handleDeleteFilterOptions = (value: string) => {
+  const isExitOnAlocationDropdownData = allocationDropdownData.some((d) => d.value === value);
+  const isExitOnStatusDropdownData = statusDropDownData.some((d) => d.value === value);
+  const isExitOnDateRange = value.includes("Erstellt");
+  const isExitOnFollowUpDateRange = value.includes("Wiedervorlage");
+  const isExistOnPerson = userAndAnonUsers?.some((d: { label: string }) => d.label === value);
 
-   if (isExitOnAlocationDropdownData) {
-     setAllocation("");
-     const existingData = filterOptions.filter((d) => d !== value);
-     setFilterOptions(existingData);
-   } else if (isExitOnStatusDropdownData) {
-     const existingStatusData = filter.filter((d) => d !== value);
-     const existingFilterOptions = filterOptions.filter((d) => d !== value);
-     setFilter(existingStatusData);
-     setFilterOptions([...existingFilterOptions]);
-   } else if (isExistOnPerson) {
-     setSearchQueryPerson("");
-     const existingFilterOptions = filterOptions.filter((d) => d !== value);
-     setFilterOptions([...existingFilterOptions]);
-   } else if (isExitOnDateRange) {
-     setSearchByDate([]);
-     const existingFilterOptions = filterOptions.filter((d) => d !== value);
-     setFilterOptions([...existingFilterOptions]);
-   } else if (isExitOnFollowUpDateRange) {
-     setSearchByFollowUpDate([]);
-     const existingFilterOptions = filterOptions.filter((d) => d !== value);
-     setFilterOptions([...existingFilterOptions]);
-   } 
+  if (isExitOnAlocationDropdownData) {
+    setAllocation("");
+  } else if (isExitOnStatusDropdownData) {
+    const existingStatusData = filter.filter((d) => d !== value);
+    setFilter(existingStatusData);
+  } else if (isExistOnPerson) {
+    setSearchQueryPerson("");
+  } else if (isExitOnDateRange) {
+    setSearchByDate([]);
+  } else if (isExitOnFollowUpDateRange) {
+    setSearchByFollowUpDate([]);
   }
+
+  // Remove the value from filter options in all cases
+  const existingFilterOptions = filterOptions.filter((d) => d !== value);
+  setFilterOptions(existingFilterOptions);
+};
 
   const handlePersonSelect = () =>{
     setOpenPersonSelect((prev) => !prev);
@@ -804,7 +796,95 @@ export default function TicketList() {
           /> */}
         </div>
       </div>
-      <div className="grid mb-4 mt-4 items-end grid-cols-1 lg:grid-cols-7 gap-4">
+      <div className="flex mt-4 flex-wrap gap-4">
+        <Dropdown
+          secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
+          label="Zuweisung"
+          className="w-full md:w-[122px]"
+          select={true}
+          value={allocation}
+          onChange={(e) => {
+            setAllocation(e.target.value);
+            const deletedPrevioiusData = filterOptions.filter(
+              (item) => !allocationDropdownData.some((d: { value: string }) => d.value === item)
+            );
+            setFilterOptions([...deletedPrevioiusData, e.target.value]);
+          }}
+          options={allocationDropdownData}
+        />
+        <div className="w-full md:w-[92px]">
+          <DropdownMultiSelect
+            secondaryDropdownMulti
+            secondaryDropdownMultiProps={{
+              backgroundColor: "rgba(217, 26, 50, 0.1)",
+              textColor: themeColors.colorD91A32,
+            }}
+            label="Status"
+            value={filter || ""}
+            onChange={(e) => {
+              const { value } = e.target;
+              const deletedPrevioiusData = filterOptions.filter(
+                (item) => !statusDropDownData.some((d: { value: string }) => d.value === item)
+              );
+              setFilterOptions([...deletedPrevioiusData, ...value]);
+
+              setFilter(typeof value === "string" ? value.split(",") : value);
+            }}
+            options={statusDropDownData}
+          />
+        </div>
+        <div className="w-full md:w-fit">
+          <div className="h-[50px] md:h-full">
+            <DateRangePicker
+              styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
+              label="Erstelldatum"
+              name="Suche"
+              onDateChange={handleDateChange}
+            />
+          </div>
+        </div>
+        <div className="w-full md:w-fit">
+          <div className="h-[50px] md:h-full">
+            <DateRangePicker
+              styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
+              label="Wiedervorlage"
+              name="FllowUp"
+              onDateChange={handleFolloUpDateChange}
+            />
+          </div>
+        </div>
+        <div className="w-full md:w-fit">
+          <div className="h-fit relative">
+            <CustomDropdown onClick={handlePersonSelect} label="Personen" />
+            {openPersonSelect && (
+              <OutsideClickHandler onOutsideClick={handleOutsideClick}>
+                <div className="absolute top-[107%] left-0 w-full md:w-[350px] z-10 bg-white">
+                  <CustomAutoComplete
+                    options={
+                      searchPerson
+                        ? userAndAnonUsers
+                        : [{ label: AuthState.userData?.email, value: AuthState.userData?.email }]
+                    }
+                    onChange={(e, value: any) => {
+                      setSearchQueryPerson(value?.label);
+                      const deletedPrevioiusData = filterOptions.filter(
+                        (item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item)
+                      );
+                      setFilterOptions([...deletedPrevioiusData, value?.label]);
+                      setOpenPersonSelect(false);
+                      setSearchPerson("");
+                    }}
+                    onInputChange={(e, value: any) => {
+                      setSearchPerson(value);
+                    }}
+                  />
+                </div>
+              </OutsideClickHandler>
+            )}
+          </div>
+        </div>
+      </div>
+      {/* <div className="grid mb-4 mt-4 items-end grid-cols-1 lg:grid-cols-7 gap-4">
         <div className="col-span-1">
           <Dropdown
             secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
@@ -891,12 +971,14 @@ export default function TicketList() {
             )}
           </div>
         </div>
-      </div>
-      <div className="flex flex-wrap gap-4">
-        {filterOptions?.map((d, i) => (
-          <Chip key={i} label={d} onDelete={() => handleDeleteFilterOptions(d)} />
-        ))}
-      </div>
+      </div> */}
+      {filterOptions.length ? (
+        <div className="flex translate-y-[-7px] !mt-0 flex-wrap gap-4">
+          {filterOptions?.map((d, i) => (
+            <Chip key={i} label={d} onDelete={() => handleDeleteFilterOptions(d)} />
+          ))}
+        </div>
+      ) : null}
       {page?.total >= 0 && (
         <div className="flex justify-between items-center gap-4 whitespace-nowrap">
           {/* <AutoCompleteChip
