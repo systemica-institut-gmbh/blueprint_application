@@ -7,19 +7,20 @@ import H3 from "@blueprint/frontend/components/h3/h3";
 export default function TicketPageView({
   userData,
   owner = false,
-  ownerData = []
+  ownerData = [],
+  creatorData = [],
 }: {
   userData: { email: string };
   owner?: boolean;
-  ownerData?: IOwnerUserDropDown[]
-}){
-
+  ownerData?: IOwnerUserDropDown[];
+  creatorData?: IOwnerUserDropDown[];
+}) {
   return (
     <section>
       <div className="max-w-2xl mx-auto pb-32">
         <H1 text="Ticket erstellen" className="mb-8" />
         <p className="interFonts text-color3C3C3C font-bold text-xl mb-4 leading-[26px]">Ticketdetails</p>
-        <TicketForm ownerData={ownerData} owner={owner} userData={userData} />
+        <TicketForm creatorData={creatorData} ownerData={ownerData} owner={owner} userData={userData} />
       </div>
     </section>
   );
