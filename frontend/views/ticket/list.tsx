@@ -5,50 +5,181 @@ import { AxiosError } from "axios";
 import { themeColors } from "constants/colorCodes";
 import { useRouter } from "next/router";
 import { useCallback, useContext, useEffect, useState } from "react";
-import { getTickets, updateTicketStatus } from "services/ticket/ticketService";
-import { ITicket } from '@shared/interfaces/ticketinterface';
+import { assignTicketOwner, getTicketOwners, getTickets, updateTicketCreator, updateTicketStatus } from "services/ticket/ticketService";
+import { ITicket } from "@shared/interfaces/ticketinterface";
 import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
 import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { AuthContext } from "context/auth.context";
 import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autoCompleteChip";
+import DateRangePicker from "@blueprint/frontend/components/dateRangePicker/dateRangePicker";
+import DropdownMultiSelect from "@blueprint/frontend/components/dropdown/dropdownMulti";
+import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autocomplete";
 
+import { SelectChangeEvent } from '@mui/material/Select';
+import { getAllUserAndAnonUsers } from "services/user/userService";
 export default function TicketList() {
   const { state: AuthState } = useContext(AuthContext) || {
-    state: { roleData: null }, // Initialize roleData with null
+    state: { userData: null, roleData: null }, // Initialize roleData with null
   };
   const [filter, setFilter] = useState<string[]>([]);
+  const [searchByDate, setSearchByDate] = useState<string[]>([]);
+  const [searchByFollowUpDate, setSearchByFollowUpDate] = useState<string[]>([]);
   const [ticketList, setTicketList] = useState<ITicket[]>([]);
-  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [searchQuery, setSearchQuery] = useState<string>("");//search query for by Id,title, and ticket context
+  const [searchQueryPerson, setSearchQueryPerson] = useState<string>("");
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
-  const router = useRouter()
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false); // Track loading state
+  const [hasMore, setHasMore] = useState(true);
+  const { status } = router.query;
+  const [edit, setEdit] = useState<{ hoverEditCreator: boolean; itemId:string | undefined ; id: string | undefined; hoverEditAssignee: boolean; isEdit: { editFor?: string; editForId?: string } }>({ hoverEditCreator: false, itemId:"", id: "", hoverEditAssignee: false, isEdit: {} });
+  const [allocation, setAllocation] = useState("");
+  const [userAndAnonUsers, setUserAndAnonUsers] = useState<string[]>([]);
+  const [isUpdated, setIsUpdated] = useState(false);
+  const [users, setUsers] = useState<{label: string, value: string}[]>([]);
+
+  const { pathname } = useRouter();
+
+    // ! get users
+    async function getUsers(search: string) {
+
+      try {
+        // Fetch page data using service function.
+        const response = await getTicketOwners(search as string);
+        
+        if (response?.status === 200) {
+          setUsers(response?.data?.data?.list?.map((item : {email: string, _id: string}) => ({label: item?.email, value: item?._id})) as any[]);
+        }
+      } catch (error) {
+        // Handle any errors with the errorResponseApiHandler.
+        errorResponseApiHandler(error as AxiosError);
+      }
+    }
+    useEffect(() => {
+      getUsers("")
+    }, [])
+
+    // ! handle assign ticket owner
+    const handleAssignTicketOwner = async (ownerId: string) => {
+      if (!edit.id || !ownerId) return;
+      try {
+        const response = await assignTicketOwner(edit?.id, ownerId);
+        if (response?.status === 200) {
+          fetchData();
+          setIsUpdated(true)
+          setEdit({ hoverEditCreator: false, itemId:"", id: "", hoverEditAssignee: false, isEdit: {} })
+          getUsers('');
+        }
+      } catch (error) {
+        errorResponseApiHandler(error as AxiosError);
+      }
+    }
 
   /**
    * Fetches CMS list data with pagination and search query.
    * @param {number} pagenum - The page number to fetch.
    */
-  const fetchData = useCallback(async (pagenum: number = 1) => {
-    try {      
-      const response = await getTickets(
-        pagenum,
-        process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
-        searchQuery,
-        filter
-      );
-      const responseData = response?.data?.data;
+  const fetchData = useCallback(
+    async (pagenum: number = 1, scrolled: boolean = false) => {
+      try {
+        setIsLoading(true);
+        const _id = AuthState?.userData?._id;
+        if (!_id) return;
+        const response = await getTickets(
+          pagenum,
+          process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+          searchQuery,
+          searchQueryPerson,
+          allocation,
+          filter,
+          searchByDate,
+          searchByFollowUpDate
+        );
+        let responseList;
+        const responseData = response?.data?.data;
+        if (pathname === '/app/tickets/my') {
+          if (status === "open") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "open" && ticket?.ownerId?._id === _id); }
+          else if (status === "inProgress") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "in_progress" && ticket?.ownerId?._id === _id); }
+          else if (status === "followUp") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "follow_up" && ticket?.ownerId?._id === _id); }
+          else responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.ownerId?._id === _id);
+        }
+        else if (pathname === '/app/tickets') {
+          if (status === "open") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "open"); }
+          else if (status === "inProgress") { responseList = response?.data?.data?.list?.filter((ticket:ITicket) => ticket?.status === "in_progress"); }
+          else if (status === "followUp") { responseList = response?.data?.data?.list?.filter((ticket:ITicket)=> ticket?.status === "follow_up"); }
+          else responseList = response?.data?.data?.list;
+        }
+        else responseList = response?.data?.data?.list;
 
-      if (response?.status === 200) {        
-        setTicketList(responseData?.list);
-        setPage({
-          pagenum: responseData?.page,
-          total: responseData?.totalCount,
-        });
+        if (response?.status === 200) {
+          if (scrolled) setTicketList((prev) => [...prev, ...responseList]);
+          else setTicketList(responseList);
+          setPage({
+            pagenum: responseData?.page,
+            total: responseData?.totalCount,
+          });
+          setHasMore(
+            responseData?.totalCount >
+            pagenum *
+            parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
+          ); // Check if more data exists
+        }
+      } catch (error) {
+        errorResponseApiHandler(error as AxiosError);
+      } finally {
+        setIsLoading(false);
+        scrolled = false;
+      }
+    },
+    [AuthState?.userData?._id, isUpdated, searchQuery, searchByDate, searchByFollowUpDate, filter, status, searchQueryPerson,allocation]
+  );
+
+  const handleScroll = () => {
+    const { scrollHeight, scrollTop, clientHeight } = document.documentElement;
+    if (hasMore && !isLoading && scrollTop + clientHeight >= scrollHeight) {
+      fetchData(page.pagenum + 1, true); // Fetch next page on scroll end
+    }
+  };
+
+  const updateCreator = async (value: string | null) =>{
+    setIsLoading(true);
+    try {
+      if(value && edit?.id){
+        await updateTicketCreator(edit?.id, value)
+        setIsUpdated(true)
+        setEdit({ hoverEditCreator: false, itemId:"", id: "", hoverEditAssignee: false, isEdit: {} })
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
+    } finally {
+      setIsLoading(false);
     }
-  }, [searchQuery, filter]);
+  }
+
+  useEffect(() => {
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [hasMore, isLoading]);
+
+  useEffect(() =>{
+    const fetchUserAndAnonUsersData = async () => {
+      // Dispatch an action to reset authentication state
+      try {
+        setIsLoading(true)
+        const response = await getAllUserAndAnonUsers();
+        setUserAndAnonUsers(response?.data?.data)
+      } catch (error) {
+        errorResponseApiHandler(error as AxiosError);
+      } finally {
+        setIsLoading(false)
+      }
+      
+    };
+
+    fetchUserAndAnonUsersData();
+  },[])
 
   useEffect(() => {
     fetchData();
@@ -64,51 +195,141 @@ export default function TicketList() {
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     }
-  }
+  };
 
   // Column definitions for the CMS table
   const columns = [
     {
-      header: "CREATED AT",
-      key: "createdAt",
+      header: "ID",
+      key: "id",
       thClassName: "whitespace-nowrap",
       tdClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
-        <div className='cursor-pointer' onClick={()=> {
-            router.push(`/app/tickets/${item?._id}`)
-        }}>
-          {new Intl.DateTimeFormat("de-DE", {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: false,
-          }).format(new Date(item.createdAt))}
+        <div
+          className="cursor-pointer"
+          onClick={() => {
+            router.push(`/app/tickets/${item?._id}`);
+          }}
+        >
+          {item.ticketId}
         </div>
       ),
     },
+
     {
-      header: "TITLE",
-      key: "title",
+      header: "Titel",
+      key: "titel",
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
-        <div className='cursor-pointer' onClick={()=> {
-            router.push(`/app/tickets/${item?._id}`)
-        }}>
+        <div
+          className="cursor-pointer"
+          onClick={() => {
+            router.push(`/app/tickets/${item?._id}`);
+          }}
+        >
           {item.title}
         </div>
       ),
     },
     {
-      header: "CREATOR",
-      key: "creator",
+      header: "Ersteller",
+      key: "ersteller",
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) => (
-        <div className='cursor-pointer' onClick={()=> {
-            router.push(`/app/tickets/${item?._id}`)
-        }}>
-          {item.replyEmail || 'N/A'}
+        <div
+          onMouseEnter={AuthState?.roleData?.roleType !== 3 ? () => setEdit({ ...edit, hoverEditCreator: true, id: item?._id, hoverEditAssignee: false }) : undefined}
+          onMouseLeave={AuthState?.roleData?.roleType !== 3 ? () => setEdit({ ...edit, hoverEditCreator: false, id: "", hoverEditAssignee: false }) : undefined}
+          className="cursor-pointer items-center"
+          onClick={(e) => {
+            if(edit.isEdit?.editForId === item._id){
+              e.stopPropagation()
+            }else{
+              router.push(`/app/tickets/${item?._id}`);
+            }
+          }}
+        >
+          { (edit.isEdit?.editForId === item._id && edit.isEdit?.editFor === "creator") ? "" : <span className="pt-4 col-span-5">{item.replyEmail || "N/A"}</span>}
+          {
+            (edit.isEdit?.editForId === item._id && edit.isEdit?.editFor === "creator") ? 
+            
+            <AutocompleteInput
+                disablePortal
+                freeSolo={false}
+                label="Search"
+                options={userAndAnonUsers.map((user: any) => user.email)}
+                id="search"
+                onChange={(e, value) => {
+                  updateCreator(value)
+                }}
+                
+            />
+
+            : 
+
+            (edit.hoverEditCreator && item._id === edit.id) &&
+              <span onClick={(e) =>{e.stopPropagation(); setIsUpdated(false); setEdit({...edit, isEdit: {editFor: "creator", editForId: item._id}});}} className="ml-2"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M7.4375 3.5L10.5 6.5625" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M11.813 11.813H5.25048L2.21582 8.77832" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
+              </svg></span>
+
+          }
+        </div>
+      ),
+    },
+    {
+      header: "Betreuer",
+      key: "betreuer",
+      thClassName: "whitespace-nowrap",
+      render: (item: ITicket) => (
+        <div
+          onMouseEnter={AuthState?.roleData?.roleType !== 3 ? () => setEdit({ ...edit, itemId: item?.ownerId?._id , hoverEditCreator: false, id:item?._id , hoverEditAssignee: true }) : undefined}
+          onMouseLeave={AuthState?.roleData?.roleType !== 3 ? () => setEdit({ ...edit, itemId: "" , hoverEditCreator: false, id: "", hoverEditAssignee: false }) : undefined}
+          className="cursor-pointer items-center"
+          onClick={(e) => {
+            if(edit.isEdit?.editForId === item._id){
+              e.stopPropagation()
+            }else{
+              router.push(`/app/tickets/${item?._id}`);
+            }
+          }}
+        >
+          { (edit.isEdit?.editForId === item._id && edit.isEdit?.editFor === "assignee") ? "" : <span className="pt-4 col-span-5">{item?.ownerId?.email || "N/A"}</span>}
+          {
+            (edit.isEdit?.editForId === item?._id && edit.isEdit?.editFor === "assignee") ? 
+
+            <AutocompleteInput
+                disablePortal
+                renderInput={(params) => (
+                    <TextInput
+                        {...params}
+                        label="Search"
+                        fullWidth
+                    />
+                )}
+                freeSolo={false}
+                label="Search"
+                options={users || []}
+                id="search"
+                onInputChange={(e, value)=> {
+                  getUsers(value);
+                }}
+                onChange={(e, value) => {
+                  handleAssignTicketOwner(value?.value as string);
+                }}
+                
+            />
+
+            : 
+
+            (edit.hoverEditAssignee && item?._id === edit.id ) &&
+              <span onClick={(e) =>{e.stopPropagation(); setEdit({...edit, isEdit: {editFor: "assignee", editForId: item?._id}});}} className="ml-2"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M7.4375 3.5L10.5 6.5625" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M11.813 11.813H5.25048L2.21582 8.77832" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
+              </svg></span>
+
+          }
         </div>
       ),
     },
@@ -118,71 +339,217 @@ export default function TicketList() {
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) =>
         AuthState?.roleData?.roleType === 3 ? (
-          <div className='cursor-pointer capitalize' onClick={()=> {
-              router.push(`/app/tickets/${item?._id}`)
-          }}>
-            {item.status?.replace(/_/g, ' ')}
+          <div
+            className="cursor-pointer capitalize"
+            onClick={() => {
+              router.push(`/app/tickets/${item?._id}`);
+            }}
+          >
+            {item.status?.replace(/_/g, " ")}
           </div>
         ) : (
-        <Dropdown
-          label="Status"
-          fullWidth
-          select={true}
-          value={item?.status}
-          // SelectProps={{
-          //   native: false,
-          //   renderValue: (selected) => (selected === "true" ? "Ja" : "Nein"),
-          // }}
-          // register={register("anrede", {
-          //   required: themeMessages.RequiredField,
-          // })}
-          // error={!!errors.anrede}
-          // errorMessage={errors?.anrede?.message as string}
-          onChange={(e) => {
-            handleTicketStatus(item?._id, e.target.value);
+          <Dropdown
+            label="Status"
+            fullWidth
+            select={true}
+            value={item?.status}
+            // SelectProps={{
+            //   native: false,
+            //   renderValue: (selected) => (selected === "true" ? "Ja" : "Nein"),
+            // }}
+            // register={register("anrede", {
+            //   required: themeMessages.RequiredField,
+            // })}
+            // error={!!errors.anrede}
+            // errorMessage={errors?.anrede?.message as string}
+            onChange={(e) => {
+              handleTicketStatus(item?._id, e.target.value);
+            }}
+            options={[
+              { label: "Open", value: "open" },
+              { label: "In Progress", value: "in_progress" },
+              { label: "Follow Up", value: "follow_up" },
+              { label: "Archived", value: "archived" },
+              { label: "Closed", value: "closed" },
+            ]}
+          />
+        ),
+    },
+    {
+      header: "CREATED AT",
+      key: "createdAt",
+      thClassName: "whitespace-nowrap",
+      tdClassName: "whitespace-nowrap",
+      render: (item: ITicket) => (
+        <div
+          className="cursor-pointer"
+          onClick={() => {
+            router.push(`/app/tickets/${item?._id}`);
           }}
-          options={[
-            { label: "Open", value: "open" },
-            { label: "In Progress", value: "in_progress" },
-            { label: "Follow Up", value: "follow_up" },
-            { label: "Archived", value: "archived" },
-            { label: "Closed", value: "closed" },
-          ]}
-        />
+        >
+          {new Intl.DateTimeFormat("de-DE", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            // hour: "2-digit",
+            // minute: "2-digit",
+            // hour12: false,
+          }).format(new Date(item.createdAt))}
+        </div>
+      ),
+    },
+    {
+      header: "FOLLOW-UP DATE",
+      key: "followUpDate",
+      thClassName: "whitespace-nowrap",
+      tdClassName: "whitespace-nowrap",
+      render: (item: ITicket) => (
+        <div
+          className="cursor-pointer"
+          onClick={() => {
+            router.push(`/app/tickets/${item?._id}`);
+          }}
+        >
+          {
+            // Assuming item.followUpDate is in "YYYY-MM-DD" format
+            item.followUpDate ? (
+              (() => {
+                // Split the date string to avoid timezone issues
+                const dateParts = item.followUpDate.split('-');
+                const date = new Date(Date.UTC(
+                  parseInt(dateParts[0]),
+                  parseInt(dateParts[1]) - 1, // Month is zero-indexed in JavaScript Date
+                  parseInt(dateParts[2])
+                ));
+                return new Intl.DateTimeFormat("de-DE", {
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric"
+                }).format(date);
+              })()
+            ) : (
+              <span>No Date Set</span>
+            )
+          }
+        </div>
       ),
     },
   ];
+
+  const handleDateChange = (dateRange: [string | null, string | null]) => {
+    const [startDate, endDate] = dateRange;
+    // Filter out null values and ensure the result is an array of strings
+    const validDateRange: string[] = [startDate, endDate].filter((date): date is string => date !== null);
+    // Only set the state if both dates are valid strings
+    if (validDateRange.length === 2) {
+      setSearchByDate(validDateRange);
+    } 
+  };
+
+  const handleFolloUpDateChange = (followUpDateRange: [string | null, string | null]) => {
+    const [startDate, endDate] = followUpDateRange;
+    // Filter out null values and ensure the result is an array of strings
+    const validFollowUpDateRange: string[] = [startDate, endDate].filter((date): date is string => date !== null);
+    // Only set the state if both dates are valid strings
+    if (validFollowUpDateRange.length === 2) {
+      setSearchByFollowUpDate(validFollowUpDateRange);
+    } 
+  };
+
   return (
     <>
       <Breadcrumbs breadcrumbs={[{ href: "/tickets", text: "Tickets" }]} />
       {/* Title for the ticket page */}
       <div className="flex items-center justify-between pb-3">
-        <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}>Webadmin</p>
-        <div className="xs:hidden sm:block">
-          <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} />
+        <p
+          className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}
+        >
+          Webadmin
+        </p>
+
+      </div>
+      <div className="grid mb-4 items-end grid-cols-1 lg:grid-cols-13 gap-4">
+        <div className="lg:col-span-1 col-span-1">
+          <TextInput
+            type="text"
+            label="Suche"
+            name="Suche"
+            value={searchQuery || ""}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+        <div className="col-span-2">
+          <Dropdown
+            label="Zuweisung"
+            fullWidth
+            select={true}
+            value={allocation}
+            onChange={(e) => {
+              setAllocation(e.target.value);
+            }}
+            options={[
+              { label: "Assigned", value: "assigned" },
+              { label: "Unassigned", value: "unassigned" },
+            ]}
+          />
+        </div>
+        <div className="col-span-2">
+          {(status !== "open" && status !== "inProgress" && status !== "followUp") &&
+            <DropdownMultiSelect
+              label="Status"
+              value={filter || ""}
+              className="w-1/12"
+              onChange={(e) => {
+                const { value } = e.target;
+                setFilter(typeof value === "string" ? value.split(",") : value)
+              }}
+              options={[{ value: "open", label: "open" }, { value: "in_progress", label: "in_progress" }, { value: "follow_up", label: "follow_up" }, { value: "archived", label: "archived" }, { value: "closed", label: "closed" }]}
+            />}
+        </div>
+        <div className="col-span-2">
+          <TextInput
+            type="text"
+            label="Personen"
+            name="Personen"
+            value={searchQueryPerson || ""}
+            onChange={(e) => setSearchQueryPerson(e.target.value)}
+            fullWidth
+          />
+        </div>
+        <div className="col-span-3">
+          <DateRangePicker
+            label="Erstelldatum"
+            name="Suche"
+            onDateChange={handleDateChange}
+          />
+        </div>
+        <div className="col-span-3">
+          <DateRangePicker
+            label="Wiedervorlage"
+            name="FllowUp"
+            onDateChange={handleFolloUpDateChange}
+          />
         </div>
       </div>
-      <div className="xs:block sm:hidden mt-4 mb-2">
-        <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} fullWidth />
-      </div>
-      {page?.total > 0 && (
+      {page?.total >= 0 && (
         <div className="flex justify-between items-center gap-4 whitespace-nowrap">
-          <AutoCompleteChip
+          {/* <AutoCompleteChip
             label="Status"
             name="status"
-            options={['open', 'in_progress', 'follow_up', 'archived', 'closed']}
+            options={["open", "in_progress", "follow_up", "archived", "closed"]}
             value={filter}
             onChange={(_, newInputValue) => {
-              setFilter(newInputValue)
+              setFilter(newInputValue);
             }}
-          />
+          /> */}
+
           <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
-            <TablePagination
-              count={page?.total || 0}
-              page={(page?.pagenum || 1) - 1}
-              rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
-              onPageChange={(newPage) => fetchData(newPage)}
-              />
+            {/*<TablePagination*/}
+            {/*  count={page?.total || 0}*/}
+            {/*  page={(page?.pagenum || 1) - 1}*/}
+            {/*  rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}*/}
+            {/*  onPageChange={(newPage) => fetchData(newPage)}*/}
+            {/*  />*/}
           </div>
         </div>
       )}

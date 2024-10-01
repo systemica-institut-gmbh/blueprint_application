@@ -8,7 +8,7 @@ import Cms from "api/models/cmsModel";
  */
 export const generalTermsConditionSeeder = async (): Promise<void> => {
   try {
-    const urlTxt = "Allgemeine-Geschftsbedingungen";
+    const urlTxt = "Allgemeine-Geschaeftsbedingungen";
     const checkExist = await Cms.findOne({ urlTxt: urlTxt, isDeleted: { $ne: 1 } });
 
     if (checkExist) {
@@ -23,11 +23,9 @@ export const generalTermsConditionSeeder = async (): Promise<void> => {
       metaDesc: "",
       metaKeywords: null,
       urlTxt: urlTxt,
-      h1: "Allgemeine Geschäftsbedingungen",
-      h3: "Allgemeine Geschäftsbedingungen",
+      page: "Allgemeine Geschäftsbedingungen",
       picture: null,
       pageType: 1,
-      isHome: false,
     });
 
     await createData.save();
@@ -39,9 +37,11 @@ export const generalTermsConditionSeeder = async (): Promise<void> => {
 
     const cmsKit = [
       { component: "H1", componentArr: null, componentObj: { title: "Allgemeine Geschäftsbedingungen" } },
-      { component: "downloadBox", componentArr: null, componentObj: { file: "downloadBox1723034112299.pdf", fileName: "AGB_Mietverwaltung.pdf" } },
+      { component: "downloadBox", componentArr: null, componentObj: { file: "downloadBox1725964979233.pdf", fileName: "VWED_Leistungskatalog_v1_4.pdf" } },
       { component: "spacer", componentArr: null, componentObj: { height: "3" } },
-      { component: "downloadBox", componentArr: null, componentObj: { file: "downloadBox1723034121918.pdf", fileName: "AGB_Mietverwaltung.pdf" } },
+      { component: "downloadBox", componentArr: null, componentObj: { file: "downloadBox1725964983386.pdf", fileName: "VWED_Preisliste 2024.pdf" } },
+      { component: "spacer", componentArr: null, componentObj: { height: "3" } },
+      { component: "downloadBox", componentArr: null, componentObj: { file: "downloadBox1725964987731.pdf", fileName: "VWED_Mieterselbstauskunft.pdf" } },
     ];
 
     if (cmsKit.length > 0) {

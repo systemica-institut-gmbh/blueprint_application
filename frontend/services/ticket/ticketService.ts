@@ -4,10 +4,14 @@ export const getTickets = async (
   pagenum: number,
   limit: string | undefined,
   searchQuery: string,
-  filter: string[]
+  searchQueryPerson: string,
+  allocation:string,
+  filter: string[],
+  searchByDate: string[],
+  searchByFollowUpDate: string[]
 ) => {
   return await axiosInstance.get(
-    `/ticket/getTickets?page=${pagenum}&limit=${limit}&search=${searchQuery}&filter=${filter}`
+    `/ticket/getTickets?page=${pagenum}&limit=${limit}&search=${searchQuery}&filter=${filter}&person=${searchQueryPerson}&allocation=${allocation}&searchByDate=${searchByDate}&searchByFollowUpDate=${searchByFollowUpDate}`
   );
 };
 
@@ -82,4 +86,10 @@ export const getClassifications = async (classificationNumber: number, page: num
 
 export const updateClassification = async (ticketId: string, classificationNumber: string, classificationId: string) => {
   return await axiosInstance.post(`/ticket/updateClassification/${ticketId}`, { classificationId, classificationNumber });
+}
+export const updateTicketCreator = async (id: string, email: string) => {
+  return await axiosInstance.patch(`/ticket/updateTicketCreator`,{
+    id,
+    email
+  });
 }

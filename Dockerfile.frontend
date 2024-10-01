@@ -1,5 +1,5 @@
-# Use node:20-alpine as the base image
-FROM node:20-alpine AS base
+# Use node:20.8.1-alpine as the base image
+FROM arm64v8/node:20.8.1-alpine AS base
 
 # Stage to install dependencies only when needed
 FROM base AS deps
@@ -28,43 +28,24 @@ RUN cd blueprint/frontend && npm install
 # Install dependencies for frontend
 RUN cd frontend && npm install
 
-# Stage for building the application
-FROM base AS builder
-
-# Set the working directory to /usr/src/app
-WORKDIR /usr/src/app
-
-# Copy all source files from the deps stage
-COPY --from=deps /usr/src/app/shared ./shared
-COPY --from=deps /usr/src/app/blueprint/shared ./blueprint/shared
-COPY --from=deps /usr/src/app/blueprint/frontend ./blueprint/frontend
-COPY --from=deps /usr/src/app/frontend ./frontend
-
-# Copy global TypeScript configuration file
-COPY tsconfig.base.json .
-
-# Change working directory to frontend and build the project
+# Change to the frontend directory and build the project
 WORKDIR /usr/src/app/frontend
 RUN npm run build
 
 # Production image, copy all the files and set up the application
 FROM base AS runner
 
-# Set the working directory to /usr/src/app
-WORKDIR /usr/src/app
+# Set the working directory to /usr/src/app/frontend
+WORKDIR /usr/src/app/frontend
 
-# Copy built frontend files and blueprint code from the builder stage
-COPY --from=builder /usr/src/app/frontend ./
-COPY --from=builder /usr/src/app/blueprint ./blueprint
-
-# Copy environment files from the relevant directories
-COPY --from=deps /usr/src/app/shared/.env ./shared/.env
-COPY --from=deps /usr/src/app/frontend/.env ./frontend/.env
-COPY --from=deps /usr/src/app/blueprint/shared/.env ./blueprint/shared/.env
-COPY --from=deps /usr/src/app/blueprint/frontend/.env ./blueprint/frontend/.env
-
-# Set the port on which the application will listen
-ENV PORT 3000
+# Copy built frontend files and necessary files from the deps stage
+COPY --from=deps /usr/src/app/shared /usr/src/app/shared
+COPY --from=deps /usr/src/app/blueprint /usr/src/app/blueprint
+COPY --from=deps /usr/src/app/frontend /usr/src/app/frontend
+COPY --from=deps /usr/src/app/tsconfig.base.json /usr/src/app/tsconfig.base.json
+COPY --from=deps /usr/src/app/.gitmodules /usr/src/app/.gitmodules
+# Install dependencies
+RUN npm install
 
 # Expose port 3000
 EXPOSE 3000

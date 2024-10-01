@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from "react";
+import React, { useCallback, useContext, useEffect } from "react";
 import { useRouter } from "next/router";
 import { AxiosError } from "axios";
 import Kit from "../kit";
@@ -6,6 +6,7 @@ import { CMSContext } from "context/cms.context";
 import { KitItem, PageJsonItem, PageSettingValues } from "@shared/interfaces/cmsInterface";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { getByIdService } from "services/cms/cmsService";
+import { urlToFile } from "@shared/utils/urlToFile";
 
 /**
  * EditKit component for fetching and displaying CMS page data.
@@ -26,7 +27,7 @@ const EditKit: React.FC = () => {
    * Fetches page data by ID and updates CMS context state.
    * Handles error responses with errorResponseApiHandler.
    */
-  async function fetchData() {
+  const fetchData = useCallback(async () => {
     try {
       // Fetch page data using service function.
       const response = await getByIdService({ id: pageId });
@@ -42,8 +43,8 @@ const EditKit: React.FC = () => {
           metaDesc: pageSettings?.metaDesc || "",
           metaKeywords: pageSettings?.metaKeywords || null,
           picture: pageSettings?.picture || "",
-          h1: pageSettings?.h1?.trim() || "",
-          h3: pageSettings?.h3 || "",
+          page: pageSettings?.page?.trim() || "",
+          urlTxt: pageSettings?.urlTxt || "",
           pageType: pageSettings?.pageType || "",
         };
 
@@ -58,27 +59,55 @@ const EditKit: React.FC = () => {
           let kit: PageJsonItem[] = [];
 
           if (Array.isArray(pageSettings?.kit)) {
-            kit = pageSettings.kit.map(({ componentName, componentArr, componentObj }: KitItem) => ({
-              component: componentName,
-              componentArr: componentArr ? JSON.parse(componentArr) : null,
-              componentObj: componentObj ? JSON.parse(componentObj) : null,
-            }));
-          }
+            kit = await Promise.all(
+              pageSettings.kit.map(async ({ componentName, componentArr, componentObj }: KitItem) => {
+                let newValueForFileBlob;
+                let componentObjParsed = componentObj ? JSON.parse(componentObj) : null;
 
-          // Dispatch action to update page JSON in context.
-          CMSDispatch({
-            type: "PAGE_JSON",
-            payload: { pageJson: kit },
-          });
+                // Logic to set newValueForFileBlob based on component
+                if (componentName === "picture") {
+                  const fileName = componentObjParsed?.file;
+                  const imageUrl = `/components/picture/${componentObjParsed?.file}`;
+
+                  // Await the URL-to-file conversion
+                  newValueForFileBlob = await urlToFile(imageUrl, fileName);
+                }
+
+                return {
+                  component: componentName,
+                  componentArr: componentArr ? JSON.parse(componentArr) : null,
+                  componentObj: componentObj
+                    ? {
+                        ...componentObjParsed,
+                        // Conditionally replace 'fileBlob' if component is 'picture'
+                        ...(componentName === "picture" && { fileBlob: newValueForFileBlob }),
+                      }
+                    : null,
+                };
+              })
+            );
+
+            // Dispatch action to update page JSON in context.
+            CMSDispatch({
+              type: "PAGE_JSON",
+              payload: { pageJson: kit },
+            });
+          }
         }
       }
     } catch (error) {
       // Handle any errors with the errorResponseApiHandler.
       errorResponseApiHandler(error as AxiosError, router);
     }
-  }
+  }, []);
 
   useEffect(() => {
+    /* if (router.pathname === "/app/cms/edit/[pageId]") {
+      CMSDispatch({
+        type: "IS_PAGE_SET_OR_KIT",
+        payload: { isPageSetOrKit: false },
+      });
+    } */
     // Fetch data when pageId changes.
     if (pageId) {
       fetchData();

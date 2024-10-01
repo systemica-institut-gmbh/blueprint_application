@@ -19,6 +19,39 @@ import { TokenPayload } from "@shared/interfaces/contextInterface";
 const Header: React.FC = () => {
   // Router instance for navigation
   const router = useRouter();
+  const [isVisible, setIsVisible] = useState(true);
+  let lastScrollY = 0; // Variable to store the last scroll position
+
+  const handleScroll = () => {
+    const currentScrollY = window.scrollY; // Get the current vertical scroll position
+
+    // Threshold for detecting scroll up/down
+    const threshold = 2; // Adjust this value to change sensitivity
+    const headerHeight = 90; // Height of the header in pixels
+
+    // Only apply hide/show logic if scrolled down more than the header height
+    if (currentScrollY > headerHeight) {
+      // Check if the user is scrolling down
+      if (currentScrollY - lastScrollY > threshold) {
+        setIsVisible(false); // Hide the header
+      }
+      // Check if the user is scrolling up
+      else if (lastScrollY - currentScrollY > threshold) {
+        setIsVisible(true); // Show the header
+      }
+    }
+
+    lastScrollY = currentScrollY; // Update the last scroll position for the next scroll event
+  };
+
+  useEffect(() => {
+    // Add the scroll event listener when the component mounts
+    window.addEventListener("scroll", handleScroll);
+    // Cleanup function to remove the event listener when the component unmounts
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []); // Empty array so it only runs on mount
 
   // Fetch help flag from environment variables
   const help = parseInt(process.env.NEXT_PUBLIC_HELP || "0", 10);
@@ -70,12 +103,11 @@ const Header: React.FC = () => {
     <>
       <div className="d-header-wrap">
         <header
-          className="d-header-landing clearfix"
+          className={`d-header-landing clearfix ${HeaderState?.selectedMenu === 0 ? (isVisible ? "fade-in" : "fade-out") : ""}`}
           style={{
             // Apply bottom border conditionally
             borderBottom: HeaderState?.selectedMenu === 0 ? `1px solid ${themeColors.colorD6D8DC}` : "unset",
-          }}
-        >
+          }}>
           <div className="wrap flex justify-between h-52 items-center">
             <div className="title flex">
               <ButtonIcon
@@ -87,8 +119,7 @@ const Header: React.FC = () => {
                     type: "HEADER",
                     payload: { mobileMenu: true, isMobile: true, selectedMenu: 0 },
                   });
-                }}
-              >
+                }}>
                 <svg width="18" height="15" viewBox="0 0 18 15" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <rect width="18" height="3" fill={themeColors.color3C3C3C} />
                   <rect y="6" width="18" height="3" fill={themeColors.color3C3C3C} />
@@ -97,18 +128,34 @@ const Header: React.FC = () => {
               </ButtonIcon>
 
               <Link href={"/"}>
-                <Image src={"/logo.svg"} width={67} height={20} alt="logo" />
+                <Image src={"/logo.png"} width={67} height={20} alt="logo" />
               </Link>
             </div>
             {/* Desktop page links */}
+
             <div className="xs:hidden lg:block">
               <ul className="flex cursor-pointer">
                 {pageLinks.map((item) => (
                   <li
                     key={item.href}
-                    className="flex justify-center items-center mr-8 font-medium text-base leading-[22px] h-[52px] hover:text-colorD91A32 text-color3C3C3C"
-                  >
-                    <Link href={item.href} className="flex justify-center items-center h-[52px] border-b-2 border-transparent hover:border-colorD91A32">
+                    className={`flex justify-center items-center mr-8 font-medium text-base leading-[22px] h-[52px] text-color3C3C3C ${
+                      router.asPath === item.href && HeaderState?.selectedMenu === 0 ? "!text-colorD91A32" : "hover:!text-colorD91A32"
+                    }`}
+                    onClick={() => {
+                      HeaderDispatch({
+                        type: "HEADER",
+                        payload: { mobileMenu: false, isMobile: false, selectedMenu: 0 },
+                      });
+                    }}>
+                    <Link
+                      href={item.href}
+                      className={`flex justify-center items-center h-[52px] border-b-2 border-transparent ${
+                        router.asPath === item.href && HeaderState?.selectedMenu === 0
+                          ? "!border-colorD91A32"
+                          : HeaderState?.selectedMenu === 0
+                          ? "hover:!border-colorD91A32"
+                          : ""
+                      }`}>
                       {item.text}
                     </Link>
                   </li>
@@ -122,7 +169,9 @@ const Header: React.FC = () => {
                   {help === 1 && (
                     <ButtonIcon
                       aria-label="Help"
-                      className="p-0 mr-4 flex"
+                      className={`p-0 mr-4 flex h-[52px] border-b-2 border-transparent ${
+                        HeaderState?.selectedMenu ? "hover:border-transparent" : "hover:border-colorD91A32"
+                      } `}
                       onClick={() => {
                         // Dispatch action to open help menu
                         HeaderDispatch({
@@ -131,17 +180,26 @@ const Header: React.FC = () => {
                         });
                       }}
                       onMouseEnter={() => setHoveredBtn({ hilfe: true, login: false })}
-                      onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}
-                    >
-                      <SearchIcon color={hoveredBtn.hilfe ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" />
-                      <p className={`text-base ${hoveredBtn.hilfe ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>Hilfe</p>
+                      onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}>
+                      <SearchIcon
+                        color={hoveredBtn.hilfe || HeaderState?.selectedMenu === 1 ? themeColors.colorD91A32 : themeColors.color707070}
+                        className="mr-1"
+                      />
+                      <p
+                        className={`text-base ${
+                          hoveredBtn.hilfe || HeaderState?.selectedMenu === 1 ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"
+                        } font-medium`}>
+                        Hilfe
+                      </p>
                     </ButtonIcon>
                   )}
 
                   {!isLoggedin && (
                     <ButtonIcon
                       aria-label="Login"
-                      className="p-0 flex h-[52px] border-b-2 border-transparent hover:border-colorD91A32"
+                      className={`p-0 flex h-[52px] border-b-2 border-transparent ${
+                        HeaderState?.selectedMenu ? "hover:border-transparent" : "hover:border-colorD91A32"
+                      } `}
                       onClick={() => {
                         // Dispatch action to open login menu
                         HeaderDispatch({
@@ -150,10 +208,19 @@ const Header: React.FC = () => {
                         });
                       }}
                       onMouseEnter={() => setHoveredBtn({ hilfe: false, login: true })}
-                      onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}
-                    >
-                      <LoginIcon color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" width="16" height="16" />
-                      <p className={`text-base ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>Anmelden</p>
+                      onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}>
+                      <LoginIcon
+                        color={hoveredBtn.login || HeaderState?.selectedMenu === 2 ? themeColors.colorD91A32 : themeColors.color707070}
+                        className="mr-1"
+                        width="16"
+                        height="16"
+                      />
+                      <p
+                        className={`text-base ${
+                          hoveredBtn.login || HeaderState?.selectedMenu === 2 ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"
+                        } font-medium`}>
+                        Anmelden
+                      </p>
                     </ButtonIcon>
                   )}
 
@@ -165,8 +232,7 @@ const Header: React.FC = () => {
                       onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}
                       onClick={() => {
                         router.push("/app/dashboard");
-                      }}
-                    >
+                      }}>
                       <LoginIcon color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" width="16" height="16" />
                       <span className={`text-base ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>
                         Ihr Konto
@@ -188,8 +254,7 @@ const Header: React.FC = () => {
                         type: "HEADER",
                         payload: { mobileMenu: false, isMobile: true, selectedMenu: 1 },
                       });
-                    }}
-                  >
+                    }}>
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path
                         fillRule="evenodd"
@@ -214,8 +279,7 @@ const Header: React.FC = () => {
                     } else if (isLoggedin) {
                       router.push("/app/dashboard");
                     }
-                  }}
-                >
+                  }}>
                   <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path
                       d="M13 25C19.6274 25 25 19.6274 25 13C25 6.37258 19.6274 1 13 1C6.37258 1 1 6.37258 1 13C1 19.6274 6.37258 25 13 25Z"

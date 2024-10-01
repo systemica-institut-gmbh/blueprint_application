@@ -1,4 +1,4 @@
-import React, { useCallback, useContext, useMemo } from "react";
+import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { CredentialBoxProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
@@ -32,7 +32,19 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
   // Memoize componentArr for the current item
   const updateComponentArr = useMemo(() => (update[index] as PageJsonItem)?.componentArr || [], [index, update]);
 
-  const isMobile = window.innerWidth < 630; // Example breakpoint for mobile
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+
+  useEffect(() => {
+    // Check for mobile view on client side
+    setIsMobile(window.innerWidth < 630);
+
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 630);
+    };
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   // Handles changes to input fields.
   const handleChange = useCallback(

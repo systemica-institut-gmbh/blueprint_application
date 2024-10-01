@@ -30,9 +30,9 @@ const ContactBox: React.FC<ContactBoxProps> = ({ item, index, isEdit = true }) =
    * Handles changes to input fields.
    *
    * @param {string} name - The name of the field to update.
-   * @param {React.ChangeEvent<HTMLInputElement>} e - The change event triggered by the input.
+   * @param {React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>} e - The change event triggered by the input.
    */
-  const handleChange = (name: string, e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (name: string, e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     update[index] = {
       ...update[index],
       componentObj: { ...update[index].componentObj, [name]: e.target.value },
@@ -92,7 +92,7 @@ const ContactBox: React.FC<ContactBoxProps> = ({ item, index, isEdit = true }) =
   };
 
   return (
-    <div className={`bg-colorF3F3F3 pt-6 px-6 relative grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 sm:w-full md:-w-2/3 lg:-w-1/2 xl:w-1/2`}>
+    <div className={`bg-colorF3F3F3 pt-6 px-6 flex flex-col sm:flex-row relative sm:w-full md:w-[50%] lg:w-[50%] gap-1`}>
       {isEdit && (
         <div className="flex items-center gap-2 absolute right-1 top-1 z-10">
           <DeleteElement item={item} index={index} className="!pl-0" />

@@ -50,13 +50,19 @@ const LinkTag: React.FC<LinkTagProps> = ({ item, index, isEdit = true, closeMode
     <>
       <div className="flex items-center justify-between editicon">
         <LinkTagComp
-          data={{ linkName: componentObj?.linkName, linkUrl: item?.componentObj?.linkUrl, linkNameHref: item?.componentObj?.linkName }}
+          data={{
+            linkName: componentObj?.linkName,
+            linkUrl: item?.componentObj?.linkUrl,
+            linkNameHref: item?.componentObj?.linkName,
+          }}
           isEdit={isEdit}
           handleChange={createHandleChange}
         />
         {isEdit && (
           <div className="flex items-center gap-2 right-2 top-2 z-10">
-            <PencilIcon color={themeColors?.colorD91A32} />
+            <div className="mr-1 edit-svg">
+              <PencilIcon color={themeColors?.colorD91A32} />
+            </div>
             <SettingsIcon
               color={index !== null && index !== undefined && update[index]?.componentObj?.linkUrl ? themeColors?.color3C3C3C : themeColors?.colorD91A32}
               className="cursor-pointer"

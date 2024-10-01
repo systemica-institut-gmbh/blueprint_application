@@ -46,15 +46,15 @@ const Settings: React.FC = () => {
       payload: { isPageSetOrKit: true },
     });
     const data = CMSState?.pageSettings as PageSettingValues;
-    if (data && data?.h1) {
+    if (data && data?.page) {
       const keysToSet: (keyof PageSettingValues)[] = [
         "indexPage",
         "metaTitle",
         "structuredData",
         "metaDesc",
         "metaKeywords",
-        "h1",
-        "h3",
+        "page",
+        "urlTxt",
         "pageType",
         "metaPicture",
       ];
@@ -265,18 +265,18 @@ const Settings: React.FC = () => {
             type="text"
             label="H1*"
             fullWidth
-            register={register("h1", {
+            register={register("page", {
               required: themeMessages?.RequiredField,
             })}
-            error={!!errors.h1}
-            errorMessage={errors?.h1?.message as string}
+            error={!!errors.page}
+            errorMessage={errors?.page?.message as string}
             onChange={(e) =>
-              setValue("h1", e?.target?.value, {
+              setValue("page", e?.target?.value, {
                 shouldValidate: true,
               })
             }
             InputLabelProps={{
-              shrink: pageId ? true : watch("h1") ? true : undefined,
+              shrink: pageId ? true : watch("page") ? true : undefined,
             }}
             multiline
           />
@@ -284,20 +284,20 @@ const Settings: React.FC = () => {
         <div className="md:col-span-1">
           <TextInput
             type="text"
-            label="H3*"
+            label="URL*"
             fullWidth
-            register={register("h3", {
+            register={register("urlTxt", {
               required: themeMessages?.RequiredField,
             })}
-            error={!!errors.h3}
-            errorMessage={errors?.h3?.message as string}
+            error={!!errors.urlTxt}
+            errorMessage={errors?.urlTxt?.message as string}
             onChange={(e) =>
-              setValue("h3", e?.target?.value, {
+              setValue("urlTxt", e?.target?.value, {
                 shouldValidate: true,
               })
             }
             InputLabelProps={{
-              shrink: pageId ? true : watch("h3") ? true : undefined,
+              shrink: pageId ? true : watch("urlTxt") ? true : undefined,
             }}
             multiline
           />
