@@ -338,26 +338,26 @@ const SidebarDrawer = () => {
         {
           text: "In Bearbeitung",
           notification: TicketState.totalTicketsByStatus?.inProgress || "0",
-          path: "/app/tickets?status=inProgress",
+          path: "/app/tickets?status=in_progress",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
             router.push({
               pathname: "/app/tickets",
-              query: { status: "inProgress" },
+              query: { status: "in_progress" },
             });
           },
         },
         {
           text: "Wiedervorlage",
           notification: TicketState.totalTicketsByStatus?.followUp || "0",
-          path: "/app/tickets?status=followUp",
+          path: "/app/tickets?status=follow_up",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
             router.push({
               pathname: "/app/tickets",
-              query: { status: "followUp" },
+              query: { status: "follow_up" },
             });
           },
         },
@@ -464,26 +464,26 @@ const SidebarDrawer = () => {
         {
           text: "In Bearbeitung",
           notification: TicketState.ownersTicketsByStatus?.inProgress || "0",
-          path: "/app/tickets/my?status=inProgress",
+          path: "/app/tickets/my?status=in_progress",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
             router.push({
               pathname: "/app/tickets/my",
-              query: { status: "inProgress" },
+              query: { status: "in_progress" },
             });
           },
         },
         {
           text: "Follow-up",
           notification: TicketState.ownersTicketsByStatus?.followUp || "0",
-          path: "/app/tickets/my?status=followUp",
+          path: "/app/tickets/my?status=follow_up",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
           onClick: () => {
             router.push({
               pathname: "/app/tickets/my",
-              query: { status: "followUp" },
+              query: { status: "follow_up" },
             });
           },
         },
