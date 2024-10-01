@@ -1,22 +1,10 @@
 import React from "react";
 import { useRouter } from "next/router";
-import { hasCookie } from "cookies-next";
+import { getCookie } from "cookies-next";
 
 import CookieBoxComp from "@blueprint/frontend/components/cookieBox/cookieBox";
 import { themeColors } from "constants/colorCodes";
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
-
-const SAMPLE_COOKIES = [
-  {
-    name: "cookie1",
-    value: "cookie1 value",
-    maxAge: 60 * 60 * 24 * 365,
-  },
-  {
-    name: "cookie2",
-    value: "cookie2 value",
-  },
-];
 
 const cookieBoxData = {
   title: "Cookie Consent",
@@ -28,7 +16,7 @@ const cookieBoxData = {
   ],
   footerLinks: [
     { text: "Cookieeinstellungen", href: "/manage-cookie" },
-    { text: "Allgemeine Geschäftsbedingungen", href: "/n/Allgemeine-Geschftsbedingungen" },
+    { text: "Allgemeine Geschäftsbedingungen", href: "/n/Allgemeine-Geschaeftsbedingungen" },
     { text: "Impressum und Datenschutz", href: "/n/Impressum-und-Datenschutz" },
   ],
   textContent: (
@@ -56,45 +44,99 @@ const cookieBoxData = {
 
 const CookieBox: React.FC = (): JSX.Element => {
   const [isVisible, setIsVisible] = React.useState(false);
-  const [isDismissed, setIsDismissed] = React.useState(false);
   const router = useRouter();
   // load the cookie box after a second
   React.useEffect(() => {
-    const urlText = router.asPath;
+    const urlText = window.location.pathname;
 
     // Regular expression to match the paths
     const regex = /^\/app\//;
 
-    if (urlText === "/manage-cookie" || urlText === "/n/Allgemeine-Geschftsbedingungen" || urlText === "/n/Impressum-und-Datenschutz" || regex.test(urlText)) {
+    if (
+      urlText === "/manage-cookie" ||
+      urlText === "/n/Allgemeine-Geschaeftsbedingungen" ||
+      urlText === "/n/Impressum-und-Datenschutz" ||
+      regex.test(urlText)
+    ) {
       setIsVisible(false);
       return;
     }
 
-    setTimeout(() => {
-      setIsVisible(true);
-    }, 1000);
+    const checkCookieConsent = async () => {
+      const cookieConsent = getCookie("cookieConsent");
+
+      if (cookieConsent) {
+        try {
+          const parsedCookie = JSON.parse(cookieConsent);
+          const currentDate = new Date();
+          const cookieExpirationDate = new Date(parsedCookie.expiresAt);
+
+          if (currentDate > cookieExpirationDate) {
+            console.log("true", true);
+            // If the cookie is expired, delete all cookies
+            await axiosInstance.post(
+              "/cookie/set-necessary",
+              {
+                cookies: [
+                  {
+                    name: "cookieConsent",
+                    value: null,
+                    maxAge: -1,
+                  },
+                  {
+                    name: "jwtToken",
+                    value: null,
+                    maxAge: -1,
+                  },
+                ],
+              },
+              { withCredentials: true }
+            );
+
+            setTimeout(() => setIsVisible(true), 1000); // Show box after 1 second
+          } else {
+            setIsVisible(false); // Hide cookie box if cookie is still valid
+          }
+        } catch (error) {
+          console.error("Error parsing cookie:", error);
+          setTimeout(() => setIsVisible(true), 1000); // Show box after 1 second
+        }
+      } else {
+        setTimeout(() => setIsVisible(true), 1000); // Show box after 1 second if no cookie exists
+      }
+    };
+
+    checkCookieConsent(); // Call the async function
   }, [router]);
 
-  // cancel cookie box if user has already accepted cookies
-  React.useEffect(() => {
-    if (hasCookie("cookieConsent")) {
-      setIsVisible(false);
-
-      // slow down the dismissal animation
-      setTimeout(() => {
-        setIsDismissed(true);
-      }, 500);
-    }
-  }, [isVisible, isDismissed]);
-
-  // called when a user selects an option
   const onCookieAcceptance = async (buttonId: string) => {
     try {
+      const expirationDays = parseInt(process.env.NEXT_PUBLIC_COOKIE_EXP || "60", 10);
+      const currentDate = new Date();
+      const expiresAt = new Date(currentDate.getTime() + expirationDays * 24 * 60 * 60 * 1000).toISOString(); // ISO format expiration
+
+      const jwtToken = localStorage.getItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-token`);
+
       if (buttonId === "accept") {
-        // set necessary cookies
-        await axiosInstance.post("/cookie/set-necessary", {
-          cookies: SAMPLE_COOKIES,
-        });
+        // set necessary cookies, including expiration date
+        await axiosInstance.post(
+          "/cookie/set-necessary",
+          {
+            cookies: [
+              {
+                name: "cookieConsent",
+                value: JSON.stringify({ consent: true, expiresAt }),
+                maxAge: 60 * 60 * 24 * expirationDays, // Setting for 60 days
+              },
+              {
+                name: "jwtToken",
+                value: jwtToken,
+                maxAge: 3600, // 1 hour
+              },
+            ],
+          },
+          { withCredentials: true }
+        );
       } else if (buttonId === "reject") {
         // delete all cookies
         await axiosInstance.delete("/cookie/delete-all");
@@ -116,7 +158,6 @@ const CookieBox: React.FC = (): JSX.Element => {
       userOptionsButtons={cookieBoxData.userOptionsButtons}
       onCookieAcceptance={onCookieAcceptance}
       isVisible={isVisible}
-      isDismissed={isDismissed}
       footerLinks={cookieBoxData.footerLinks}
       themeColor={cookieBoxData.themeColor}
     />
