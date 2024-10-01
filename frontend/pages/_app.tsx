@@ -40,8 +40,7 @@ export default function App({ Component, pageProps }: AppProps) {
   return (
     <ThemeProvider theme={theme}>
       <Toaster position="top-right" />
-      {/* hide for vwed only */}
-      {/* <CookieBox /> */}
+      <CookieBox />
       <Head>
         <meta charSet="utf-8" />
         <link rel="icon" href="/favicon.svg" />
