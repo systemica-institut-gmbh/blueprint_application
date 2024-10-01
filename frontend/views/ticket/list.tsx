@@ -52,6 +52,10 @@ const statusDropDownData = [
     value: "closed",
     label: "closed",
   },
+  {
+    value: "discussion",
+    label: "discussion",
+  },
 ];
 
 function validateEmail(email: string) {
@@ -621,6 +625,7 @@ export default function TicketList() {
               { label: "Follow Up", value: "follow_up" },
               { label: "Archived", value: "archived" },
               { label: "Closed", value: "closed" },
+              { label: "Discussion", value: "discussion" },
             ]}
           />
         ),
