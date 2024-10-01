@@ -605,6 +605,7 @@ export default function TicketList() {
             fullWidth
             select={true}
             value={item?.status}
+            secondarySelect={{ backgroundColor: themeColors.SecondaryBtnColor, textColor: themeColors.SecondaryBtnTxtColor, hoverColor: themeColors.SecondaryHoverBtnColor }}
             // SelectProps={{
             //   native: false,
             //   renderValue: (selected) => (selected === "true" ? "Ja" : "Nein"),
