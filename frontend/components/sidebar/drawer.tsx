@@ -349,7 +349,7 @@ const SidebarDrawer = () => {
           },
         },
         {
-          text: "Follow-up",
+          text: "Wiedervorlage",
           notification: TicketState.totalTicketsByStatus?.followUp || "0",
           path: "/app/tickets?status=followUp",
           // indicator: 10,
@@ -384,6 +384,19 @@ const SidebarDrawer = () => {
             router.push({
               pathname: "/app/tickets",
               query: { status: "archived" },
+            });
+          },
+        },
+        {
+          text: "Zur Besprechung",
+          notification: TicketState.totalTicketsByStatus?.discussion || "0",
+          path: "/app/tickets?status=discussion",
+          // indicator: 10,
+          indicatorColor: themeColors?.colorD91A32,
+          onClick: () => {
+            router.push({
+              pathname: "/app/tickets",
+              query: { status: "discussion" },
             });
           },
         },
@@ -497,6 +510,19 @@ const SidebarDrawer = () => {
             router.push({
               pathname: "/app/tickets/my",
               query: { status: "archived" },
+            });
+          },
+        },
+        {
+          text: "Zur Besprechung",
+          notification: TicketState.totalTicketsByStatus?.discussion || "0",
+          path: "/app/tickets/my?status=discussion",
+          // indicator: 10,
+          indicatorColor: themeColors?.colorD91A32,
+          onClick: () => {
+            router.push({
+              pathname: "/app/tickets/my",
+              query: { status: "discussion" },
             });
           },
         },

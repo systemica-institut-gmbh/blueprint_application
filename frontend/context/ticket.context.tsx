@@ -19,7 +19,8 @@ const initialState: TicketCountState = {
         inProgress: 0,
         followUp: 0,
         closed: 0,
-        archived:0
+        archived:0,
+        discussion:0
     },
     ownersTicketsByStatus: {
         total: 0,
@@ -27,7 +28,8 @@ const initialState: TicketCountState = {
         inProgress: 0,
         followUp: 0,
         closed: 0,
-        archived:0
+        archived:0,
+        discussion:0
     },
     loading: true,
     error: null,
