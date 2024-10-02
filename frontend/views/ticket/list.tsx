@@ -142,18 +142,12 @@ export default function TicketList() {
       setOwnerOnly(true);
       setFilter([]);
     }
-  }, [pathname]);
+  }, [pathname, searchQueryPerson,ownerOnly]);
   useEffect(() => {
-
-    if (status === "open") {
-      setFilter(["open"]);
-    } else if (status === "inProgress") {
-      setFilter(["in_progress"]);
-    } else if (status === "followUp") {
-      setFilter(["follow_up"]);
-    }
-
-
+if(status)
+setFilter([status]);
+else
+setFilter([]);
   }, [query]);
   const deepEqual = (obj1: any, obj2: any) => {
     if (obj1 === obj2) return true;

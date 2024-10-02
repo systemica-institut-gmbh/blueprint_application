@@ -78,7 +78,7 @@ const MergeModal = ({
       return;
     }
     try {
-      const response = await mergeTickets(ticket._id, ticketData.value);
+      const response = await mergeTickets(ticketData.value, ticket._id,);
       if (response?.status === 200) {
         const responseData = response.data;
         // Display a toast message with the server's response message
