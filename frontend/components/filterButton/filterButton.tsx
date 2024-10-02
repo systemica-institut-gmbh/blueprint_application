@@ -49,7 +49,10 @@ export default function PrimaryDropdownSelect({
                     "& .MuiSvgIcon-root": {
                         color: themeColors.colorD91A32,
                         marginRight: "3px"
-                    }
+                    },
+                    "@media (max-width: 600px)": { // Adjust the breakpoint as needed
+                        width: "100%",
+                    },
                 }}
                 size='small'
             >

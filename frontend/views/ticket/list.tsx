@@ -783,6 +783,7 @@ const handleDeleteFilterOptions = (value: string) => {
         </div>
       </div>
       <div className="flex mt-4 flex-wrap gap-4">
+      <div className="md:w-fit w-full">
       <PrimaryDropdownSelect
           // secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
           label="Zuweisung"
@@ -798,7 +799,8 @@ const handleDeleteFilterOptions = (value: string) => {
           }}
           options={allocationDropdownData}
         />
-        <div className="min-w-[102px]">
+      </div>
+        <div className="min-w-full md:min-w-[102px]">
         <DropdownMultiSelect
             secondaryDropdownMulti
             secondaryDropdownMultiProps={{
@@ -820,7 +822,7 @@ const handleDeleteFilterOptions = (value: string) => {
           />
         </div>
         <div className="w-full md:w-fit">
-          <div className="h-[50px] md:h-full">
+          <div className="h-[50px]">
             <DateRangePicker
               styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
               label="Erstelldatum"
@@ -830,7 +832,7 @@ const handleDeleteFilterOptions = (value: string) => {
           </div>
         </div>
         <div className="w-full md:w-fit">
-          <div className="h-[50px] md:h-full">
+          <div className="h-[50px]">
             <DateRangePicker
               styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
               label="Wiedervorlage"
@@ -871,7 +873,7 @@ const handleDeleteFilterOptions = (value: string) => {
         </div>
       </div>
       {filterOptions.length ? (
-        <div className="flex translate-y-[-7px] !mt-0 flex-wrap gap-4">
+        <div className="flex mt-4 mb-12 flex-wrap gap-4">
           {filterOptions?.map((d, i) => (
             <Chip key={i} label={d} onDelete={() => handleDeleteFilterOptions(d)} />
           ))}
