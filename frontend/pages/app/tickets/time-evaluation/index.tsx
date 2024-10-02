@@ -16,6 +16,7 @@ import { getAllUserAndAnonUsers } from "services/user/userService";
 import { AuthContext } from "context/auth.context";
 import Chip from "@blueprint/frontend/components/chip/chip";
 import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
+import PrimaryDropdownSelect from "components/filterButton/filterButton";
 
 function formatDateRange(dates: string[], labelName: string): string {
   // Helper function to format a single date
@@ -200,11 +201,9 @@ const TimeEvaluation = () => {
             </p>
           </div>
           <div className="flex flex-wrap gap-4">
-            <Dropdown
-              secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
+            <PrimaryDropdownSelect
               value={id1Value}
               label="ID1"
-              className="w-[64px]"
               onChange={(e) => {
                 const deletedPrevioiusData = filterOptions.filter(
                   (item) => !ids?.filter((d: any) => d.idName === "ID1").some((d: any) => d.idValue === item)
@@ -216,9 +215,7 @@ const TimeEvaluation = () => {
                 .filter((d: any) => d.idName === "ID1")
                 .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
             />
-            <Dropdown
-              secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
-              className="w-[67px]"
+            <PrimaryDropdownSelect
               value={id2Value}
               label="ID2"
               onChange={(e) => {
@@ -232,9 +229,8 @@ const TimeEvaluation = () => {
                 .filter((d: any) => d.idName === "ID2")
                 .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
             />
-            <Dropdown
-              secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
-              className="w-[67px]"
+            <PrimaryDropdownSelect
+              
               value={id3Value}
               label="ID3"
               onChange={(e) => {
@@ -248,10 +244,8 @@ const TimeEvaluation = () => {
                 .filter((d: any) => d.idName === "ID3")
                 .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
             />
-            <Dropdown
-              secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
+            <PrimaryDropdownSelect
               value={categoryValue}
-              className="w-[113px]"
               label="Kateorien"
               onChange={(e) => {
                 const deletedPrevioiusData = filterOptions.filter(

@@ -39,6 +39,16 @@ export default function PrimaryDropdownSelect({
                         fontWeight: 500,
                         fontFamily: "Inter Tight !important",
                         color: themeColors.colorD91A32
+                    },
+                    "& .MuiSelect-select": {
+                        paddingBottom: "14px",
+                        paddingTop: "13px",
+                        paddingLeft: "16px",
+                        paddingRight: "36px !important"
+                    },
+                    "& .MuiSvgIcon-root": {
+                        color: themeColors.colorD91A32,
+                        marginRight: "3px"
                     }
                 }}
                 size='small'

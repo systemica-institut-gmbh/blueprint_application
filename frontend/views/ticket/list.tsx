@@ -24,6 +24,7 @@ import {TicketContext} from "@/context/ticket.context";
 import Chip from "@blueprint/frontend/components/chip/chip";
 import CustomDropdown from "./CustomDropdown";
 import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
+import PrimaryDropdownSelect from "components/filterButton/filterButton";
 interface TableColumn {
   header: string;
   key?: string;
@@ -779,27 +780,14 @@ const handleDeleteFilterOptions = (value: string) => {
             value={searchQuery || ""}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
-          {/* <TextInput
-            secondaryTextInput
-            secondaryTextInputProps={{
-              backgroundColor: themeColors.PrimaryBtnTxtColor,
-              border: `1px solid ${themeColors.colorD6D8DC}`,
-            }}
-            type="text"
-            label="Personen"
-            name="Personen"
-            value={searchQueryPerson || ""}
-            onChange={(e) => setSearchQueryPerson(e.target.value)}
-            fullWidth
-          /> */}
         </div>
       </div>
       <div className="flex mt-4 flex-wrap gap-4">
-        <Dropdown
-          secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
+      <PrimaryDropdownSelect
+          // secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
           label="Zuweisung"
-          className="w-full md:w-[122px]"
-          select={true}
+          // className="min-w-[140px]"
+          // select={true}
           value={allocation}
           onChange={(e) => {
             setAllocation(e.target.value);
@@ -810,8 +798,8 @@ const handleDeleteFilterOptions = (value: string) => {
           }}
           options={allocationDropdownData}
         />
-        <div className="w-full md:w-[92px]">
-          <DropdownMultiSelect
+        <div className="min-w-[102px]">
+        <DropdownMultiSelect
             secondaryDropdownMulti
             secondaryDropdownMultiProps={{
               backgroundColor: "rgba(217, 26, 50, 0.1)",
@@ -882,94 +870,6 @@ const handleDeleteFilterOptions = (value: string) => {
           </div>
         </div>
       </div>
-      {/* <div className="grid mb-4 mt-4 items-end grid-cols-1 lg:grid-cols-7 gap-4">
-        <div className="col-span-1">
-          <Dropdown
-            secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
-            label="Zuweisung"
-            fullWidth
-            select={true}
-            value={allocation}
-            onChange={(e) => {
-              setAllocation(e.target.value);
-              const deletedPrevioiusData = filterOptions.filter(
-                (item) => !allocationDropdownData.some((d: { value: string }) => d.value === item)
-              );
-              setFilterOptions([...deletedPrevioiusData, e.target.value]);
-            }}
-            options={allocationDropdownData}
-          />
-        </div>
-        {status !== "open" && status !== "inProgress" && status !== "followUp" && (
-          <div className="col-span-1">
-            <DropdownMultiSelect
-              secondaryDropdownMulti
-              secondaryDropdownMultiProps={{
-                backgroundColor: "rgba(217, 26, 50, 0.1)",
-                textColor: themeColors.colorD91A32,
-              }}
-              label="Status"
-              value={filter || ""}
-              onChange={(e) => {
-                const { value } = e.target;
-                const deletedPrevioiusData = filterOptions.filter(
-                  (item) => !statusDropDownData.some((d: { value: string }) => d.value === item)
-                );
-                setFilterOptions([...deletedPrevioiusData, ...value]);
-
-                setFilter(typeof value === "string" ? value.split(",") : value);
-              }}
-              options={statusDropDownData}
-            />
-          </div>
-        )}
-        <div className="space-x-4 grid grid-cols-4 col-span-5">
-          <div className="h-full">
-            <DateRangePicker
-              styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
-              label="Erstelldatum"
-              name="Suche"
-              onDateChange={handleDateChange}
-            />
-          </div>
-          <div className="h-full">
-            <DateRangePicker
-              styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
-              label="Wiedervorlage"
-              name="FllowUp"
-              onDateChange={handleFolloUpDateChange}
-            />
-          </div>
-          <div className="h-full relative">
-            <CustomDropdown onClick={handlePersonSelect} label="Personen" />
-            {openPersonSelect && (
-              <OutsideClickHandler onOutsideClick={handleOutsideClick}>
-                <div className="absolute top-[107%] left-0 w-[350px] z-10 bg-white">
-                  <CustomAutoComplete
-                    options={
-                      searchPerson
-                        ? userAndAnonUsers
-                        : [{ label: AuthState.userData?.email, value: AuthState.userData?._id}]
-                    }
-                    onChange={(e, value: any) => {
-                      setSearchQueryPerson(value?.label);
-                      const deletedPrevioiusData = filterOptions.filter(
-                        (item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item)
-                      );
-                      setFilterOptions([...deletedPrevioiusData, value?.label]);
-                      setOpenPersonSelect(false);
-                      setSearchPerson("");
-                    }}
-                    onInputChange={(e, value: any) => {
-                      setSearchPerson(value);
-                    }}
-                  />
-                </div>
-              </OutsideClickHandler>
-            )}
-          </div>
-        </div>
-      </div> */}
       {filterOptions.length ? (
         <div className="flex translate-y-[-7px] !mt-0 flex-wrap gap-4">
           {filterOptions?.map((d, i) => (
