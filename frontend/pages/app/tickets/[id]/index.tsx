@@ -582,7 +582,7 @@ function Ticket() {
             setDeleteId={setDeleteId}
           />
         </div>
-        <MergeModal onClose={() => setShowMergeOption(false)} open={showMergeOption} ticket={ticket} />
+        <MergeModal setShowMergeOption={setShowMergeOption} open={showMergeOption} ticket={ticket} />
       </AdminLayout>
     </PrivateRoute>
   );

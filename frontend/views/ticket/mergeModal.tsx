@@ -3,65 +3,98 @@ import ButtonSecondary from "@blueprint/frontend/components/button/buttonSeconda
 import DropdownMultiSelect from "@blueprint/frontend/components/dropdown/dropdownMulti";
 import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
 import { themeColors } from "constants/colorCodes";
-import React, {useCallback, useContext, useEffect, useState} from "react";
+import React, {Dispatch, SetStateAction, useCallback, useContext, useEffect, useState} from "react";
 import {errorResponseApiHandler} from "@blueprint/frontend/utils/errorResponseApiHandler";
 import {AxiosError} from "axios";
 import { AuthContext } from "context/auth.context";
-import { getTickets } from "services/ticket/ticketService";
+import { getTickets, mergeTickets } from "services/ticket/ticketService";
 import { ITicket } from "@shared/interfaces/ticketinterface";
 import CustomDropdown from "./CustomDropdown";
 import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
 import CustomizedAutocomplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 
-const MergeModal = ({ open, ticket, onClose }: { open: boolean; ticket: any; onClose: () =>void; }) => {
+const MergeModal = ({
+  open,
+  ticket,
+  setShowMergeOption,
+}: {
+  open: boolean;
+  ticket: any;
+  setShowMergeOption: Dispatch<SetStateAction<boolean>>;
+}) => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [tickets, setTickets] = useState<ITicket[]>([]);
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null, roleData: null }, // Initialize roleData with null
   };
-  const [openPersonSelect, setOpenPersonSelect] = useState(false);
+  const [openTicketSelect, setOpenTicketSelect] = useState(false);
+  const [ticketData, setTicketData] = useState<{ label: string; value: string }>({ label: "", value: "" });
+  const [error, setError] = useState("");
 
-    const fetchData = useCallback(
-      async (pagenum: number = 1) => {
-        try {
-          const _id = AuthState?.userData?._id;
-          if (!_id) return;
-          const response = await getTickets(
-            pagenum,
-            process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
-            searchQuery,
-            "",
-            "",
-            [""],
-            [""],
-            [""],
-            false
-          );
-          const responseData = response?.data?.data?.list;
-          setTickets(responseData);
-        } catch (error) {
-          errorResponseApiHandler(error as AxiosError);
-        } 
-      },
-      [
-        AuthState?.userData?._id,
-        searchQuery,
-      ]
-    );
+  console.log({ ticketData });
 
-      const handlePersonSelect = () => {
-        setOpenPersonSelect((prev) => !prev);
-      };
+  const fetchData = useCallback(
+    async (pagenum: number = 1) => {
+      try {
+        const _id = AuthState?.userData?._id;
+        if (!_id) return;
+        const response = await getTickets(
+          pagenum,
+          process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+          searchQuery,
+          "",
+          "",
+          [""],
+          [""],
+          [""],
+          false
+        );
+        const responseData = response?.data?.data?.list;
+        setTickets(responseData);
+      } catch (error) {
+        errorResponseApiHandler(error as AxiosError);
+      }
+    },
+    [AuthState?.userData?._id, searchQuery]
+  );
 
-      useEffect(() => {
-        fetchData();
-      }, [fetchData]);
+  const handlePersonSelect = () => {
+    setOpenTicketSelect((prev) => !prev);
+  };
 
-        const handleOutsideClick = () => {
-          setOpenPersonSelect(false);
-          setSearchQuery("");
-        };
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
+  const handleOutsideClick = () => {
+    setOpenTicketSelect(false);
+    setSearchQuery("");
+  };
+
+  const handleSubmit = async () => {
+    if (!ticketData.value) {
+      setError("Please Select a Ticket");
+      return;
+    }
+    try {
+      const response = await mergeTickets(ticket._id, ticketData.value);
+      if (response?.status === 200) {
+        const responseData = response.data;
+        // Display a toast message with the server's response message
+        toast.custom(<Toast message={responseData?.message} />);
+        setTicketData({ label: "", value: "" });
+        onClose()
+      }
+    } catch (error) {
+      errorResponseApiHandler(error as AxiosError);
+    }
+  };
+
+  const onClose = () => {
+    setShowMergeOption(false)
+    setError("")
+  };
 
   return (
     <ModelDialogue
@@ -85,16 +118,22 @@ const MergeModal = ({ open, ticket, onClose }: { open: boolean; ticket: any; onC
       <div className={`max-h-[42rem] h-full transition-all justify-between flex flex-col gap-6`}>
         <div className="flex flex-col space-y-4">
           <div>
-            <span className="text-sm text-color707070 font-semibold">Merge From</span>
-            <h3 className="text-color0E0E0E mt-1 font-bold">{ticket?.ticketId}</h3>
+            <span className="text-xl text-color3C3C3C font-bold">Merge From</span>
+            <h3 className="text-color707070 mt-1 ">{ticket?.ticketId}</h3>
           </div>
           <div>
-            <span className="text-sm text-color707070 font-semibold">Merge To</span>
+            <span className="text-xl text-color3C3C3C font-bold">Merge To</span>
             <h3 className="text-color0E0E0E mt-1 font-bold">
               <div className="w-full">
                 <div className="h-fit relative">
-                  <CustomDropdown isJustifyBetween onClick={handlePersonSelect} label="Personen" />
-                  {openPersonSelect && (
+                  {!openTicketSelect && (
+                    <CustomDropdown
+                      isJustifyBetween
+                      onClick={handlePersonSelect}
+                      label={ticketData?.label.split(" ")[0] || "Personen"}
+                    />
+                  )}
+                  {openTicketSelect && (
                     <OutsideClickHandler onOutsideClick={handleOutsideClick}>
                       <div className="absolute font-normal top-[107%] left-0 w-full z-10 bg-white">
                         <CustomizedAutocomplete
@@ -112,8 +151,10 @@ const MergeModal = ({ open, ticket, onClose }: { open: boolean; ticket: any; onC
                             //   (item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item)
                             // );
                             // setFilterOptions([...deletedPrevioiusData, value?.label]);
-                            setOpenPersonSelect(false);
+                            setTicketData(value);
+                            setOpenTicketSelect(false);
                             setSearchQuery("");
+                            setError("");
                           }}
                           onInputChange={(e, value: any) => {
                             setSearchQuery(value);
@@ -122,19 +163,14 @@ const MergeModal = ({ open, ticket, onClose }: { open: boolean; ticket: any; onC
                       </div>
                     </OutsideClickHandler>
                   )}
+                  {error && <div className="text-sm font-thin mt-2 text-colorD91A32">{error}</div>}
                 </div>
               </div>
             </h3>
           </div>
         </div>
         <div className="flex justify-end">
-          <ButtonPrimary
-            key={0}
-            type="button"
-            text={"Confirm"}
-            // onClick={() => onCookieAcceptance(button.id)}
-            classes="w-28"
-          />
+          <ButtonPrimary key={0} type="button" text={"Confirm"} onClick={handleSubmit} classes="w-28" />
         </div>
       </div>
     </ModelDialogue>
