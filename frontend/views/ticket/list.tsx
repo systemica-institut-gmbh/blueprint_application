@@ -133,16 +133,19 @@ export default function TicketList() {
 
   useEffect(() => {
     if (pathname === '/app/tickets/my') {
+      setTicketList([]);
       setSearchQueryPerson(AuthState.userData.email);
       setOwnerOnly(true);
       setFilter([]);
     }
-  }, [pathname, AuthState]);
+  }, [pathname, AuthState, searchQueryPerson, ownerOnly]);
 
   useEffect(() => {
     if(status)
    {setFilter([status]);}
-  }, [query]);
+    else
+    {setFilter([]);setTicketList([]);}
+  }, [query,pathname]);
   
   const deepEqual = (obj1: any, obj2: any) => {
     if (obj1 === obj2) return true;
@@ -212,6 +215,7 @@ export default function TicketList() {
       }
     }
   const fetchData = useCallback(
+
     async (pagenum: number = 1, scrolled: boolean = false) => {
       try {
         setIsLoading(true);
@@ -252,9 +256,11 @@ export default function TicketList() {
         scrolled = false;
       }
     },
-    [AuthState?.userData?._id, searchQuery, searchByDate, searchByFollowUpDate, filter, status, searchQueryPerson,allocation, query, ownerOnly]
+    [AuthState?.userData, searchQuery, searchByDate, searchByFollowUpDate, filter, status, searchQueryPerson,allocation, ownerOnly,query]
   );
-
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
   const handleScroll = () => {
     const { scrollHeight, scrollTop, clientHeight } = document.documentElement;
     if (hasMore && !isLoading && scrollTop + clientHeight >= scrollHeight) {
@@ -302,9 +308,6 @@ export default function TicketList() {
     fetchUserAndAnonUsersData();
   },[])
 
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
 
   // ! update ticket status
   const handleTicketStatus = async (ticketId: string, status: string) => {

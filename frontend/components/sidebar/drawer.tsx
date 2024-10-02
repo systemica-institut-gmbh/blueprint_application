@@ -515,7 +515,7 @@ const SidebarDrawer = () => {
         },
         {
           text: "Zur Besprechung",
-          notification: TicketState.totalTicketsByStatus?.discussion || "0",
+          notification: TicketState.ownersTicketsByStatus?.discussion || "0",
           path: "/app/tickets/my?status=discussion",
           // indicator: 10,
           indicatorColor: themeColors?.colorD91A32,
