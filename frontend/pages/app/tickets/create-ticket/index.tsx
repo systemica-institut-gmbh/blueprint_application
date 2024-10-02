@@ -60,7 +60,7 @@ const CreateTickets = () => {
             creatorData={userAndAnonUsers}
             ownerData={users}
             owner={true}
-            userData={AuthState?.userData as { email: string }}
+            userData={AuthState?.userData as { email: string, _id: string }}
           />
         </AdminLayout>
       </PrivateRoute>

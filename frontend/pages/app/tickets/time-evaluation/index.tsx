@@ -284,7 +284,7 @@ const TimeEvaluation = () => {
                         options={
                           searchPerson
                             ? userAndAnonUsers
-                            : [{ label: AuthState.userData?.email, value: AuthState.userData?.email }]
+                            : [{ label: AuthState.userData?.email, value: AuthState.userData?._id}]
                         }
                         onChange={(e, value: any) => {
                           setSearchQueryPerson(value?.label);

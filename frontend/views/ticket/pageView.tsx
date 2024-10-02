@@ -10,7 +10,7 @@ export default function TicketPageView({
   ownerData = [],
   creatorData = [],
 }: {
-  userData: { email: string };
+  userData: { email: string, _id: string };
   owner?: boolean;
   ownerData?: IOwnerUserDropDown[];
   creatorData?: IOwnerUserDropDown[];

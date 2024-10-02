@@ -7,12 +7,15 @@ import { useRouter } from "next/router";
 import {useCallback, useContext, useEffect, useRef, useState} from "react";
 import { assignTicketOwner, getTicketOwners, getTickets, updateTicketCreator, updateTicketStatus } from "services/ticket/ticketService";
 import { ITicket } from "@shared/interfaces/ticketinterface";
+import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
 import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { AuthContext } from "context/auth.context";
+import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autoCompleteChip";
 import DateRangePicker from "@blueprint/frontend/components/dateRangePicker/dateRangePicker";
 import DropdownMultiSelect from "@blueprint/frontend/components/dropdown/dropdownMulti";
+import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autocomplete";
 import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 
 import { SelectChangeEvent } from '@mui/material/Select';
@@ -111,6 +114,7 @@ export default function TicketList() {
     const handleClickOutside = (event: MouseEvent) => {
       if (creatorRef.current && !creatorRef.current.contains(event.target as Node)) {
         setEdit({ hoverEditCreator: false, itemId: "", id: "", hoverEditAssignee: false, isEdit: {} });
+        setSearchCreator("")
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -123,6 +127,7 @@ export default function TicketList() {
     const handleClickOutside = (event: MouseEvent) => {
       if (assigneeRef.current && !assigneeRef.current.contains(event.target as Node)) {
         setEdit({ hoverEditCreator: false, itemId: "", id: "", hoverEditAssignee: false, isEdit: {} });
+        setSearchAssignee("")
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -133,20 +138,23 @@ export default function TicketList() {
 
   useEffect(() => {
     if (pathname === '/app/tickets/my') {
-      setTicketList([]);
       setSearchQueryPerson(AuthState.userData.email);
       setOwnerOnly(true);
       setFilter([]);
     }
-  }, [pathname, AuthState, searchQueryPerson, ownerOnly]);
-
+  }, [pathname]);
   useEffect(() => {
-    if(status)
-   {setFilter([status]);}
-    else
-    {setFilter([]);setTicketList([]);}
-  }, [query,pathname]);
-  
+
+    if (status === "open") {
+      setFilter(["open"]);
+    } else if (status === "inProgress") {
+      setFilter(["in_progress"]);
+    } else if (status === "followUp") {
+      setFilter(["follow_up"]);
+    }
+
+
+  }, [query]);
   const deepEqual = (obj1: any, obj2: any) => {
     if (obj1 === obj2) return true;
     if (typeof obj1 !== 'object' || obj1 === null || typeof obj2 !== 'object' || obj2 === null) return false;
@@ -214,8 +222,12 @@ export default function TicketList() {
         errorResponseApiHandler(error as AxiosError);
       }
     }
-  const fetchData = useCallback(
 
+  /**
+   * Fetches CMS list data with pagination and search query.
+   * @param {number} pagenum - The page number to fetch.
+   */
+  const fetchData = useCallback(
     async (pagenum: number = 1, scrolled: boolean = false) => {
       try {
         setIsLoading(true);
@@ -256,11 +268,9 @@ export default function TicketList() {
         scrolled = false;
       }
     },
-    [AuthState?.userData, searchQuery, searchByDate, searchByFollowUpDate, filter, status, searchQueryPerson,allocation, ownerOnly,query]
+    [AuthState?.userData?._id, searchQuery, searchByDate, searchByFollowUpDate, filter, status, searchQueryPerson,allocation, query, ownerOnly]
   );
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+
   const handleScroll = () => {
     const { scrollHeight, scrollTop, clientHeight } = document.documentElement;
     if (hasMore && !isLoading && scrollTop + clientHeight >= scrollHeight) {
@@ -308,6 +318,9 @@ export default function TicketList() {
     fetchUserAndAnonUsersData();
   },[])
 
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   // ! update ticket status
   const handleTicketStatus = async (ticketId: string, status: string) => {
@@ -385,6 +398,9 @@ export default function TicketList() {
             }
           }}
         >
+          {/* {edit.isEdit?.editForId === item._id && edit.isEdit?.editFor === "creator" ? (
+            ""
+          ) : ( */}
           <span className="pt-4 col-span-5">
             <div className="pr-8">
               <span className="relative">
@@ -428,20 +444,36 @@ export default function TicketList() {
                       options={
                         searchCreator
                           ? userAndAnonUsers
-                          : [{ label: AuthState.userData?.email, value: AuthState.userData?.email }]
+                          : [{ label: AuthState.userData?.email, value: AuthState.userData?._id}]
                       }
                       onChange={(e, value: any) => {
                         updateCreator(value);
+                        setSearchCreator("")
                       }}
                       onInputChange={(e, value: any) => {
                         setSearchCreator(value);
                       }}
                     />
+                    {/* <CustomAutoComplete
+                      options={userAndAnonUsers}
+                      onChange={(e, value: any) => {
+                        updateCreator(value);
+                      }}
+                    /> */}
                   </div>
                 )}
               </span>
             </div>
           </span>
+          {/* )} */}
+          {/* {edit.isEdit?.editForId === item._id && edit.isEdit?.editFor === "creator" && (
+            <CustomAutoComplete
+              options={userAndAnonUsers}
+              onChange={(e, value) => {
+                updateCreator(value);
+              }}
+            />
+          )} */}
         </div>
       ),
     },
@@ -521,13 +553,14 @@ export default function TicketList() {
                       options={
                         searchAssignee
                           ? users
-                          : [{ label: AuthState.userData?.email, value: AuthState.userData?.email }]
+                          : [{ label: AuthState.userData?.email, value: AuthState.userData?._id}]
                       }
                       onInputChange={(e, value: any) => {
                         setSearchAssignee(value);
                       }}
                       onChange={(e, value: any) => {
                         handleAssignTicketOwner(value?.value);
+                        setSearchAssignee("")
                       }}
                     />
                   </div>
@@ -535,6 +568,24 @@ export default function TicketList() {
               </span>
             </div>
           </span>
+          {/* {edit.isEdit?.editForId === item?._id && edit.isEdit?.editFor === "assignee" ? (
+            <AutocompleteInput
+              disablePortal
+              renderInput={(params) => <TextInput {...params} label="Search" fullWidth />}
+              freeSolo={false}
+              label="Search"
+              options={users || []}
+              id="search"
+              onInputChange={(e, value) => {
+                getUsers(value);
+              }}
+              onChange={(e, value) => {
+                handleAssignTicketOwner(value?.value as string);
+              }}
+            />
+          ) : (
+            edit.hoverEditAssignee && item?._id === edit.id && ""
+          )} */}
         </div>
       ),
     },
@@ -559,6 +610,15 @@ export default function TicketList() {
             select={true}
             value={item?.status}
             secondarySelect={{ backgroundColor: themeColors.SecondaryBtnColor, textColor: themeColors.SecondaryBtnTxtColor, hoverColor: themeColors.SecondaryHoverBtnColor }}
+            // SelectProps={{
+            //   native: false,
+            //   renderValue: (selected) => (selected === "true" ? "Ja" : "Nein"),
+            // }}
+            // register={register("anrede", {
+            //   required: themeMessages.RequiredField,
+            // })}
+            // error={!!errors.anrede}
+            // errorMessage={errors?.anrede?.message as string}
             onChange={(e) => {
               handleTicketStatus(item?._id, e.target.value);
             }}
@@ -589,6 +649,9 @@ export default function TicketList() {
             day: "2-digit",
             month: "2-digit",
             year: "numeric",
+            // hour: "2-digit",
+            // minute: "2-digit",
+            // hour12: false,
           }).format(new Date(item.createdAt))}
         </div>
       ),
@@ -697,6 +760,9 @@ const handleDeleteFilterOptions = (value: string) => {
     setOpenPersonSelect(false);
     setSearchPerson("");
   };
+
+
+
   return (
     <>
       <Breadcrumbs breadcrumbs={[{ href: "tickets", text: "Tickets" }]} />
@@ -719,6 +785,19 @@ const handleDeleteFilterOptions = (value: string) => {
             value={searchQuery || ""}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
+          {/* <TextInput
+            secondaryTextInput
+            secondaryTextInputProps={{
+              backgroundColor: themeColors.PrimaryBtnTxtColor,
+              border: `1px solid ${themeColors.colorD6D8DC}`,
+            }}
+            type="text"
+            label="Personen"
+            name="Personen"
+            value={searchQueryPerson || ""}
+            onChange={(e) => setSearchQueryPerson(e.target.value)}
+            fullWidth
+          /> */}
         </div>
       </div>
       <div className="flex mt-4 flex-wrap gap-4">
@@ -788,7 +867,7 @@ const handleDeleteFilterOptions = (value: string) => {
                     options={
                       searchPerson
                         ? userAndAnonUsers
-                        : [{ label: AuthState.userData?.email, value: AuthState.userData?.email }]
+                        : [{ label: AuthState.userData?.email, value: AuthState.userData?._id}]
                     }
                     onChange={(e, value: any) => {
                       setSearchQueryPerson(value?.label);
@@ -809,6 +888,94 @@ const handleDeleteFilterOptions = (value: string) => {
           </div>
         </div>
       </div>
+      {/* <div className="grid mb-4 mt-4 items-end grid-cols-1 lg:grid-cols-7 gap-4">
+        <div className="col-span-1">
+          <Dropdown
+            secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
+            label="Zuweisung"
+            fullWidth
+            select={true}
+            value={allocation}
+            onChange={(e) => {
+              setAllocation(e.target.value);
+              const deletedPrevioiusData = filterOptions.filter(
+                (item) => !allocationDropdownData.some((d: { value: string }) => d.value === item)
+              );
+              setFilterOptions([...deletedPrevioiusData, e.target.value]);
+            }}
+            options={allocationDropdownData}
+          />
+        </div>
+        {status !== "open" && status !== "inProgress" && status !== "followUp" && (
+          <div className="col-span-1">
+            <DropdownMultiSelect
+              secondaryDropdownMulti
+              secondaryDropdownMultiProps={{
+                backgroundColor: "rgba(217, 26, 50, 0.1)",
+                textColor: themeColors.colorD91A32,
+              }}
+              label="Status"
+              value={filter || ""}
+              onChange={(e) => {
+                const { value } = e.target;
+                const deletedPrevioiusData = filterOptions.filter(
+                  (item) => !statusDropDownData.some((d: { value: string }) => d.value === item)
+                );
+                setFilterOptions([...deletedPrevioiusData, ...value]);
+
+                setFilter(typeof value === "string" ? value.split(",") : value);
+              }}
+              options={statusDropDownData}
+            />
+          </div>
+        )}
+        <div className="space-x-4 grid grid-cols-4 col-span-5">
+          <div className="h-full">
+            <DateRangePicker
+              styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
+              label="Erstelldatum"
+              name="Suche"
+              onDateChange={handleDateChange}
+            />
+          </div>
+          <div className="h-full">
+            <DateRangePicker
+              styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
+              label="Wiedervorlage"
+              name="FllowUp"
+              onDateChange={handleFolloUpDateChange}
+            />
+          </div>
+          <div className="h-full relative">
+            <CustomDropdown onClick={handlePersonSelect} label="Personen" />
+            {openPersonSelect && (
+              <OutsideClickHandler onOutsideClick={handleOutsideClick}>
+                <div className="absolute top-[107%] left-0 w-[350px] z-10 bg-white">
+                  <CustomAutoComplete
+                    options={
+                      searchPerson
+                        ? userAndAnonUsers
+                        : [{ label: AuthState.userData?.email, value: AuthState.userData?._id}]
+                    }
+                    onChange={(e, value: any) => {
+                      setSearchQueryPerson(value?.label);
+                      const deletedPrevioiusData = filterOptions.filter(
+                        (item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item)
+                      );
+                      setFilterOptions([...deletedPrevioiusData, value?.label]);
+                      setOpenPersonSelect(false);
+                      setSearchPerson("");
+                    }}
+                    onInputChange={(e, value: any) => {
+                      setSearchPerson(value);
+                    }}
+                  />
+                </div>
+              </OutsideClickHandler>
+            )}
+          </div>
+        </div>
+      </div> */}
       {filterOptions.length ? (
         <div className="flex translate-y-[-7px] !mt-0 flex-wrap gap-4">
           {filterOptions?.map((d, i) => (
@@ -818,7 +985,23 @@ const handleDeleteFilterOptions = (value: string) => {
       ) : null}
       {page?.total >= 0 && (
         <div className="flex justify-between items-center gap-4 whitespace-nowrap">
+          {/* <AutoCompleteChip
+            label="Status"
+            name="status"
+            options={["open", "in_progress", "follow_up", "archived", "closed"]}
+            value={filter}
+            onChange={(_, newInputValue) => {
+              setFilter(newInputValue);
+            }}
+          /> */}
+
           <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
+            {/*<TablePagination*/}
+            {/*  count={page?.total || 0}*/}
+            {/*  page={(page?.pagenum || 1) - 1}*/}
+            {/*  rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}*/}
+            {/*  onPageChange={(newPage) => fetchData(newPage)}*/}
+            {/*  />*/}
           </div>
         </div>
       )}

@@ -8,7 +8,7 @@ const CustomDropdown = ({
 }: {
   label: string;
   onClick: () => void;
-  isJustifyBetween: boolean}) => {
+  isJustifyBetween?: boolean}) => {
   return (
     <div
       onClick={onClick}
