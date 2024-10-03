@@ -9,7 +9,7 @@ import { getTicketCategories, getTicketId } from "services/ticket/ticketService"
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
 import DateRangePicker from "@blueprint/frontend/components/dateRangePicker/dateRangePicker";
-import CustomDropdown from "views/ticket/CustomDropdown";
+import CustomDropdown from "views/ticket/customDropdown";
 import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
 import { getAllUserAndAnonUsers } from "services/user/userService";
 import { AuthContext } from "context/auth.context";

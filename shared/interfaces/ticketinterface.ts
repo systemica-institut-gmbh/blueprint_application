@@ -106,3 +106,16 @@ export interface TicketContextType {
 export interface TicketProviderProps {
     children: React.ReactNode;
 }
+
+export interface TimeKeeping {
+  _id: string;
+  description: string;
+  timeMs: number;
+  userId: {
+    _id: string;
+    email: string;
+    userRole: number;
+    roleId: string;
+  };
+  updatedAt: string;
+};

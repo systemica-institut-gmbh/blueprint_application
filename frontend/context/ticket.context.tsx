@@ -1,7 +1,7 @@
 import React, {createContext, useReducer, useEffect, useMemo, useContext} from "react";
 import { TicketCountAction, TicketContextType, TicketProviderProps, TicketCountState } from "@shared/interfaces/ticketInterface";
 import { getTicketStatsCount } from "../../frontend/services/ticket/ticketService";
-import {AuthContext} from "@/context/auth.context"; // Assuming you have a service to fetch this data
+import {AuthContext} from "./auth.context"; // Assuming you have a service to fetch this data
 
 /**
  * Creates a Ticket context to be used throughout the application.
@@ -77,7 +77,9 @@ const ticketReducer = (state: TicketCountState, action: TicketCountAction): Tick
 const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
     // Initialize state and dispatch function using useReducer
     const [state, dispatch] = useReducer(ticketReducer, initialState);
-    const { state: AuthState } = useContext(AuthContext);
+    const { state: AuthState } = useContext(AuthContext)|| {
+        state: { userData: null },
+      };;
     const _id = AuthState?.userData?._id;
     const value = useMemo(() => ({ state, dispatch }), [state, dispatch]);
 
@@ -94,11 +96,20 @@ const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
                     },
                 });
             } catch (error) {
-                dispatch({
-                    type: "FETCH_TICKET_STATS_ERROR",
-                    payload: { error: error.message },
-                });
+                if (error instanceof Error) {
+                    dispatch({
+                        type: "FETCH_TICKET_STATS_ERROR",
+                        payload: { error: error.message },  // Safely access `message` property
+                    });
+                } else {
+                    // Handle non-Error cases, e.g., when `error` is a string or something else
+                    dispatch({
+                        type: "FETCH_TICKET_STATS_ERROR",
+                        payload: { error: String(error) },  // Fallback if it's not an instance of `Error`
+                    });
+                }
             }
+            
         };
         fetchTicketStats(true);
         //uncomment this to enable polling

@@ -1,15 +1,12 @@
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
-import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
-import DropdownMultiSelect from "@blueprint/frontend/components/dropdown/dropdownMulti";
 import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
-import { themeColors } from "constants/colorCodes";
 import React, {Dispatch, SetStateAction, useCallback, useContext, useEffect, useState} from "react";
 import {errorResponseApiHandler} from "@blueprint/frontend/utils/errorResponseApiHandler";
 import {AxiosError} from "axios";
 import { AuthContext } from "context/auth.context";
 import { getTickets, mergeTickets } from "services/ticket/ticketService";
-import { ITicket } from "@shared/interfaces/ticketinterface";
-import CustomDropdown from "./CustomDropdown";
+import { ITicket } from "@shared/interfaces/ticketInterface";
+import CustomDropdown from "./customDropdown";
 import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
 import CustomizedAutocomplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";

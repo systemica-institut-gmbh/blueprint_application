@@ -3,7 +3,7 @@ import ButtonSecondary from "@blueprint/frontend/components/button/buttonSeconda
 import { EyeIcon } from "@blueprint/frontend/components/icons/icons";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { IMessage, ITicket } from "@shared/interfaces/ticketinterface";
+import { IMessage, ITicket } from "@shared/interfaces/ticketInterface";
 import { AxiosError } from "axios";
 import { themeColors } from "constants/colorCodes";
 import { AuthContext } from "context/auth.context";

@@ -4,7 +4,7 @@ import Toast, { toast } from '@blueprint/frontend/components/toast/toast';
 import { createTicketKeepingService } from '@blueprint/frontend/services/ticket/ticketService';
 import { errorResponseApiHandler } from '@blueprint/frontend/utils/errorResponseApiHandler';
 import { themeMessages } from '@shared/constants';
-import { ITicket } from '@shared/interfaces/ticketinterface';
+import { ITicket } from '@shared/interfaces/ticketInterface';
 import { AxiosError } from 'axios';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { convertToMilliseconds } from "@shared/utils/timeConversion";

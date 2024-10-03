@@ -1,6 +1,7 @@
 import { DeleteIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
-import { ITicket } from "@shared/interfaces/ticketinterface";
+import { ITicket } from "@shared/interfaces/ticketInterface";
+import { IUser } from "@blueprint/shared/interfaces/authInterface";
 import { Fragment, useState } from "react";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import TimeKeepingForm from "views/ticket/timeKeepingForm";
@@ -15,7 +16,39 @@ import { themeColors } from "constants/colorCodes";
 import { deleteCategory } from "services/ticket/ticketService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
-const TicketDetailsRightSidebar = ({
+import { Dispatch, SetStateAction } from 'react';
+import { TimeKeeping } from "@shared/interfaces/ticketInterface";
+interface TicketDetailsRightSidebarProps {
+  ticket: ITicket | null; 
+  userAndAnonUsers: string[]; 
+  users: { label: string, value: string }[]; 
+  categories: { label: string, value: string }[];
+  timeKeepings: TimeKeeping[];
+  isTimeKeeping: boolean;
+  setIsTimeKeeping: any;
+  fetchData: () => Promise<void>;
+  fetchTicketTimeKeepings: () => Promise<void>;
+  handleAssignTicketOwner: (ownerId: string) =>Promise<void>;
+  handleCategoryChange: (categoryId: string) => Promise<void>;
+  getUsers: (search: string) => Promise<void>;
+  updateCreator: ({ value }: { value: string | null; }) => Promise<void>;
+  updateTicketIdName: () => Promise<void>;
+  setEditOrDelete: Dispatch<SetStateAction<{ from: string; timeKeepingId?: string | undefined; action: string; }>>; // Replace `any` with actual type if possible
+  editOrDelete: any; // Replace `any` with actual type if possible
+  ticketId: string;
+  setTicketId: Dispatch<SetStateAction<string>>;
+  timeKeepingDescription: string;
+  setTimeKeepingDescription: Dispatch<SetStateAction<string>>;
+  setTimeKeepingHour: Dispatch<SetStateAction<number | null>>;
+  updateTimekeeping: () => Promise<void>;
+  open: boolean;
+  setOpen: Dispatch<SetStateAction<boolean>>;
+  agreeModel: () => Promise<void>;
+  closeModel: () => void;
+  deleteId: string|null;
+  setDeleteId: Dispatch<SetStateAction<string | null>>;
+}
+const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
   ticket,
   userAndAnonUsers,
   users,
@@ -181,7 +214,7 @@ const TicketDetailsRightSidebar = ({
                             type="button"
                             classes="text-xs !px-2 !py-1 !h-[24px]"
                             text="Update"
-                            onClick={() => updateTicketIdName(ticketProperty._id)}
+                            onClick={() => updateTicketIdName()}
                           />
                         </div>
                       </div>
@@ -288,19 +321,6 @@ const TicketDetailsRightSidebar = ({
               </Fragment>
             ))}
           </div>
-          {/* {editOrDelete.from === "timekeeping" && editOrDelete.action === "edit" ? (
-            <TimeKeepingForm
-              setIsTimeKeeping={setIsTimeKeeping}
-              ticket={ticket as ITicket}
-              fetchData={fetchTicketTimeKeepings}
-            />
-          ) : (
-            <ButtonDashed
-              onClick={() => setIsTimeKeeping(true)}
-              text="Neuen Eintrag hinzufügen"
-              containerClasses={`${timeKeepings.length && "mt-4"} mx-3`}
-            />
-          )} */}
           {isTimeKeeping && (
             <TimeKeepingForm
               setIsTimeKeeping={setIsTimeKeeping}

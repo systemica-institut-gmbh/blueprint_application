@@ -1,6 +1,6 @@
 import H1 from "@blueprint/frontend/components/h1/h1";
 import TicketForm from "@blueprint/frontend/components/ticketForm/ticketForm";
-import { IOwnerUserDropDown } from "@shared/interfaces/ticketinterface";
+import { IOwnerUserDropDown } from "@shared/interfaces/ticketInterface";
 import H2 from "@blueprint/frontend/components/h2/h2";
 import H3 from "@blueprint/frontend/components/h3/h3";
 

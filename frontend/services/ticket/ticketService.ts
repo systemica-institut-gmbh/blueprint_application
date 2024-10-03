@@ -6,7 +6,7 @@ export const getTickets = async (
   searchQuery: string,
   searchQueryPerson: string,
   allocation:string,
-  filter: string[],
+  filter: string|string[],
   searchByDate: string[],
   searchByFollowUpDate: string[],
   ownerOnly: boolean

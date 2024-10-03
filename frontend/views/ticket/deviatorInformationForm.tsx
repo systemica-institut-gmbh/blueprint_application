@@ -3,7 +3,7 @@ import TextInput from '@blueprint/frontend/components/textInput/textInput'
 import { SubmitHandler, useForm } from "react-hook-form";
 import { themeMessages } from "@shared/constants";
 import { updateAnonUser } from 'services/ticket/ticketService';
-import { ITicket } from '@shared/interfaces/ticketinterface';
+import { ITicket } from '@shared/interfaces/ticketInterface';
 import Toast, { toast } from '@blueprint/frontend/components/toast/toast';
 import { errorResponseApiHandler } from '@blueprint/frontend/utils/errorResponseApiHandler';
 import { AxiosError } from 'axios';

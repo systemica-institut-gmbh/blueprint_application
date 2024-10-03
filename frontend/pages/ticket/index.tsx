@@ -5,11 +5,11 @@ import TicketPageView from "views/ticket/pageView";
 
 export default function Ticket() {
   const { state: AuthState } = useContext(AuthContext) || {
-    state: { userData: { email: "" } },
+    state: { userData: { email: "", _id: "" } },
   };
   return (
     <Layout>
-      <TicketPageView userData={AuthState?.userData as { email: string }} />
+      <TicketPageView userData={AuthState?.userData as { email: string; _id: string  }} />
     </Layout>
   );
 }

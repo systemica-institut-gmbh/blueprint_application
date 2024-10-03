@@ -22,23 +22,11 @@ import { updateUserDetailsService } from "@blueprint/frontend/services/user/user
 import { getAllUserAndAnonUsers, getByIdService } from "services/user/userService";
 import TicketDetailsRightSidebar from "views/ticket/detailsRightSidebar";
 import MergeModal from "views/ticket/mergeModal";
+import { TimeKeeping } from "@shared/interfaces/ticketInterface";
 function Ticket() {
   const { state: AuthState, dispatch: AuthDispatch } = useContext(AuthContext) || {
     state: { userData: { email: "" } },
     dispatch: () => { },
-  };
-  type TimeKeeping = {
-    _id: string;
-    description: string;
-    timeMs: number;
-    userId: {
-      _id: string;
-      email: string;
-      userRole: number;
-      roleId: string;
-    };
-    // createdAt: string;
-    updatedAt: string;
   };
   const router = useRouter();
   const { id } = router.query;

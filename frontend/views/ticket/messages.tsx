@@ -3,7 +3,7 @@ import { AxiosError } from "axios";
 import { useCallback, useEffect, useState } from "react";
 import { getTicketMessagesById } from "services/ticket/ticketService";
 import MessageBox from "./messageBox";
-import { IMessage, ITicket } from "@shared/interfaces/ticketinterface";
+import { IMessage, ITicket } from "@shared/interfaces/ticketInterface";
 import MessageReplyBox from "./messageReplyBox";
 import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
 

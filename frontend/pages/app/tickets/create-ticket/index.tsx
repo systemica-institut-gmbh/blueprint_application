@@ -1,5 +1,5 @@
 import { errorResponseApiHandler } from '@blueprint/frontend/utils/errorResponseApiHandler';
-import { IOwnerUserDropDown } from '@shared/interfaces/ticketinterface';
+import { IOwnerUserDropDown } from '@shared/interfaces/ticketInterface';
 import { AxiosError } from 'axios';
 import { AdminLayout } from 'components/layout/layout';
 import PrivateRoute from 'components/privateRoute/privateRoute';
