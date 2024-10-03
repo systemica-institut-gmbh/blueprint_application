@@ -19,6 +19,39 @@ import { TokenPayload } from "@shared/interfaces/contextInterface";
 const Header: React.FC = () => {
   // Router instance for navigation
   const router = useRouter();
+  const [isVisible, setIsVisible] = useState(true);
+  let lastScrollY = 0; // Variable to store the last scroll position
+
+  const handleScroll = () => {
+    const currentScrollY = window.scrollY; // Get the current vertical scroll position
+
+    // Threshold for detecting scroll up/down
+    const threshold = 2; // Adjust this value to change sensitivity
+    const headerHeight = 90; // Height of the header in pixels
+
+    // Only apply hide/show logic if scrolled down more than the header height
+    if (currentScrollY > headerHeight) {
+      // Check if the user is scrolling down
+      if (currentScrollY - lastScrollY > threshold) {
+        setIsVisible(false); // Hide the header
+      }
+      // Check if the user is scrolling up
+      else if (lastScrollY - currentScrollY > threshold) {
+        setIsVisible(true); // Show the header
+      }
+    }
+
+    lastScrollY = currentScrollY; // Update the last scroll position for the next scroll event
+  };
+
+  useEffect(() => {
+    // Add the scroll event listener when the component mounts
+    window.addEventListener("scroll", handleScroll);
+    // Cleanup function to remove the event listener when the component unmounts
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []); // Empty array so it only runs on mount
 
   // Fetch help flag from environment variables
   const help = parseInt(process.env.NEXT_PUBLIC_HELP || "0", 10);
@@ -70,7 +103,7 @@ const Header: React.FC = () => {
     <>
       <div className="d-header-wrap">
         <header
-          className="d-header-landing clearfix"
+          className={`d-header-landing clearfix ${HeaderState?.selectedMenu === 0 ? (isVisible ? "fade-in" : "fade-out") : ""}`}
           style={{
             // Apply bottom border conditionally
             borderBottom: HeaderState?.selectedMenu === 0 ? `1px solid ${themeColors.colorD6D8DC}` : "unset",

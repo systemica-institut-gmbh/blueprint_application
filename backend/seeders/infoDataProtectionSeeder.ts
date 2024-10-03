@@ -104,10 +104,7 @@ export const InfoDataProtectionSeeder = async (): Promise<void> => {
             listItem:
               "Datenverantwortlicher ist die Stelle, die für die Verarbeitung personenbezogener Daten verantwortlich ist und die die Zwecke und Mittel der Verarbeitungstätigkeiten bestimmt.",
           },
-          {
-            listItem:
-              "Auftragsdatenverarbeiter sind Stelle(n), die personenbezogene Daten im Auftrag des Verantwortlichen verarbeitet.",
-          },
+          { listItem: "Auftragsdatenverarbeiter sind Stelle(n), die personenbezogene Daten im Auftrag des Verantwortlichen verarbeitet." },
           {
             listItem:
               "Datenverarbeitung ist ein (teil-)automatisierter oder manueller Vorgang der im Zusammenhang mit personenbezogenen Daten geschieht, beispielsweise die Nutzung, Offenlegung durch Übermittlung, Verbreitung oder anderweitiges Zurverfügungstellen, Abgleich oder Kombination, Einschränkung oder Löschung dieser.",
@@ -119,11 +116,7 @@ export const InfoDataProtectionSeeder = async (): Promise<void> => {
         ],
         componentObj: null,
       },
-      {
-        component: "H4",
-        componentArr: null,
-        componentObj: { title: "Datenkategorien und Übersicht relevanter personenbezogener Daten" },
-      },
+      { component: "H4", componentArr: null, componentObj: { title: "Datenkategorien und Übersicht relevanter personenbezogener Daten" } },
       {
         component: "bodyText",
         componentArr: null,
@@ -166,11 +159,7 @@ export const InfoDataProtectionSeeder = async (): Promise<void> => {
         ],
         componentObj: null,
       },
-      {
-        component: "H4",
-        componentArr: null,
-        componentObj: { title: "Zweck und rechtliche Grundlagen der Datenverarbeitung " },
-      },
+      { component: "H4", componentArr: null, componentObj: { title: "Zweck und rechtliche Grundlagen der Datenverarbeitung " } },
       {
         component: "bodyText",
         componentArr: null,
@@ -254,11 +243,7 @@ export const InfoDataProtectionSeeder = async (): Promise<void> => {
             "Wir erheben, verarbeiten und nutzen personenbezogene Daten nur, soweit sie für die Begründung, inhaltliche Ausgestaltung oder Änderung des Rechtsverhältnisses erforderlich sind (Bestandsdaten). Dies erfolgt auf Grundlage von Artikel 6 Absatz 1 b) DSGVO, der die Verarbeitung von Daten zur Erfüllung eines Vertrags oder vorvertraglicher Maßnahmen gestattet. Personenbezogene Daten über die Inanspruchnahme unserer Plattform (Nutzungsdaten) erheben, verarbeiten und nutzen wir nur, soweit dies erforderlich ist, um Ihnen die Inanspruchnahme des Dienstes zu ermöglichen oder abzurechnen.\n\nEmpfänger Ihrer Daten sind alle Internen Stellen, die direkt oder indirekt beteiligt sind, dies betrifft insbesondere unsere Mitarbeiter:innen in der Organisation, unsere Buchhaltung, externe Betreuer:innen und IT-Administrator:innen. \n",
         },
       },
-      {
-        component: "H4",
-        componentArr: null,
-        componentObj: { title: "Vertragsschluss für Dienstleistungen und digitale Inhalte" },
-      },
+      { component: "H4", componentArr: null, componentObj: { title: "Vertragsschluss für Dienstleistungen und digitale Inhalte" } },
       {
         component: "bodyText",
         componentArr: null,
@@ -294,11 +279,7 @@ export const InfoDataProtectionSeeder = async (): Promise<void> => {
             "Unsere Webangebote verwenden den Google Tag Manager.\n\nMit dem Google Tag Manager können sogenannte Tags für Websiten über eine Oberfläche verwaltet werden. Der Google Tool Manager implementiert lediglich Tags. In anderen Worten: es werden keine Cookies eingesetzt und es werden keine personenbezogenen Daten erfasst. Der Google Tool Manager löst andere Tags aus, die wiederum gegebenenfalls Daten erfassen. Der Google Tag Manager greift jedoch nicht auf diese Daten zu. Wurde auf Domain- oder Cookie-Ebene eine Deaktivierung vorgenommen, so bleibt sie für alle Tracking-Tags bestehen, insofern diese mit dem Google Tag Manager implementiert werden.\n",
         },
       },
-      {
-        component: "H4",
-        componentArr: null,
-        componentObj: { title: "Allgemeine Hinweise zur Dauer der Datenaufbewahrung" },
-      },
+      { component: "H4", componentArr: null, componentObj: { title: "Allgemeine Hinweise zur Dauer der Datenaufbewahrung" } },
       {
         component: "bodyText",
         componentArr: null,
@@ -307,11 +288,7 @@ export const InfoDataProtectionSeeder = async (): Promise<void> => {
             "Wir bewahren Ihre personenbezogenen Daten so lange auf, wie dies zum Zweck der Datenverarbeitung erforderlich ist. Für einige Aktivitäten ist zudem gesetzlich vorgeschrieben, die Daten für einen bestimmten Aufbewahrungszeitraum aufzubewahren. Wir sind beispielsweise verpflichtet, Abrechnungsdaten 10 Jahre lang aufzubewahren.",
         },
       },
-      {
-        component: "H4",
-        componentArr: null,
-        componentObj: { title: "Allgemeine Hinweise zu den Empfänger:innen Ihrer personenbezogenen Daten" },
-      },
+      { component: "H4", componentArr: null, componentObj: { title: "Allgemeine Hinweise zu den Empfänger:innen Ihrer personenbezogenen Daten" } },
       {
         component: "bodyText",
         componentArr: null,
@@ -338,7 +315,6 @@ export const InfoDataProtectionSeeder = async (): Promise<void> => {
             "Diese Datenschutzerklärung kann unter Berücksichtigung der Entwicklung unserer Prozesse, des geltenden Rechts oder offizieller Richtlinien zum Datenschutz überprüft, ergänzt oder korrigiert werden. Wir werden Sie nur proaktiv über wichtige relevante Änderungen informieren. Es gilt immer die jeweils aktuelle Fassung unserer Datenschutzerklärung.",
         },
       },
-      { component: "spacer", componentArr: null, componentObj: { height: "80" } },
     ];
 
     if (cmsKit.length > 0) {

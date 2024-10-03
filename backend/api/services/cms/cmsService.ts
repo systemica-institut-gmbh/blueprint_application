@@ -160,8 +160,6 @@ export const updateSettingsService = async (params: UpdateSettingsParams): Promi
   // Find the page data by ID
   const pageData = await Cms.findOne({ _id: cmsId });
   if (pageData) {
-    const [_, base64String] = picture?.split(":");
-
     // Update page data with provided parameters
     let data = {
       indexPage: indexPage,
@@ -171,7 +169,7 @@ export const updateSettingsService = async (params: UpdateSettingsParams): Promi
       metaKeywords: metaKeywords,
       page: page,
       urlTxt: urlTxt,
-      picture: base64String ? picture : pageData?.picture,
+      picture: picture,
       pageType: pageType,
     };
 
@@ -275,12 +273,6 @@ export const saveCmsService = async (params: UpdateSettingsParams): Promise<Obje
     };
   }
 
-  let pictureStr = null;
-  if (picture) {
-    const [_, base64String] = picture?.split(":");
-    pictureStr = base64String;
-  }
-
   // Create a new CMS page
   let createData = new Cms({
     indexPage: indexPage,
@@ -290,7 +282,7 @@ export const saveCmsService = async (params: UpdateSettingsParams): Promise<Obje
     metaKeywords: metaKeywords,
     urlTxt: urlTxt,
     page: page,
-    picture: pictureStr,
+    picture: picture,
     pageType: pageType,
   });
 

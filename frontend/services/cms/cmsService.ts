@@ -1,5 +1,6 @@
-import { PageSettingValues, UpdateSettingsParams } from "@shared/interfaces/cmsInterface";
+import { KitItem, PageJsonItem, PageSettingValues, UpdateSettingsParams } from "@shared/interfaces/cmsInterface";
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
+import axios from "axios";
 
 /**
  * Fetches a paginated list of items from the CMS.
@@ -116,4 +117,16 @@ export const saveService = async (payload: PageSettingValues) => {
  */
 export const deleteByIdService = async (deleteId: string | null) => {
   return await axiosInstance.delete(`/cms/deleteById`, { data: { id: deleteId } });
+};
+
+/**
+ * Retrive home page
+ * @returns The response from the API call.
+ */
+export const getHomePageService = async () => {
+  return await axiosInstance.post("/cms/getHomePage");
+};
+
+export const getPageDataByUrlTxtService = async (id: string) => {
+  return await axios.post(`${process.env.NEXT_PUBLIC_CLIENT_API_URL}/cms/getByUrlTxt`, { urlTxt: id });
 };

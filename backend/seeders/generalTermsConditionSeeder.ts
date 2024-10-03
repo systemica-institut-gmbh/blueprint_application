@@ -37,24 +37,11 @@ export const generalTermsConditionSeeder = async (): Promise<void> => {
 
     const cmsKit = [
       { component: "H1", componentArr: null, componentObj: { title: "Allgemeine Geschäftsbedingungen" } },
-      {
-        component: "downloadBox",
-        componentArr: null,
-        componentObj: { file: "downloadBox1725964979233.pdf", fileName: "VWED_Leistungskatalog_v1_4.pdf" },
-      },
+      { component: "downloadBox", componentArr: null, componentObj: { file: "downloadBox1725964979233.pdf", fileName: "VWED_Leistungskatalog_v1_4.pdf" } },
       { component: "spacer", componentArr: null, componentObj: { height: "3" } },
-      {
-        component: "downloadBox",
-        componentArr: null,
-        componentObj: { file: "downloadBox1725964983386.pdf", fileName: "VWED_Preisliste 2024.pdf" },
-      },
+      { component: "downloadBox", componentArr: null, componentObj: { file: "downloadBox1725964983386.pdf", fileName: "VWED_Preisliste 2024.pdf" } },
       { component: "spacer", componentArr: null, componentObj: { height: "3" } },
-      {
-        component: "downloadBox",
-        componentArr: null,
-        componentObj: { file: "downloadBox1725964987731.pdf", fileName: "VWED_Mieterselbstauskunft.pdf" },
-      },
-      { component: "spacer", componentArr: null, componentObj: { height: "80" } },
+      { component: "downloadBox", componentArr: null, componentObj: { file: "downloadBox1725964987731.pdf", fileName: "VWED_Mieterselbstauskunft.pdf" } },
     ];
 
     if (cmsKit.length > 0) {
