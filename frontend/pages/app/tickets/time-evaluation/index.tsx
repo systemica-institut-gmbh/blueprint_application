@@ -1,11 +1,13 @@
-import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import { useCallback, useContext, useEffect, useState } from "react";
 import { themeColors } from "constants/colorCodes";
 import * as XLSX from "xlsx";
-import { getTicketCategories, getTicketId } from "services/ticket/ticketService";
+import {
+  getTicketCategories,
+  getTicketId,
+} from "services/ticket/ticketService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
 import DateRangePicker from "@blueprint/frontend/components/dateRangePicker/dateRangePicker";
@@ -34,19 +36,22 @@ function formatDateRange(dates: string[], labelName: string): string {
 }
 
 const TimeEvaluation = () => {
-  const [data, setData] = useState("");
-  const [categories, setCategories] = useState<{ label: string; value: string }[]>([]);
+  const [categories, setCategories] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
   const [categoryValue, setCategoryValue] = useState("");
   const [searchByDate, setSearchByDate] = useState<string[]>([]);
   const [openPersonSelect, setOpenPersonSelect] = useState(false);
   const [searchPerson, setSearchPerson] = useState("");
-  const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string }[]>([]);
+  const [userAndAnonUsers, setUserAndAnonUsers] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [searchQueryPerson, setSearchQueryPerson] = useState<string>("");
   const [ids, setIds] = useState([]);
-  const [id1Value, setId1Value] = useState("")
-  const [id2Value, setId2Value] = useState("")
-  const [id3Value, setId3Value] = useState("")
+  const [id1Value, setId1Value] = useState("");
+  const [id2Value, setId2Value] = useState("");
+  const [id3Value, setId3Value] = useState("");
   const [filterOptions, setFilterOptions] = useState<string[]>([]);
 
   const { state: AuthState } = useContext(AuthContext) || {
@@ -67,7 +72,10 @@ const TimeEvaluation = () => {
     XLSX.utils.book_append_sheet(workbook, worksheet, "Data");
 
     // Generate a binary string representation of the workbook
-    const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+    const excelBuffer = XLSX.write(workbook, {
+      bookType: "xlsx",
+      type: "array",
+    });
 
     // Create a Blob from the buffer and create a link to download
     const blob = new Blob([excelBuffer], { type: "application/octet-stream" });
@@ -83,15 +91,21 @@ const TimeEvaluation = () => {
   // ! fetch data
   const fetchCategoryData = useCallback(async (pagenum: number = 1) => {
     try {
-      const response = await getTicketCategories(pagenum, process.env.NEXT_PUBLIC_PAGINATION_LIMIT, "");
+      const response = await getTicketCategories(
+        pagenum,
+        process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+        ""
+      );
       const responseData = response?.data?.data;
 
       if (response?.status === 200) {
         setCategories(
-          responseData?.list?.map((category: { name: string; _id: string }) => ({
-            label: category.name,
-            value: category.name,
-          }))
+          responseData?.list?.map(
+            (category: { name: string; _id: string }) => ({
+              label: category.name,
+              value: category.name,
+            })
+          )
         );
         setPage({
           pagenum: responseData?.page,
@@ -103,19 +117,26 @@ const TimeEvaluation = () => {
     }
   }, []);
 
-    useEffect(() => {
-      fetchCategoryData();
-    }, [fetchCategoryData]);
+  useEffect(() => {
+    fetchCategoryData();
+  }, [fetchCategoryData]);
 
   const handleDateChange = (dateRange: [string | null, string | null]) => {
     const [startDate, endDate] = dateRange;
     // Filter out null values and ensure the result is an array of strings
-    const validDateRange: string[] = [startDate, endDate].filter((date): date is string => date !== null);
-    const deletedPrevioiusData = filterOptions.filter((item) => !item.includes("Erstellt zwischen"));
+    const validDateRange: string[] = [startDate, endDate].filter(
+      (date): date is string => date !== null
+    );
+    const deletedPrevioiusData = filterOptions.filter(
+      (item) => !item.includes("Erstellt zwischen")
+    );
 
     if (validDateRange.length === 2) {
       setSearchByDate(validDateRange);
-      setFilterOptions([...deletedPrevioiusData, formatDateRange(validDateRange, "Erstellt")]);
+      setFilterOptions([
+        ...deletedPrevioiusData,
+        formatDateRange(validDateRange, "Erstellt"),
+      ]);
     }
   };
 
@@ -149,7 +170,6 @@ const TimeEvaluation = () => {
 
   useEffect(() => {
     const fetchTicketIds = async () => {
-      // Dispatch an action to reset authentication state
       try {
         const response = await getTicketId();
         setIds(response?.data?.data);
@@ -161,42 +181,58 @@ const TimeEvaluation = () => {
     fetchTicketIds();
   }, []);
 
- const handleDeleteFilterOptions = (value: string) => {
-   const isExitOnDateRange = value.includes("Erstellt");
-   const isExistOnPerson = userAndAnonUsers?.some((d: { label: string }) => d.label === value);
-   const isExistOnId = (idName: string) => ids?.some((d: any) => d.idName === idName && d.idValue === value);
-   const isExisOnCategory = categories?.some((d: { label: string }) => d.label === value);
+  const handleDeleteFilterOptions = (value: string) => {
+    const isExitOnDateRange = value.includes("Erstellt");
+    const isExistOnPerson = userAndAnonUsers?.some(
+      (d: { label: string }) => d.label === value
+    );
+    const isExistOnId = (idName: string) =>
+      ids?.some((d: any) => d.idName === idName && d.idValue === value);
+    const isExisOnCategory = categories?.some(
+      (d: { label: string }) => d.label === value
+    );
 
-   if (isExistOnPerson) {
-     setSearchQueryPerson("");
-   } else if (isExitOnDateRange) {
-     setSearchByDate([]);
-   } else if (isExistOnId("ID1")) {
-     setId1Value("");
-   } else if (isExistOnId("ID2")) {
-     setId2Value("");
-   } else if (isExistOnId("ID3")) {
-     setId3Value("");
-   } else if (isExisOnCategory) {
-     setCategoryValue("");
-   }
+    if (isExistOnPerson) {
+      setSearchQueryPerson("");
+    } else if (isExitOnDateRange) {
+      setSearchByDate([]);
+    } else if (isExistOnId("ID1")) {
+      setId1Value("");
+    } else if (isExistOnId("ID2")) {
+      setId2Value("");
+    } else if (isExistOnId("ID3")) {
+      setId3Value("");
+    } else if (isExisOnCategory) {
+      setCategoryValue("");
+    }
 
-   // Remove the value from filter options regardless of condition
-   const existingFilterOptions = filterOptions.filter((d) => d !== value);
-   setFilterOptions(existingFilterOptions);
- };
+    // Remove the value from filter options regardless of condition
+    const existingFilterOptions = filterOptions.filter((d) => d !== value);
+    setFilterOptions(existingFilterOptions);
+  };
 
   return (
-    <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
+    <PrivateRoute
+      allowedRoles={
+        [1, 2, 3] /* Admin, super admin and User role can access this route */
+      }
+    >
       <AdminLayout>
-        <Breadcrumbs breadcrumbs={[{ href: "time-evaluation", text: "Zeitauswertung" }]} />
+        <Breadcrumbs
+          breadcrumbs={[{ href: "time-evaluation", text: "Zeitauswertung" }]}
+        />
         <div className="flex flex-col space-y-8">
-          <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}>Zeitauswertung</p>
+          <p
+            className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}
+          >
+            Zeitauswertung
+          </p>
           <div className="bg-colorF3F3F3 text-lg p-4">
             <h6 className="font-bold">Hinweis</h6>
             <p className="text-color707070 mt-3">
-              Die Zeitauswertung kann entsprechend der nachfolgenden Bedingungen konfiguriert und anschliessend als
-              .xlsx Dokument heruntergeladen werden.
+              Die Zeitauswertung kann entsprechend der nachfolgenden Bedingungen
+              konfiguriert und anschliessend als .xlsx Dokument heruntergeladen
+              werden.
             </p>
           </div>
           <div className="flex flex-wrap gap-4">
@@ -205,7 +241,10 @@ const TimeEvaluation = () => {
               label="ID1"
               onChange={(e) => {
                 const deletedPrevioiusData = filterOptions.filter(
-                  (item) => !ids?.filter((d: any) => d.idName === "ID1").some((d: any) => d.idValue === item)
+                  (item) =>
+                    !ids
+                      ?.filter((d: any) => d.idName === "ID1")
+                      .some((d: any) => d.idValue === item)
                 );
                 setFilterOptions([...deletedPrevioiusData, e.target.value]);
                 setId1Value(e.target.value);
@@ -219,7 +258,10 @@ const TimeEvaluation = () => {
               label="ID2"
               onChange={(e) => {
                 const deletedPrevioiusData = filterOptions.filter(
-                  (item) => !ids?.filter((d: any) => d.idName === "ID2").some((d: any) => d.idValue === item)
+                  (item) =>
+                    !ids
+                      ?.filter((d: any) => d.idName === "ID2")
+                      .some((d: any) => d.idValue === item)
                 );
                 setFilterOptions([...deletedPrevioiusData, e.target.value]);
                 setId2Value(e.target.value);
@@ -233,7 +275,10 @@ const TimeEvaluation = () => {
               label="ID3"
               onChange={(e) => {
                 const deletedPrevioiusData = filterOptions.filter(
-                  (item) => !ids?.filter((d: any) => d.idName === "ID3").some((d: any) => d.idValue === item)
+                  (item) =>
+                    !ids
+                      ?.filter((d: any) => d.idName === "ID3")
+                      .some((d: any) => d.idValue === item)
                 );
                 setFilterOptions([...deletedPrevioiusData, e.target.value]);
                 setId3Value(e.target.value);
@@ -247,7 +292,10 @@ const TimeEvaluation = () => {
               label="Kateorien"
               onChange={(e) => {
                 const deletedPrevioiusData = filterOptions.filter(
-                  (item) => !categories?.some((d: { label: string }) => d.label === item)
+                  (item) =>
+                    !categories?.some(
+                      (d: { label: string }) => d.label === item
+                    )
                 );
                 setFilterOptions([...deletedPrevioiusData, e.target.value]);
                 setCategoryValue(e.target.value);
@@ -258,7 +306,10 @@ const TimeEvaluation = () => {
             <div className="w-full md:w-fit">
               <div className="h-[50px] md:h-full">
                 <DateRangePicker
-                  styleData={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
+                  styleData={{
+                    backgroundColor: "rgba(217, 26, 50, 0.1)",
+                    textColor: themeColors.colorD91A32,
+                  }}
                   label="Erstelldatum"
                   name="Suche"
                   onDateChange={handleDateChange}
@@ -276,14 +327,25 @@ const TimeEvaluation = () => {
                         options={
                           searchPerson
                             ? userAndAnonUsers
-                            : [{ label: AuthState.userData?.email, value: AuthState.userData?._id }]
+                            : [
+                                {
+                                  label: AuthState.userData?.email,
+                                  value: AuthState.userData?._id,
+                                },
+                              ]
                         }
                         onChange={(e, value: any) => {
                           setSearchQueryPerson(value?.label);
                           const deletedPrevioiusData = filterOptions.filter(
-                            (item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item)
+                            (item) =>
+                              !userAndAnonUsers?.some(
+                                (d: { label: string }) => d.label === item
+                              )
                           );
-                          setFilterOptions([...deletedPrevioiusData, value?.label]);
+                          setFilterOptions([
+                            ...deletedPrevioiusData,
+                            value?.label,
+                          ]);
                           setOpenPersonSelect(false);
                           setSearchPerson("");
                         }}
@@ -302,14 +364,27 @@ const TimeEvaluation = () => {
           {filterOptions.length ? (
             <div className="flex translate-y-[-7px] !mt-0 flex-wrap gap-4">
               {filterOptions?.map((d, i) => (
-                <Chip key={i} label={d} onDelete={() => handleDeleteFilterOptions(d)} />
+                <Chip
+                  key={i}
+                  label={d}
+                  onDelete={() => handleDeleteFilterOptions(d)}
+                />
               ))}
             </div>
           ) : null}
 
-          <button className="flex space-x-3 w-full md:w-fit items-center" onClick={handleDownload}>
+          <button
+            className="flex space-x-3 w-full md:w-fit items-center"
+            onClick={handleDownload}
+          >
             <span>
-              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <svg
+                width="32"
+                height="32"
+                viewBox="0 0 32 32"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
                 <path
                   d="M16 4V23"
                   stroke={themeColors.colorD91A32}
@@ -333,7 +408,9 @@ const TimeEvaluation = () => {
                 />
               </svg>
             </span>
-            <h3 className="font-medium text-colorD91A32">Zeitauswertung exportieren</h3>
+            <h3 className="font-medium text-colorD91A32">
+              Zeitauswertung exportieren
+            </h3>
           </button>
         </div>
       </AdminLayout>

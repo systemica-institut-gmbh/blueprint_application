@@ -1,5 +1,8 @@
 import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
-import {MergeIcon, PencilIcon} from "@blueprint/frontend/components/icons/icons";
+import {
+  MergeIcon,
+  PencilIcon,
+} from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
@@ -12,28 +15,45 @@ import { themeColors } from "constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 import { useRouter } from "next/router";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { assignTicketOwner, deleteTicketTimekeeping, getTicketById, getTicketCategories, getTicketOwners, getTicketTimeKeepings, updateCategory, updateFollowUpDate, updateTicketCreator, updateTicketId, updateTickeTitle, updateTicketStatus, updateTicketTimekeeping } from "services/ticket/ticketService";
+import {
+  assignTicketOwner,
+  deleteTicketTimekeeping,
+  getTicketById,
+  getTicketCategories,
+  getTicketOwners,
+  getTicketTimeKeepings,
+  updateCategory,
+  updateFollowUpDate,
+  updateTicketCreator,
+  updateTicketId,
+  updateTickeTitle,
+  updateTicketStatus,
+  updateTicketTimekeeping,
+} from "services/ticket/ticketService";
 import TicketMessages from "views/ticket/messages";
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
 import KontakDatenForm from "views/userSettings/kontakDaten";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import fileToBase64 from "@shared/utils/fileToBase64";
 import { updateUserDetailsService } from "@blueprint/frontend/services/user/userService";
-import { getAllUserAndAnonUsers, getByIdService } from "services/user/userService";
+import {
+  getAllUserAndAnonUsers,
+  getByIdService,
+} from "services/user/userService";
 import TicketDetailsRightSidebar from "views/ticket/detailsRightSidebar";
 import MergeModal from "views/ticket/mergeModal";
 import { TimeKeeping } from "@shared/interfaces/ticketInterface";
 function Ticket() {
-  const { state: AuthState, dispatch: AuthDispatch } = useContext(AuthContext) || {
+  const { state: AuthState, dispatch: AuthDispatch } = useContext(
+    AuthContext
+  ) || {
     state: { userData: { email: "" } },
-    dispatch: () => { },
+    dispatch: () => {},
   };
   const router = useRouter();
   const { id } = router.query;
   const [ticket, setTicket] = useState<ITicket | null>(null);
   const [tab, setTab] = useState("messages");
-  const [isAssign, setAssign] = useState(false);
-  const [isDeviator, setDeviator] = useState(false);
   const [isTimeKeeping, setIsTimeKeeping] = useState(false);
   const [timeKeepings, setTimeKeepings] = useState<TimeKeeping[]>([]);
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
@@ -41,116 +61,121 @@ function Ticket() {
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [zahlungsmethode, setZahlungsmethode] = useState<string>("");
   const [creatorDetails, setCreatorDetails] = useState(null);
-  const [editOrDelete, setEditOrDelete] = useState<{from: string; timeKeepingId?: string | undefined, action: string}>({from: "", action:""})
+  const [editOrDelete, setEditOrDelete] = useState<{
+    from: string;
+    timeKeepingId?: string | undefined;
+    action: string;
+  }>({ from: "", action: "" });
   const [userAndAnonUsers, setUserAndAnonUsers] = useState<string[]>([]);
-  const [users, setUsers] = useState<{ label: string, value: string }[]>([]);
-  const [search, setSearch] = useState('');
-  const [categories, setCategories] = useState<{ label: string, value: string }[]>([]);
+  const [users, setUsers] = useState<{ label: string; value: string }[]>([]);
+  const [search, setSearch] = useState("");
+  const [categories, setCategories] = useState<
+    { label: string; value: string }[]
+  >([]);
   const [isCategory, setCategory] = useState(false);
-  const [searchQuery, setSearchQuery] = useState<string>("");
   const [ticketId, setTicketId] = useState("");
-  const [timeKeepingDescription,setTimeKeepingDescription] = useState("")
-  const [timeKeepingHour,setTimeKeepingHour] = useState<number | null>(null);
+  const [timeKeepingDescription, setTimeKeepingDescription] = useState("");
+  const [timeKeepingHour, setTimeKeepingHour] = useState<number | null>(null);
   const [ticketTitle, setTicketTitle] = useState("");
   const [titleHover, setTitleHover] = useState(false);
   const ticketTitleRef = useRef<HTMLDivElement | null>(null);
   const [isUpdateNote, setIsUpdateNote] = useState(false);
-  const [showMergeOption, setShowMergeOption] = useState(false)
+  const [showMergeOption, setShowMergeOption] = useState(false);
 
-  const updateNewTicketTitle = async () =>{
+  const updateNewTicketTitle = async () => {
     try {
       if (ticketTitle) {
-        const res = await updateTickeTitle(ticket?._id!, ticketTitle)
+        const res = await updateTickeTitle(ticket?._id!, ticketTitle);
         if (res.status === 200) {
-          fetchData()
+          fetchData();
         }
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     } finally {
-      setEditOrDelete({ from: "",  action: "" })
+      setEditOrDelete({ from: "", action: "" });
     }
-  }
+  };
 
   // Handle outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (ticketTitleRef.current && !ticketTitleRef.current.contains(event.target as Node)) {
-        updateNewTicketTitle()
+      if (
+        ticketTitleRef.current &&
+        !ticketTitleRef.current.contains(event.target as Node)
+      ) {
+        updateNewTicketTitle();
       }
     };
 
-    // Add event listener for clicks
-    document.addEventListener('mousedown', handleClickOutside);
-
-    // Cleanup event listener on unmount
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [ticketTitleRef, updateNewTicketTitle]);
 
   useEffect(() => {
     const fetchUserAndAnonUsersData = async () => {
-      // Dispatch an action to reset authentication state
       try {
         const response = await getAllUserAndAnonUsers();
-        setUserAndAnonUsers(response?.data?.data.map((item: { email: string, _id: string }) => ({ label: item?.email, value: item?._id })) as any[])
+        setUserAndAnonUsers(
+          response?.data?.data.map((item: { email: string; _id: string }) => ({
+            label: item?.email,
+            value: item?._id,
+          })) as any[]
+        );
       } catch (error) {
         errorResponseApiHandler(error as AxiosError);
       }
     };
 
     fetchUserAndAnonUsersData();
-  }, [])
+  }, []);
 
   async function fetchUserDetailsData(creatorId: string) {
     try {
-      // Fetch page data using service function.
       const response = await getByIdService({ id: creatorId });
       if (response?.status === 200) {
-        setCreatorDetails(response?.data?.data) 
+        setCreatorDetails(response?.data?.data);
       }
-
     } catch (error) {
-      // Handle any errors with the errorResponseApiHandler.
       errorResponseApiHandler(error as AxiosError, router);
     }
   }
 
   useEffect(() => {
-    // Fetch data when pageId changes.
     if (ticket?.creatorId?._id) {
       fetchUserDetailsData(ticket?.creatorId?._id);
     }
   }, [ticket?.creatorId?._id, isUpdateNote]);
 
-
-
-  // ! get timeKeeping
   /**
    * Fetches CMS list data with pagination and search query.
    * @param {number} pagenum - The page number to fetch.
    */
-  const fetchTicketTimeKeepings = useCallback(async (pagenum: number = 1) => {
-    if (!ticket) return;
-    try {
-      const response = await getTicketTimeKeepings(
-        ticket?._id,
-        pagenum,
-        process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
-      );
-      const responseData = response?.data?.data;
-      if (response?.status === 200) {
-        setTimeKeepings(responseData?.list);
-        setPage({
-          pagenum: responseData?.page,
-          total: responseData?.totalCount,
-        });
+  const fetchTicketTimeKeepings = useCallback(
+    async (pagenum: number = 1) => {
+      if (!ticket) return;
+      try {
+        const response = await getTicketTimeKeepings(
+          ticket?._id,
+          pagenum,
+          process.env.NEXT_PUBLIC_PAGINATION_LIMIT
+        );
+        const responseData = response?.data?.data;
+        if (response?.status === 200) {
+          setTimeKeepings(responseData?.list);
+          setPage({
+            pagenum: responseData?.page,
+            total: responseData?.totalCount,
+          });
+        }
+      } catch (error) {
+        errorResponseApiHandler(error as AxiosError);
       }
-    } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
-    }
-  }, [ticket?._id]);
+    },
+    [ticket?._id]
+  );
 
   useEffect(() => {
     fetchTicketTimeKeepings();
@@ -161,26 +186,22 @@ function Ticket() {
    */
   async function fetchData() {
     try {
-      // Fetch page data using service function.
       const response = await getTicketById(id as string);
 
       if (response?.status === 200) {
         setTicket(response?.data?.data as ITicket);
       }
     } catch (error) {
-      // Handle any errors with the errorResponseApiHandler.
       errorResponseApiHandler(error as AxiosError);
     }
   }
 
   useEffect(() => {
-    // Fetch data when pageId changes.
     if (id) {
       fetchData();
     }
   }, [id]);
 
-  // ! update ticket status
   const handleTicketStatus = async (ticketId: string, status: string) => {
     try {
       const response = await updateTicketStatus(ticketId, status);
@@ -190,8 +211,7 @@ function Ticket() {
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     }
-  }
-
+  };
 
   const closeModel = () => {
     setOpen(false);
@@ -216,45 +236,48 @@ function Ticket() {
   const updateCreator = async ({ value }: { value: string | null }) => {
     try {
       if (value) {
-        const res = await updateTicketCreator(ticket?._id!, value)
+        const res = await updateTicketCreator(ticket?._id!, value);
         if (res.status === 200) {
-          fetchData()
+          fetchData();
         }
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
-    } finally{
-      setEditOrDelete({ from: "",  action: "" })
+    } finally {
+      setEditOrDelete({ from: "", action: "" });
     }
-  }
+  };
 
   const updateTimekeeping = async () => {
     try {
       if (timeKeepingHour && timeKeepingDescription) {
-        const res = await updateTicketTimekeeping(editOrDelete?.timeKeepingId as string, { description: timeKeepingDescription, timeMs: timeKeepingHour})
+        const res = await updateTicketTimekeeping(
+          editOrDelete?.timeKeepingId as string,
+          { description: timeKeepingDescription, timeMs: timeKeepingHour }
+        );
         if (res.status === 200) {
-          fetchTicketTimeKeepings()
+          fetchTicketTimeKeepings();
         }
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
-    } finally{
-      setEditOrDelete({ from: "",  action: "" })
+    } finally {
+      setEditOrDelete({ from: "", action: "" });
     }
-  }
+  };
 
-  const userData = creatorDetails ? creatorDetails : AuthState?.userData as UserSettingValues;
+  const userData = creatorDetails
+    ? creatorDetails
+    : (AuthState?.userData as UserSettingValues);
 
-  // Handles form submission for updating user settings.
   const onSubmit = async (data: UserSettingValues) => {
     try {
       // Convert logo file to base64 if it's a file object
-      let base64MetaPicture: File[] | null | undefined | string = userData?.logo;
+      let base64MetaPicture: File[] | null | undefined | string =
+        userData?.logo;
       if (typeof data?.logo === "object" && data?.logo !== null) {
         base64MetaPicture = await fileToBase64(data?.logo && data?.logo[0]);
       }
-
-      // Update data with new values
       data.logo = base64MetaPicture;
       data._id = userData?._id;
       data.zahlungsmethode = zahlungsmethode;
@@ -262,38 +285,38 @@ function Ticket() {
       delete data?.confirmPassword;
       delete data?.tfaEnabled;
       delete data?.email;
-
-      // Send the updated data to the server
       let response = await updateUserDetailsService(data);
-
       if (response?.status === 200) {
         toast.custom(<Toast message={response?.data?.message} />);
         router.push(`/app/tickets/${id}`);
       }
     } catch (error) {
-      // Handle and display errors
       errorResponseApiHandler(error as AxiosError, router);
     }
   };
 
   // ! get users
   async function getUsers(search: string) {
-
     try {
-      // Fetch page data using service function.
       const response = await getTicketOwners(search as string);
 
       if (response?.status === 200) {
-        setUsers(response?.data?.data?.list?.map((item: { email: string, _id: string }) => ({ label: item?.email, value: item?._id })) as any[]);
+        setUsers(
+          response?.data?.data?.list?.map(
+            (item: { email: string; _id: string }) => ({
+              label: item?.email,
+              value: item?._id,
+            })
+          ) as any[]
+        );
       }
     } catch (error) {
-      // Handle any errors with the errorResponseApiHandler.
       errorResponseApiHandler(error as AxiosError);
     }
   }
   useEffect(() => {
-    getUsers("")
-  }, [])
+    getUsers("");
+  }, []);
 
   // ! handle assign ticket owner
   const handleAssignTicketOwner = async (ownerId: string) => {
@@ -301,75 +324,91 @@ function Ticket() {
       const response = await assignTicketOwner(ticket?._id!, ownerId);
       if (response?.status === 200) {
         fetchData();
-        setEditOrDelete({from:"",action:""})
-        getUsers('');
+        setEditOrDelete({ from: "", action: "" });
+        getUsers("");
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     }
-  }
+  };
 
-  //handle category edit
   const handleCategoryChange = async (categoryId: string) => {
     try {
       const response = await updateCategory(ticket?._id!, categoryId);
       if (response?.status === 200) {
         fetchData();
         setCategory(false);
-        setSearch('');
-        setEditOrDelete({ from: "",  action: "" })
+        setSearch("");
+        setEditOrDelete({ from: "", action: "" });
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     }
-  }
+  };
 
-  // ! fetch data
-  const fetchCategoryData = useCallback(async (pagenum: number = 1) => {
-    try {
-      const response = await getTicketCategories(
-        pagenum,
-        process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
-        search
-      );
-      const responseData = response?.data?.data;
+  const fetchCategoryData = useCallback(
+    async (pagenum: number = 1) => {
+      try {
+        const response = await getTicketCategories(
+          pagenum,
+          process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+          search
+        );
+        const responseData = response?.data?.data;
 
-      if (response?.status === 200) {
-        setCategories(responseData?.list?.map((category: { name: string, _id: string }) => ({ label: category.name, value: category._id })));
-        setPage({
-          pagenum: responseData?.page,
-          total: responseData?.totalCount,
-        });
+        if (response?.status === 200) {
+          setCategories(
+            responseData?.list?.map(
+              (category: { name: string; _id: string }) => ({
+                label: category.name,
+                value: category._id,
+              })
+            )
+          );
+          setPage({
+            pagenum: responseData?.page,
+            total: responseData?.totalCount,
+          });
+        }
+      } catch (error) {
+        errorResponseApiHandler(error as AxiosError);
       }
-    } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
-    }
-  }, [ticket?._id, search]);
+    },
+    [ticket?._id, search]
+  );
 
   useEffect(() => {
     fetchCategoryData();
   }, [fetchCategoryData]);
 
-  
   const updateTicketIdName = async () => {
     try {
       if (ticketId) {
-        const res = await updateTicketId(ticket?._id!, ticketId)
+        const res = await updateTicketId(ticket?._id!, ticketId);
         if (res.status === 200) {
-          fetchData()
+          fetchData();
         }
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
     } finally {
-      setEditOrDelete({ from: "",  action: "" })
+      setEditOrDelete({ from: "", action: "" });
     }
-  }
+  };
 
   return (
-    <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
+    <PrivateRoute
+      allowedRoles={
+        [1, 2, 3] /* Admin, super admin and User role can access this route */
+      }
+    >
       <AdminLayout>
-        <Breadcrumbs breadcrumbs={[{ href: "/tickets", text: "Tickets" }, { text: ticket?.ticketId }]} />
+        <Breadcrumbs
+          breadcrumbs={[
+            { href: "/tickets", text: "Tickets" },
+            { text: ticket?.ticketId },
+          ]}
+        />
         {/* Title for the ticket page */}
         <div className="flex flex-wrap gap-4 justify-between items-center xs:mb-4 sm:mb-7">
           {editOrDelete.from === "title" && editOrDelete.action === "edit" ? (
@@ -408,8 +447,13 @@ function Ticket() {
             onClick={() => setShowMergeOption(true)}
             className="flex space-x-1 items-center"
           >
-           <span> <MergeIcon color={themeColors.colorD91A32}/></span>
-            <span className="text-sm font-semibold text-colorD91A32">Merge</span>
+            <span>
+              {" "}
+              <MergeIcon color={themeColors.colorD91A32} />
+            </span>
+            <span className="text-sm font-semibold text-colorD91A32">
+              Merge
+            </span>
           </button>
         </div>
         {/* Tabs title, status and download button in a row*/}
@@ -420,28 +464,45 @@ function Ticket() {
                 className="p-2 border-b cursor-pointer"
                 onClick={() => setTab("messages")}
                 style={
-                  tab === "messages" ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 } : {}
+                  tab === "messages"
+                    ? {
+                        color: themeColors.colorD91A32,
+                        borderColor: themeColors.colorD91A32,
+                      }
+                    : {}
                 }
               >
                 Ticket
               </li>
-              {AuthState?.roleData?.roleType !== 3 && ticket?.creatorId?._id && (
-                <li
-                  className="p-2 border-b cursor-pointer"
-                  onClick={() => setTab("users")}
-                  style={
-                    tab === "users" ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 } : {}
-                  }
-                >
-                  Nutzer
-                </li>
-              )}
-              {AuthState?.roleData?.roleType !== 3 && ticket?.attachments?.length ? (
+              {AuthState?.roleData?.roleType !== 3 &&
+                ticket?.creatorId?._id && (
+                  <li
+                    className="p-2 border-b cursor-pointer"
+                    onClick={() => setTab("users")}
+                    style={
+                      tab === "users"
+                        ? {
+                            color: themeColors.colorD91A32,
+                            borderColor: themeColors.colorD91A32,
+                          }
+                        : {}
+                    }
+                  >
+                    Nutzer
+                  </li>
+                )}
+              {AuthState?.roleData?.roleType !== 3 &&
+              ticket?.attachments?.length ? (
                 <li
                   className="p-2 border-b cursor-pointer"
                   onClick={() => setTab("anlagen")}
                   style={
-                    tab === "anlagen" ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 } : {}
+                    tab === "anlagen"
+                      ? {
+                          color: themeColors.colorD91A32,
+                          borderColor: themeColors.colorD91A32,
+                        }
+                      : {}
                   }
                 >
                   Anlagen
@@ -453,7 +514,10 @@ function Ticket() {
                   onClick={() => setTab("internal-comment")}
                   style={
                     tab === "internal-comment"
-                      ? { color: themeColors.colorD91A32, borderColor: themeColors.colorD91A32 }
+                      ? {
+                          color: themeColors.colorD91A32,
+                          borderColor: themeColors.colorD91A32,
+                        }
                       : {}
                   }
                 >
@@ -487,7 +551,13 @@ function Ticket() {
               <div className="col-span-2 flex justify-end">
                 <button className="flex space-x-1 items-center">
                   <span>
-                    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg
+                      width="28"
+                      height="28"
+                      viewBox="0 0 32 32"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
                       <path
                         d="M10.75 11.751L16 16.9996L21.25 11.751"
                         stroke={themeColors.colorD91A32}
@@ -511,7 +581,9 @@ function Ticket() {
                       />
                     </svg>
                   </span>
-                  <span className={"text-sm font-semibold text-colorD91A32"}>Ticket exportieren</span>
+                  <span className={"text-sm font-semibold text-colorD91A32"}>
+                    Ticket exportieren
+                  </span>
                 </button>
               </div>
             </div>
@@ -521,7 +593,9 @@ function Ticket() {
         <div className="flex gap-4 flex-col-reverse lg:flex-row">
           {/* Tabs detail and text editor*/}
           <div className="flex-1">
-            {tab === "messages" && <TicketMessages ticket={ticket} id={ticket?._id} />}
+            {tab === "messages" && (
+              <TicketMessages ticket={ticket} id={ticket?._id} />
+            )}
             {tab === "users" && AuthState?.roleData?.roleType !== 3 && (
               <HookFormProvider onSubmit={onSubmit}>
                 <KontakDatenForm
@@ -533,9 +607,19 @@ function Ticket() {
                 />
               </HookFormProvider>
             )}
-            {tab === "anlagen" && <TicketMessages isAnlagen={true} ticket={ticket} id={ticket?._id} />}
+            {tab === "anlagen" && (
+              <TicketMessages
+                isAnlagen={true}
+                ticket={ticket}
+                id={ticket?._id}
+              />
+            )}
             {tab === "internal-comment" && (
-              <TicketMessages isInternalComments={true} ticket={ticket} id={ticket?._id} />
+              <TicketMessages
+                isInternalComments={true}
+                ticket={ticket}
+                id={ticket?._id}
+              />
             )}
           </div>
           {/* Details Sidebar*/}
@@ -570,7 +654,11 @@ function Ticket() {
             setDeleteId={setDeleteId}
           />
         </div>
-        <MergeModal setShowMergeOption={setShowMergeOption} open={showMergeOption} ticket={ticket} />
+        <MergeModal
+          setShowMergeOption={setShowMergeOption}
+          open={showMergeOption}
+          ticket={ticket}
+        />
       </AdminLayout>
     </PrivateRoute>
   );

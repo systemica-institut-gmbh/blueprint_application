@@ -178,15 +178,11 @@ export default function TicketList() {
       setFilter([]);
     }
   }, [pathname, searchQueryPerson, ownerOnly]);
-  // useEffect(() => {
-  //   if (status) setFilter([status]);
-  //   else setFilter([]);
-  // }, [query]);
   useEffect(() => {
-    if (typeof status === 'string') {
-      setFilter([status]);  // If status is a string, set it as an array with a single value
+    if (typeof status === "string") {
+      setFilter([status]); // If status is a string, set it as an array with a single value
     } else if (Array.isArray(status)) {
-      setFilter(status);  // If status is already an array, set it directly
+      setFilter(status); // If status is already an array, set it directly
     }
   }, [status]);
   const deepEqual = (obj1: any, obj2: any) => {
@@ -238,7 +234,6 @@ export default function TicketList() {
   // ! get users
   async function getUsers(search: string) {
     try {
-      // Fetch page data using service function.
       const response = await getTicketOwners(search as string);
 
       if (response?.status === 200) {
@@ -252,7 +247,6 @@ export default function TicketList() {
         );
       }
     } catch (error) {
-      // Handle any errors with the errorResponseApiHandler.
       errorResponseApiHandler(error as AxiosError);
     }
   }

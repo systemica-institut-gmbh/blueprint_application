@@ -30,7 +30,11 @@ export default function TicketMessages({
     async (pagenum: number = 1) => {
       if (!id) return;
       try {
-        const response = await getTicketMessagesById(pagenum, process.env.NEXT_PUBLIC_PAGINATION_LIMIT, id);
+        const response = await getTicketMessagesById(
+          pagenum,
+          process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+          id
+        );
         const responseData = response?.data?.data;
 
         if (response?.status === 200) {
@@ -78,7 +82,23 @@ export default function TicketMessages({
           (isInternalComments
             ? messages
                 ?.filter((m: IMessage) => m?.messageType === "internal_comment")
-                .map((message: IMessage, index: number, allmessages: IMessage[]) =>
+                .map(
+                  (message: IMessage, index: number, allmessages: IMessage[]) =>
+                    !hiddenMessages.has(message._id) ? (
+                      <MessageBox
+                        isMessageAvailable={messages?.length ? true : false}
+                        messagesCount={allmessages?.length}
+                        index={index}
+                        key={message?._id}
+                        message={message}
+                        fetchData={fetchData}
+                        replyEmail={ticket?.replyEmail}
+                        toggleVisibility={toggleMessageVisibility}
+                      />
+                    ) : null
+                )
+            : messages?.map(
+                (message: IMessage, index: number, allmessages: IMessage[]) =>
                   !hiddenMessages.has(message._id) ? (
                     <MessageBox
                       isMessageAvailable={messages?.length ? true : false}
@@ -91,20 +111,6 @@ export default function TicketMessages({
                       toggleVisibility={toggleMessageVisibility}
                     />
                   ) : null
-                )
-            : messages?.map((message: IMessage, index: number, allmessages: IMessage[]) =>
-                !hiddenMessages.has(message._id) ? (
-                  <MessageBox
-                    isMessageAvailable={messages?.length ? true : false}
-                    messagesCount={allmessages?.length}
-                    index={index}
-                    key={message?._id}
-                    message={message}
-                    fetchData={fetchData}
-                    replyEmail={ticket?.replyEmail}
-                    toggleVisibility={toggleMessageVisibility}
-                  />
-                ) : null
               ))}
       </div>
 
@@ -113,12 +119,16 @@ export default function TicketMessages({
           <TablePagination
             count={page?.total || 0}
             page={(page?.pagenum || 1) - 1}
-            rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
+            rowsPerPage={parseInt(
+              process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10"
+            )}
             onPageChange={(newPage) => fetchData(newPage)}
           />
         </div>
       )}
-      {ticket?.status !== "closed" && <MessageReplyBox id={id} fetchData={fetchData} />}
+      {ticket?.status !== "closed" && (
+        <MessageReplyBox id={id} fetchData={fetchData} />
+      )}
     </>
   );
 }

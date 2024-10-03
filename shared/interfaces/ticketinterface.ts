@@ -36,33 +36,33 @@ export interface ITicket {
   classification3Id?: {
     name: string;
   };
-    classification4Id?: {
-        name: string;
-    };
-    classification5Id?: {
-        name: string;
-    };
+  classification4Id?: {
+    name: string;
+  };
+  classification5Id?: {
+    name: string;
+  };
   createdAt: string;
-  attachments?: [{fileName: string, size: string, url: string, _id: string}]
+  attachments?: [{ fileName: string; size: string; url: string; _id: string }];
 }
 
 export interface IMessage {
-    _id: string;
-    messageHtml: string;
-    messageType: string;
-    createdAt: string;
-    repliedBy: {
-        email: string
-    }
+  _id: string;
+  messageHtml: string;
+  messageType: string;
+  createdAt: string;
+  repliedBy: {
+    email: string;
+  };
 }
 
 export interface INote {
-    _id: string;
-    noteHtml: string;
-    creator: {
-        email: string
-    }
-    createdAt: string;
+  _id: string;
+  noteHtml: string;
+  creator: {
+    email: string;
+  };
+  createdAt: string;
 }
 
 export interface IOwnerUserDropDown {
@@ -70,41 +70,42 @@ export interface IOwnerUserDropDown {
   value: string;
 }
 
-// @shared/interfaces/ticketInterface.ts
-
 export interface TicketCountByStatus {
-    total: number;
-    open: number;
-    inProgress: number;
-    followUp: number;
-    closed: number;
-    archived: number;
-    discussion: number;
+  total: number;
+  open: number;
+  inProgress: number;
+  followUp: number;
+  closed: number;
+  archived: number;
+  discussion: number;
 }
 
 export interface TicketCountState {
-    totalTicketsByStatus: TicketCountByStatus;
-    ownersTicketsByStatus: TicketCountByStatus;
-    loading: boolean;
-    error: string | null;
+  totalTicketsByStatus: TicketCountByStatus;
+  ownersTicketsByStatus: TicketCountByStatus;
+  loading: boolean;
+  error: string | null;
 }
 
 export interface TicketCountAction {
-    type: "FETCH_TICKET_STATS_SUCCESS" | "FETCH_TICKET_STATS_ERROR" | "RESET_TICKET_STATS";
-    payload?: {
-        totalTicketsByStatus?: TicketCountByStatus;
-        ownersTicketsByStatus?: TicketCountByStatus;
-        error?: string;
-    };
+  type:
+    | "FETCH_TICKET_STATS_SUCCESS"
+    | "FETCH_TICKET_STATS_ERROR"
+    | "RESET_TICKET_STATS";
+  payload?: {
+    totalTicketsByStatus?: TicketCountByStatus;
+    ownersTicketsByStatus?: TicketCountByStatus;
+    error?: string;
+  };
 }
 
 export interface TicketContextType {
-    state: TicketCountState;
-    dispatch: React.Dispatch<TicketCountAction>;
+  state: TicketCountState;
+  dispatch: React.Dispatch<TicketCountAction>;
 }
 
 export interface TicketProviderProps {
-    children: React.ReactNode;
+  children: React.ReactNode;
 }
 
 export interface TimeKeeping {
@@ -118,4 +119,4 @@ export interface TimeKeeping {
     roleId: string;
   };
   updatedAt: string;
-};
+}
