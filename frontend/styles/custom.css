@@ -39,14 +39,6 @@ header::before {
   border-bottom: none;
 }
 
-.d-header-landing {
-  position: fixed;
-  top: 0;
-  width: 100%;
-  background-color: #fff;
-  height: 52px;
-}
-
 .d-header {
   position: fixed;
   top: 0;
@@ -299,6 +291,33 @@ header::before {
 
 .app-main-content {
   padding: 125px 30px 40px 30px !important;
+}
+
+.animate-fade-in {
+  opacity: 1;
+  animation: fade-in 0.5s ease-in-out forwards;
+}
+
+.d-header-landing {
+  position: fixed; /* Keep header fixed at the top */
+  width: 100%;
+  height: 52px;
+  top: 0;
+  left: 0;
+  right: 0;
+  background-color: #fff; /* Background color */
+  z-index: 1000; /* Stay above other content */
+  transition: opacity 0.3s ease, transform 0.3s ease; /* Smooth transition */
+}
+
+.fade-in {
+  opacity: 1; /* Fully visible */
+  transform: translateY(0); /* Slide down into view */
+}
+
+.fade-out {
+  opacity: 0; /* Fully hidden */
+  transform: translateY(-100%); /* Slide up out of view */
 }
 
 /* Extra small devices (phones, 600px and down) */
@@ -601,4 +620,12 @@ header::before {
 .secondaryDropdownMultiSelect{
   background-color: rgba(217, 26, 50, 0.1);
   color: #D91A32;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }

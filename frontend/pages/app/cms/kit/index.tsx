@@ -12,7 +12,7 @@ import fileToBase64 from "@shared/utils/fileToBase64";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import Settings from "views/cms/settings";
 import CmsKit from "views/cms/kit";
-import { checkPageExistService, updateSettingsService } from "services/cms/cmsService";
+import { checkPageExistService, deleteFileService, saveFileService, updateSettingsService } from "services/cms/cmsService";
 
 /**
  * Kit component for managing and displaying CMS settings and elements.
@@ -75,17 +75,41 @@ const Kit: React.FC = () => {
    * @param {PageSettingValues} data - The form data.
    */
   const handlePageSettingsSubmit: SubmitHandler<PageSettingValues> = async (data) => {
+    console.log("data", data);
     try {
       // Process and clean H1 value for URL.
       const pageVal = data.page;
 
       const pageSettings = data as PageSettingValues;
-      let base64MetaPicture: string | File[] | undefined = pageSettings?.metaPicture;
+      let metaPicture: string | File[] | undefined = data?.metaPicture;
+      console.log("typeof metaPicture", typeof metaPicture);
+      console.log("metaPicture?.length", metaPicture?.length);
 
       // Convert metaPicture to base64 if it's an object and not empty.
-      if (typeof pageSettings?.metaPicture === "object" && pageSettings?.metaPicture?.length > 0) {
-        const base64Result = await fileToBase64(pageSettings.metaPicture[0]);
-        base64MetaPicture = base64Result !== null ? base64Result : undefined;
+      if (typeof metaPicture === "object" && metaPicture?.length > 0) {
+        const file = metaPicture[0];
+        // Check if file size is <= 1MB
+        const formData = new FormData();
+        formData.append("path", "meta");
+        formData.append("filename", `meta${Date.now()}`);
+        formData.append("file", file);
+
+        const response = await saveFileService(formData);
+
+        if (response?.status === 200) {
+          let metaPictureDelete: string | undefined = typeof metaPicture === "string" ? metaPicture : undefined;
+
+          if (metaPictureDelete) {
+            await deleteFileService({
+              data: {
+                path: "meta",
+                filename: metaPictureDelete,
+              },
+            });
+          }
+
+          metaPicture = response?.data?.data;
+        }
       }
 
       // Prepare payload for API call.
@@ -97,7 +121,7 @@ const Kit: React.FC = () => {
         metaKeywords: pageSettings?.metaKeywords || null,
         urlTxt: pageSettings?.urlTxt,
         page: pageVal?.trim(),
-        picture: base64MetaPicture || "",
+        picture: metaPicture || "",
         pageType: pageSettings?.pageType || "",
         id: pageId ? pageId : "",
       } as UpdateSettingsParams;
@@ -156,8 +180,7 @@ const Kit: React.FC = () => {
             });
           }}
           title={actionTitle}
-          sx={{ top: "0", left: "0", width: "100%", height: "100%", transform: "unset" }}
-        >
+          sx={{ top: "0", left: "0", width: "100%", height: "100%", transform: "unset" }}>
           <div className={`interFonts text-color707070 text-base font-normal`}>{confirmationText}</div>
           {CMSState?.elementModelContent}
         </ModelDialogue>

@@ -1,6 +1,6 @@
 import React from "react";
 import { useRouter } from "next/router";
-import { hasCookie } from "cookies-next";
+import { getCookie } from "cookies-next";
 
 import CookieBoxComp from "@blueprint/frontend/components/cookieBox/cookieBox";
 import { themeColors } from "constants/colorCodes";
@@ -62,40 +62,76 @@ const CookieBox: React.FC = (): JSX.Element => {
       return;
     }
 
-    setTimeout(() => {
-      setIsVisible(true);
-    }, 1000);
-  }, [router]);
+    const checkCookieConsent = async () => {
+      const cookieConsent = getCookie("cookieConsent");
 
-  // cancel cookie box if user has already accepted cookies
-  React.useEffect(() => {
-    if (hasCookie("cookieConsent")) {
-      setIsVisible(false);
-    }
-  }, [isVisible]);
+      if (cookieConsent) {
+        try {
+          const parsedCookie = JSON.parse(cookieConsent);
+          const currentDate = new Date();
+          const cookieExpirationDate = new Date(parsedCookie.expiresAt);
+
+          if (currentDate > cookieExpirationDate) {
+            console.log("true", true);
+            // If the cookie is expired, delete all cookies
+            await axiosInstance.post(
+              "/cookie/set-necessary",
+              {
+                cookies: [
+                  {
+                    name: "cookieConsent",
+                    value: null,
+                    maxAge: -1,
+                  },
+                  {
+                    name: "jwtToken",
+                    value: null,
+                    maxAge: -1,
+                  },
+                ],
+              },
+              { withCredentials: true }
+            );
+
+            setTimeout(() => setIsVisible(true), 1000); // Show box after 1 second
+          } else {
+            setIsVisible(false); // Hide cookie box if cookie is still valid
+          }
+        } catch (error) {
+          console.error("Error parsing cookie:", error);
+          setTimeout(() => setIsVisible(true), 1000); // Show box after 1 second
+        }
+      } else {
+        setTimeout(() => setIsVisible(true), 1000); // Show box after 1 second if no cookie exists
+      }
+    };
+
+    checkCookieConsent(); // Call the async function
+  }, [router]);
 
   const onCookieAcceptance = async (buttonId: string) => {
     try {
-      const cookieExpirationDays = 60 * 60 * 24 * parseInt(process.env.NEXT_PUBLIC_COOKIE_EXP || "1", 10);
-      // Set cookie expiration to 1 hour (3600 seconds)
-      const cookieExpirationSeconds = parseInt(process.env.NEXT_PUBLIC_JWT_EXPIRE_TIME || "3600", 10);
+      const expirationDays = parseInt(process.env.NEXT_PUBLIC_COOKIE_EXP || "60", 10);
+      const currentDate = new Date();
+      const expiresAt = new Date(currentDate.getTime() + expirationDays * 24 * 60 * 60 * 1000).toISOString(); // ISO format expiration
+
       const jwtToken = localStorage.getItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-token`);
 
       if (buttonId === "accept") {
-        // set necessary cookies
+        // set necessary cookies, including expiration date
         await axiosInstance.post(
           "/cookie/set-necessary",
           {
             cookies: [
               {
                 name: "cookieConsent",
-                value: "true",
-                maxAge: cookieExpirationDays,
+                value: JSON.stringify({ consent: true, expiresAt }),
+                maxAge: 60 * 60 * 24 * expirationDays, // Setting for 60 days
               },
               {
                 name: "jwtToken",
                 value: jwtToken,
-                maxAge: cookieExpirationSeconds,
+                maxAge: 3600, // 1 hour
               },
             ],
           },

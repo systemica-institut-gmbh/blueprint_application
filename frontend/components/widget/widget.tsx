@@ -18,16 +18,14 @@ import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
  */
 const Widget: React.FC<WidgetProps> = ({ item, index, isEdit = true, closeModel }) => {
   // Access the CMS dispatch function from context
-  const { dispatch: CMSDispatch } = useContext(CMSContext) || {
-    dispatch: () => {},
-  };
+  const { dispatch: CMSDispatch } = useContext(CMSContext) || { dispatch: () => {} };
 
   // Extract component object and initialize ref for the container element
   const componentObj: ComponentObject = item?.componentObj || {};
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Sanitize the HTML code to prevent XSS attacks
-  const sanitizedCode = DOMPurify.sanitize(componentObj?.code || "");
+  const sanitizedCode = typeof window !== "undefined" ? DOMPurify.sanitize(componentObj?.code || "") : componentObj?.code || "";
 
   useEffect(() => {
     // Access the container div

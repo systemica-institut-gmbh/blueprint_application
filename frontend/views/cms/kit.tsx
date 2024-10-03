@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { AxiosError } from "axios";
 import { useRouter } from "next/router";
-import { PageSettingValues } from "@shared/interfaces/cmsInterface";
+import { PageJsonItem, PageSettingValues } from "@shared/interfaces/cmsInterface";
 import { CMSState } from "@shared/interfaces/contextInterface";
 import fileToBase64 from "@shared/utils/fileToBase64";
 import { themeMessages } from "@shared/constants";
@@ -9,7 +9,7 @@ import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { CMSContext } from "context/cms.context";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import KitComponents from "./kitComponents";
-import { deleteFileService, saveService, updateKitService } from "services/cms/cmsService";
+import { deleteFileService, saveFileService, saveService, updateKitService } from "services/cms/cmsService";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
@@ -144,7 +144,7 @@ const CmsKit = () => {
     const isPictureValid = CMSState?.pageJson
       ?.filter((item) => item?.component === "picture")
       .every((pictureItem) => {
-        return pictureItem?.componentObj?.pictureAltTxt?.trim() !== "" && pictureItem?.componentObj?.file?.trim() !== "";
+        return pictureItem?.componentObj?.pictureAltTxt?.trim() !== "" && pictureItem?.componentObj?.fileBlob;
       });
     const isListValid = CMSState?.pageJson
       ?.filter((item) => item?.component === "list")
@@ -180,16 +180,53 @@ const CmsKit = () => {
       const checkValid = checkValidJson();
       if (checkValid) {
         let response = null;
+        let kit = CMSState?.pageJson;
+        let finalJson: PageJsonItem[] = [];
+
+        await Promise.all(
+          kit?.map(async (item, index) => {
+            if (item.component === "picture") {
+              // Ensure componentObj is not undefined
+              const componentObj = item.componentObj || {};
+              const filename = `picture${Date.now().toString()}`;
+
+              let blob = componentObj.fileBlob;
+              if (blob) {
+                const formData = new FormData();
+                formData.append("path", "components/picture");
+                formData.append("filename", filename);
+                formData.append("file", blob);
+                const response = await saveFileService(formData);
+                const fileName = response?.data?.data;
+                if (response?.status === 200) {
+                  let oldfile = componentObj.file;
+                  componentObj.file = fileName;
+                  if (oldfile) {
+                    await deleteFileService({
+                      data: {
+                        path: "components/picture",
+                        filename: oldfile,
+                      },
+                    });
+                  }
+                }
+              }
+
+              let pushObj = { ...item, componentObj };
+              finalJson.push(pushObj);
+            } else {
+              finalJson.push(item);
+            }
+          }) || []
+        );
         if (pageId) {
-          // Update the kit with the current page JSON
           const payload = {
             id: pageId ? pageId : "",
-            kit: JSON.stringify(CMSState?.pageJson),
+            kit: JSON.stringify(finalJson),
           };
 
           response = await updateKitService(payload);
         } else {
-          // Save a new kit with page settings
           const pageSettings = CMSState?.pageSettings as PageSettingValues;
           const pageVal = pageSettings?.page || "";
 
@@ -209,7 +246,7 @@ const CmsKit = () => {
             urlTxt: pageSettings?.urlTxt || "",
             picture: base64MetaPicture,
             pageType: pageSettings?.pageType || "",
-            kit: JSON.stringify(CMSState?.pageJson),
+            kit: JSON.stringify(finalJson),
           } as PageSettingValues;
 
           response = await saveService(payload);
@@ -225,11 +262,10 @@ const CmsKit = () => {
       errorResponseApiHandler(error as AxiosError, router);
     }
 
-    // Delete files marked for deletion
     const fileToBeDelete = CMSState?.fileToBeDelete;
     if (fileToBeDelete && fileToBeDelete.length > 0) {
       await Promise.all(
-        fileToBeDelete?.map(async (i) => {
+        fileToBeDelete.map(async (i) => {
           await deleteFileService({ data: { path: `components/${i.componentName}`, filename: i.fileName } });
         })
       );

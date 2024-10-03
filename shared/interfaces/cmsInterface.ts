@@ -89,6 +89,9 @@ export interface ComponentObject {
   tableData?: any;
   code?: any;
   height?: number | null;
+  fileOriginal?: string | null;
+  fileBlob?: File;
+  position?: { x: number; y: number };
 }
 
 export interface PageJsonItem {
@@ -97,6 +100,9 @@ export interface PageJsonItem {
   componentArr?: CMSRowDataItem[] | undefined;
   file?: string;
   fileName?: string;
+  fileOriginal?: string;
+  fileBlob?: File;
+  position?: { x: number; y: number };
 }
 
 export interface headerListProps {
