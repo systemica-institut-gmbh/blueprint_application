@@ -11,7 +11,6 @@ import { AxiosError } from "axios";
 import DateRangePicker from "@blueprint/frontend/components/dateRangePicker/dateRangePicker";
 import CustomDropdown from "views/ticket/CustomDropdown";
 import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
-import CustomizedAutocomplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 import { getAllUserAndAnonUsers } from "services/user/userService";
 import { AuthContext } from "context/auth.context";
 import Chip from "@blueprint/frontend/components/chip/chip";
@@ -230,7 +229,6 @@ const TimeEvaluation = () => {
                 .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
             />
             <PrimaryDropdownSelect
-              
               value={id3Value}
               label="ID3"
               onChange={(e) => {
@@ -278,7 +276,7 @@ const TimeEvaluation = () => {
                         options={
                           searchPerson
                             ? userAndAnonUsers
-                            : [{ label: AuthState.userData?.email, value: AuthState.userData?._id}]
+                            : [{ label: AuthState.userData?.email, value: AuthState.userData?._id }]
                         }
                         onChange={(e, value: any) => {
                           setSearchQueryPerson(value?.label);
@@ -292,6 +290,7 @@ const TimeEvaluation = () => {
                         onInputChange={(e, value: any) => {
                           setSearchPerson(value);
                         }}
+                        searchData={setSearchPerson}
                       />
                     </div>
                   </OutsideClickHandler>

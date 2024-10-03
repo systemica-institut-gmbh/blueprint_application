@@ -448,6 +448,7 @@ setFilter([]);
                       onInputChange={(e, value: any) => {
                         setSearchCreator(value);
                       }}
+                      searchData={setSearchCreator}
                     />
                     {/* <CustomAutoComplete
                       options={userAndAnonUsers}
@@ -557,6 +558,7 @@ setFilter([]);
                         handleAssignTicketOwner(value?.value);
                         setSearchAssignee("")
                       }}
+                      searchData={setSearchAssignee}
                     />
                   </div>
                 )}
@@ -783,25 +785,25 @@ const handleDeleteFilterOptions = (value: string) => {
         </div>
       </div>
       <div className="flex mt-4 flex-wrap gap-4">
-      <div className="md:w-fit w-full">
-      <PrimaryDropdownSelect
-          // secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
-          label="Zuweisung"
-          // className="min-w-[140px]"
-          // select={true}
-          value={allocation}
-          onChange={(e) => {
-            setAllocation(e.target.value);
-            const deletedPrevioiusData = filterOptions.filter(
-              (item) => !allocationDropdownData.some((d: { value: string }) => d.value === item)
-            );
-            setFilterOptions([...deletedPrevioiusData, e.target.value]);
-          }}
-          options={allocationDropdownData}
-        />
-      </div>
+        <div className="md:w-fit w-full">
+          <PrimaryDropdownSelect
+            // secondarySelect={{ backgroundColor: "rgba(217, 26, 50, 0.1)", textColor: themeColors.colorD91A32 }}
+            label="Zuweisung"
+            // className="min-w-[140px]"
+            // select={true}
+            value={allocation}
+            onChange={(e) => {
+              setAllocation(e.target.value);
+              const deletedPrevioiusData = filterOptions.filter(
+                (item) => !allocationDropdownData.some((d: { value: string }) => d.value === item)
+              );
+              setFilterOptions([...deletedPrevioiusData, e.target.value]);
+            }}
+            options={allocationDropdownData}
+          />
+        </div>
         <div className="min-w-full md:min-w-[102px]">
-        <DropdownMultiSelect
+          <DropdownMultiSelect
             secondaryDropdownMulti
             secondaryDropdownMultiProps={{
               backgroundColor: "rgba(217, 26, 50, 0.1)",
@@ -851,7 +853,7 @@ const handleDeleteFilterOptions = (value: string) => {
                     options={
                       searchPerson
                         ? userAndAnonUsers
-                        : [{ label: AuthState.userData?.email, value: AuthState.userData?._id}]
+                        : [{ label: AuthState.userData?.email, value: AuthState.userData?._id }]
                     }
                     onChange={(e, value: any) => {
                       setSearchQueryPerson(value?.label);
@@ -865,6 +867,7 @@ const handleDeleteFilterOptions = (value: string) => {
                     onInputChange={(e, value: any) => {
                       setSearchPerson(value);
                     }}
+                    searchData={setSearchPerson}
                   />
                 </div>
               </OutsideClickHandler>

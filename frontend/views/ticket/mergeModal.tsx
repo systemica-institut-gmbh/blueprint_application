@@ -159,6 +159,7 @@ const MergeModal = ({
                           onInputChange={(e, value: any) => {
                             setSearchQuery(value);
                           }}
+                          searchData={setSearchQuery}
                         />
                       </div>
                     </OutsideClickHandler>
