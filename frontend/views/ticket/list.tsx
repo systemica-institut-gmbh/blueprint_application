@@ -975,6 +975,7 @@ export default function TicketList() {
               label="Erstelldatum"
               name="Suche"
               onDateChange={handleDateChange}
+              value={searchByDate}
             />
           </div>
         </div>
@@ -988,6 +989,7 @@ export default function TicketList() {
               label="Wiedervorlage"
               name="FllowUp"
               onDateChange={handleFolloUpDateChange}
+              value={searchByDate}
             />
           </div>
         </div>

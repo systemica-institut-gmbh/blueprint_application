@@ -313,6 +313,7 @@ const TimeEvaluation = () => {
                   label="Erstelldatum"
                   name="Suche"
                   onDateChange={handleDateChange}
+                  value={searchByDate}
                 />
               </div>
             </div>
