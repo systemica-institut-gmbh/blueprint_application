@@ -1,24 +1,28 @@
 # Use node:20-alpine as the base image for arm64 architecture
-FROM arm64v8/node:20-alpine
+FROM node:20-alpine
 
 # Set the working directory to /usr/src/app
 WORKDIR /usr/src/app
 
 # Install OS dependencies including build tools and libraries needed to build `re2` from source
-RUN apk update && \
-    apk add --no-cache \
+RUN apk add --no-cache \
     ttf-freefont \
     chromium \
     git \
     build-base \
     python3 \
-    py3-pip \
     automake \
     autoconf \
     libtool \
     linux-headers \
     libstdc++ \
     libc6-compat
+
+# Set environment variable for Chromium path
+ENV CHROMIUM_PATH /usr/bin/chromium-browser
+
+# Ensure Python is available in PATH
+ENV PYTHON /usr/bin/python3
 
 # Copy the entire project to the working directory
 COPY . .

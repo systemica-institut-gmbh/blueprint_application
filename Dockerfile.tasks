@@ -1,0 +1,45 @@
+FROM arm64v8/node:20-alpine
+
+# Set working directory
+WORKDIR /usr/src/app
+
+# Tasks
+COPY ./blueprint/tasks/package*.json ./blueprint/tasks/
+
+RUN cd ./blueprint/tasks && npm install
+
+# Copy all files for tasks
+COPY ./blueprint/tasks/. ./blueprint/tasks/
+
+# Shared
+COPY ./blueprint/shared/package*.json ./blueprint/shared/
+
+RUN cd ./blueprint/shared && npm install
+
+# Copy all files for shared
+COPY ./blueprint/shared/. ./blueprint/shared/
+
+# Copy global tsconfig file
+COPY tsconfig.base.json ./blueprint
+
+# Set work dir to tasks and build
+WORKDIR /usr/src/app/blueprint/tasks
+
+RUN npm run build
+
+# Copy environment files
+COPY ./blueprint/tasks/.env ./dist/blueprint/tasks/.env
+COPY ./blueprint/shared/.env ./dist/blueprint/shared/.env
+
+# Change to the main blueprint directory for the final install
+WORKDIR /usr/src/app/blueprint
+
+RUN npm install
+
+# Expose port for the application
+EXPOSE 5000
+
+# Set final work directory and command
+WORKDIR /usr/src/app/blueprint/tasks
+
+CMD ["npm", "start"]
