@@ -53,6 +53,7 @@ export interface IMessage {
   createdAt: string;
   repliedBy: {
     email: string;
+    userRole?: number;
   };
 }
 

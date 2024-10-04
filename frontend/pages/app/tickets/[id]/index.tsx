@@ -1,10 +1,13 @@
 import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import {
+  DownloadIcon,
+  MenuIcon,
   MergeIcon,
   PencilIcon,
 } from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
+import ToogleMenu from "@blueprint/frontend/components/toogleMenu/toogleMenu";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { ITicket } from "@shared/interfaces/ticketInterface";
 import { AxiosError } from "axios";
@@ -66,7 +69,7 @@ function Ticket() {
     timeKeepingId?: string | undefined;
     action: string;
   }>({ from: "", action: "" });
-  const [userAndAnonUsers, setUserAndAnonUsers] = useState<string[]>([]);
+  const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string }[]>([]);
   const [users, setUsers] = useState<{ label: string; value: string }[]>([]);
   const [search, setSearch] = useState("");
   const [categories, setCategories] = useState<
@@ -397,18 +400,9 @@ function Ticket() {
   };
 
   return (
-    <PrivateRoute
-      allowedRoles={
-        [1, 2, 3] /* Admin, super admin and User role can access this route */
-      }
-    >
+    <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
       <AdminLayout>
-        <Breadcrumbs
-          breadcrumbs={[
-            { href: "/tickets", text: "Tickets" },
-            { text: ticket?.ticketId },
-          ]}
-        />
+        <Breadcrumbs breadcrumbs={[{ href: "/tickets", text: "Tickets" }, { text: ticket?.ticketId }]} />
         {/* Title for the ticket page */}
         <div className="flex flex-wrap gap-4 justify-between items-center xs:mb-4 sm:mb-7">
           {editOrDelete.from === "title" && editOrDelete.action === "edit" ? (
@@ -443,39 +437,27 @@ function Ticket() {
               )}
             </p>
           )}
-          <button
-            onClick={() => setShowMergeOption(true)}
-            className="flex space-x-1 items-center"
-          >
-            <span>
-              {" "}
-              <MergeIcon color={themeColors.colorD91A32} />
-            </span>
-            <span className="text-sm font-semibold text-colorD91A32">
-              Merge
-            </span>
-          </button>
         </div>
         {/* Tabs title, status and download button in a row*/}
-        <div className="mb-4 flex items-center gap-4 flex-col-reverse lg:flex-row">
+        <div className="mb-6 flex items-end gap-6 flex-col-reverse lg:flex-row">
           <div className="flex-1">
-            <ul className="flex text-sm">
-              <li
-                className="p-2 border-b cursor-pointer"
-                onClick={() => setTab("messages")}
-                style={
-                  tab === "messages"
-                    ? {
-                        color: themeColors.colorD91A32,
-                        borderColor: themeColors.colorD91A32,
-                      }
-                    : {}
-                }
-              >
-                Ticket
-              </li>
-              {AuthState?.roleData?.roleType !== 3 &&
-                ticket?.creatorId?._id && (
+            <div className="flex">
+              <ul className="flex text-sm">
+                <li
+                  className="p-2 border-b cursor-pointer"
+                  onClick={() => setTab("messages")}
+                  style={
+                    tab === "messages"
+                      ? {
+                          color: themeColors.colorD91A32,
+                          borderColor: themeColors.colorD91A32,
+                        }
+                      : {}
+                  }
+                >
+                  Ticket
+                </li>
+                {AuthState?.roleData?.roleType !== 3 && ticket?.creatorId?._id && (
                   <li
                     className="p-2 border-b cursor-pointer"
                     onClick={() => setTab("users")}
@@ -491,42 +473,43 @@ function Ticket() {
                     Nutzer
                   </li>
                 )}
-              {AuthState?.roleData?.roleType !== 3 &&
-              ticket?.attachments?.length ? (
-                <li
-                  className="p-2 border-b cursor-pointer"
-                  onClick={() => setTab("anlagen")}
-                  style={
-                    tab === "anlagen"
-                      ? {
-                          color: themeColors.colorD91A32,
-                          borderColor: themeColors.colorD91A32,
-                        }
-                      : {}
-                  }
-                >
-                  Anlagen
-                </li>
-              ) : null}
-              {AuthState?.roleData?.roleType !== 3 && (
-                <li
-                  className="p-2 border-b cursor-pointer"
-                  onClick={() => setTab("internal-comment")}
-                  style={
-                    tab === "internal-comment"
-                      ? {
-                          color: themeColors.colorD91A32,
-                          borderColor: themeColors.colorD91A32,
-                        }
-                      : {}
-                  }
-                >
-                  Interne Kommentare
-                </li>
-              )}
-            </ul>
+                {AuthState?.roleData?.roleType !== 3 && ticket?.attachments?.length ? (
+                  <li
+                    className="p-2 border-b cursor-pointer"
+                    onClick={() => setTab("anlagen")}
+                    style={
+                      tab === "anlagen"
+                        ? {
+                            color: themeColors.colorD91A32,
+                            borderColor: themeColors.colorD91A32,
+                          }
+                        : {}
+                    }
+                  >
+                    Anlagen
+                  </li>
+                ) : null}
+                {AuthState?.roleData?.roleType !== 3 && (
+                  <li
+                    className="p-2 border-b cursor-pointer"
+                    onClick={() => setTab("internal-comment")}
+                    style={
+                      tab === "internal-comment"
+                        ? {
+                            color: themeColors.colorD91A32,
+                            borderColor: themeColors.colorD91A32,
+                          }
+                        : {}
+                    }
+                  >
+                    Interne Kommentare
+                  </li>
+                )}
+              </ul>
+              <div className="flex-1 border-b"></div>
+            </div>
           </div>
-          <div className="lg:min-w-[400px] w-full lg:max-w-[400px]">
+          <div className="lg:min-w-[350px] w-full lg:max-w-[350px]">
             <div className="grid grid-cols-3 items-center">
               <Dropdown
                 label="Status"
@@ -549,53 +532,49 @@ function Ticket() {
                 ]}
               />
               <div className="col-span-2 flex justify-end">
-                <button className="flex space-x-1 items-center">
-                  <span>
-                    <svg
-                      width="28"
-                      height="28"
-                      viewBox="0 0 32 32"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M10.75 11.751L16 16.9996L21.25 11.751"
-                        stroke={themeColors.colorD91A32}
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d="M16 3L16 16.9963"
-                        stroke={themeColors.colorD91A32}
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                      <path
-                        d="M27 17V24C27 24.2652 26.8946 24.5196 26.7071 24.7071C26.5196 24.8946 26.2652 25 26 25L6 25C5.73478 25 5.48043 24.8946 5.29289 24.7071C5.10536 24.5196 5 24.2652 5 24V17"
-                        stroke={themeColors.colorD91A32}
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </span>
-                  <span className={"text-sm font-semibold text-colorD91A32"}>
-                    Ticket exportieren
-                  </span>
-                </button>
+                <ToogleMenu
+                  menuItems={[
+                    {
+                      label: (
+                        <div className="flex space-x-1 items-center">
+                          <span>
+                            <DownloadIcon color={themeColors.colorD91A32} />
+                          </span>
+                          <span className={"text-sm font-semibold text-colorD91A32"}>Ticket exportieren</span>
+                        </div>
+                      ),
+                      onClick: () => console.log("Profile clicked"),
+                    },
+                    {
+                      label: (
+                        <div className="flex space-x-1 items-center">
+                          <span>
+                            <MergeIcon color={themeColors.colorD91A32} />
+                          </span>
+                          <span className="text-sm font-semibold text-colorD91A32">Merge</span>
+                        </div>
+                      ),
+                      onClick: () => setShowMergeOption(true),
+                    },
+                  ]}
+                  menuLabel={
+                    <div className="flex space-x-1 items-center">
+                      <span>
+                        <MenuIcon color={themeColors.colorD91A32} />
+                      </span>
+                      <span className={"text-sm font-semibold text-colorD91A32"}>Optionen</span>
+                    </div>
+                  }
+                />
               </div>
             </div>
           </div>
         </div>
         {/* Tabs detail*/}
-        <div className="flex gap-4 flex-col-reverse lg:flex-row">
+        <div className="flex gap-6 flex-col-reverse lg:flex-row">
           {/* Tabs detail and text editor*/}
           <div className="flex-1">
-            {tab === "messages" && (
-              <TicketMessages ticket={ticket} id={ticket?._id} />
-            )}
+            {tab === "messages" && <TicketMessages creatorDetails={creatorDetails} ticket={ticket} id={ticket?._id} />}
             {tab === "users" && AuthState?.roleData?.roleType !== 3 && (
               <HookFormProvider onSubmit={onSubmit}>
                 <KontakDatenForm
@@ -607,19 +586,9 @@ function Ticket() {
                 />
               </HookFormProvider>
             )}
-            {tab === "anlagen" && (
-              <TicketMessages
-                isAnlagen={true}
-                ticket={ticket}
-                id={ticket?._id}
-              />
-            )}
+            {tab === "anlagen" && <TicketMessages isAnlagen={true} ticket={ticket} id={ticket?._id} />}
             {tab === "internal-comment" && (
-              <TicketMessages
-                isInternalComments={true}
-                ticket={ticket}
-                id={ticket?._id}
-              />
+              <TicketMessages isInternalComments={true} ticket={ticket} id={ticket?._id} />
             )}
           </div>
           {/* Details Sidebar*/}
@@ -654,11 +623,7 @@ function Ticket() {
             setDeleteId={setDeleteId}
           />
         </div>
-        <MergeModal
-          setShowMergeOption={setShowMergeOption}
-          open={showMergeOption}
-          ticket={ticket}
-        />
+        <MergeModal setShowMergeOption={setShowMergeOption} open={showMergeOption} ticket={ticket} />
       </AdminLayout>
     </PrivateRoute>
   );

@@ -4,7 +4,7 @@ import {
 } from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { ITicket } from "@shared/interfaces/ticketInterface";
-import { Fragment, useState } from "react";
+import { Fragment, useContext, useState } from "react";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import TimeKeepingForm from "views/ticket/timeKeepingForm";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
@@ -20,9 +20,12 @@ import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponse
 import { AxiosError } from "axios";
 import { Dispatch, SetStateAction } from "react";
 import { TimeKeeping } from "@shared/interfaces/ticketInterface";
+import CustomizedAutocomplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
+import { AuthContext } from "context/auth.context";
+import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
 interface TicketDetailsRightSidebarProps {
   ticket: ITicket | null;
-  userAndAnonUsers: string[];
+  userAndAnonUsers: { label: string; value: string }[];
   users: { label: string; value: string }[];
   categories: { label: string; value: string }[];
   timeKeepings: TimeKeeping[];
@@ -93,6 +96,12 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
     { _id: "ID4", address: "101 Pine Rd" },
     { _id: "ID5", address: "202 Birch Blvd" },
   ]);
+    const { state: AuthState } = useContext(AuthContext) || {
+      state: { userData: null, roleData: null }, // Initialize roleData with null
+    };
+
+  const [creatorSearchValue, setCreatorSearchValue] = useState("")
+  const [assingeeSearchValue, setAssigneeSeachValue] = useState("")
 
   const [deleteCategoryModalOpen, setDeleteCategoryModalOpen] = useState(false);
 
@@ -109,7 +118,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
   };
 
   return (
-    <div className="lg:min-w-[400px] w-full lg:max-w-[400px]">
+    <div className="lg:min-w-[350px] w-full lg:max-w-[350px]">
       <div className="flex flex-col space-y-3">
         {/* Details content here */}
         <Box style={{ background: themeColors.colorF3F3F3 }} title="Details" />
@@ -117,31 +126,47 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
           <div className="px-2 flex space-y-3 flex-col">
             <div className="grid space-x-5 items-center grid-cols-4">
               <span>Ersteller</span>
-              {editOrDelete.from === "creator" &&
-              editOrDelete.action === "edit" ? (
+              {editOrDelete.from === "creator" && editOrDelete.action === "edit" ? (
                 <div className="col-span-3">
-                  <AutocompleteInput
-                    disablePortal
-                    fullWidth
-                    freeSolo={false}
-                    label="Search"
-                    options={userAndAnonUsers}
-                    id="search"
-                    onChange={(e, value) => {
-                      updateCreator(value);
+                  <OutsideClickHandler
+                    onOutsideClick={() => {
+                      setAssigneeSeachValue("");
+                      setEditOrDelete({ from: "", action: "" });
                     }}
-                  />
+                  >
+                    <div className="relative">
+                      <CustomizedAutocomplete
+                        options={
+                          creatorSearchValue
+                            ? userAndAnonUsers
+                            : [
+                                {
+                                  label: AuthState.userData?.email,
+                                  value: AuthState.userData?._id,
+                                },
+                              ]
+                        }
+                        onInputChange={(e, value) => {
+                          getUsers(value);
+                          setCreatorSearchValue(value);
+                        }}
+                        searchData={setCreatorSearchValue}
+                        onChange={(e, value: any) => {
+                          updateCreator(value?.value);
+                        }}
+                      />
+                    </div>
+                  </OutsideClickHandler>
                 </div>
               ) : (
-                <div className="flex space-x-1 col-span-3 items-center">
+                <div className="flex space-x-2 col-span-3 items-center pl-5">
                   <span className="text-color707070">
-                    {ticket?.creatorId?.email ||
-                      ticket?.deviatedCreatorId?.email}
+                    {ticket?.creatorId?.email || ticket?.deviatedCreatorId?.email}
                   </span>
                   <span className="cursor-pointer">
                     <PencilIcon
                       color={themeColors.colorD91A32}
-                      className="w-4 h-4"
+                      className="w-[14px] h-[14px]"
                       cursor="pointer"
                       onClick={() => {
                         setEditOrDelete({ from: "creator", action: "edit" });
@@ -155,36 +180,45 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
             </div>
             <div className="grid space-x-5 items-center grid-cols-4">
               <span>Betreuer</span>
-              {editOrDelete.from === "assignee" &&
-              editOrDelete.action === "edit" ? (
+              {editOrDelete.from === "assignee" && editOrDelete.action === "edit" ? (
                 <div className="col-span-3">
-                  <AutocompleteInput
-                    disablePortal
-                    renderInput={(params) => (
-                      <TextInput {...params} label="Search" fullWidth />
-                    )}
-                    fullWidth
-                    freeSolo={false}
-                    label="Search"
-                    options={users || []}
-                    id="search"
-                    onInputChange={(e, value) => {
-                      getUsers(value);
+                  <OutsideClickHandler
+                    onOutsideClick={() => {
+                      setAssigneeSeachValue("");
+                      setEditOrDelete({ from: "", action: "" });
                     }}
-                    onChange={(e, value) => {
-                      handleAssignTicketOwner(value?.value as string);
-                    }}
-                  />
+                  >
+                    <div className="relative">
+                      <CustomizedAutocomplete
+                        options={
+                          assingeeSearchValue
+                            ? users
+                            : [
+                                {
+                                  label: AuthState.userData?.email,
+                                  value: AuthState.userData?._id,
+                                },
+                              ]
+                        }
+                        onInputChange={(e, value) => {
+                          getUsers(value);
+                          setAssigneeSeachValue(value);
+                        }}
+                        searchData={setAssigneeSeachValue}
+                        onChange={(e, value) => {
+                          handleAssignTicketOwner(value?.value as string);
+                        }}
+                      />
+                    </div>
+                  </OutsideClickHandler>
                 </div>
               ) : (
-                <div className="flex space-x-1 col-span-3 items-center">
-                  <span className="text-color707070">
-                    {ticket?.ownerId?.email}
-                  </span>
+                <div className="flex space-x-2 col-span-3 items-center pl-5">
+                  <span className="text-color707070">{ticket?.ownerId?.email}</span>
                   <span className="cursor-pointer">
                     <PencilIcon
                       color={themeColors.colorD91A32}
-                      className="w-4 h-4"
+                      className="w-[14px] h-[14px]"
                       cursor="pointer"
                       onClick={() => {
                         setEditOrDelete({ from: "assignee", action: "edit" });
@@ -200,16 +234,12 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
             <div className="grid space-x-5 items-center grid-cols-4">
               <div className="col-span-4">
                 {ticketProperties.map((ticketProperty, index) => (
-                  <div
-                    key={ticketProperty._id}
-                    className="grid grid-cols-4 space-x-5 items-center"
-                  >
+                  <div key={ticketProperty._id} className="grid grid-cols-4 space-x-5 items-center">
                     {/* ID label with its number */}
                     <span className="col-span-1">{`ID${index + 1}`}</span>
 
                     {/* Editable or static value */}
-                    {editOrDelete.from === `ticketId-${ticketProperty._id}` &&
-                    editOrDelete.action === "edit" ? (
+                    {editOrDelete.from === `ticketId-${ticketProperty._id}` && editOrDelete.action === "edit" ? (
                       <div className="col-span-3">
                         <TextInput
                           type="text"
@@ -227,9 +257,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                             type="button"
                             classes="text-xs !px-2 !py-1 !h-[24px]"
                             text="Cancel"
-                            onClick={() =>
-                              setEditOrDelete({ from: "", action: "" })
-                            }
+                            onClick={() => setEditOrDelete({ from: "", action: "" })}
                           />
                           <ButtonPrimary
                             type="button"
@@ -240,14 +268,12 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                         </div>
                       </div>
                     ) : (
-                      <div className="col-span-3 flex items-center space-x-1">
-                        <span className="text-color707070">
-                          {ticketProperty._id}
-                        </span>
+                      <div className="col-span-3 flex items-center space-x-2 pl-5">
+                        <span className="text-color707070">{ticketProperty._id}</span>
                         <span className="cursor-pointer">
                           <PencilIcon
                             color={themeColors.colorD91A32}
-                            className="w-4 h-4"
+                            className="w-[14px] h-[14px]"
                             cursor="pointer"
                             onClick={() => {
                               setEditOrDelete({
@@ -260,7 +286,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                         <span className="cursor-pointer">
                           <DeleteIcon
                             color={themeColors.colorD91A32}
-                            className="w-4"
+                            className="w-[14px]"
                             cursor="pointer"
                             onClick={() => {
                               setEditOrDelete({
@@ -281,24 +307,15 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
         </Box>
         {/* Details Content End Here */}
         {/* Time keeping content start here */}
-        <Box
-          style={{ background: themeColors.colorF3F3F3 }}
-          title="Bearbeitungshistorie"
-        />
+        <Box style={{ background: themeColors.colorF3F3F3 }} title="Bearbeitungshistorie" />
         <Box>
           <div className="flex space-y-3 flex-col">
             {timeKeepings?.map((timeKeeping) => (
               <Fragment key={timeKeeping?._id}>
                 {deleteId === timeKeeping?._id && open ? (
                   <div className="border-b pb-2 my-2">
-                    <div
-                      className={`interFonts text-color0E0E0E text-sm font-bold mb-1`}
-                    >
-                      Are you sure?
-                    </div>
-                    <div
-                      className={`interFonts text-color707070 text-xs font-normal`}
-                    >
+                    <div className={`interFonts text-color0E0E0E text-sm font-bold mb-1`}>Are you sure?</div>
+                    <div className={`interFonts text-color707070 text-xs font-normal`}>
                       Are you sure you want to delete this note?
                     </div>
                     <div className="pt-2 flex flex-wrap gap-x-3">
@@ -320,14 +337,12 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                   <div className="text-color707070 flex col-span-3 flex-col">
                     <div className="flex justify-between space-x-2">
                       <div>{timeKeeping?.userId?.email}</div>
-                      <div className="flex space-x-1 col-span-3 items-center">
-                        <div>
-                          {msToHours(timeKeeping?.timeMs).split(" ")[0]}
-                        </div>
+                      <div className="flex space-x-2 col-span-3 items-center pl-5">
+                        <div>{msToHours(timeKeeping?.timeMs).split(" ")[0]}</div>
                         <span className="cursor-pointer">
                           <PencilIcon
                             color={themeColors.colorD91A32}
-                            className="w-4 h-4"
+                            className="w-[14px] h-[14px]"
                             cursor="pointer"
                             onClick={() => {
                               setEditOrDelete({
@@ -335,9 +350,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                                 action: "edit",
                                 timeKeepingId: timeKeeping._id,
                               });
-                              setTimeKeepingDescription(
-                                timeKeeping.description
-                              );
+                              setTimeKeepingDescription(timeKeeping.description);
                               setIsTimeKeeping(false);
                             }}
                           />
@@ -345,7 +358,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                         <span className="cursor-pointer">
                           <DeleteIcon
                             color={themeColors.colorD91A32}
-                            className="w-4"
+                            className="w-[14px]"
                             cursor="pointer"
                             onClick={() => {
                               setOpen(true);
@@ -355,9 +368,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                         </span>
                       </div>
                     </div>
-                    <h6 className="font-bold text-sm">
-                      {timeKeeping?.description}
-                    </h6>
+                    <h6 className="font-bold text-sm">{timeKeeping?.description}</h6>
                   </div>
                 )}
               </Fragment>
@@ -370,59 +381,49 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
               fetchData={fetchTicketTimeKeepings}
             />
           )}
-          {!isTimeKeeping &&
-            editOrDelete.form !== "timekeeping" &&
-            editOrDelete.action !== "edit" && (
-              <ButtonDashed
-                onClick={() => setIsTimeKeeping(true)}
-                text="Neuen Eintrag hinzufügen"
-                containerClasses={`${timeKeepings.length && "mt-4"} mx-3`}
-              />
-            )}
-          {editOrDelete.from === "timekeeping" &&
-            editOrDelete.action === "edit" && (
-              <div>
-                <div className="space-y-4 p-4">
-                  <TextInput
-                    label="Description"
-                    multiline
-                    rows={3}
-                    fullWidth
-                    value={timeKeepingDescription}
-                    onChange={(e) => setTimeKeepingDescription(e.target.value)}
-                  />
-                  <TimeInput
-                    label="24 hours"
-                    ampm={false}
-                    onChange={(newValue) => {
-                      if (newValue) {
-                        setTimeKeepingHour(
-                          convertToMilliseconds(newValue.format("HH:mm"))
-                        );
-                      }
-                    }}
-                  />
-                  <ButtonPrimary
-                    text="Update"
-                    onClick={updateTimekeeping}
-                    type="submit"
-                    classes="w-full"
-                  />
-                  <ButtonSecondary
-                    text="Cancel"
-                    onClick={() =>
-                      setEditOrDelete({
-                        from: "",
-                        action: "",
-                        timeKeepingId: "",
-                      })
+          {!isTimeKeeping && editOrDelete.form !== "timekeeping" && editOrDelete.action !== "edit" && (
+            <ButtonDashed
+              onClick={() => setIsTimeKeeping(true)}
+              text="Neuen Eintrag hinzufügen"
+              containerClasses={`${timeKeepings.length && "mt-4"} mx-3`}
+            />
+          )}
+          {editOrDelete.from === "timekeeping" && editOrDelete.action === "edit" && (
+            <div>
+              <div className="space-y-4 p-4">
+                <TextInput
+                  label="Description"
+                  multiline
+                  rows={3}
+                  fullWidth
+                  value={timeKeepingDescription}
+                  onChange={(e) => setTimeKeepingDescription(e.target.value)}
+                />
+                <TimeInput
+                  label="24 hours"
+                  ampm={false}
+                  onChange={(newValue) => {
+                    if (newValue) {
+                      setTimeKeepingHour(convertToMilliseconds(newValue.format("HH:mm")));
                     }
-                    type="submit"
-                    classes="w-full"
-                  />
-                </div>
+                  }}
+                />
+                <ButtonPrimary text="Update" onClick={updateTimekeeping} type="submit" classes="w-full" />
+                <ButtonSecondary
+                  text="Cancel"
+                  onClick={() =>
+                    setEditOrDelete({
+                      from: "",
+                      action: "",
+                      timeKeepingId: "",
+                    })
+                  }
+                  type="submit"
+                  classes="w-full"
+                />
               </div>
-            )}
+            </div>
+          )}
         </Box>
       </div>
     </div>
