@@ -84,7 +84,9 @@ app.use(
 
 initBullMQInstance();
 // Listen to Mailbox using IMAP for Ticket System
-listenEmailBoxProcessor();
+if (process.env.NODE_ENV === "production") {
+  listenEmailBoxProcessor();
+}
 
 // Connect to the database
 connectToDatabase(seedInitialData)
