@@ -25,54 +25,48 @@ export default function PrimaryDropdownSelect({
     
 
     return (
-        <div>
-            <FormControl 
-                sx={{
-                    "& .css-1d3z3hw-MuiOutlinedInput-notchedOutline": {
-                        border: "none",
-                        borderRadius: 0,
-                        background: bgColor ? bgColor : themeColors.colorD91A32,
-                        opacity: 0.1,
-                        
-                    },
-                    "& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.MuiSelect-select": {
-                        fontWeight: 500,
-                        fontFamily: "Inter Tight !important",
-                        color: themeColors.colorD91A32
-                    },
-                    "& .MuiSelect-select": {
-                        paddingBottom: "14px",
-                        paddingTop: "13px",
-                        paddingLeft: "16px",
-                        paddingRight: "36px !important"
-                    },
-                    "& .MuiSvgIcon-root": {
-                        color: themeColors.colorD91A32,
-                        marginRight: "3px"
-                    },
-                    "@media (max-width: 600px)": { // Adjust the breakpoint as needed
-                        width: "100%",
-                    },
-                }}
-                size='small'
-            >
-                <Select
-                    value={value}
-                    onChange={onChange}
-                    displayEmpty
-                    autoWidth
-                    IconComponent={ExpandMoreIcon}
-                >
-                    <MenuItem disabled value="">
-                        {label}
-                    </MenuItem>
-                    {options.map((option) => (
-                        <MenuItem key={option.value} value={option.value}>
-                            {option.label}
-                        </MenuItem>
-                    ))}
-                </Select>
-            </FormControl>
-        </div>
+      <div>
+        <FormControl
+          sx={{
+            "& .css-1d3z3hw-MuiOutlinedInput-notchedOutline": {
+              border: "none",
+              borderRadius: 0,
+              background: bgColor ? bgColor : themeColors.colorD91A32,
+              opacity: 0.1,
+            },
+            "& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.MuiSelect-select": {
+              fontWeight: 500,
+              fontFamily: "Inter Tight !important",
+              color: themeColors.colorD91A32,
+            },
+            "& .MuiSelect-select": {
+              paddingBottom: "14px",
+              paddingTop: "13px",
+              paddingLeft: "16px",
+              paddingRight: "36px !important",
+            },
+            "& .MuiSvgIcon-root": {
+              color: themeColors.colorD91A32,
+              marginRight: "3px",
+            },
+            "@media (max-width: 600px)": {
+              // Adjust the breakpoint as needed
+              width: "100%",
+            },
+          }}
+          size="small"
+        >
+          <Select value={value} onChange={onChange} displayEmpty autoWidth IconComponent={ExpandMoreIcon} label={label}>
+              <MenuItem className='hidden' disabled value="">
+                {label}
+              </MenuItem>
+            {options.map((option) => (
+              <MenuItem key={option.value} value={option.value}>
+                {option.label}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </div>
     );
 }
