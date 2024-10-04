@@ -32,6 +32,7 @@ services:
     volumes:
       - ./frontend/public:/usr/src/app/frontend/public
     environment:
+      - NODE_ENV=production
       - REDIS_HOST=redis
 
   mongodb:

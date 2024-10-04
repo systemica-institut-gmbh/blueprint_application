@@ -12,8 +12,14 @@ git submodule add https://github.com/RRFOORG/blueprint_function.git ./blueprint
 
 git submodule update --init --recursive
 
---> 
+-->
 
 git submodule update --remote ./blueprint
 
+## To run app for development
 
+docker-compose -f docker-compose.dev.yml up --build
+
+## To run app for production
+
+docker-compose up --build
