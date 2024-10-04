@@ -84,8 +84,8 @@ services:
     cap_add:
       - IPC_LOCK
     volumes:
-      - ./blueprint/shared/config/vault.hcl:/vault/config/vault.hcl
-      - ./blueprint/shared/config/vault/file:/vault/file 
+      - ./shared/config/vault.hcl:/vault/config/vault.hcl
+      - ./shared/config/vault/file:/vault/file 
     networks:
       - blueprint-application
   
