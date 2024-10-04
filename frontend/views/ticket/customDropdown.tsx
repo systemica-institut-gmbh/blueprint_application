@@ -5,10 +5,13 @@ const CustomDropdown = ({
   label,
   onClick,
   isJustifyBetween,
+  rotate,
 }: {
   label: string;
   onClick: () => void;
-  isJustifyBetween?: boolean}) => {
+  isJustifyBetween?: boolean;
+  rotate: string
+}) => {
   return (
     <div
       onClick={onClick}
@@ -20,7 +23,7 @@ const CustomDropdown = ({
         {label}
       </span>
       <span>
-        <ExpandMoreIcon />
+        <ExpandMoreIcon className={`${rotate}`} />
       </span>
     </div>
   );

@@ -212,27 +212,16 @@ const TimeEvaluation = () => {
   };
 
   return (
-    <PrivateRoute
-      allowedRoles={
-        [1, 2, 3] /* Admin, super admin and User role can access this route */
-      }
-    >
+    <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
       <AdminLayout>
-        <Breadcrumbs
-          breadcrumbs={[{ href: "time-evaluation", text: "Zeitauswertung" }]}
-        />
+        <Breadcrumbs breadcrumbs={[{ href: "time-evaluation", text: "Zeitauswertung" }]} />
         <div className="flex flex-col space-y-8">
-          <p
-            className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}
-          >
-            Zeitauswertung
-          </p>
+          <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}>Zeitauswertung</p>
           <div className="bg-colorF3F3F3 text-lg p-4">
             <h6 className="font-bold">Hinweis</h6>
             <p className="text-color707070 mt-3">
-              Die Zeitauswertung kann entsprechend der nachfolgenden Bedingungen
-              konfiguriert und anschliessend als .xlsx Dokument heruntergeladen
-              werden.
+              Die Zeitauswertung kann entsprechend der nachfolgenden Bedingungen konfiguriert und anschliessend als
+              .xlsx Dokument heruntergeladen werden.
             </p>
           </div>
           <div className="flex flex-wrap gap-4">
@@ -241,10 +230,7 @@ const TimeEvaluation = () => {
               label="ID1"
               onChange={(e) => {
                 const deletedPrevioiusData = filterOptions.filter(
-                  (item) =>
-                    !ids
-                      ?.filter((d: any) => d.idName === "ID1")
-                      .some((d: any) => d.idValue === item)
+                  (item) => !ids?.filter((d: any) => d.idName === "ID1").some((d: any) => d.idValue === item)
                 );
                 setFilterOptions([...deletedPrevioiusData, e.target.value]);
                 setId1Value(e.target.value);
@@ -258,10 +244,7 @@ const TimeEvaluation = () => {
               label="ID2"
               onChange={(e) => {
                 const deletedPrevioiusData = filterOptions.filter(
-                  (item) =>
-                    !ids
-                      ?.filter((d: any) => d.idName === "ID2")
-                      .some((d: any) => d.idValue === item)
+                  (item) => !ids?.filter((d: any) => d.idName === "ID2").some((d: any) => d.idValue === item)
                 );
                 setFilterOptions([...deletedPrevioiusData, e.target.value]);
                 setId2Value(e.target.value);
@@ -275,10 +258,7 @@ const TimeEvaluation = () => {
               label="ID3"
               onChange={(e) => {
                 const deletedPrevioiusData = filterOptions.filter(
-                  (item) =>
-                    !ids
-                      ?.filter((d: any) => d.idName === "ID3")
-                      .some((d: any) => d.idValue === item)
+                  (item) => !ids?.filter((d: any) => d.idName === "ID3").some((d: any) => d.idValue === item)
                 );
                 setFilterOptions([...deletedPrevioiusData, e.target.value]);
                 setId3Value(e.target.value);
@@ -292,10 +272,7 @@ const TimeEvaluation = () => {
               label="Kateorien"
               onChange={(e) => {
                 const deletedPrevioiusData = filterOptions.filter(
-                  (item) =>
-                    !categories?.some(
-                      (d: { label: string }) => d.label === item
-                    )
+                  (item) => !categories?.some((d: { label: string }) => d.label === item)
                 );
                 setFilterOptions([...deletedPrevioiusData, e.target.value]);
                 setCategoryValue(e.target.value);
@@ -320,9 +297,13 @@ const TimeEvaluation = () => {
 
             <div className="w-full md:w-fit">
               <div className="h-fit relative">
-                <CustomDropdown onClick={handlePersonSelect} label="Personen" />
-                {openPersonSelect && (
-                  <OutsideClickHandler onOutsideClick={handleOutsideClick}>
+                <OutsideClickHandler onOutsideClick={handleOutsideClick}>
+                  <CustomDropdown
+                    rotate={openPersonSelect ? "rotate-180" : "rotate-0"}
+                    onClick={handlePersonSelect}
+                    label="Personen"
+                  />
+                  {openPersonSelect && (
                     <div className="absolute top-[107%] left-0 w-[350px] z-10 bg-white">
                       <CustomAutoComplete
                         options={
@@ -338,15 +319,9 @@ const TimeEvaluation = () => {
                         onChange={(e, value: any) => {
                           setSearchQueryPerson(value?.label);
                           const deletedPrevioiusData = filterOptions.filter(
-                            (item) =>
-                              !userAndAnonUsers?.some(
-                                (d: { label: string }) => d.label === item
-                              )
+                            (item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item)
                           );
-                          setFilterOptions([
-                            ...deletedPrevioiusData,
-                            value?.label,
-                          ]);
+                          setFilterOptions([...deletedPrevioiusData, value?.label]);
                           setOpenPersonSelect(false);
                           setSearchPerson("");
                         }}
@@ -356,8 +331,8 @@ const TimeEvaluation = () => {
                         searchData={setSearchPerson}
                       />
                     </div>
-                  </OutsideClickHandler>
-                )}
+                  )}
+                </OutsideClickHandler>
               </div>
             </div>
           </div>
@@ -365,27 +340,14 @@ const TimeEvaluation = () => {
           {filterOptions.length ? (
             <div className="flex translate-y-[-7px] !mt-0 flex-wrap gap-4">
               {filterOptions?.map((d, i) => (
-                <Chip
-                  key={i}
-                  label={d}
-                  onDelete={() => handleDeleteFilterOptions(d)}
-                />
+                <Chip key={i} label={d} onDelete={() => handleDeleteFilterOptions(d)} />
               ))}
             </div>
           ) : null}
 
-          <button
-            className="flex space-x-3 w-full md:w-fit items-center"
-            onClick={handleDownload}
-          >
+          <button className="flex space-x-3 w-full md:w-fit items-center" onClick={handleDownload}>
             <span>
-              <svg
-                width="32"
-                height="32"
-                viewBox="0 0 32 32"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
                   d="M16 4V23"
                   stroke={themeColors.colorD91A32}
@@ -409,9 +371,7 @@ const TimeEvaluation = () => {
                 />
               </svg>
             </span>
-            <h3 className="font-medium text-colorD91A32">
-              Zeitauswertung exportieren
-            </h3>
+            <h3 className="font-medium text-colorD91A32">Zeitauswertung exportieren</h3>
           </button>
         </div>
       </AdminLayout>
