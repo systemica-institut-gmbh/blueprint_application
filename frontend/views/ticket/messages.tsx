@@ -24,31 +24,62 @@ export default function TicketMessages({
   const [messages, setMessages] = useState<IMessage[]>([]);
   const [hiddenMessages, setHiddenMessages] = useState<Set<string>>(new Set());
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
+   const [isLoading, setIsLoading] = useState(false); // Track loading state
+   const [hasMore, setHasMore] = useState(true);
 
   /**
    * Fetches CMS list data with pagination and search query.
    * @param {number} pagenum - The page number to fetch.
    */
   const fetchData = useCallback(
-    async (pagenum: number = 1) => {
+    async (pagenum: number = 1, scrolled: boolean = false) => {
       if (!id) return;
       try {
+        setIsLoading(true);
         const response = await getTicketMessagesById(pagenum, process.env.NEXT_PUBLIC_PAGINATION_LIMIT, id);
+
+        let responseList;
         const responseData = response?.data?.data;
+        responseList = response?.data?.data?.list;
 
         if (response?.status === 200) {
-          setMessages(responseData?.list);
+          if (scrolled) setMessages((prev) => [...prev, ...responseList]);
+          else setMessages(responseList);
           setPage({
             pagenum: responseData?.page,
             total: responseData?.totalCount,
           });
+          setHasMore(responseData?.totalCount > pagenum * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")); // Check if more data exists
         }
       } catch (error) {
         errorResponseApiHandler(error as AxiosError);
+      } finally {
+        setIsLoading(false);
+        scrolled = false;
       }
     },
     [id]
   );
+
+    useEffect(() => {
+      window.addEventListener("scroll", handleScroll);
+      return () => window.removeEventListener("scroll", handleScroll);
+    }, [hasMore, isLoading]);
+
+    
+
+    const handleScroll = () => {
+      const scrollContainer = document.querySelector(".ticket-messages"); // Select your scrollable container
+
+      if (scrollContainer) {
+        // Check if the element exists
+        const { scrollHeight, scrollTop, clientHeight } = scrollContainer;
+
+        if (hasMore && !isLoading && scrollTop + clientHeight >= scrollHeight) {
+          fetchData(page.pagenum + 1, true); // Fetch next page on scroll end
+        }
+      }
+    };
 
   useEffect(() => {
     fetchData();
@@ -68,7 +99,7 @@ export default function TicketMessages({
 
   return (
     <>
-      <div className={`${messages?.filter((m: IMessage) => m?.messageType === "internal_comment").length ? "border-y" : ""} xl:h-[22vh] 2xl:h-[36dvh]  mb-6 custom-scrollbar overflow-auto`}>
+      <div className={`${messages?.filter((m: IMessage) => m?.messageType === "internal_comment").length ? "border-y" : ""} xl:h-[22vh] 2xl:h-[36dvh]  mb-6 ticket-messages custom-scrollbar overflow-auto`}>
         {!isInternalComments && (
           <MessageBox
             creatorDetails={creatorDetails}
