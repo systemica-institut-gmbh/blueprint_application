@@ -927,10 +927,11 @@ export default function TicketList() {
         </div>
       </div>
       <div className="flex mt-10 flex-wrap gap-4">
-        <div className="md:w-fit w-full">
+        <div className="md:w-fit md:translate-y-[-1px] translate-y-0 w-full">
           <PrimaryDropdownSelect
             label="Zuweisung"
             value={allocation}
+            secondaryButton={{ paddingVertical: "12px" }}
             onChange={(e) => {
               setAllocation(e.target.value);
               const deletedPrevioiusData = filterOptions.filter(
@@ -941,7 +942,7 @@ export default function TicketList() {
             options={allocationDropdownData}
           />
         </div>
-        <div className="min-w-full md:min-w-[102px]">
+        <div className="min-w-full md:min-w-[98px]">
           <DropdownMultiSelect
             secondaryDropdownMulti
             secondaryDropdownMultiProps={{
@@ -963,37 +964,13 @@ export default function TicketList() {
           />
         </div>
         <div className="w-full md:w-fit">
-          <div className="h-[50px]">
-            <DateRangePicker
-              styleData={{
-                backgroundColor: "rgba(217, 26, 50, 0.1)",
-                textColor: themeColors.colorD91A32,
-              }}
-              label="Erstelldatum"
-              name="Suche"
-              onDateChange={handleDateChange}
-              value={searchByDate}
-            />
-          </div>
-        </div>
-        <div className="w-full md:w-fit">
-          <div className="h-[50px]">
-            <DateRangePicker
-              styleData={{
-                backgroundColor: "rgba(217, 26, 50, 0.1)",
-                textColor: themeColors.colorD91A32,
-              }}
-              label="Wiedervorlage"
-              name="FllowUp"
-              onDateChange={handleFolloUpDateChange}
-              value={searchByDate}
-            />
-          </div>
-        </div>
-        <div className="w-full md:w-fit">
           <div className="h-fit relative">
             <OutsideClickHandler onOutsideClick={handleOutsideClick}>
-              <CustomDropdown rotate={openPersonSelect ? "rotate-180" : "rotate-0"} onClick={handlePersonSelect} label="Personen" />
+              <CustomDropdown
+                rotate={openPersonSelect ? "rotate-180" : "rotate-0"}
+                onClick={handlePersonSelect}
+                label="Personen"
+              />
               {openPersonSelect && (
                 <div className="absolute top-[107%] left-0 w-full md:w-[350px] z-10 bg-white">
                   <CustomAutoComplete
@@ -1024,6 +1001,34 @@ export default function TicketList() {
                 </div>
               )}
             </OutsideClickHandler>
+          </div>
+        </div>
+        <div className="w-full md:w-fit">
+          <div className="h-[48px]">
+            <DateRangePicker
+              styleData={{
+                backgroundColor: "rgba(217, 26, 50, 0.1)",
+                textColor: themeColors.colorD91A32,
+              }}
+              label="Erstelldatum"
+              name="Suche"
+              onDateChange={handleDateChange}
+              value={searchByDate}
+            />
+          </div>
+        </div>
+        <div className="w-full md:w-fit">
+          <div className="h-[48px]">
+            <DateRangePicker
+              styleData={{
+                backgroundColor: "rgba(217, 26, 50, 0.1)",
+                textColor: themeColors.colorD91A32,
+              }}
+              label="Wiedervorlage"
+              name="FllowUp"
+              onDateChange={handleFolloUpDateChange}
+              value={searchByDate}
+            />
           </div>
         </div>
       </div>

@@ -13,10 +13,10 @@ interface PrimaryDropdownSelectProps {
   bgColor?: string;
   textColor?: string;
   secondaryButton?: {
-    paddingVertical: string;
-    paddingLeft: string;
-    paddingRight: string;
-    fontSize: string;
+    paddingVertical?: string;
+    paddingLeft?: string;
+    paddingRight?: string;
+    fontSize?: string;
     iconColor?: string;
   };
 }
@@ -37,34 +37,26 @@ export default function PrimaryDropdownSelect({
           "& .css-1d3z3hw-MuiOutlinedInput-notchedOutline": {
             border: "none",
             borderRadius: 0,
-            backgroundColor: bgColor?bgColor:themeColors.colorD91A32,
+            backgroundColor: bgColor ? bgColor : themeColors.colorD91A32,
             opacity: 0.1,
           },
-          "& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.MuiSelect-select":
-            {
-              fontWeight: 500,
-              fontFamily: "Inter Tight !important",
-              color: textColor ? textColor : themeColors.colorD91A32,
-              fontSize: secondaryButton?.fontSize
-                ? secondaryButton?.fontSize
-                : "16px",
-            },
+          "& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.MuiSelect-select": {
+            fontWeight: 500,
+            fontFamily: "Inter Tight !important",
+            color: textColor ? textColor : themeColors.colorD91A32,
+            fontSize: secondaryButton?.fontSize ? secondaryButton?.fontSize : "16px",
+            paddingLeft: "16px"
+          },
           "& .MuiSelect-select": {
-            paddingBottom: secondaryButton
-              ? secondaryButton.paddingVertical
-              : "14px",
-            paddingTop: secondaryButton
-              ? secondaryButton.paddingVertical
-              : "13px",
+            paddingBottom: secondaryButton?.paddingVertical ? secondaryButton.paddingVertical : "14px",
+            paddingTop: secondaryButton ? secondaryButton.paddingVertical : "14px",
             paddingLeft: secondaryButton ? secondaryButton.paddingLeft : "16px !important",
-            paddingRight: secondaryButton
-              ? secondaryButton.paddingRight
-              : "36px !important",
+            paddingRight: secondaryButton ? secondaryButton.paddingRight : "36px !important",
           },
           "& .MuiSvgIcon-root": {
             color: textColor ? textColor : themeColors.colorD91A32,
             marginRight: "3px",
-            marginTop: "2px"
+            marginTop: "2px",
           },
           "@media (max-width: 600px)": {
             // Adjust the breakpoint as needed
@@ -82,8 +74,8 @@ export default function PrimaryDropdownSelect({
             <ExpandMoreIcon
               {...props}
               sx={{
-                width: "19px",
-                height: "19px",
+                width: "20px",
+                height: "20px",
               }}
             />
           )}

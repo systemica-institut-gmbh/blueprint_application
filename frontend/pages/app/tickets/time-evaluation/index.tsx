@@ -227,6 +227,7 @@ const TimeEvaluation = () => {
           <div className="flex flex-wrap gap-4">
             <PrimaryDropdownSelect
               value={id1Value}
+              secondaryButton={{ paddingVertical: "12px" }}
               label="ID1"
               onChange={(e) => {
                 const deletedPrevioiusData = filterOptions.filter(
@@ -242,6 +243,7 @@ const TimeEvaluation = () => {
             <PrimaryDropdownSelect
               value={id2Value}
               label="ID2"
+              secondaryButton={{ paddingVertical: "12px" }}
               onChange={(e) => {
                 const deletedPrevioiusData = filterOptions.filter(
                   (item) => !ids?.filter((d: any) => d.idName === "ID2").some((d: any) => d.idValue === item)
@@ -256,6 +258,7 @@ const TimeEvaluation = () => {
             <PrimaryDropdownSelect
               value={id3Value}
               label="ID3"
+              secondaryButton={{ paddingVertical: "12px" }}
               onChange={(e) => {
                 const deletedPrevioiusData = filterOptions.filter(
                   (item) => !ids?.filter((d: any) => d.idName === "ID3").some((d: any) => d.idValue === item)
@@ -270,6 +273,7 @@ const TimeEvaluation = () => {
             <PrimaryDropdownSelect
               value={categoryValue}
               label="Kateorien"
+              secondaryButton={{ paddingVertical: "12px" }}
               onChange={(e) => {
                 const deletedPrevioiusData = filterOptions.filter(
                   (item) => !categories?.some((d: { label: string }) => d.label === item)
@@ -281,8 +285,9 @@ const TimeEvaluation = () => {
             />
 
             <div className="w-full md:w-fit">
-              <div className="h-[50px] md:h-full">
+              <div className="h-[48px]">
                 <DateRangePicker
+                  paddingTop="pt-[12px]"
                   styleData={{
                     backgroundColor: "rgba(217, 26, 50, 0.1)",
                     textColor: themeColors.colorD91A32,
@@ -299,6 +304,7 @@ const TimeEvaluation = () => {
               <div className="h-fit relative">
                 <OutsideClickHandler onOutsideClick={handleOutsideClick}>
                   <CustomDropdown
+                    paddingTop="pt-[12px]"
                     rotate={openPersonSelect ? "rotate-180" : "rotate-0"}
                     onClick={handlePersonSelect}
                     label="Personen"

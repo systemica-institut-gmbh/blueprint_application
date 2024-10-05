@@ -6,16 +6,18 @@ const CustomDropdown = ({
   onClick,
   isJustifyBetween,
   rotate,
+  paddingTop,
 }: {
   label: string;
   onClick: () => void;
   isJustifyBetween?: boolean;
-  rotate: string
+  rotate: string;
+  paddingTop?: string;
 }) => {
   return (
     <div
       onClick={onClick}
-      className={`flex text-colorD91A32 pb-[11px] pt-[12px] font-medium cursor-pointer justify-between space-x-[1px] h-fit items-center pl-[16px] pr-[11px] md:pr-[10px] bg-[#d91a321a] w-full ${
+      className={`flex text-colorD91A32 pb-[11px] ${paddingTop ? paddingTop : "pt-[11px]"} font-medium cursor-pointer justify-between space-x-[1px] h-fit items-center pl-[16px] pr-[11px] md:pr-[10px] bg-[#d91a321a] w-full ${
         isJustifyBetween ? "md:justify-between" : "md:justify-center"
       }`}
     >
@@ -23,7 +25,7 @@ const CustomDropdown = ({
         {label}
       </span>
       <span>
-        <ExpandMoreIcon className={`${rotate}`} />
+        <ExpandMoreIcon className={`${rotate} w-[20px] h-[20px]`} />
       </span>
     </div>
   );
