@@ -78,7 +78,7 @@ export default function MessageBox({
 
   
   const getInitials = (email: string) : string => {
-    const roleName = (message?.repliedBy.userRole === 1 || message?.repliedBy.userRole === 2) ? "A" : "U";
+    const roleName = (message?.repliedBy?.userRole === 1 || message?.repliedBy?.userRole === 2) ? "A" : "U";
 
     const creatorData =
       creatorDetails?.vorname && creatorDetails?.nachname
@@ -122,7 +122,7 @@ export default function MessageBox({
           <div className="flex-shrink-0">
             <div className="flex justify-center items-center w-14 h-14 rounded-full bg-SecondaryHoverBtnColor">
               <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>
-                {getInitials((message?.repliedBy.email as string) || ticket?.replyEmail as string)}
+                {getInitials((message?.repliedBy?.email as string) || ticket?.replyEmail as string)}
               </span>
             </div>
           </div>
