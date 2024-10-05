@@ -46,6 +46,7 @@ import {
 import TicketDetailsRightSidebar from "views/ticket/detailsRightSidebar";
 import MergeModal from "views/ticket/mergeModal";
 import { TimeKeeping } from "@shared/interfaces/ticketInterface";
+import PrimaryDropdownSelect from "components/filterButton/filterButton";
 function Ticket() {
   const { state: AuthState, dispatch: AuthDispatch } = useContext(
     AuthContext
@@ -510,16 +511,17 @@ function Ticket() {
             </div>
           </div>
           <div className="lg:min-w-[380px] w-full lg:max-w-[380px]">
-            <div className="grid grid-cols-3 items-center">
-              <Dropdown
+            <div className="flex justify-between items-center">
+              <PrimaryDropdownSelect
                 label="Status"
-                fullWidth
-                select={true}
-                value={ticket?.status}
-                secondarySelect={{
-                  backgroundColor: themeColors.colorD91A32,
-                  textColor: themeColors.PrimaryBtnTxtColor,
+                secondaryButton={{
+                  paddingLeft: "16px !important",
+                  paddingVertical: "12px",
+                  iconColor: themeColors.SecondaryBtnTxtColor,
                 }}
+                bgColor={themeColors.PrimaryBtnColor}
+                textColor={themeColors.activeMenuTxt}
+                value={ticket?.status}
                 onChange={(e) => {
                   handleTicketStatus(ticket?._id!, e.target.value);
                 }}
@@ -540,7 +542,7 @@ function Ticket() {
                           <span>
                             <DownloadIcon color={themeColors.colorD91A32} />
                           </span>
-                          <span className={"text-sm font-semibold text-colorD91A32"}>Ticket exportieren</span>
+                          <span className={"font-medium text-colorD91A32"}>Ticket exportieren</span>
                         </div>
                       ),
                       onClick: () => console.log("Profile clicked"),
@@ -551,7 +553,7 @@ function Ticket() {
                           <span>
                             <MergeIcon color={themeColors.colorD91A32} />
                           </span>
-                          <span className="text-sm font-semibold text-colorD91A32">Merge</span>
+                          <span className="font-medium text-colorD91A32">Merge</span>
                         </div>
                       ),
                       onClick: () => setShowMergeOption(true),
@@ -562,7 +564,7 @@ function Ticket() {
                       <span>
                         <MenuIcon color={themeColors.colorD91A32} />
                       </span>
-                      <span className={"text-sm font-semibold text-colorD91A32"}>Optionen</span>
+                      <span className={"font-medium text-colorD91A32"}>Optionen</span>
                     </div>
                   }
                 />

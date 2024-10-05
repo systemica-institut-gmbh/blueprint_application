@@ -728,7 +728,7 @@ export default function TicketList() {
           <PrimaryDropdownSelect
             label="Status"
             value={item?.status}
-            bgColor={themeColors.SecondaryBtnTxtColor}
+            bgColor={themeColors.SecondaryBtnColor}
             textColor={themeColors.SecondaryBtnTxtColor}
             secondaryButton={{
               paddingLeft:"12px !important",

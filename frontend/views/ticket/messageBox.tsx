@@ -11,6 +11,7 @@ import { useContext, useState } from "react";
 import { deleteTicketMessage } from "services/ticket/ticketService";
 import FileCard from "./fileCard";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
+import { Avatar } from "@mui/material";
 
 export default function MessageBox({
   ticket,
@@ -77,27 +78,8 @@ export default function MessageBox({
   };
 
   
-  const getInitials = (email: string) : string => {
-    const roleName = (message?.repliedBy?.userRole === 1 || message?.repliedBy?.userRole === 2) ? "A" : "U";
-
-    const creatorData =
-      creatorDetails?.vorname && creatorDetails?.nachname
-        ? (creatorDetails?.vorname?.charAt(0).toUpperCase() || "") +
-          (creatorDetails?.nachname.charAt(0).toUpperCase() || "")
-        : creatorDetails?.roleId?.roleName?.charAt(0)?.toUpperCase() || "";
-
-    const existingUser = AuthState?.userData?.vorname && AuthState?.userData?.nachname
-        ? (AuthState?.userData?.vorname?.charAt(0).toUpperCase() || "") +
-          (AuthState?.userData?.nachname.charAt(0).toUpperCase() || "")
-        : AuthState?.userData?.roleId?.roleName?.charAt(0)?.toUpperCase() || "";
-
-    if(creatorData){
-      return creatorData
-    } else if (AuthState?.userData?.email  === email){
-      return existingUser
-    }else{
-      return roleName
-    };
+  const getInitials = (vorname: string, nachname: string): string => {
+    return vorname && nachname ? (vorname?.charAt(0).toUpperCase() || "") + (nachname.charAt(0).toUpperCase() || "") : "";
   };
 
   return (
@@ -120,11 +102,32 @@ export default function MessageBox({
       ) : (
         <div className="flex space-x-2">
           <div className="flex-shrink-0">
-            <div className="flex justify-center items-center w-14 h-14 rounded-full bg-SecondaryHoverBtnColor">
-              <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>
-                {getInitials((message?.repliedBy?.email as string) || ticket?.replyEmail as string)}
-              </span>
-            </div>
+            {message?.userDetails?.logo && (
+              <Avatar
+                sx={{ width: 60, height: 60, "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor } }}
+                alt=""
+                src={message?.userDetails?.logo}
+              />
+            )}
+            {!message?.userDetails?.logo && message?.userDetails?.nachname && message?.userDetails?.vorname && (
+              <div className="flex justify-center items-center w-14 h-14 rounded-full bg-SecondaryHoverBtnColor">
+                <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>
+                  {getInitials(message?.userDetails.vorname as string, message?.userDetails.nachname as string)}
+                </span>
+              </div>
+            )}
+            {!message?.userDetails?.logo && !message?.userDetails?.nachname && !message?.userDetails?.vorname && (
+              <div className="flex justify-center items-center w-14 h-14 rounded-full bg-SecondaryHoverBtnColor">
+                <Avatar
+                  sx={{
+                    width: 60,
+                    height: 60,
+                    "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                  }}
+                  alt=""
+                />
+              </div>
+            )}
           </div>
           <div className="flex flex-grow space-y-2 flex-col">
             <div className="flex justify-between">

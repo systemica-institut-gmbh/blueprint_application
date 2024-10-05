@@ -3,7 +3,6 @@ import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select, { SelectChangeEvent } from "@mui/material/Select";
 import { themeColors } from "../../constants/colorCodes";
-import { ChevronIcon } from "@blueprint/frontend/components/icons/icons";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 interface PrimaryDropdownSelectProps {
   label: string;
@@ -37,7 +36,6 @@ export default function PrimaryDropdownSelect({
           "& .css-1d3z3hw-MuiOutlinedInput-notchedOutline": {
             border: "none",
             borderRadius: 0,
-            backgroundColor: bgColor ? bgColor : themeColors.colorD91A32,
             opacity: 0.1,
           },
           "& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.MuiSelect-select": {
@@ -52,6 +50,8 @@ export default function PrimaryDropdownSelect({
             paddingTop: secondaryButton ? secondaryButton.paddingVertical : "14px",
             paddingLeft: secondaryButton ? secondaryButton.paddingLeft : "16px !important",
             paddingRight: secondaryButton ? secondaryButton.paddingRight : "36px !important",
+            background: bgColor ? bgColor : "#d91a321a",
+            borderRadius: 0
           },
           "& .MuiSvgIcon-root": {
             color: textColor ? textColor : themeColors.colorD91A32,
