@@ -725,16 +725,19 @@ export default function TicketList() {
             {item.status?.replace(/_/g, " ")}
           </div>
         ) : (
-          <Dropdown
+          <PrimaryDropdownSelect
             label="Status"
-            fullWidth
-            select={true}
             value={item?.status}
-            secondarySelect={{
-              backgroundColor: themeColors.SecondaryBtnColor,
-              textColor: themeColors.SecondaryBtnTxtColor,
-              hoverColor: themeColors.SecondaryHoverBtnColor,
+            bgColor={themeColors.SecondaryBtnTxtColor}
+            textColor={themeColors.SecondaryBtnTxtColor}
+            secondaryButton={{
+              paddingLeft:"12px !important",
+              paddingRight:"28px !important",
+              paddingVertical: "4px",
+              fontSize: "14px",
+              iconColor: themeColors.SecondaryBtnTxtColor
             }}
+
             onChange={(e) => {
               handleTicketStatus(item?._id, e.target.value);
             }}
