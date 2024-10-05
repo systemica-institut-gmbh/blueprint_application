@@ -55,6 +55,11 @@ export interface IMessage {
     email: string;
     userRole?: number;
   };
+  userDetails: {
+    vorname: string;
+    nachname: string;
+    logo: string;
+  };
 }
 
 export interface INote {
