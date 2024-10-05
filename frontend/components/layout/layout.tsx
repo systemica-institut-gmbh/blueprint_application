@@ -47,7 +47,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
         }}
       >
         <div className="app-main-content">
-          <div className={`"main-content ${router.asPath.includes("/app/tickets") &&  "!max-w-full"}"`}>{children}</div>
+        <div className="main-content">{children}</div>
         </div>
       </Box>
     </Box>

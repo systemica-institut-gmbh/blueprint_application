@@ -335,11 +335,17 @@ export default function TicketList() {
   );
 
   const handleScroll = () => {
-    const { scrollHeight, scrollTop, clientHeight } = document.documentElement;
-    if (hasMore && !isLoading && scrollTop + clientHeight >= scrollHeight) {
-      fetchData(page.pagenum + 1, true); // Fetch next page on scroll end
+    const scrollContainer = document.querySelector('.app-main-content'); // Select your scrollable container
+  
+    if (scrollContainer) { // Check if the element exists
+      const { scrollHeight, scrollTop, clientHeight } = scrollContainer;
+      
+      if (hasMore && !isLoading && scrollTop + clientHeight >= scrollHeight) {
+        fetchData(page.pagenum + 1, true); // Fetch next page on scroll end
+      }
     }
   };
+  
 
   const updateCreator = async ({ value }: { value: string | null }) => {
     try {
