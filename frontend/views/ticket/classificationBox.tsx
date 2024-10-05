@@ -229,7 +229,7 @@ export default function ClassificationBox({
   return (
     <div className="grid space-x-5 grid-cols-4">
       <div>Kategorien</div>
-      <div className="col-span-3">
+      <div className="col-span-3 pl-5">
         <div className="flex flex-col">
           {/* {editClassification === 1 ? (
             <Autocomplete
@@ -245,12 +245,12 @@ export default function ClassificationBox({
               }}
             />
           ) : (
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-2">
               <span className="text-color707070">{ticket?.classification1Id?.name || "N/A"}</span>
               <span className="cursor-pointer">
                 <PencilIcon
                   color={themeColors.colorD91A32}
-                  className="w-4 h-4"
+                  className="w-[14px] h-[14px]"
                   cursor="pointer"
                   onClick={() => {
                     setEditClassification(1);
@@ -260,7 +260,7 @@ export default function ClassificationBox({
               <span className="cursor-pointer">
                 <DeleteIcon
                   color={themeColors.colorD91A32}
-                  className="w-4"
+                  className="w-[14px]"
                   cursor="pointer"
                   onClick={() => {
                     setDeleteClassification(1)
@@ -306,12 +306,12 @@ export default function ClassificationBox({
             </div>
           )}
           {editClassification !== 1 && deleteClassificationId !== 1 && !open && (
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-2">
               <span className="text-color707070">{ticket?.classification1Id?.name || "N/A"}</span>
               <span className="cursor-pointer">
                 <PencilIcon
                   color={themeColors.colorD91A32}
-                  className="w-4 h-4"
+                  className="w-[14px] h-[14px]"
                   cursor="pointer"
                   onClick={() => {
                     setEditClassification(1);
@@ -322,7 +322,7 @@ export default function ClassificationBox({
               <span className="cursor-pointer">
                 <DeleteIcon
                   color={themeColors.colorD91A32}
-                  className="w-4"
+                  className="w-[14px]"
                   cursor="pointer"
                   onClick={() => {
                     setDeleteClassificationId(1);
@@ -370,12 +370,12 @@ export default function ClassificationBox({
               </div>
             )}
             {editClassification !== 2 && deleteClassificationId !== 2 && !open && (
-              <div className="flex items-center space-x-1">
+              <div className="flex items-center space-x-2">
                 <span className="text-color707070">{ticket?.classification2Id?.name || "N/A"}</span>
                 <span className="cursor-pointer">
                   <PencilIcon
                     color={themeColors.colorD91A32}
-                    className="w-4 h-4"
+                    className="w-[14px] h-[14px]"
                     cursor="pointer"
                     onClick={() => {
                       setDeleteClassificationId(null);
@@ -386,7 +386,7 @@ export default function ClassificationBox({
                 <span className="cursor-pointer">
                   <DeleteIcon
                     color={themeColors.colorD91A32}
-                    className="w-4"
+                    className="w-[14px]"
                     cursor="pointer"
                     onClick={() => {
                       setDeleteClassificationId(2);
@@ -435,12 +435,12 @@ export default function ClassificationBox({
               </div>
             )}
             {editClassification !== 3 && deleteClassificationId !== 3 && !open && (
-              <div className="flex items-center space-x-1">
+              <div className="flex items-center space-x-2">
                 <span className="text-color707070">{ticket?.classification3Id?.name || "N/A"}</span>
                 <span className="cursor-pointer">
                   <PencilIcon
                     color={themeColors.colorD91A32}
-                    className="w-4 h-4"
+                    className="w-[14px] h-[14px]"
                     cursor="pointer"
                     onClick={() => {
                       setDeleteClassificationId(null);
@@ -451,7 +451,7 @@ export default function ClassificationBox({
                 <span className="cursor-pointer">
                   <DeleteIcon
                     color={themeColors.colorD91A32}
-                    className="w-4"
+                    className="w-[14px]"
                     cursor="pointer"
                     onClick={() => {
                       setDeleteClassificationId(3);
@@ -500,12 +500,12 @@ export default function ClassificationBox({
               </div>
             )}
             {editClassification !== 4 && deleteClassificationId !== 4 && !open && (
-              <div className="flex items-center space-x-1">
+              <div className="flex items-center space-x-2">
                 <span className="text-color707070">{ticket?.classification4Id?.name || "N/A"}</span>
                 <span className="cursor-pointer">
                   <PencilIcon
                     color={themeColors.colorD91A32}
-                    className="w-4 h-4"
+                    className="w-[14px] h-[14px]"
                     cursor="pointer"
                     onClick={() => {
                       setDeleteClassificationId(null);
@@ -516,7 +516,7 @@ export default function ClassificationBox({
                 <span className="cursor-pointer">
                   <DeleteIcon
                     color={themeColors.colorD91A32}
-                    className="w-4"
+                    className="w-[14px]"
                     cursor="pointer"
                     onClick={() => {
                       setDeleteClassificationId(4);
@@ -565,12 +565,12 @@ export default function ClassificationBox({
               </div>
             )}
             {editClassification !== 5 && deleteClassificationId !== 5 && !open && (
-              <div className="flex items-center space-x-1">
+              <div className="flex items-center space-x-2">
                 <span className="text-color707070">{ticket?.classification5Id?.name || "N/A"}</span>
                 <span className="cursor-pointer">
                   <PencilIcon
                     color={themeColors.colorD91A32}
-                    className="w-4 h-4"
+                    className="w-[14px] h-[14px]"
                     cursor="pointer"
                     onClick={() => {
                       setDeleteClassificationId(null);
@@ -581,7 +581,7 @@ export default function ClassificationBox({
                 <span className="cursor-pointer">
                   <DeleteIcon
                     color={themeColors.colorD91A32}
-                    className="w-4"
+                    className="w-[14px]"
                     cursor="pointer"
                     onClick={() => {
                       setDeleteClassificationId(5);

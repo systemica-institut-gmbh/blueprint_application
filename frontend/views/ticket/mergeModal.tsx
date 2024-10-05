@@ -39,8 +39,6 @@ const MergeModal = ({
   }>({ label: "", value: "" });
   const [error, setError] = useState("");
 
-  console.log({ ticketData });
-
   const fetchData = useCallback(
     async (pagenum: number = 1) => {
       try {
@@ -121,14 +119,10 @@ const MergeModal = ({
         },
       }}
     >
-      <div
-        className={`max-h-[42rem] h-full transition-all justify-between flex flex-col gap-6`}
-      >
+      <div className={`max-h-[42rem] h-full transition-all justify-between flex flex-col gap-6`}>
         <div className="flex flex-col space-y-4">
           <div>
-            <span className="text-xl text-color3C3C3C font-bold">
-              Merge From
-            </span>
+            <span className="text-xl text-color3C3C3C font-bold">Merge From</span>
             <h3 className="text-color707070 mt-1 ">{ticket?.ticketId}</h3>
           </div>
           <div>
@@ -138,6 +132,7 @@ const MergeModal = ({
                 <div className="h-fit relative">
                   {!openTicketSelect && (
                     <CustomDropdown
+                      rotate={openTicketSelect ? "rotate-180" : "rotate-0"}
                       isJustifyBetween
                       onClick={handlePersonSelect}
                       label={ticketData?.label.split(" ")[0] || "Personen"}
@@ -174,24 +169,14 @@ const MergeModal = ({
                       </div>
                     </OutsideClickHandler>
                   )}
-                  {error && (
-                    <div className="text-sm font-thin mt-2 text-colorD91A32">
-                      {error}
-                    </div>
-                  )}
+                  {error && <div className="text-sm font-thin mt-2 text-colorD91A32">{error}</div>}
                 </div>
               </div>
             </h3>
           </div>
         </div>
         <div className="flex justify-end">
-          <ButtonPrimary
-            key={0}
-            type="button"
-            text={"Confirm"}
-            onClick={handleSubmit}
-            classes="w-28"
-          />
+          <ButtonPrimary key={0} type="button" text={"Confirm"} onClick={handleSubmit} classes="w-28" />
         </div>
       </div>
     </ModelDialogue>

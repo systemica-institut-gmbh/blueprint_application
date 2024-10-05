@@ -73,26 +73,30 @@ export default function MessageReplyBox({ id, fetchData }: { id?: string , fetch
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <fieldset className="space-y-4" disabled={isLoading}>
-        {AuthState?.roleData?.roleType !== 3 && 
-        <div className="flex space-x-2 items-center">
-            <CustomSwitch
-              {...register("internalComment")}
-              checked={getValues("internalComment")}
-              onChange={e => {
-                setValue('internalComment', e.target.checked)
-                trigger('internalComment')
-              }}
-            />
-            <span>Internal Comment</span>
+        <div className="relative">
+          <MarkdownEditor
+            markdown={getValues("textAsHtml")}
+            onChange={handleMarkdown}
+            errorMessage={errors?.textAsHtml?.message}
+          />
+          {AuthState?.roleData?.roleType !== 3 && (
+            <div className="absolute top-2 right-5 z-10">
+              <div className="flex space-x-2 items-center">
+                <CustomSwitch
+                  {...register("internalComment")}
+                  checked={getValues("internalComment")}
+                  onChange={(e) => {
+                    setValue("internalComment", e.target.checked);
+                    trigger("internalComment");
+                  }}
+                />
+                <span>Internal Comment</span>
+              </div>
+            </div>
+          )}
         </div>
-        }
-        <MarkdownEditor
-          markdown={getValues("textAsHtml")}
-          onChange={handleMarkdown}
-          errorMessage={errors?.textAsHtml?.message}
-        />
         <ButtonSecondary text="Reply" type="submit" classes="w-full" />
       </fieldset>
     </form>
-  )
+  );
 }
