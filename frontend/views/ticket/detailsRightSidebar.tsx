@@ -118,7 +118,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
   };
 
   return (
-    <div className="lg:min-w-[350px] w-full lg:max-w-[350px]">
+    <div className="lg:min-w-[380px] w-full lg:max-w-[380px]">
       <div className="flex flex-col space-y-3">
         {/* Details content here */}
         <Box style={{ background: themeColors.colorF3F3F3 }} title="Details" />
@@ -159,7 +159,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                   </OutsideClickHandler>
                 </div>
               ) : (
-                <div className="flex space-x-2 col-span-3 items-center pl-5">
+                <div className="flex space-x-2 col-span-3 items-center">
                   <span className="text-color707070">
                     {ticket?.creatorId?.email || ticket?.deviatedCreatorId?.email}
                   </span>
@@ -213,7 +213,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                   </OutsideClickHandler>
                 </div>
               ) : (
-                <div className="flex space-x-2 col-span-3 items-center pl-5">
+                <div className="flex space-x-2 col-span-3 items-center">
                   <span className="text-color707070">{ticket?.ownerId?.email}</span>
                   <span className="cursor-pointer">
                     <PencilIcon
@@ -336,8 +336,33 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                 ) : (
                   <div className="text-color707070 flex col-span-3 flex-col">
                     <div className="flex justify-between space-x-2">
+                      <div className="text-color3C3C3C">
+                        {
+                          // Assuming item.followUpDate is in "YYYY-MM-DD" format
+                          timeKeeping?.updatedAt ? (
+                            (() => {
+                              // Split the date string to avoid timezone issues
+                              const dateParts = timeKeeping?.updatedAt.split("-");
+                              const date = new Date(
+                                Date.UTC(
+                                  parseInt(dateParts[0]),
+                                  parseInt(dateParts[1]) - 1, // Month is zero-indexed in JavaScript Date
+                                  parseInt(dateParts[2])
+                                )
+                              );
+                              return new Intl.DateTimeFormat("de-DE", {
+                                day: "2-digit",
+                                month: "2-digit",
+                                year: "numeric",
+                              }).format(date);
+                            })()
+                          ) : (
+                            <span>No Date Set</span>
+                          )
+                        }
+                      </div>
                       <div>{timeKeeping?.userId?.email}</div>
-                      <div className="flex space-x-2 col-span-3 items-center pl-5">
+                      <div className="flex space-x-2 col-span-3 items-center">
                         <div>{msToHours(timeKeeping?.timeMs).split(" ")[0]}</div>
                         <span className="cursor-pointer">
                           <PencilIcon
@@ -368,7 +393,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                         </span>
                       </div>
                     </div>
-                    <h6 className="font-bold text-sm">{timeKeeping?.description}</h6>
+                    <h6 className="font-medium mt-1 border-b pb-3 text-sm">{timeKeeping?.description}</h6>
                   </div>
                 )}
               </Fragment>

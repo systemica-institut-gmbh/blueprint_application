@@ -509,7 +509,7 @@ function Ticket() {
               <div className="flex-1 border-b"></div>
             </div>
           </div>
-          <div className="lg:min-w-[350px] w-full lg:max-w-[350px]">
+          <div className="lg:min-w-[380px] w-full lg:max-w-[380px]">
             <div className="grid grid-cols-3 items-center">
               <Dropdown
                 label="Status"

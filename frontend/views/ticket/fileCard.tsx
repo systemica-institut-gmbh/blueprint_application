@@ -18,7 +18,7 @@ const FileCard = ({ fileType, size, fileName, downloadIcon, ...rest }: FileCardT
           <span className={`bg-colorD91A32 text-white w-fit text-center text-sm px-1 py-[2px] font-semibold h-fit`}>
             {fileType.split(".").pop()?.toUpperCase()}
           </span>
-          <div className="col-span-5">
+          <div className="pl-1 col-span-5">
             <div className="flex flex-col space-y-1">
               <div className="text-sm h-full text-color707070 break-words font-medium">
                 {fileName.length > 60
