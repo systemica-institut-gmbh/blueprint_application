@@ -106,7 +106,7 @@ export default function MessageBox({
               <Avatar
                 sx={{ width: 60, height: 60, "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor } }}
                 alt=""
-                src={message?.userDetails?.logo}
+                src={message?.userDetails?.logo?.split(":").slice(1).join(":")}
               />
             )}
             {!message?.userDetails?.logo && message?.userDetails?.nachname && message?.userDetails?.vorname && (
