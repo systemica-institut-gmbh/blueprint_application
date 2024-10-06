@@ -91,7 +91,8 @@ export default function TicketList() {
   );
   const [ticketList, setTicketList] = useState<ITicket[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>(""); //search query for by Id,title, and ticket context
-  const [searchQueryPerson, setSearchQueryPerson] = useState<string>("");
+  const [searchQueryPerson, setSearchQueryPerson] = useState<string>("");//this is for label
+  const [searchQueryPersonValue, setSearchQueryPersonValue] = useState<string>("");// this the id that is to send in Service
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false); // Track loading state
@@ -174,10 +175,11 @@ export default function TicketList() {
   useEffect(() => {
     if (pathname === "/app/tickets/my") {
       setSearchQueryPerson(AuthState?.userData?.email);
+      setSearchQueryPersonValue(AuthState?.userData?._id);
       setOwnerOnly(true);
       setFilter([]);
     }
-  }, [pathname, searchQueryPerson, ownerOnly]);
+  }, [pathname, searchQueryPersonValue, ownerOnly]);
   useEffect(() => {
     if (typeof status === "string") {
       setFilter([status]); // If status is a string, set it as an array with a single value
@@ -289,7 +291,7 @@ export default function TicketList() {
           pagenum,
           process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
           searchQuery,
-          searchQueryPerson,
+          searchQueryPersonValue,
           allocation,
           filter,
           searchByDate,
@@ -461,7 +463,7 @@ export default function TicketList() {
       key: "creatorId",
       sortable: true,
       sortOrder: "ascending",
-      thClassName: "whitespace-nowrap",
+      thClassName: "whitespace-wrap",
       render: (item: ITicket) => (
         <div
           onMouseEnter={
@@ -589,7 +591,7 @@ export default function TicketList() {
       key: "ownerId",
       sortable: true,
       sortOrder: "ascending",
-      thClassName: "whitespace-nowrap",
+      thClassName: "whitespace-wrap",
       render: (item: ITicket) => (
         <div
           onMouseEnter={
@@ -882,6 +884,7 @@ export default function TicketList() {
       setFilter(existingStatusData);
     } else if (isExistOnPerson) {
       setSearchQueryPerson("");
+      setSearchQueryPersonValue("");
     } else if (isExitOnDateRange) {
       setSearchByDate([]);
     } else if (isExitOnFollowUpDateRange) {
@@ -986,6 +989,7 @@ export default function TicketList() {
                     }
                     onChange={(e, value: any) => {
                       setSearchQueryPerson(value?.label);
+                      setSearchQueryPersonValue(value?.value);
                       const deletedPrevioiusData = filterOptions.filter(
                         (item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item)
                       );
@@ -1045,7 +1049,7 @@ export default function TicketList() {
         </div>
       )}
       <div className="mt-8">
-        <Table columns={columns} data={ticketList} />
+        <Table columns={columns} data={ticketList}/>
       </div>
     </>
   );
