@@ -42,6 +42,16 @@ export interface ITicket {
   classification5Id?: {
     name: string;
   };
+  creatorUserDetails: {
+    vorname: string;
+    nachname: string;
+    logo: string;
+  };
+  ownerUserDetails: {
+    vorname: string;
+    nachname: string;
+    logo: string;
+  };
   createdAt: string;
   attachments?: [{ fileName: string; size: string; url: string; _id: string }];
 }
@@ -125,4 +135,9 @@ export interface TimeKeeping {
     roleId: string;
   };
   updatedAt: string;
+  userDetails: {
+    vorname: string;
+    nachname: string;
+    logo:string;
+  }
 }

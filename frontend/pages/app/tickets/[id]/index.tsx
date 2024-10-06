@@ -510,7 +510,7 @@ function Ticket() {
               <div className="flex-1 border-b"></div>
             </div>
           </div>
-          <div className="lg:min-w-[380px] w-full lg:max-w-[380px]">
+          <div className="lg:min-w-[400px] w-full lg:max-w-[400px]">
             <div className="flex justify-between items-center">
               <PrimaryDropdownSelect
                 label="Status"
