@@ -1,61 +1,55 @@
-import ButtonPrimary from '@blueprint/frontend/components/button/buttonPrimary'
-import TextInput from '@blueprint/frontend/components/textInput/textInput'
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
+import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { themeMessages } from "@shared/constants";
-import { updateAnonUser } from 'services/ticket/ticketService';
-import { ITicket } from '@shared/interfaces/ticketinterface';
-import Toast, { toast } from '@blueprint/frontend/components/toast/toast';
-import { errorResponseApiHandler } from '@blueprint/frontend/utils/errorResponseApiHandler';
-import { AxiosError } from 'axios';
-import { useEffect } from 'react';
-
+import { updateAnonUser } from "services/ticket/ticketService";
+import { ITicket } from "@shared/interfaces/ticketInterface";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { AxiosError } from "axios";
+import { useEffect } from "react";
 
 type DeviatorInputs = {
-    email: string;
-    tel: string;
-  }
+  email: string;
+  tel: string;
+};
 
-export default function DeviatorInformationForm({ 
-    ticket,
-    fetchData, 
-    setDeviator
- }: 
- { 
-    ticket: Omit<ITicket, 'creatorId'> | null, 
-    fetchData: () => void
-    setDeviator: React.Dispatch<React.SetStateAction<boolean>>
- }) {
-  
-    // Initialize react-hook-form methods and validation
-    const {
-      register,
-      handleSubmit,
-      setValue,
-      trigger,
-      reset,
-      formState: { isLoading },
-    } = useForm<DeviatorInputs>();
+export default function DeviatorInformationForm({
+  ticket,
+  fetchData,
+  setDeviator,
+}: {
+  ticket: Omit<ITicket, "creatorId"> | null;
+  fetchData: () => void;
+  setDeviator: React.Dispatch<React.SetStateAction<boolean>>;
+}) {
+  // Initialize react-hook-form methods and validation
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    trigger,
+    reset,
+    formState: { isLoading },
+  } = useForm<DeviatorInputs>();
 
-    useEffect(() => {
-        if(!ticket) return
-        setValue("email", ticket?.deviatedCreatorId?.email as string || '');
-        setValue("tel", ticket?.deviatedCreatorId?.tel as string || '');
-        trigger('email');
-        trigger('tel');
-    }, [ticket])
-    
-  
+  useEffect(() => {
+    if (!ticket) return;
+    setValue("email", (ticket?.deviatedCreatorId?.email as string) || "");
+    setValue("tel", (ticket?.deviatedCreatorId?.tel as string) || "");
+    trigger("email");
+    trigger("tel");
+  }, [ticket]);
+
   const onSubmit: SubmitHandler<DeviatorInputs> = async (data) => {
     const inputData = { ...data };
-    if(!ticket) return
+    if (!ticket) return;
     try {
-      const res = await updateAnonUser(
-        {
-          ticketId: ticket?._id,
-          anonUserId: ticket?.deviatedCreatorId?._id,
-          ...inputData
-        }
-      );
+      const res = await updateAnonUser({
+        ticketId: ticket?._id,
+        anonUserId: ticket?.deviatedCreatorId?._id,
+        ...inputData,
+      });
 
       if (res.status === 200) {
         // let resData = res?.data?.data;
@@ -76,15 +70,23 @@ export default function DeviatorInformationForm({
   };
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-        <fieldset className="space-y-4 px-4 my-4" disabled={isLoading}>
-            <TextInput label="Email" register={register("email")} InputLabelProps={{
-            shrink: ticket?.deviatedCreatorId?.email ? true : undefined
-            }} />
-            <TextInput label="Telephone" register={register("tel")} InputLabelProps={{
-            shrink: ticket?.deviatedCreatorId?.tel ? true : undefined
-            }} />
-            <ButtonPrimary text="Update" type="submit" classes="w-full" />
-        </fieldset>
+      <fieldset className="space-y-4 px-4 my-4" disabled={isLoading}>
+        <TextInput
+          label="Email"
+          register={register("email")}
+          InputLabelProps={{
+            shrink: ticket?.deviatedCreatorId?.email ? true : undefined,
+          }}
+        />
+        <TextInput
+          label="Telephone"
+          register={register("tel")}
+          InputLabelProps={{
+            shrink: ticket?.deviatedCreatorId?.tel ? true : undefined,
+          }}
+        />
+        <ButtonPrimary text="Update" type="submit" classes="w-full" />
+      </fieldset>
     </form>
-  )
+  );
 }

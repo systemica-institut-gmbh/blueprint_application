@@ -49,12 +49,19 @@ export const ticketClassificationSeeder = async (): Promise<void> => {
       // some general goes under classification 3
       await Promise.all([
         // tenant inquiry
-        classificationSeeder(3, "Tenant Inquiry", "/", "/Tenant Inquiry"),
-        // owner inquiry
-        classificationSeeder(3, "Owner Inquiry", "/", "/Owner Inquiry"),
-        // termination
-        classificationSeeder(3, "Termination", "/", "/Termination"),
+        classificationSeeder(3, "TenantInquiry", "/", "/TenantInquiry"),
       ]);
+
+      //extra sample options for classification  4
+    await Promise.all([
+      classificationSeeder(4, "OwnerInquiry", "/", "/OwnerInquiry"),
+    ]);
+
+    //extra option for classification 5
+    await Promise.all([
+      classificationSeeder(5, "Termination", "/", "/Termination"),
+    ]);
+
   } catch (error) {
     // Handle any errors that occur during the seeding process
     console.error(themeMessages.InternalServerError);
