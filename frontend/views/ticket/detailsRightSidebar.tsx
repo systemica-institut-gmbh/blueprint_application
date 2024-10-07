@@ -23,6 +23,7 @@ import { TimeKeeping } from "@shared/interfaces/ticketInterface";
 import CustomizedAutocomplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 import { AuthContext } from "context/auth.context";
 import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
+import { Avatar } from "@mui/material";
 interface TicketDetailsRightSidebarProps {
   ticket: ITicket | null;
   userAndAnonUsers: { label: string; value: string }[];
@@ -117,8 +118,14 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
     }
   };
 
+    const getInitials = (vorname: string, nachname: string): string => {
+      return vorname && nachname
+        ? (vorname?.charAt(0).toUpperCase() || "") + (nachname.charAt(0).toUpperCase() || "")
+        : "";
+    };
+
   return (
-    <div className="lg:min-w-[380px] w-full lg:max-w-[380px]">
+    <div className="lg:min-w-[400px] w-full lg:max-w-[400px]">
       <div className="flex flex-col space-y-3">
         {/* Details content here */}
         <Box style={{ background: themeColors.colorF3F3F3 }} title="Details" />
@@ -159,7 +166,45 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                   </OutsideClickHandler>
                 </div>
               ) : (
-                <div className="flex space-x-2 col-span-3 items-center">
+                <div className="flex space-x-2 col-span-3 items-center pl-5">
+                  {ticket?.creatorUserDetails?.logo && (
+                    <Avatar
+                      sx={{
+                        width: 24,
+                        height: 24,
+                        "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                      }}
+                      alt=""
+                      src={ticket?.creatorUserDetails?.logo?.split(":").slice(1).join(":")}
+                    />
+                  )}
+                  {!ticket?.creatorUserDetails?.logo &&
+                    ticket?.creatorUserDetails?.nachname &&
+                    ticket?.creatorUserDetails?.vorname && (
+                      <div className="flex justify-center items-center w-6 h-6 rounded-full bg-SecondaryHoverBtnColor">
+                        <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>
+                          {getInitials(
+                            ticket?.creatorUserDetails.vorname as string,
+                            ticket?.creatorUserDetails.nachname as string
+                          )}
+                        </span>
+                      </div>
+                    )}
+                  {!ticket?.creatorUserDetails?.logo &&
+                    !ticket?.creatorUserDetails?.nachname &&
+                    !ticket?.creatorUserDetails?.vorname && (
+                      <div className="flex justify-center items-center w-6 h-6 rounded-full bg-SecondaryHoverBtnColor">
+                        <Avatar
+                          sx={{
+                            width: 24,
+                            height: 24,
+                            "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                          }}
+                          alt=""
+                          src={ticket?.creatorUserDetails?.logo?.split(":").slice(1).join(":")}
+                        />
+                      </div>
+                    )}
                   <span className="text-color707070">
                     {ticket?.creatorId?.email || ticket?.deviatedCreatorId?.email}
                   </span>
@@ -213,7 +258,45 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                   </OutsideClickHandler>
                 </div>
               ) : (
-                <div className="flex space-x-2 col-span-3 items-center">
+                <div className="flex space-x-2 col-span-3 items-center pl-5">
+                  {ticket?.ownerUserDetails?.logo && (
+                    <Avatar
+                      sx={{
+                        width: 24,
+                        height: 24,
+                        "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                      }}
+                      alt=""
+                      src={ticket?.ownerUserDetails?.logo?.split(":").slice(1).join(":")}
+                    />
+                  )}
+                  {!ticket?.ownerUserDetails?.logo &&
+                    ticket?.ownerUserDetails?.nachname &&
+                    ticket?.ownerUserDetails?.vorname && (
+                      <div className="flex justify-center items-center w-6 h-6 rounded-full bg-SecondaryHoverBtnColor">
+                        <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>
+                          {getInitials(
+                            ticket?.ownerUserDetails.vorname as string,
+                            ticket?.ownerUserDetails.nachname as string
+                          )}
+                        </span>
+                      </div>
+                    )}
+                  {!ticket?.ownerUserDetails?.logo &&
+                    !ticket?.ownerUserDetails?.nachname &&
+                    !ticket?.ownerUserDetails?.vorname && (
+                      <div className="flex justify-center items-center w-6 h-6 rounded-full bg-SecondaryHoverBtnColor">
+                        <Avatar
+                          sx={{
+                            width: 24,
+                            height: 24,
+                            "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                          }}
+                          alt=""
+                          src={ticket?.ownerUserDetails?.logo?.split(":").slice(1).join(":")}
+                        />
+                      </div>
+                    )}
                   <span className="text-color707070">{ticket?.ownerId?.email}</span>
                   <span className="cursor-pointer">
                     <PencilIcon
@@ -361,7 +444,47 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                           )
                         }
                       </div>
-                      <div>{timeKeeping?.userId?.email}</div>
+                      <div className="flex space-x-2 items-center">
+                        {timeKeeping?.userDetails?.logo && (
+                          <Avatar
+                            sx={{
+                              width: 24,
+                              height: 24,
+                              "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                            }}
+                            alt=""
+                            src={timeKeeping?.userDetails?.logo?.split(":").slice(1).join(":")}
+                          />
+                        )}
+                        {!timeKeeping?.userDetails?.logo &&
+                          timeKeeping?.userDetails?.nachname &&
+                          timeKeeping?.userDetails?.vorname && (
+                            <div className="flex justify-center items-center w-6 h-6 rounded-full bg-SecondaryHoverBtnColor">
+                              <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>
+                                {getInitials(
+                                  ticket?.ownerUserDetails.vorname as string,
+                                  ticket?.ownerUserDetails.nachname as string
+                                )}
+                              </span>
+                            </div>
+                          )}
+                        {!timeKeeping?.userDetails?.logo &&
+                          !timeKeeping?.userDetails?.nachname &&
+                          !timeKeeping?.userDetails?.vorname && (
+                            <div className="flex justify-center items-center w-6 h-6 rounded-full bg-SecondaryHoverBtnColor">
+                              <Avatar
+                                sx={{
+                                  width: 24,
+                                  height: 24,
+                                  "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                                }}
+                                alt=""
+                                src={timeKeeping?.userDetails?.logo?.split(":").slice(1).join(":")}
+                              />
+                            </div>
+                          )}
+                        <div>{timeKeeping?.userId?.email}</div>
+                      </div>
                       <div className="flex space-x-2 col-span-3 items-center">
                         <div>{msToHours(timeKeeping?.timeMs).split(" ")[0]}</div>
                         <span className="cursor-pointer">
