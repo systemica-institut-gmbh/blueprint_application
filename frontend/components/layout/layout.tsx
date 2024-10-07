@@ -2,6 +2,7 @@ import { Box } from "@mui/material";
 import Footer from "components/footer/footer";
 import Header from "components/header/header";
 import Sidebar from "components/sidebar/sidebar";
+import { useRouter } from "next/router";
 
 /**
  * Layout component to provide a common structure with Header and Footer.
@@ -32,6 +33,9 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
  * @returns {JSX.Element} The rendered layout with Sidebar and main content area.
  */
 export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+
+  const router = useRouter();
+
   return (
     <Box sx={{ display: "flex" }}>
       <Sidebar />
@@ -43,7 +47,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
         }}
       >
         <div className="app-main-content">
-          <div className="main-content">{children}</div>
+        <div className="main-content">{children}</div>
         </div>
       </Box>
     </Box>

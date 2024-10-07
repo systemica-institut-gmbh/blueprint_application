@@ -27,6 +27,8 @@
     "react-color": "^2.19.3",
     "react-dom": "^18.2.0",
     "react-hook-form": "^7.34.0",
+    "react-multi-date-picker": "^4.5.2",
+    "xlsx": "^0.18.5",
     "zxcvbn": "^4.4.2"
   },
   "devDependencies": {

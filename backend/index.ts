@@ -77,6 +77,7 @@ app.use(
     "/api/cookie/delete-all",
     "/api/cookie/set-necessary",
     "/api/ticket/createNewTicket",
+      "/api/fileSanitation/getSanitationToken",
     "/api/cookie/set",
     "/api/contact/create",
   ])

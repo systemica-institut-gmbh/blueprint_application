@@ -13,3 +13,7 @@ export const getByIdService = async (payload: { id: string | string[] | undefine
 export const getAllUserAndAnonUsers = async () => {
   return await axiosInstance.get(`/user/get-users-and-anonusers`);
 };
+
+export const updateUserNote = async (id: string, note: string) => {
+  return await axiosInstance.patch(`/user/updateUserNote`, { id, note });
+};
