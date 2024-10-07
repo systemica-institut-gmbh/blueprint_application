@@ -20,12 +20,12 @@ const FileCard = ({ fileType, size, fileName, downloadIcon, ...rest }: FileCardT
           </span>
           <div className="pl-1 col-span-5">
             <div className="flex flex-col space-y-1">
-              <div className="text-sm h-full text-color707070 break-words font-medium">
+              <div className="text-sm md:ml-4 2xl:ml-0 h-full text-color707070 break-words font-medium">
                 {fileName.length > 60
                   ? `${fileName.slice(0, 50)}...${fileType.split(".").pop()?.toLocaleLowerCase()}`
                   : fileName}
               </div>
-              <div className="flex items-center space-x-3">
+              <div className="flex md:ml-4 2xl:ml-0 items-center space-x-3">
                 <div className="text-sm text-[#A6A6A6]">{Math.floor(Number(size) / 1024) + "KB"}</div>
                 {downloadIcon && (
                   <div>

@@ -61,6 +61,8 @@ export default function TicketMessages({
     [id]
   );
 
+  const visibleMessages = messages?.filter((message) => !hiddenMessages.has(message._id));
+
     useEffect(() => {
       window.addEventListener("scroll", handleScroll);
       return () => window.removeEventListener("scroll", handleScroll);
@@ -99,12 +101,15 @@ export default function TicketMessages({
 
   return (
     <>
-      <div className={`${messages?.filter((m: IMessage) => m?.messageType === "internal_comment").length ? "border-y" : ""} xl:h-[22vh] 2xl:h-[36dvh]  mb-6 ticket-messages custom-scrollbar overflow-auto`}>
+      <div
+        className={`${!isInternalComments ? "border-y" : ""
+        } md:h-[36dvh] mb-6 ticket-messages custom-scrollbar overflow-auto`}
+      >
         {!isInternalComments && (
           <MessageBox
             creatorDetails={creatorDetails}
             isAnlagen={isAnlagen}
-            isMessageAvailable={messages?.length ? true : false}
+            isMessageAvailable={visibleMessages.length > 0}
             ticket={ticket}
             replyEmail={ticket?.replyEmail}
             toggleVisibility={toggleMessageVisibility}
@@ -112,15 +117,15 @@ export default function TicketMessages({
         )}
         {!isAnlagen &&
           (isInternalComments
-            ? messages
+            ? visibleMessages
                 ?.filter((m: IMessage) => m?.messageType === "internal_comment")
-                .map((message: IMessage, index: number, allmessages: IMessage[]) =>
+                .map((message: IMessage, index: number, allMessages: IMessage[]) =>
                   !hiddenMessages.has(message._id) ? (
                     <MessageBox
-                      isMessageAvailable={messages?.length ? true : false}
-                      messagesCount={allmessages?.length}
-                      index={index}
                       key={message?._id}
+                      isMessageAvailable={visibleMessages.length > 0}
+                      messagesCount={allMessages?.length}
+                      index={index}
                       message={message}
                       fetchData={fetchData}
                       replyEmail={ticket?.replyEmail}
@@ -128,13 +133,13 @@ export default function TicketMessages({
                     />
                   ) : null
                 )
-            : messages?.map((message: IMessage, index: number, allmessages: IMessage[]) =>
+            : visibleMessages?.map((message: IMessage, index: number, allMessages: IMessage[]) =>
                 !hiddenMessages.has(message._id) ? (
                   <MessageBox
-                    isMessageAvailable={messages?.length ? true : false}
-                    messagesCount={allmessages?.length}
-                    index={index}
                     key={message?._id}
+                    isMessageAvailable={visibleMessages.length > 0}
+                    messagesCount={allMessages?.length}
+                    index={index}
                     message={message}
                     fetchData={fetchData}
                     replyEmail={ticket?.replyEmail}

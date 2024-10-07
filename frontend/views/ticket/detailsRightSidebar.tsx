@@ -125,7 +125,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
     };
 
   return (
-    <div className="lg:min-w-[400px] w-full lg:max-w-[400px]">
+    <div className="md:w-[30%] w-full">
       <div className="flex flex-col space-y-3">
         {/* Details content here */}
         <Box style={{ background: themeColors.colorF3F3F3 }} title="Details" />
@@ -205,7 +205,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                         />
                       </div>
                     )}
-                  <span className="text-color707070">
+                  <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070">
                     {ticket?.creatorId?.email || ticket?.deviatedCreatorId?.email}
                   </span>
                   <span className="cursor-pointer">
@@ -297,7 +297,9 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                         />
                       </div>
                     )}
-                  <span className="text-color707070">{ticket?.ownerId?.email}</span>
+                  <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070">
+                    {ticket?.ownerId?.email}
+                  </span>
                   <span className="cursor-pointer">
                     <PencilIcon
                       color={themeColors.colorD91A32}
@@ -483,7 +485,9 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                               />
                             </div>
                           )}
-                        <div>{timeKeeping?.userId?.email}</div>
+                        <div className="whitespace-nowrap overflow-hidden text-ellipsis md:max-w-[45px] 2xl:max-w-[100px]">
+                          {timeKeeping?.userId?.email}
+                        </div>
                       </div>
                       <div className="flex space-x-2 col-span-3 items-center">
                         <div>{msToHours(timeKeeping?.timeMs).split(" ")[0]}</div>

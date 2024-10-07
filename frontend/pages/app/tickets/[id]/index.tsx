@@ -445,7 +445,7 @@ function Ticket() {
             <div className="flex">
               <ul className="flex text-sm">
                 <li
-                  className="p-2 border-b cursor-pointer"
+                  className="p-2 border-b cursor-pointer text-color707070 font-medium text-base"
                   onClick={() => setTab("messages")}
                   style={
                     tab === "messages"
@@ -460,7 +460,7 @@ function Ticket() {
                 </li>
                 {AuthState?.roleData?.roleType !== 3 && ticket?.creatorId?._id && (
                   <li
-                    className="p-2 border-b cursor-pointer"
+                    className="p-2 border-b cursor-pointer text-color707070 font-medium text-base"
                     onClick={() => setTab("users")}
                     style={
                       tab === "users"
@@ -476,7 +476,7 @@ function Ticket() {
                 )}
                 {AuthState?.roleData?.roleType !== 3 && ticket?.attachments?.length ? (
                   <li
-                    className="p-2 border-b cursor-pointer"
+                    className="p-2 border-b cursor-pointer text-color707070 font-medium text-base"
                     onClick={() => setTab("anlagen")}
                     style={
                       tab === "anlagen"
@@ -492,7 +492,7 @@ function Ticket() {
                 ) : null}
                 {AuthState?.roleData?.roleType !== 3 && (
                   <li
-                    className="p-2 border-b cursor-pointer"
+                    className="p-2 border-b cursor-pointer text-color707070 font-medium text-base"
                     onClick={() => setTab("internal-comment")}
                     style={
                       tab === "internal-comment"
@@ -510,7 +510,7 @@ function Ticket() {
               <div className="flex-1 border-b"></div>
             </div>
           </div>
-          <div className="lg:min-w-[400px] w-full lg:max-w-[400px]">
+          <div className="md:w-[30%] w-full">
             <div className="flex justify-between items-center">
               <PrimaryDropdownSelect
                 label="Status"
