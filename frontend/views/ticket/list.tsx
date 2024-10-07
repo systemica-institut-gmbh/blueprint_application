@@ -180,6 +180,9 @@ export default function TicketList() {
       setFilter([]);
     }
   }, [pathname, searchQueryPersonValue, ownerOnly]);
+  useEffect(()=>{
+   setFilter([]);
+  },[query])
   useEffect(() => {
     if (typeof status === "string") {
       setFilter([status]); // If status is a string, set it as an array with a single value
@@ -1049,7 +1052,7 @@ export default function TicketList() {
         </div>
       )}
       <div className="mt-8">
-        <Table columns={columns} data={ticketList}/>
+        <Table columns={columns} data={ticketList} nonOverflow={true}/>
       </div>
     </>
   );
