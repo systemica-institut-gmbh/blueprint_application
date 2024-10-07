@@ -297,6 +297,8 @@ const TimeEvaluation = () => {
                     name="Suche"
                     onDateChange={handleDateChange}
                     value={searchByDate}
+                    offsetY={-20}
+                    containerHeight={"0"}
                   />
                 </div>
               </div>
