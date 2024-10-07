@@ -224,132 +224,134 @@ const TimeEvaluation = () => {
               .xlsx Dokument heruntergeladen werden.
             </p>
           </div>
-          <div className="flex flex-wrap gap-4">
-            <PrimaryDropdownSelect
-              value={id1Value}
-              secondaryButton={{ paddingVertical: "12px" }}
-              label="ID1"
-              onChange={(e) => {
-                const deletedPrevioiusData = filterOptions.filter(
-                  (item) => !ids?.filter((d: any) => d.idName === "ID1").some((d: any) => d.idValue === item)
-                );
-                setFilterOptions([...deletedPrevioiusData, e.target.value]);
-                setId1Value(e.target.value);
-              }}
-              options={ids
-                .filter((d: any) => d.idName === "ID1")
-                .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
-            />
-            <PrimaryDropdownSelect
-              value={id2Value}
-              label="ID2"
-              secondaryButton={{ paddingVertical: "12px" }}
-              onChange={(e) => {
-                const deletedPrevioiusData = filterOptions.filter(
-                  (item) => !ids?.filter((d: any) => d.idName === "ID2").some((d: any) => d.idValue === item)
-                );
-                setFilterOptions([...deletedPrevioiusData, e.target.value]);
-                setId2Value(e.target.value);
-              }}
-              options={ids
-                .filter((d: any) => d.idName === "ID2")
-                .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
-            />
-            <PrimaryDropdownSelect
-              value={id3Value}
-              label="ID3"
-              secondaryButton={{ paddingVertical: "12px" }}
-              onChange={(e) => {
-                const deletedPrevioiusData = filterOptions.filter(
-                  (item) => !ids?.filter((d: any) => d.idName === "ID3").some((d: any) => d.idValue === item)
-                );
-                setFilterOptions([...deletedPrevioiusData, e.target.value]);
-                setId3Value(e.target.value);
-              }}
-              options={ids
-                .filter((d: any) => d.idName === "ID3")
-                .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
-            />
-            <PrimaryDropdownSelect
-              value={categoryValue}
-              label="Kateorien"
-              secondaryButton={{ paddingVertical: "12px" }}
-              onChange={(e) => {
-                const deletedPrevioiusData = filterOptions.filter(
-                  (item) => !categories?.some((d: { label: string }) => d.label === item)
-                );
-                setFilterOptions([...deletedPrevioiusData, e.target.value]);
-                setCategoryValue(e.target.value);
-              }}
-              options={categories}
-            />
+          <div>
+            <div className="flex flex-wrap gap-4">
+              <PrimaryDropdownSelect
+                value={id1Value}
+                secondaryButton={{ paddingVertical: "12px" }}
+                label="ID1"
+                onChange={(e) => {
+                  const deletedPrevioiusData = filterOptions.filter(
+                    (item) => !ids?.filter((d: any) => d.idName === "ID1").some((d: any) => d.idValue === item)
+                  );
+                  setFilterOptions([...deletedPrevioiusData, e.target.value]);
+                  setId1Value(e.target.value);
+                }}
+                options={ids
+                  .filter((d: any) => d.idName === "ID1")
+                  .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
+              />
+              <PrimaryDropdownSelect
+                value={id2Value}
+                label="ID2"
+                secondaryButton={{ paddingVertical: "12px" }}
+                onChange={(e) => {
+                  const deletedPrevioiusData = filterOptions.filter(
+                    (item) => !ids?.filter((d: any) => d.idName === "ID2").some((d: any) => d.idValue === item)
+                  );
+                  setFilterOptions([...deletedPrevioiusData, e.target.value]);
+                  setId2Value(e.target.value);
+                }}
+                options={ids
+                  .filter((d: any) => d.idName === "ID2")
+                  .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
+              />
+              <PrimaryDropdownSelect
+                value={id3Value}
+                label="ID3"
+                secondaryButton={{ paddingVertical: "12px" }}
+                onChange={(e) => {
+                  const deletedPrevioiusData = filterOptions.filter(
+                    (item) => !ids?.filter((d: any) => d.idName === "ID3").some((d: any) => d.idValue === item)
+                  );
+                  setFilterOptions([...deletedPrevioiusData, e.target.value]);
+                  setId3Value(e.target.value);
+                }}
+                options={ids
+                  .filter((d: any) => d.idName === "ID3")
+                  .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
+              />
+              <PrimaryDropdownSelect
+                value={categoryValue}
+                label="Kateorien"
+                secondaryButton={{ paddingVertical: "12px" }}
+                onChange={(e) => {
+                  const deletedPrevioiusData = filterOptions.filter(
+                    (item) => !categories?.some((d: { label: string }) => d.label === item)
+                  );
+                  setFilterOptions([...deletedPrevioiusData, e.target.value]);
+                  setCategoryValue(e.target.value);
+                }}
+                options={categories}
+              />
 
-            <div className="w-full md:w-fit">
-              <div className="h-[48px]">
-                <DateRangePicker
-                  paddingTop="pt-[12px]"
-                  styleData={{
-                    backgroundColor: "rgba(217, 26, 50, 0.1)",
-                    textColor: themeColors.colorD91A32,
-                  }}
-                  label="Erstelldatum"
-                  name="Suche"
-                  onDateChange={handleDateChange}
-                  value={searchByDate}
-                />
-              </div>
-            </div>
-
-            <div className="w-full md:w-fit">
-              <div className="h-fit relative">
-                <OutsideClickHandler onOutsideClick={handleOutsideClick}>
-                  <CustomDropdown
+              <div className="w-full md:w-fit">
+                <div className="h-[48px]">
+                  <DateRangePicker
                     paddingTop="pt-[12px]"
-                    rotate={openPersonSelect ? "rotate-180" : "rotate-0"}
-                    onClick={handlePersonSelect}
-                    label="Personen"
+                    styleData={{
+                      backgroundColor: "rgba(217, 26, 50, 0.1)",
+                      textColor: themeColors.colorD91A32,
+                    }}
+                    label="Erstelldatum"
+                    name="Suche"
+                    onDateChange={handleDateChange}
+                    value={searchByDate}
                   />
-                  {openPersonSelect && (
-                    <div className="absolute top-[107%] left-0 w-[350px] z-10 bg-white">
-                      <CustomAutoComplete
-                        options={
-                          searchPerson
-                            ? userAndAnonUsers
-                            : [
-                                {
-                                  label: AuthState.userData?.email,
-                                  value: AuthState.userData?._id,
-                                },
-                              ]
-                        }
-                        onChange={(e, value: any) => {
-                          setSearchQueryPerson(value?.label);
-                          const deletedPrevioiusData = filterOptions.filter(
-                            (item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item)
-                          );
-                          setFilterOptions([...deletedPrevioiusData, value?.label]);
-                          setOpenPersonSelect(false);
-                          setSearchPerson("");
-                        }}
-                        onInputChange={(e, value: any) => {
-                          setSearchPerson(value);
-                        }}
-                        searchData={setSearchPerson}
-                      />
-                    </div>
-                  )}
-                </OutsideClickHandler>
+                </div>
+              </div>
+
+              <div className="w-full md:w-fit">
+                <div className="h-fit relative">
+                  <OutsideClickHandler onOutsideClick={handleOutsideClick}>
+                    <CustomDropdown
+                      paddingTop="pt-[12px]"
+                      rotate={openPersonSelect ? "rotate-180" : "rotate-0"}
+                      onClick={handlePersonSelect}
+                      label="Personen"
+                    />
+                    {openPersonSelect && (
+                      <div className="absolute top-[107%] left-0 w-[350px] z-10 bg-white">
+                        <CustomAutoComplete
+                          options={
+                            searchPerson
+                              ? userAndAnonUsers
+                              : [
+                                  {
+                                    label: AuthState.userData?.email,
+                                    value: AuthState.userData?._id,
+                                  },
+                                ]
+                          }
+                          onChange={(e, value: any) => {
+                            setSearchQueryPerson(value?.label);
+                            const deletedPrevioiusData = filterOptions.filter(
+                              (item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item)
+                            );
+                            setFilterOptions([...deletedPrevioiusData, value?.label]);
+                            setOpenPersonSelect(false);
+                            setSearchPerson("");
+                          }}
+                          onInputChange={(e, value: any) => {
+                            setSearchPerson(value);
+                          }}
+                          searchData={setSearchPerson}
+                        />
+                      </div>
+                    )}
+                  </OutsideClickHandler>
+                </div>
               </div>
             </div>
-          </div>
 
-          {filterOptions.length ? (
-            <div className="flex translate-y-[-7px] !mt-0 flex-wrap gap-4">
-              {filterOptions?.map((d, i) => (
-                <Chip key={i} label={d} onDelete={() => handleDeleteFilterOptions(d)} />
-              ))}
-            </div>
-          ) : null}
+            {filterOptions.length ? (
+              <div className="flex mt-4 flex-wrap gap-4">
+                {filterOptions?.map((d, i) => (
+                  <Chip key={i} label={d} onDelete={() => handleDeleteFilterOptions(d)} />
+                ))}
+              </div>
+            ) : null}
+          </div>
 
           <button className="flex space-x-3 w-full md:w-fit items-center" onClick={handleDownload}>
             <span>
