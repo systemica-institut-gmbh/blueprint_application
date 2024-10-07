@@ -91,8 +91,9 @@ export default function TicketList() {
   );
   const [ticketList, setTicketList] = useState<ITicket[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>(""); //search query for by Id,title, and ticket context
-  const [searchQueryPerson, setSearchQueryPerson] = useState<string>("");//this is for label
-  const [searchQueryPersonValue, setSearchQueryPersonValue] = useState<string>("");// this the id that is to send in Service
+  const [searchQueryPerson, setSearchQueryPerson] = useState<string>(""); //this is for label
+  const [searchQueryPersonValue, setSearchQueryPersonValue] =
+    useState<string>(""); // this the id that is to send in Service
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false); // Track loading state
@@ -180,9 +181,9 @@ export default function TicketList() {
       setFilter([]);
     }
   }, [pathname, searchQueryPersonValue, ownerOnly]);
-  useEffect(()=>{
-   setFilter([]);
-  },[query])
+  useEffect(() => {
+    setFilter([]);
+  }, [query]);
   useEffect(() => {
     if (typeof status === "string") {
       setFilter([status]); // If status is a string, set it as an array with a single value
@@ -340,17 +341,17 @@ export default function TicketList() {
   );
 
   const handleScroll = () => {
-    const scrollContainer = document.querySelector('.app-main-content'); // Select your scrollable container
-  
-    if (scrollContainer) { // Check if the element exists
+    const scrollContainer = document.querySelector(".app-main-content"); // Select your scrollable container
+
+    if (scrollContainer) {
+      // Check if the element exists
       const { scrollHeight, scrollTop, clientHeight } = scrollContainer;
-      
+
       if (hasMore && !isLoading && scrollTop + clientHeight >= scrollHeight) {
         fetchData(page.pagenum + 1, true); // Fetch next page on scroll end
       }
     }
   };
-  
 
   const updateCreator = async ({ value }: { value: string | null }) => {
     try {
@@ -736,13 +737,12 @@ export default function TicketList() {
             bgColor={themeColors.SecondaryBtnColor}
             textColor={themeColors.SecondaryBtnTxtColor}
             secondaryButton={{
-              paddingLeft:"12px !important",
-              paddingRight:"28px !important",
+              paddingLeft: "12px !important",
+              paddingRight: "28px !important",
               paddingVertical: "4px",
               fontSize: "14px",
-              iconColor: themeColors.SecondaryBtnTxtColor
+              iconColor: themeColors.SecondaryBtnTxtColor,
             }}
-
             onChange={(e) => {
               handleTicketStatus(item?._id, e.target.value);
             }}
@@ -914,8 +914,14 @@ export default function TicketList() {
 
       {/* Title for the ticket page */}
       <div className="flex items-center justify-between">
-        <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}>
-          {pathname === "/app/tickets/my" ? "Meine Tickets" : pathname === "/app/tickets" ? "Alle Tickets" : ""}
+        <p
+          className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}
+        >
+          {pathname === "/app/tickets/my"
+            ? "Meine Tickets"
+            : pathname === "/app/tickets"
+            ? "Alle Tickets"
+            : ""}
         </p>
         <div className="flex items-center space-x-4">
           <TextInput
@@ -941,7 +947,10 @@ export default function TicketList() {
             onChange={(e) => {
               setAllocation(e.target.value);
               const deletedPrevioiusData = filterOptions.filter(
-                (item) => !allocationDropdownData.some((d: { value: string }) => d.value === item)
+                (item) =>
+                  !allocationDropdownData.some(
+                    (d: { value: string }) => d.value === item
+                  )
               );
               setFilterOptions([...deletedPrevioiusData, e.target.value]);
             }}
@@ -960,7 +969,10 @@ export default function TicketList() {
             onChange={(e) => {
               const { value } = e.target;
               const deletedPrevioiusData = filterOptions.filter(
-                (item) => !statusDropDownData.some((d: { value: string }) => d.value === item)
+                (item) =>
+                  !statusDropDownData.some(
+                    (d: { value: string }) => d.value === item
+                  )
               );
               setFilterOptions([...deletedPrevioiusData, ...value]);
 
@@ -994,7 +1006,10 @@ export default function TicketList() {
                       setSearchQueryPerson(value?.label);
                       setSearchQueryPersonValue(value?.value);
                       const deletedPrevioiusData = filterOptions.filter(
-                        (item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item)
+                        (item) =>
+                          !userAndAnonUsers?.some(
+                            (d: { label: string }) => d.label === item
+                          )
                       );
                       setFilterOptions([...deletedPrevioiusData, value?.label]);
                       setOpenPersonSelect(false);
@@ -1042,7 +1057,11 @@ export default function TicketList() {
       {filterOptions.length ? (
         <div className="flex mt-4 flex-wrap gap-4">
           {filterOptions?.map((d, i) => (
-            <Chip key={i} label={d} onDelete={() => handleDeleteFilterOptions(d)} />
+            <Chip
+              key={i}
+              label={d}
+              onDelete={() => handleDeleteFilterOptions(d)}
+            />
           ))}
         </div>
       ) : null}
@@ -1052,7 +1071,7 @@ export default function TicketList() {
         </div>
       )}
       <div className="mt-8">
-        <Table columns={columns} data={ticketList} nonOverflow={true}/>
+        <Table columns={columns} data={ticketList} nonOverflow={true} />
       </div>
     </>
   );
