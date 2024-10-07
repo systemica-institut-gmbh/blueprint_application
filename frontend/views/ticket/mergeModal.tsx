@@ -22,10 +22,15 @@ const MergeModal = ({
   open,
   ticket,
   setShowMergeOption,
+  refreshData,
 }: {
   open: boolean;
   ticket: any;
   setShowMergeOption: Dispatch<SetStateAction<boolean>>;
+  refreshData: {
+    messages: any;
+    timekeepings: any;
+  };
 }) => {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [tickets, setTickets] = useState<ITicket[]>([]);
@@ -89,6 +94,8 @@ const MergeModal = ({
         toast.custom(<Toast message={responseData?.message} />);
         setTicketData({ label: "", value: "" });
         onClose();
+        refreshData.messages();
+        refreshData.timekeepings();
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);

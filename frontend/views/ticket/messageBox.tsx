@@ -27,7 +27,7 @@ export default function MessageBox({
 }: {
   ticket?: Omit<ITicket, "creatorId"> | null;
   message?: IMessage;
-  fetchData?: () => void;
+  fetchData?: any;
   replyEmail?: string;
   toggleVisibility?: (messageId: string) => void;
   index?: number;

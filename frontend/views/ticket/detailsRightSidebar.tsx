@@ -125,7 +125,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
     };
 
   return (
-    <div className="md:w-[30%] w-full">
+    <div className="2xl:w-[30%] md:w-[35%] w-full">
       <div className="flex flex-col space-y-3">
         {/* Details content here */}
         <Box style={{ background: themeColors.colorF3F3F3 }} title="Details" />

@@ -9,7 +9,7 @@ import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import ToogleMenu from "@blueprint/frontend/components/toogleMenu/toogleMenu";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { ITicket } from "@shared/interfaces/ticketInterface";
+import { IMessage, ITicket } from "@shared/interfaces/ticketInterface";
 import { AxiosError } from "axios";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { AdminLayout } from "components/layout/layout";
@@ -23,6 +23,7 @@ import {
   deleteTicketTimekeeping,
   getTicketById,
   getTicketCategories,
+  getTicketMessagesById,
   getTicketOwners,
   getTicketTimeKeepings,
   updateCategory,
@@ -85,6 +86,10 @@ function Ticket() {
   const ticketTitleRef = useRef<HTMLDivElement | null>(null);
   const [isUpdateNote, setIsUpdateNote] = useState(false);
   const [showMergeOption, setShowMergeOption] = useState(false);
+  const [messages, setMessages] = useState<IMessage[]>([]);
+  const [isLoading, setIsLoading] = useState(false); // Track loading state
+  const [hasMore, setHasMore] = useState(true);
+  const [messagePage, setMessagePage] = useState({ pagenum: 1, total: 0 });
 
   const updateNewTicketTitle = async () => {
     try {
@@ -400,6 +405,40 @@ function Ticket() {
     }
   };
 
+    const fetchMessageData = useCallback(
+      async (pagenum: number = 1, scrolled: boolean = false) => {
+        if (!ticket?._id) return;
+        try {
+          setIsLoading(true);
+          const response = await getTicketMessagesById(pagenum, process.env.NEXT_PUBLIC_PAGINATION_LIMIT, ticket?._id!);
+
+          let responseList;
+          const responseData = response?.data?.data;
+          responseList = response?.data?.data?.list;
+
+          if (response?.status === 200) {
+            if (scrolled) setMessages((prev) => [...prev, ...responseList]);
+            else setMessages(responseList);
+            setMessagePage({
+              pagenum: responseData?.page,
+              total: responseData?.totalCount,
+            });
+            setHasMore(responseData?.totalCount > pagenum * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")); // Check if more data exists
+          }
+        } catch (error) {
+          errorResponseApiHandler(error as AxiosError);
+        } finally {
+          setIsLoading(false);
+          scrolled = false;
+        }
+      },
+      [ticket?._id]
+    );
+
+      useEffect(() => {
+        fetchMessageData();
+      }, [fetchMessageData]);
+
   return (
     <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
       <AdminLayout>
@@ -510,7 +549,7 @@ function Ticket() {
               <div className="flex-1 border-b"></div>
             </div>
           </div>
-          <div className="md:w-[30%] w-full">
+          <div className="2xl:w-[30%] md:w-[35%] w-full">
             <div className="flex justify-between items-center">
               <PrimaryDropdownSelect
                 label="Status"
@@ -576,7 +615,18 @@ function Ticket() {
         <div className="flex gap-6 flex-col-reverse lg:flex-row">
           {/* Tabs detail and text editor*/}
           <div className="flex-1">
-            {tab === "messages" && <TicketMessages creatorDetails={creatorDetails} ticket={ticket} id={ticket?._id} />}
+            {tab === "messages" && (
+              <TicketMessages
+                hasMore={hasMore}
+                isLoading={isLoading}
+                page={messagePage}
+                fetchData={fetchMessageData}
+                messages={messages}
+                creatorDetails={creatorDetails}
+                ticket={ticket}
+                id={ticket?._id}
+              />
+            )}
             {tab === "users" && AuthState?.roleData?.roleType !== 3 && (
               <HookFormProvider onSubmit={onSubmit}>
                 <KontakDatenForm
@@ -588,9 +638,29 @@ function Ticket() {
                 />
               </HookFormProvider>
             )}
-            {tab === "anlagen" && <TicketMessages isAnlagen={true} ticket={ticket} id={ticket?._id} />}
+            {tab === "anlagen" && (
+              <TicketMessages
+                hasMore={hasMore}
+                isLoading={isLoading}
+                page={messagePage}
+                fetchData={fetchMessageData}
+                messages={messages}
+                isAnlagen={true}
+                ticket={ticket}
+                id={ticket?._id}
+              />
+            )}
             {tab === "internal-comment" && (
-              <TicketMessages isInternalComments={true} ticket={ticket} id={ticket?._id} />
+              <TicketMessages
+                hasMore={hasMore}
+                isLoading={isLoading}
+                page={messagePage}
+                fetchData={fetchMessageData}
+                messages={messages}
+                isInternalComments={true}
+                ticket={ticket}
+                id={ticket?._id}
+              />
             )}
           </div>
           {/* Details Sidebar*/}
@@ -625,7 +695,12 @@ function Ticket() {
             setDeleteId={setDeleteId}
           />
         </div>
-        <MergeModal setShowMergeOption={setShowMergeOption} open={showMergeOption} ticket={ticket} />
+        <MergeModal
+          refreshData={{ messages: fetchData, timekeepings: fetchTicketTimeKeepings }}
+          setShowMergeOption={setShowMergeOption}
+          open={showMergeOption}
+          ticket={ticket}
+        />
       </AdminLayout>
     </PrivateRoute>
   );

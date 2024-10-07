@@ -17,7 +17,7 @@ interface MessageReplyInputs {
   internalComment?: boolean;
 }
 
-export default function MessageReplyBox({ id, fetchData }: { id?: string , fetchData: () => void}) {
+export default function MessageReplyBox({ id, fetchData }: { id?: string , fetchData: any}) {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null }, // Initialize roleData with null
   };
