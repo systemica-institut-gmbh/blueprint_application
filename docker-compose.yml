@@ -28,13 +28,14 @@ services:
       - mongodb
       - redis
       - vault
-    
+    environment:
+      - VAULT_ADDR=http://vault:8200
+      - REDIS_HOST=redis
+      - DB_URL_DEVELOPMENT=mongodb://mongodb:27017/blueprint
     networks:
       - blueprint-application
     volumes:
       - ./frontend/public:/usr/src/app/frontend/public
-    environment:
-      - REDIS_HOST=redis
 
   mongodb:
     container_name: blueprint-application-container-mongodb
