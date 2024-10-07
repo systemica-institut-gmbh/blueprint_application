@@ -701,7 +701,7 @@ export default function TicketList() {
       ),
     },
     {
-      header: "Status",
+      header: "STATUS",
       key: "status",
       thClassName: "whitespace-nowrap",
       render: (item: ITicket) =>
@@ -742,7 +742,7 @@ export default function TicketList() {
         ),
     },
     {
-      header: "Erstelldatum",
+      header: "CREATED AT",
       key: "createdAt",
       thClassName: "whitespace-nowrap",
       tdClassName: "whitespace-nowrap",
@@ -765,7 +765,7 @@ export default function TicketList() {
       ),
     },
     {
-      header: "Wiedervorlage",
+      header: "FOLLOW-UP DATE",
       key: "followUpDate",
       thClassName: "whitespace-nowrap",
       tdClassName: "whitespace-nowrap",
@@ -796,7 +796,7 @@ export default function TicketList() {
                 }).format(date);
               })()
             ) : (
-              <span>N/A</span>
+              <span>No Date Set</span>
             )
           }
         </div>

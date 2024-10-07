@@ -696,7 +696,7 @@ function Ticket() {
           />
         </div>
         <MergeModal
-          refreshData={{ messages: fetchData, timekeepings: fetchTicketTimeKeepings }}
+          refreshData={{ messages: fetchMessageData, timekeepings: fetchTicketTimeKeepings }}
           setShowMergeOption={setShowMergeOption}
           open={showMergeOption}
           ticket={ticket}
