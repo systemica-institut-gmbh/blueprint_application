@@ -182,6 +182,7 @@ const MergeModal = ({
             </h3>
           </div>
         </div>
+        
         <div className="flex justify-end">
           <ButtonPrimary key={0} type="button" text={"Confirm"} onClick={handleSubmit} classes="w-28" />
         </div>
