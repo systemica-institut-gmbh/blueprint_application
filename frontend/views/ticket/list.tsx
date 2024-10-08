@@ -25,6 +25,9 @@ import Chip from "@blueprint/frontend/components/chip/chip";
 import CustomDropdown from "./customDropdown";
 import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
 import PrimaryDropdownSelect from "components/filterButton/filterButton";
+import Popover from "@blueprint/frontend/components/popover/popover";
+
+
 interface TableColumn {
   header: string;
   key?: string;
@@ -58,6 +61,7 @@ const statusDropDownData = [
     label: "discussion",
   },
 ];
+
 
 function formatDateRange(dates: string[], labelName: string): string {
   // Helper function to format a single date
@@ -123,6 +127,18 @@ export default function TicketList() {
   const [searchAssignee, setSearchAssignee] = useState("");
   const [searchPerson, setSearchPerson] = useState("");
   const [openPersonSelect, setOpenPersonSelect] = useState(false);
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [assigneeAnchor, setAssigneeAnchor] = useState<HTMLElement | null>(null);
+  const assigneeOpen = Boolean(assigneeAnchor);
+  const open = Boolean(anchor);
+
+  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchor(anchor ? null : event.currentTarget);
+  };
+
+  const handleAssigneeClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAssigneeAnchor(assigneeAnchor ? null : event.currentTarget);
+  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -138,6 +154,7 @@ export default function TicketList() {
           isEdit: {},
         });
         setSearchCreator("");
+        setAnchor(null);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -160,6 +177,7 @@ export default function TicketList() {
           isEdit: {},
         });
         setSearchAssignee("");
+        setAssigneeAnchor(null)
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -257,9 +275,9 @@ export default function TicketList() {
 
   // ! handle assign ticket owner
   const handleAssignTicketOwner = async (ownerId: string) => {
-    if (!edit.id || !ownerId) return;
+    if (!edit.isEdit.editForId || !ownerId) return;
     try {
-      const response = await assignTicketOwner(edit?.id, ownerId);
+      const response = await assignTicketOwner(edit.isEdit.editForId, ownerId);
       if (response?.status === 200) {
         fetchData();
         setEdit({
@@ -348,10 +366,11 @@ export default function TicketList() {
     }
   };
 
-  const updateCreator = async ({ value, ticketId }: { value: string | null; ticketId? : string }) => {
+  const updateCreator = async ({ value, ticketId }: { value: string | null; ticketId?: string }) => {
+
     try {
-      if (value) {
-        const res = await updateTicketCreator(edit?.id || ticketId as string, value);
+      if (value && edit.isEdit.editForId) {
+        const res = await updateTicketCreator(edit.isEdit.editForId, value);
         if (res.status === 200) {
           fetchData();
           setEdit({
@@ -498,13 +517,25 @@ export default function TicketList() {
         >
           <span className="pt-4 col-span-5">
             <div className="pr-8">
-              <span className="relative">
-                {item?.creatorId?.email || item?.deviatedCreatorId?.email || "N/A"}
+              <span
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleClick(e);
+                }}
+                className="relative"
+              >
+                <span
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    router.push(`/app/tickets/${item?._id}`);
+                  }}
+                >
+                  {item?.creatorId?.email || item?.deviatedCreatorId?.email || "N/A"}
+                </span>
                 {edit.hoverEditCreator && item._id === edit.id && edit.id !== edit?.isEdit?.editForId && (
                   <span
                     className={`absolute top-[50%] translate-y-[-50%] right-[-24px]`}
                     onClick={(e) => {
-                      e.stopPropagation();
                       setEdit({
                         ...edit,
                         isEdit: { editFor: "creator", editForId: item._id },
@@ -528,12 +559,8 @@ export default function TicketList() {
                     </svg>
                   </span>
                 )}
-                {item._id === edit?.isEdit?.editForId && edit.isEdit.editFor === "creator" && (
-                  <div
-                    ref={creatorRef}
-                    onClick={(e) => e.stopPropagation()}
-                    className="absolute top-[180%] left-0 w-[350px] z-10 bg-white"
-                  >
+                <Popover placement="bottom-start" anchor={anchor} open={open}>
+                  <div ref={creatorRef} onClick={(e) => e.stopPropagation()} className="w-[350px]">
                     <CustomAutoComplete
                       options={
                         searchCreator
@@ -548,6 +575,7 @@ export default function TicketList() {
                       onChange={(e, value: any) => {
                         updateCreator(value);
                         setSearchCreator("");
+                        setAnchor(null);
                       }}
                       onInputChange={(e, value: any) => {
                         setSearchCreator(value);
@@ -555,7 +583,7 @@ export default function TicketList() {
                       searchData={setSearchCreator}
                     />
                   </div>
-                )}
+                </Popover>
               </span>
             </div>
           </span>
@@ -605,13 +633,25 @@ export default function TicketList() {
         >
           <span className="pt-4 col-span-5">
             <div className="pr-8">
-              <span className="relative">
-                {item?.ownerId?.email || "N/A"}
+              <span
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleAssigneeClick(e);
+                }}
+                className="relative"
+              >
+                <span
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    router.push(`/app/tickets/${item?._id}`);
+                  }}
+                >
+                  {item?.ownerId?.email || "N/A"}
+                </span>
                 {edit.hoverEditAssignee && item?._id === edit.id && edit.id !== edit.isEdit.editForId && (
                   <span
                     className={`absolute top-[50%] translate-y-[-50%] right-[-24px]`}
                     onClick={(e) => {
-                      e.stopPropagation();
                       setEdit({
                         ...edit,
                         isEdit: { editFor: "assignee", editForId: item?._id },
@@ -636,12 +676,8 @@ export default function TicketList() {
                   </span>
                 )}
 
-                {item._id === edit?.isEdit?.editForId && edit.isEdit.editFor === "assignee" && (
-                  <div
-                    ref={assigneeRef}
-                    onClick={(e) => e.stopPropagation()}
-                    className="absolute top-[180%] left-0 w-[350px] z-10 bg-white"
-                  >
+                <Popover placement="bottom-start" anchor={assigneeAnchor} open={assigneeOpen}>
+                  <div ref={assigneeRef} onClick={(e) => e.stopPropagation()} className="w-[350px]">
                     <CustomAutoComplete
                       options={
                         searchAssignee
@@ -659,11 +695,12 @@ export default function TicketList() {
                       onChange={(e, value: any) => {
                         handleAssignTicketOwner(value?.value);
                         setSearchAssignee("");
+                        setAssigneeAnchor(null);
                       }}
                       searchData={setSearchAssignee}
                     />
                   </div>
-                )}
+                </Popover>
               </span>
             </div>
           </span>
@@ -1024,7 +1061,7 @@ export default function TicketList() {
           <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]"></div>
         </div>
       )}
-      <div className="mt-8">
+      <div className="mt-8 w-full overflow-x-auto">
         <Table columns={columns} data={ticketList} nonOverflow={true} />
       </div>
     </>
