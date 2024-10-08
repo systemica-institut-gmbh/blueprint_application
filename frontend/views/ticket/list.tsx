@@ -348,10 +348,10 @@ export default function TicketList() {
     }
   };
 
-  const updateCreator = async ({ value }: { value: string | null }) => {
+  const updateCreator = async ({ value, ticketId }: { value: string | null; ticketId? : string }) => {
     try {
-      if (value && edit?.id) {
-        const res = await updateTicketCreator(edit?.id, value);
+      if (value) {
+        const res = await updateTicketCreator(edit?.id || ticketId as string, value);
         if (res.status === 200) {
           fetchData();
           setEdit({
@@ -499,79 +499,63 @@ export default function TicketList() {
           <span className="pt-4 col-span-5">
             <div className="pr-8">
               <span className="relative">
-                {item?.creatorId?.email ||
-                  item?.deviatedCreatorId?.email ||
-                  "N/A"}
-                {edit.hoverEditCreator &&
-                  item._id === edit.id &&
-                  edit.id !== edit?.isEdit?.editForId && (
-                    <span
-                      className={`absolute top-[50%] translate-y-[-50%] right-[-24px]`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setEdit({
-                          ...edit,
-                          isEdit: { editFor: "creator", editForId: item._id },
-                        });
-                      }}
-                    >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 14 14"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M7.4375 3.5L10.5 6.5625"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M11.813 11.813H5.25048L2.21582 8.77832"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </span>
-                  )}
-                {item._id === edit?.isEdit?.editForId &&
-                  edit.isEdit.editFor === "creator" && (
-                    <div
-                      ref={creatorRef}
-                      onClick={(e) => e.stopPropagation()}
-                      className="absolute top-[180%] left-0 w-[350px] z-10 bg-white"
-                    >
-                      <CustomAutoComplete
-                        options={
-                          searchCreator
-                            ? userAndAnonUsers
-                            : [
-                                {
-                                  label: AuthState.userData?.email,
-                                  value: AuthState.userData?._id,
-                                },
-                              ]
-                        }
-                        onChange={(e, value: any) => {
-                          updateCreator(value);
-                          setSearchCreator("");
-                        }}
-                        onInputChange={(e, value: any) => {
-                          setSearchCreator(value);
-                        }}
-                        searchData={setSearchCreator}
+                {item?.creatorId?.email || item?.deviatedCreatorId?.email || "N/A"}
+                {edit.hoverEditCreator && item._id === edit.id && edit.id !== edit?.isEdit?.editForId && (
+                  <span
+                    className={`absolute top-[50%] translate-y-[-50%] right-[-24px]`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setEdit({
+                        ...edit,
+                        isEdit: { editFor: "creator", editForId: item._id },
+                      });
+                    }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z"
+                        stroke="#D91A32"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                       />
-                    </div>
-                  )}
+                      <path d="M7.4375 3.5L10.5 6.5625" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
+                      <path
+                        d="M11.813 11.813H5.25048L2.21582 8.77832"
+                        stroke="#D91A32"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                )}
+                {item._id === edit?.isEdit?.editForId && edit.isEdit.editFor === "creator" && (
+                  <div
+                    ref={creatorRef}
+                    onClick={(e) => e.stopPropagation()}
+                    className="absolute top-[180%] left-0 w-[350px] z-10 bg-white"
+                  >
+                    <CustomAutoComplete
+                      options={
+                        searchCreator
+                          ? userAndAnonUsers
+                          : [
+                              {
+                                label: AuthState.userData?.email,
+                                value: AuthState.userData?._id,
+                              },
+                            ]
+                      }
+                      onChange={(e, value: any) => {
+                        updateCreator(value);
+                        setSearchCreator("");
+                      }}
+                      onInputChange={(e, value: any) => {
+                        setSearchCreator(value);
+                      }}
+                      searchData={setSearchCreator}
+                    />
+                  </div>
+                )}
               </span>
             </div>
           </span>
@@ -623,77 +607,63 @@ export default function TicketList() {
             <div className="pr-8">
               <span className="relative">
                 {item?.ownerId?.email || "N/A"}
-                {edit.hoverEditAssignee &&
-                  item?._id === edit.id &&
-                  edit.id !== edit.isEdit.editForId && (
-                    <span
-                      className={`absolute top-[50%] translate-y-[-50%] right-[-24px]`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setEdit({
-                          ...edit,
-                          isEdit: { editFor: "assignee", editForId: item?._id },
-                        });
-                      }}
-                    >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 14 14"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M7.4375 3.5L10.5 6.5625"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M11.813 11.813H5.25048L2.21582 8.77832"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </span>
-                  )}
-
-                {item._id === edit?.isEdit?.editForId &&
-                  edit.isEdit.editFor === "assignee" && (
-                    <div
-                      ref={assigneeRef}
-                      onClick={(e) => e.stopPropagation()}
-                      className="absolute top-[180%] left-0 w-[350px] z-10 bg-white"
-                    >
-                      <CustomAutoComplete
-                        options={
-                          searchAssignee
-                            ? users
-                            : [
-                                {
-                                  label: AuthState.userData?.email,
-                                  value: AuthState.userData?._id,
-                                },
-                              ]
-                        }
-                        onInputChange={(e, value: any) => {
-                          setSearchAssignee(value);
-                        }}
-                        onChange={(e, value: any) => {
-                          handleAssignTicketOwner(value?.value);
-                          setSearchAssignee("");
-                        }}
-                        searchData={setSearchAssignee}
+                {edit.hoverEditAssignee && item?._id === edit.id && edit.id !== edit.isEdit.editForId && (
+                  <span
+                    className={`absolute top-[50%] translate-y-[-50%] right-[-24px]`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setEdit({
+                        ...edit,
+                        isEdit: { editFor: "assignee", editForId: item?._id },
+                      });
+                    }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z"
+                        stroke="#D91A32"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                       />
-                    </div>
-                  )}
+                      <path d="M7.4375 3.5L10.5 6.5625" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
+                      <path
+                        d="M11.813 11.813H5.25048L2.21582 8.77832"
+                        stroke="#D91A32"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                )}
+
+                {item._id === edit?.isEdit?.editForId && edit.isEdit.editFor === "assignee" && (
+                  <div
+                    ref={assigneeRef}
+                    onClick={(e) => e.stopPropagation()}
+                    className="absolute top-[180%] left-0 w-[350px] z-10 bg-white"
+                  >
+                    <CustomAutoComplete
+                      options={
+                        searchAssignee
+                          ? users
+                          : [
+                              {
+                                label: AuthState.userData?.email,
+                                value: AuthState.userData?._id,
+                              },
+                            ]
+                      }
+                      onInputChange={(e, value: any) => {
+                        setSearchAssignee(value);
+                      }}
+                      onChange={(e, value: any) => {
+                        handleAssignTicketOwner(value?.value);
+                        setSearchAssignee("");
+                      }}
+                      searchData={setSearchAssignee}
+                    />
+                  </div>
+                )}
               </span>
             </div>
           </span>
@@ -1020,8 +990,6 @@ export default function TicketList() {
               name="Suche"
               onDateChange={handleDateChange}
               value={searchByDate}
-              offsetY={-20}
-              containerHeight={"0"}
             />
           </div>
         </div>
@@ -1036,8 +1004,6 @@ export default function TicketList() {
               name="FllowUp"
               onDateChange={handleFolloUpDateChange}
               value={searchByDate}
-              offsetY={-20}
-              containerHeight={"0"}
             />
           </div>
         </div>
