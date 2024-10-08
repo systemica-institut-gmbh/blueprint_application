@@ -3,6 +3,7 @@ import { AdminLayout } from "components/layout/layout";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { useRouter } from "next/router";
 import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
+import { themeInputSizes } from "constants/inputSizes";
 
 /**
  * `UserSettings` component provides a user interface for managing user settings.
@@ -53,9 +54,10 @@ const UserSettings = () => {
           {settings.map((item, index) => (
             <div
               key={index}
-              className="min-h-[197px] h-auto border-[1px] bg-white border-AddMoreBtnBorder hover:border-color707070 p-4 relative cursor-pointer"
-              onClick={() => handleClick(item.link)}
-            >
+              className={`min-h-[197px] h-auto border-[1px] bg-white border-AddMoreBtnBorder hover:border-color707070 p-4 relative cursor-pointer  ${
+                themeInputSizes.InputStyle === 2 ? "rounded-md" : ""
+              }`}
+              onClick={() => handleClick(item.link)}>
               <LinkBoxComp data={{ file: item.file, title: item.title, bodyTxt: item.bodyTxt }} />
             </div>
           ))}

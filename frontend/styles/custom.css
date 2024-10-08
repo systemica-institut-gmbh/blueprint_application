@@ -590,36 +590,28 @@ header::before {
   }
 }
 
-.custom-scrollbar::-webkit-scrollbar-track
-{
-	border-radius: 5px;
-	background-color: white;
-}
- 
-.custom-scrollbar::-webkit-scrollbar
-{
-	width: 10px;
-	background-color: #EEEEEE;
-}
- 
-.custom-scrollbar::-webkit-scrollbar-thumb
-{
-	border-radius: 5px;
-	background-color: #EEEEEE;
-}
-.custom-scrollbar::-webkit-scrollbar-thumb:hover
-{
-	border-radius: 5px;
-	background-color: #3C3C3C;
+.custom-scrollbar::-webkit-scrollbar-track {
+  border-radius: 5px;
+  background-color: white;
 }
 
-.MuiOutlinedInput-notchedOutline{
-  border: none;
+.custom-scrollbar::-webkit-scrollbar {
+  width: 10px;
+  background-color: #eeeeee;
 }
 
-.secondaryDropdownMultiSelect{
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 5px;
+  background-color: #eeeeee;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  border-radius: 5px;
+  background-color: #3c3c3c;
+}
+
+.secondaryDropdownMultiSelect {
   background-color: rgba(217, 26, 50, 0.1);
-  color: #D91A32;
+  color: #d91a32;
 }
 @keyframes fade-in {
   from {
