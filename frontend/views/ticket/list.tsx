@@ -4,13 +4,7 @@ import { AxiosError } from "axios";
 import { themeColors } from "constants/colorCodes";
 import { useRouter } from "next/router";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import {
-  assignTicketOwner,
-  getTicketOwners,
-  getTickets,
-  updateTicketCreator,
-  updateTicketStatus,
-} from "services/ticket/ticketService";
+import { assignTicketOwner, getTicketOwners, getTickets, updateTicketCreator, updateTicketStatus } from "services/ticket/ticketService";
 import { ITicket } from "@shared/interfaces/ticketInterface";
 import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
@@ -81,14 +75,11 @@ export default function TicketList() {
   };
   const [filter, setFilter] = useState<string[]>([]);
   const [searchByDate, setSearchByDate] = useState<string[]>([]);
-  const [searchByFollowUpDate, setSearchByFollowUpDate] = useState<string[]>(
-    []
-  );
+  const [searchByFollowUpDate, setSearchByFollowUpDate] = useState<string[]>([]);
   const [ticketList, setTicketList] = useState<ITicket[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>(""); //search query for by Id,title, and ticket context
   const [searchQueryPerson, setSearchQueryPerson] = useState<string>(""); //this is for label
-  const [searchQueryPersonValue, setSearchQueryPersonValue] =
-    useState<string>(""); // this the id that is to send in Service
+  const [searchQueryPersonValue, setSearchQueryPersonValue] = useState<string>(""); // this the id that is to send in Service
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false); // Track loading state
@@ -108,9 +99,7 @@ export default function TicketList() {
     isEdit: {},
   });
   const [allocation, setAllocation] = useState("");
-  const [userAndAnonUsers, setUserAndAnonUsers] = useState<
-    { label: string; value: string }[]
-  >([]);
+  const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string }[]>([]);
   const [users, setUsers] = useState<{ label: string; value: string }[]>([]);
   const ticketContext = useContext(TicketContext);
   const { pathname, query } = useRouter();
@@ -126,10 +115,7 @@ export default function TicketList() {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        creatorRef.current &&
-        !creatorRef.current.contains(event.target as Node)
-      ) {
+      if (creatorRef.current && !creatorRef.current.contains(event.target as Node)) {
         setEdit({
           hoverEditCreator: false,
           itemId: "",
@@ -148,10 +134,7 @@ export default function TicketList() {
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (
-        assigneeRef.current &&
-        !assigneeRef.current.contains(event.target as Node)
-      ) {
+      if (assigneeRef.current && !assigneeRef.current.contains(event.target as Node)) {
         setEdit({
           hoverEditCreator: false,
           itemId: "",
@@ -188,13 +171,7 @@ export default function TicketList() {
   }, [status]);
   const deepEqual = (obj1: any, obj2: any) => {
     if (obj1 === obj2) return true;
-    if (
-      typeof obj1 !== "object" ||
-      obj1 === null ||
-      typeof obj2 !== "object" ||
-      obj2 === null
-    )
-      return false;
+    if (typeof obj1 !== "object" || obj1 === null || typeof obj2 !== "object" || obj2 === null) return false;
 
     const keys1 = Object.keys(obj1);
     const keys2 = Object.keys(obj2);
@@ -207,19 +184,13 @@ export default function TicketList() {
     return true;
   };
   const prevTicketStatus = useRef(ticketContext?.state.totalTicketsByStatus);
-  const prevOwnersTicketStatus = useRef(
-    ticketContext?.state.ownersTicketsByStatus
-  );
+  const prevOwnersTicketStatus = useRef(ticketContext?.state.ownersTicketsByStatus);
   useEffect(() => {
     if (ticketContext) {
-      const { totalTicketsByStatus, ownersTicketsByStatus } =
-        ticketContext?.state;
+      const { totalTicketsByStatus, ownersTicketsByStatus } = ticketContext?.state;
 
       // Manually compare the previous and current ticket statuses
-      if (
-        !deepEqual(totalTicketsByStatus, prevTicketStatus.current) ||
-        !deepEqual(ownersTicketsByStatus, prevOwnersTicketStatus.current)
-      ) {
+      if (!deepEqual(totalTicketsByStatus, prevTicketStatus.current) || !deepEqual(ownersTicketsByStatus, prevOwnersTicketStatus.current)) {
         // Update previous state references
         prevTicketStatus.current = totalTicketsByStatus;
         prevOwnersTicketStatus.current = ownersTicketsByStatus;
@@ -228,10 +199,7 @@ export default function TicketList() {
         fetchData();
       }
     }
-  }, [
-    ticketContext?.state.totalTicketsByStatus,
-    ticketContext?.state.ownersTicketsByStatus,
-  ]);
+  }, [ticketContext?.state.totalTicketsByStatus, ticketContext?.state.ownersTicketsByStatus]);
   // ! get users
   async function getUsers(search: string) {
     try {
@@ -239,12 +207,10 @@ export default function TicketList() {
 
       if (response?.status === 200) {
         setUsers(
-          response?.data?.data?.list?.map(
-            (item: { email: string; _id: string }) => ({
-              label: item?.email,
-              value: item?._id,
-            })
-          ) as any[]
+          response?.data?.data?.list?.map((item: { email: string; _id: string }) => ({
+            label: item?.email,
+            value: item?._id,
+          })) as any[]
         );
       }
     } catch (error) {
@@ -308,11 +274,7 @@ export default function TicketList() {
             pagenum: responseData?.page,
             total: responseData?.totalCount,
           });
-          setHasMore(
-            responseData?.totalCount >
-              pagenum *
-                parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
-          ); // Check if more data exists
+          setHasMore(responseData?.totalCount > pagenum * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")); // Check if more data exists
         }
       } catch (error) {
         errorResponseApiHandler(error as AxiosError);
@@ -321,18 +283,7 @@ export default function TicketList() {
         scrolled = false;
       }
     },
-    [
-      AuthState?.userData?._id,
-      searchQuery,
-      searchByDate,
-      searchByFollowUpDate,
-      filter,
-      status,
-      searchQueryPerson,
-      allocation,
-      query,
-      ownerOnly,
-    ]
+    [AuthState?.userData?._id, searchQuery, searchByDate, searchByFollowUpDate, filter, status, searchQueryPerson, allocation, query, ownerOnly]
   );
 
   const handleScroll = () => {
@@ -434,8 +385,7 @@ export default function TicketList() {
           className="cursor-pointer"
           onClick={() => {
             router.push(`/app/tickets/${item?._id}`);
-          }}
-        >
+          }}>
           {item.ticketId}
         </div>
       ),
@@ -451,8 +401,7 @@ export default function TicketList() {
           className="cursor-pointer"
           onClick={() => {
             router.push(`/app/tickets/${item?._id}`);
-          }}
-        >
+          }}>
           {item.title}
         </div>
       ),
@@ -494,84 +443,57 @@ export default function TicketList() {
             } else {
               router.push(`/app/tickets/${item?._id}`);
             }
-          }}
-        >
+          }}>
           <span className="pt-4 col-span-5">
             <div className="pr-8">
               <span className="relative">
-                {item?.creatorId?.email ||
-                  item?.deviatedCreatorId?.email ||
-                  "N/A"}
-                {edit.hoverEditCreator &&
-                  item._id === edit.id &&
-                  edit.id !== edit?.isEdit?.editForId && (
-                    <span
-                      className={`absolute top-[50%] translate-y-[-50%] right-[-24px]`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setEdit({
-                          ...edit,
-                          isEdit: { editFor: "creator", editForId: item._id },
-                        });
-                      }}
-                    >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 14 14"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M7.4375 3.5L10.5 6.5625"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M11.813 11.813H5.25048L2.21582 8.77832"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </span>
-                  )}
-                {item._id === edit?.isEdit?.editForId &&
-                  edit.isEdit.editFor === "creator" && (
-                    <div
-                      ref={creatorRef}
-                      onClick={(e) => e.stopPropagation()}
-                      className="absolute top-[180%] left-0 w-[350px] z-10 bg-white"
-                    >
-                      <CustomAutoComplete
-                        options={
-                          searchCreator
-                            ? userAndAnonUsers
-                            : [
-                                {
-                                  label: AuthState.userData?.email,
-                                  value: AuthState.userData?._id,
-                                },
-                              ]
-                        }
-                        onChange={(e, value: any) => {
-                          updateCreator(value);
-                          setSearchCreator("");
-                        }}
-                        onInputChange={(e, value: any) => {
-                          setSearchCreator(value);
-                        }}
-                        searchData={setSearchCreator}
+                {item?.creatorId?.email || item?.deviatedCreatorId?.email || "N/A"}
+                {edit.hoverEditCreator && item._id === edit.id && edit.id !== edit?.isEdit?.editForId && (
+                  <span
+                    className={`absolute top-[50%] translate-y-[-50%] right-[-24px]`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setEdit({
+                        ...edit,
+                        isEdit: { editFor: "creator", editForId: item._id },
+                      });
+                    }}>
+                    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z"
+                        stroke="#D91A32"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                       />
-                    </div>
-                  )}
+                      <path d="M7.4375 3.5L10.5 6.5625" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M11.813 11.813H5.25048L2.21582 8.77832" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                )}
+                {item._id === edit?.isEdit?.editForId && edit.isEdit.editFor === "creator" && (
+                  <div ref={creatorRef} onClick={(e) => e.stopPropagation()} className="absolute top-[180%] left-0 w-[350px] z-10 bg-white">
+                    <CustomAutoComplete
+                      options={
+                        searchCreator
+                          ? userAndAnonUsers
+                          : [
+                              {
+                                label: AuthState.userData?.email,
+                                value: AuthState.userData?._id,
+                              },
+                            ]
+                      }
+                      onChange={(e, value: any) => {
+                        updateCreator(value);
+                        setSearchCreator("");
+                      }}
+                      onInputChange={(e, value: any) => {
+                        setSearchCreator(value);
+                      }}
+                      searchData={setSearchCreator}
+                    />
+                  </div>
+                )}
               </span>
             </div>
           </span>
@@ -617,83 +539,58 @@ export default function TicketList() {
             } else {
               router.push(`/app/tickets/${item?._id}`);
             }
-          }}
-        >
+          }}>
           <span className="pt-4 col-span-5">
             <div className="pr-8">
               <span className="relative">
                 {item?.ownerId?.email || "N/A"}
-                {edit.hoverEditAssignee &&
-                  item?._id === edit.id &&
-                  edit.id !== edit.isEdit.editForId && (
-                    <span
-                      className={`absolute top-[50%] translate-y-[-50%] right-[-24px]`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setEdit({
-                          ...edit,
-                          isEdit: { editFor: "assignee", editForId: item?._id },
-                        });
-                      }}
-                    >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 14 14"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M7.4375 3.5L10.5 6.5625"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M11.813 11.813H5.25048L2.21582 8.77832"
-                          stroke="#D91A32"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </span>
-                  )}
-
-                {item._id === edit?.isEdit?.editForId &&
-                  edit.isEdit.editFor === "assignee" && (
-                    <div
-                      ref={assigneeRef}
-                      onClick={(e) => e.stopPropagation()}
-                      className="absolute top-[180%] left-0 w-[350px] z-10 bg-white"
-                    >
-                      <CustomAutoComplete
-                        options={
-                          searchAssignee
-                            ? users
-                            : [
-                                {
-                                  label: AuthState.userData?.email,
-                                  value: AuthState.userData?._id,
-                                },
-                              ]
-                        }
-                        onInputChange={(e, value: any) => {
-                          setSearchAssignee(value);
-                        }}
-                        onChange={(e, value: any) => {
-                          handleAssignTicketOwner(value?.value);
-                          setSearchAssignee("");
-                        }}
-                        searchData={setSearchAssignee}
+                {edit.hoverEditAssignee && item?._id === edit.id && edit.id !== edit.isEdit.editForId && (
+                  <span
+                    className={`absolute top-[50%] translate-y-[-50%] right-[-24px]`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setEdit({
+                        ...edit,
+                        isEdit: { editFor: "assignee", editForId: item?._id },
+                      });
+                    }}>
+                    <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z"
+                        stroke="#D91A32"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                       />
-                    </div>
-                  )}
+                      <path d="M7.4375 3.5L10.5 6.5625" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M11.813 11.813H5.25048L2.21582 8.77832" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                )}
+
+                {item._id === edit?.isEdit?.editForId && edit.isEdit.editFor === "assignee" && (
+                  <div ref={assigneeRef} onClick={(e) => e.stopPropagation()} className="absolute top-[180%] left-0 w-[350px] z-10 bg-white">
+                    <CustomAutoComplete
+                      options={
+                        searchAssignee
+                          ? users
+                          : [
+                              {
+                                label: AuthState.userData?.email,
+                                value: AuthState.userData?._id,
+                              },
+                            ]
+                      }
+                      onInputChange={(e, value: any) => {
+                        setSearchAssignee(value);
+                      }}
+                      onChange={(e, value: any) => {
+                        handleAssignTicketOwner(value?.value);
+                        setSearchAssignee("");
+                      }}
+                      searchData={setSearchAssignee}
+                    />
+                  </div>
+                )}
               </span>
             </div>
           </span>
@@ -710,8 +607,7 @@ export default function TicketList() {
             className="cursor-pointer capitalize"
             onClick={() => {
               router.push(`/app/tickets/${item?._id}`);
-            }}
-          >
+            }}>
             {item.status?.replace(/_/g, " ")}
           </div>
         ) : (
@@ -751,8 +647,7 @@ export default function TicketList() {
           className="cursor-pointer"
           onClick={() => {
             router.push(`/app/tickets/${item?._id}`);
-          }}
-        >
+          }}>
           {new Intl.DateTimeFormat("de-DE", {
             day: "2-digit",
             month: "2-digit",
@@ -774,8 +669,7 @@ export default function TicketList() {
           className="cursor-pointer"
           onClick={() => {
             router.push(`/app/tickets/${item?._id}`);
-          }}
-        >
+          }}>
           {
             // Assuming item.followUpDate is in "YYYY-MM-DD" format
             item.followUpDate ? (
@@ -807,40 +701,24 @@ export default function TicketList() {
   const handleDateChange = (dateRange: [string | null, string | null]) => {
     const [startDate, endDate] = dateRange;
     // Filter out null values and ensure the result is an array of strings
-    const validDateRange: string[] = [startDate, endDate].filter(
-      (date): date is string => date !== null
-    );
-    const deletedPrevioiusData = filterOptions.filter(
-      (item) => !item.includes("Erstellt zwischen")
-    );
+    const validDateRange: string[] = [startDate, endDate].filter((date): date is string => date !== null);
+    const deletedPrevioiusData = filterOptions.filter((item) => !item.includes("Erstellt zwischen"));
 
     if (validDateRange.length === 2) {
       setSearchByDate(validDateRange);
-      setFilterOptions([
-        ...deletedPrevioiusData,
-        formatDateRange(validDateRange, "Erstellt"),
-      ]);
+      setFilterOptions([...deletedPrevioiusData, formatDateRange(validDateRange, "Erstellt")]);
     }
   };
 
-  const handleFolloUpDateChange = (
-    followUpDateRange: [string | null, string | null]
-  ) => {
+  const handleFolloUpDateChange = (followUpDateRange: [string | null, string | null]) => {
     const [startDate, endDate] = followUpDateRange;
     // Filter out null values and ensure the result is an array of strings
-    const validFollowUpDateRange: string[] = [startDate, endDate].filter(
-      (date): date is string => date !== null
-    );
-    const deletedPrevioiusData = filterOptions.filter(
-      (item) => !item.includes("Wiedervorlage")
-    );
+    const validFollowUpDateRange: string[] = [startDate, endDate].filter((date): date is string => date !== null);
+    const deletedPrevioiusData = filterOptions.filter((item) => !item.includes("Wiedervorlage"));
     // Only set the state if both dates are valid strings
     if (validFollowUpDateRange.length === 2) {
       setSearchByFollowUpDate(validFollowUpDateRange);
-      setFilterOptions([
-        ...deletedPrevioiusData,
-        formatDateRange(validFollowUpDateRange, "Wiedervorlage"),
-      ]);
+      setFilterOptions([...deletedPrevioiusData, formatDateRange(validFollowUpDateRange, "Wiedervorlage")]);
     }
   };
 
@@ -852,17 +730,11 @@ export default function TicketList() {
   }, [deleteFilter]);
 
   const handleDeleteFilterOptions = (value: string) => {
-    const isExitOnAlocationDropdownData = allocationDropdownData.some(
-      (d) => d.value === value
-    );
-    const isExitOnStatusDropdownData = statusDropDownData.some(
-      (d) => d.value === value
-    );
+    const isExitOnAlocationDropdownData = allocationDropdownData.some((d) => d.value === value);
+    const isExitOnStatusDropdownData = statusDropDownData.some((d) => d.value === value);
     const isExitOnDateRange = value.includes("Erstellt");
     const isExitOnFollowUpDateRange = value.includes("Wiedervorlage");
-    const isExistOnPerson = userAndAnonUsers?.some(
-      (d: { label: string }) => d.label === value
-    );
+    const isExistOnPerson = userAndAnonUsers?.some((d: { label: string }) => d.label === value);
 
     if (isExitOnAlocationDropdownData) {
       setAllocation("");
@@ -898,14 +770,8 @@ export default function TicketList() {
 
       {/* Title for the ticket page */}
       <div className="flex items-center justify-between">
-        <p
-          className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}
-        >
-          {pathname === "/app/tickets/my"
-            ? "Meine Tickets"
-            : pathname === "/app/tickets"
-            ? "Alle Tickets"
-            : ""}
+        <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}>
+          {pathname === "/app/tickets/my" ? "Meine Tickets" : pathname === "/app/tickets" ? "Alle Tickets" : ""}
         </p>
         <div className="flex items-center space-x-4">
           <TextInput
@@ -930,12 +796,7 @@ export default function TicketList() {
             secondaryButton={{ paddingVertical: "12px" }}
             onChange={(e) => {
               setAllocation(e.target.value);
-              const deletedPrevioiusData = filterOptions.filter(
-                (item) =>
-                  !allocationDropdownData.some(
-                    (d: { value: string }) => d.value === item
-                  )
-              );
+              const deletedPrevioiusData = filterOptions.filter((item) => !allocationDropdownData.some((d: { value: string }) => d.value === item));
               setFilterOptions([...deletedPrevioiusData, e.target.value]);
             }}
             options={allocationDropdownData}
@@ -952,12 +813,7 @@ export default function TicketList() {
             value={filter || ""}
             onChange={(e) => {
               const { value } = e.target;
-              const deletedPrevioiusData = filterOptions.filter(
-                (item) =>
-                  !statusDropDownData.some(
-                    (d: { value: string }) => d.value === item
-                  )
-              );
+              const deletedPrevioiusData = filterOptions.filter((item) => !statusDropDownData.some((d: { value: string }) => d.value === item));
               setFilterOptions([...deletedPrevioiusData, ...value]);
 
               setFilter(typeof value === "string" ? value.split(",") : value);
@@ -968,11 +824,7 @@ export default function TicketList() {
         <div className="w-full md:w-fit">
           <div className="h-fit relative">
             <OutsideClickHandler onOutsideClick={handleOutsideClick}>
-              <CustomDropdown
-                rotate={openPersonSelect ? "rotate-180" : "rotate-0"}
-                onClick={handlePersonSelect}
-                label="Personen"
-              />
+              <CustomDropdown rotate={openPersonSelect ? "rotate-180" : "rotate-0"} onClick={handlePersonSelect} label="Personen" />
               {openPersonSelect && (
                 <div className="absolute top-[107%] left-0 w-full md:w-[350px] z-10 bg-white">
                   <CustomAutoComplete
@@ -989,12 +841,7 @@ export default function TicketList() {
                     onChange={(e, value: any) => {
                       setSearchQueryPerson(value?.label);
                       setSearchQueryPersonValue(value?.value);
-                      const deletedPrevioiusData = filterOptions.filter(
-                        (item) =>
-                          !userAndAnonUsers?.some(
-                            (d: { label: string }) => d.label === item
-                          )
-                      );
+                      const deletedPrevioiusData = filterOptions.filter((item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item));
                       setFilterOptions([...deletedPrevioiusData, value?.label]);
                       setOpenPersonSelect(false);
                       setSearchPerson("");
@@ -1045,11 +892,7 @@ export default function TicketList() {
       {filterOptions.length ? (
         <div className="flex mt-4 flex-wrap gap-4">
           {filterOptions?.map((d, i) => (
-            <Chip
-              key={i}
-              label={d}
-              onDelete={() => handleDeleteFilterOptions(d)}
-            />
+            <Chip key={i} label={d} onDelete={() => handleDeleteFilterOptions(d)} />
           ))}
         </div>
       ) : null}
@@ -1059,7 +902,7 @@ export default function TicketList() {
         </div>
       )}
       <div className="mt-8">
-        <Table columns={columns} data={ticketList} nonOverflow={true} />
+        <Table columns={columns} data={ticketList} />
       </div>
     </>
   );
