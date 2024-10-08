@@ -148,7 +148,7 @@ const Header: React.FC = () => {
                       });
                     }}>
                     <Link
-                      href={item.href}
+                      href={router.asPath !== item.href ? item.href : "#"}
                       className={`flex justify-center items-center h-[52px] border-b-2 border-transparent ${
                         router.asPath === item.href && HeaderState?.selectedMenu === 0
                           ? "!border-colorD91A32"
