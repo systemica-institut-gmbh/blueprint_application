@@ -118,6 +118,7 @@ export default function TicketList() {
   const [users, setUsers] = useState<{ label: string; value: string }[]>([]);
   const ticketContext = useContext(TicketContext);
   const { pathname, query } = useRouter();
+  const route = { pathname, query };
   const [ownerOnly, setOwnerOnly] = useState(false);
   const [filterOptions, setFilterOptions] = useState<string[]>([]);
   const [deleteFilter, setDeleteFilter] = useState("");
@@ -186,19 +187,11 @@ export default function TicketList() {
     };
   }, [assigneeRef]);
 
+
   useEffect(() => {
-    if (pathname === "/app/tickets/my") {
-      setSearchQueryPerson(AuthState?.userData?.email);
-      setSearchQueryPersonValue(AuthState?.userData?._id);
-      setOwnerOnly(true);
-      setFilter([]);
-    }
-  }, [pathname, searchQueryPersonValue, ownerOnly]);
-  useEffect(() => {
-    setFilter([]);
-  }, [query]);
-  useEffect(() => {
-    if (typeof status === "string") {
+    if(status===undefined)
+      {setFilter([]);}
+    else if (typeof status === "string") {
       setFilter([status]); // If status is a string, set it as an array with a single value
     } else if (Array.isArray(status)) {
       setFilter(status); // If status is already an array, set it directly
@@ -304,16 +297,30 @@ export default function TicketList() {
         setIsLoading(true);
         const _id = AuthState?.userData?._id;
         if (!_id) return;
-        const response = await getTickets(
+        let response:any;
+        if(pathname === "/app/tickets/my"){
+          response = await getTickets(
+            pagenum,
+            process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+            searchQuery,
+            AuthState?.userData?._id,
+            allocation,
+            status ? (Array.isArray(status) ? status : [status]) : filter,
+            searchByDate,
+            searchByFollowUpDate,
+            true
+          );
+        }
+        else response = await getTickets(
           pagenum,
           process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
           searchQuery,
           searchQueryPersonValue,
           allocation,
-          filter,
+          status ? (Array.isArray(status) ? status : [status]) : filter,
           searchByDate,
           searchByFollowUpDate,
-          ownerOnly
+          false
         );
         let responseList;
         const responseData = response?.data?.data;
@@ -345,11 +352,8 @@ export default function TicketList() {
       searchByDate,
       searchByFollowUpDate,
       filter,
-      status,
       searchQueryPerson,
       allocation,
-      query,
-      ownerOnly,
     ]
   );
 
