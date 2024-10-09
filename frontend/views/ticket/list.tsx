@@ -325,6 +325,11 @@ export default function TicketList() {
               backgroundColor: "rgba(217, 26, 50, 0.1)",
               textColor: themeColors.colorD91A32,
             }}
+            sx={{
+              "& .MuiOutlinedInput-notchedOutline": {
+                border: "none !important", // Remove the border
+              },
+          }}
             label="Status"
             value={filter || ""}
             onChange={(e) => {
