@@ -47,10 +47,15 @@ const CreateTickets = () => {
       try {
         const response = await getAllUserAndAnonUsers();
         setUserAndAnonUsers(
-          response?.data?.data.map((item: { email: string; _id: string }) => ({
-            label: item?.email,
-            value: item?._id,
-          })) as any[]
+          response?.data?.data.map(
+            (item: { email: string; _id: string; userDetails: { nachname?: string; vorname?: string } }) => ({
+              label:
+                item?.userDetails?.nachname || item?.userDetails?.vorname
+                  ? `${item?.userDetails?.nachname} ${item?.userDetails?.vorname} || ${item.email}`
+                  : item.email,
+              value: item?._id,
+            })
+          ) as any[]
         );
       } catch (error) {
         errorResponseApiHandler(error as AxiosError);
@@ -71,7 +76,7 @@ const CreateTickets = () => {
           creatorData={userAndAnonUsers}
           ownerData={users}
           owner={true}
-          userData={AuthState?.userData as { email: string; _id: string }}
+          userData={AuthState?.userData as { email: string; _id: string, nachname: string, vorname: string }}
         />
       </AdminLayout>
     </PrivateRoute>
