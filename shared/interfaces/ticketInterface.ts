@@ -141,3 +141,22 @@ export interface TimeKeeping {
     logo:string;
   }
 }
+
+export interface TableColumn {
+  header: string;
+  key?: string;
+  render?: (item: any) => JSX.Element;
+  thClassName?: string;
+  tdClassName?: string;
+  dropdownOptions?: string[];
+  onDropdownChange?: (selectedOption: string) => void;
+  sortable?: boolean;
+  sortOrder?: "ascending" | "descending";
+}
+export interface TicketListTableProps {
+  getUsers: (search: string) => Promise<void>;
+  fetchData: () => void; // Adjust the type of fetchData as needed
+  users: Array<{ label: string; value: string }>;
+  userAndAnonUsers: Array<{ label: string; value: string }>; // Adjust the type based on your data structure
+  ticketList: Array<any>; // Adjust the type based on your ticket list structure
+}
