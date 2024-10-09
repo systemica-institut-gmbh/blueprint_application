@@ -19,7 +19,7 @@ import FlyoutTotp from "./flyoutTotp";
  * @param {Array} props.pageLinks - Array of page link objects containing text and href.
  * @returns {JSX.Element} - The rendered flyout menus component.
  */
-const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string; submenu?: React.ReactNode }[] }> = ({ pageLinks }) => {
+const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = ({ pageLinks }) => {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false); // Track visibility for transitions
@@ -44,7 +44,7 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string; submenu?:
   const handleContainerClick = () => {
     HeaderDispatch({
       type: "HEADER",
-      payload: { selectedMenu: 0, isMobile: false },
+      payload: { selectedMenu: 0, isMobile: false, subMenuContent: null },
     });
   };
 
@@ -209,6 +209,21 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string; submenu?:
                 : "0px",
             }}>
             <div className="w-[365px] transition-opacity duration-500 opacity-1 animate-fade-in">{renderMenus()}</div>
+          </div>
+        </div>
+      )}
+
+      {HeaderState?.subMenuContent && !HeaderState?.isMobile && HeaderState?.selectedMenu === 6 && (
+        <div className="blog-modal-section" onClick={handleContainerClick}>
+          <div
+            ref={containerRef}
+            className={`blog-modal-container ${isVisible ? "flyout-enter" : "flyout-exit"}`}
+            onClick={(event) => event.stopPropagation()}
+            style={{
+              justifyContent: "left",
+              maxHeight: isVisible && HeaderState?.selectedMenu === 6 ? "350px" : "0px",
+            }}>
+            <div className="manage-content w-full transition-opacity duration-500 opacity-1 animate-fade-in xl:!p-0">{HeaderState?.subMenuContent}</div>
           </div>
         </div>
       )}

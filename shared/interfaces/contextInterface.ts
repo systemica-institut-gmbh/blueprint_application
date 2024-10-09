@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import React, { ReactNode } from "react";
 import { headerListProps, PageJsonItem, PageSettingValues } from "./cmsInterface";
 
 export interface AuthState {
@@ -56,6 +56,7 @@ export interface HeaderState {
   selectedMenu?: number;
   isMobile?: boolean;
   mobileMenu?: boolean;
+  subMenuContent?: ReactNode | null;
 }
 export interface HeaderAction {
   type: string;
