@@ -97,16 +97,18 @@ const Header: React.FC = () => {
   }, [router]);
 
   // Array for page links; can be dynamically populated
-  const pageLinks: { text: string; href: string }[] = [];
+  const pageLinks: { text: string; href: string; subMenuContent?: React.ReactNode | null }[] = [];
 
   return (
     <>
       <div className="d-header-wrap">
         <header
-          className={`d-header-landing clearfix ${HeaderState?.selectedMenu === 0 ? (isVisible ? "fade-in" : "fade-out") : ""}`}
+          className={`d-header-landing clearfix ${
+            HeaderState?.selectedMenu === 0 || HeaderState?.selectedMenu === 6 ? (isVisible ? "fade-in" : "fade-out") : ""
+          }`}
           style={{
             // Apply bottom border conditionally
-            borderBottom: HeaderState?.selectedMenu === 0 ? `1px solid ${themeColors.colorD6D8DC}` : "unset",
+            borderBottom: HeaderState?.selectedMenu === 0 || HeaderState?.selectedMenu === 6 ? `1px solid ${themeColors.colorD6D8DC}` : "unset",
           }}>
           <div className="wrap flex justify-between h-52 items-center">
             <div className="title flex">
@@ -139,20 +141,28 @@ const Header: React.FC = () => {
                   <li
                     key={item.href}
                     className={`flex justify-center items-center mr-8 font-medium text-base leading-[22px] h-[52px] text-color3C3C3C ${
-                      router.asPath === item.href && HeaderState?.selectedMenu === 0 ? "!text-colorD91A32" : "hover:!text-colorD91A32"
+                      router.asPath === item.href && (HeaderState?.selectedMenu === 0 || HeaderState?.selectedMenu === 6)
+                        ? "!text-colorD91A32"
+                        : "hover:!text-colorD91A32"
                     }`}
                     onClick={() => {
                       HeaderDispatch({
                         type: "HEADER",
                         payload: { mobileMenu: false, isMobile: false, selectedMenu: 0 },
                       });
+                    }}
+                    onMouseEnter={() => {
+                      HeaderDispatch({
+                        type: "HEADER",
+                        payload: { mobileMenu: false, isMobile: false, selectedMenu: 6, subMenuContent: item?.subMenuContent || null },
+                      });
                     }}>
                     <Link
                       href={router.asPath !== item.href ? item.href : "#"}
                       className={`flex justify-center items-center h-[52px] border-b-2 border-transparent ${
-                        router.asPath === item.href && HeaderState?.selectedMenu === 0
+                        router.asPath === item.href && (HeaderState?.selectedMenu === 0 || HeaderState?.selectedMenu === 6)
                           ? "!border-colorD91A32"
-                          : HeaderState?.selectedMenu === 0
+                          : HeaderState?.selectedMenu === 0 || HeaderState?.selectedMenu === 6
                           ? "hover:!border-colorD91A32"
                           : ""
                       }`}>
@@ -179,7 +189,15 @@ const Header: React.FC = () => {
                           payload: { isMobile: false, selectedMenu: 1 },
                         });
                       }}
-                      onMouseEnter={() => setHoveredBtn({ hilfe: true, login: false })}
+                      onMouseEnter={() => {
+                        if (HeaderState?.selectedMenu !== 1) {
+                          HeaderDispatch({
+                            type: "HEADER",
+                            payload: { isMobile: false, selectedMenu: 0 },
+                          });
+                        }
+                        setHoveredBtn({ hilfe: true, login: false });
+                      }}
                       onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}>
                       <SearchIcon
                         color={hoveredBtn.hilfe || HeaderState?.selectedMenu === 1 ? themeColors.colorD91A32 : themeColors.color707070}
@@ -207,7 +225,15 @@ const Header: React.FC = () => {
                           payload: { isMobile: false, selectedMenu: 2 },
                         });
                       }}
-                      onMouseEnter={() => setHoveredBtn({ hilfe: false, login: true })}
+                      onMouseEnter={() => {
+                        if (HeaderState?.selectedMenu !== 2) {
+                          HeaderDispatch({
+                            type: "HEADER",
+                            payload: { isMobile: false, selectedMenu: 0 },
+                          });
+                        }
+                        setHoveredBtn({ hilfe: false, login: true });
+                      }}
                       onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}>
                       <LoginIcon
                         color={hoveredBtn.login || HeaderState?.selectedMenu === 2 ? themeColors.colorD91A32 : themeColors.color707070}
