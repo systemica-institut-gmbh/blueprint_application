@@ -13,7 +13,7 @@ import {
 } from "@shared/interfaces/ticketInterface";
 import { getTicketStatsCount } from "../../frontend/services/ticket/ticketService";
 import { AuthContext } from "./auth.context";
-
+import { useRouter } from "next/router";
 /**
  * Creates a Ticket context to be used throughout the application.
  */
@@ -92,13 +92,14 @@ const ticketReducer = (
  */
 const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
   // Initialize state and dispatch function using useReducer
+  const router = useRouter();
   const [state, dispatch] = useReducer(ticketReducer, initialState);
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null },
   };
   const _id = AuthState?.userData?._id;
   const value = useMemo(() => ({ state, dispatch }), [state, dispatch]);
-
+  const userData = AuthState?.userData || { _id: "" };
   useEffect(() => {
     // Fetch ticket statistics when the component is mounted
     const fetchTicketStats = async (instantFetch: boolean) => {
@@ -126,16 +127,18 @@ const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
         }
       }
     };
-    fetchTicketStats(true);
-    //uncomment this to enable polling
-    const intervalId = setInterval(() => {
-      fetchTicketStats(false);
-    }, 60000);
-    return () => {
-      console.log("Clearing interval");
-      if (intervalId) clearInterval(intervalId);
-    };
-  }, [AuthState]);
+    if (userData._id && router.pathname.includes("tickets")) {
+      fetchTicketStats(true);
+      //uncomment this to enable polling
+      const intervalId = setInterval(() => {
+        fetchTicketStats(false);
+      }, 60000);
+      return () => {
+        console.log("Clearing interval");
+        if (intervalId) clearInterval(intervalId);
+      };
+    }
+  }, [AuthState, router.pathname]);
 
   // Provide the Ticket context to child components
   return <Provider value={value}>{children}</Provider>;
