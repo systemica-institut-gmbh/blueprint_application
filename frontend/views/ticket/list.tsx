@@ -30,23 +30,18 @@ export default function TicketList() {
   };
   const [filter, setFilter] = useState<string[]>([]);
   const [searchByDate, setSearchByDate] = useState<string[]>([]);
-  const [searchByFollowUpDate, setSearchByFollowUpDate] = useState<string[]>(
-    []
-  );
+  const [searchByFollowUpDate, setSearchByFollowUpDate] = useState<string[]>([]);
   const [ticketList, setTicketList] = useState<ITicket[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>(""); //search query for by Id,title, and ticket context
   const [searchQueryPerson, setSearchQueryPerson] = useState<string>(""); //this is for label
-  const [searchQueryPersonValue, setSearchQueryPersonValue] =
-    useState<string>(""); // this the id that is to send in Service
+  const [searchQueryPersonValue, setSearchQueryPersonValue] = useState<string>(""); // this the id that is to send in Service
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false); // Track loading state
   const [hasMore, setHasMore] = useState(true);
   const { status } = router.query;
   const [allocation, setAllocation] = useState("");
-  const [userAndAnonUsers, setUserAndAnonUsers] = useState<
-    { label: string; value: string }[]
-  >([]);
+  const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string }[]>([]);
   const [users, setUsers] = useState<{ label: string; value: string }[]>([]);
   const ticketContext = useContext(TicketContext);
   const { pathname } = useRouter();
@@ -65,13 +60,7 @@ export default function TicketList() {
   }, [status]);
   const deepEqual = (obj1: any, obj2: any) => {
     if (obj1 === obj2) return true;
-    if (
-      typeof obj1 !== "object" ||
-      obj1 === null ||
-      typeof obj2 !== "object" ||
-      obj2 === null
-    )
-      return false;
+    if (typeof obj1 !== "object" || obj1 === null || typeof obj2 !== "object" || obj2 === null) return false;
 
     const keys1 = Object.keys(obj1);
     const keys2 = Object.keys(obj2);
@@ -84,19 +73,13 @@ export default function TicketList() {
     return true;
   };
   const prevTicketStatus = useRef(ticketContext?.state.totalTicketsByStatus);
-  const prevOwnersTicketStatus = useRef(
-    ticketContext?.state.ownersTicketsByStatus
-  );
+  const prevOwnersTicketStatus = useRef(ticketContext?.state.ownersTicketsByStatus);
   useEffect(() => {
     if (ticketContext) {
-      const { totalTicketsByStatus, ownersTicketsByStatus } =
-        ticketContext?.state;
+      const { totalTicketsByStatus, ownersTicketsByStatus } = ticketContext?.state;
 
       // Manually compare the previous and current ticket statuses
-      if (
-        !deepEqual(totalTicketsByStatus, prevTicketStatus.current) ||
-        !deepEqual(ownersTicketsByStatus, prevOwnersTicketStatus.current)
-      ) {
+      if (!deepEqual(totalTicketsByStatus, prevTicketStatus.current) || !deepEqual(ownersTicketsByStatus, prevOwnersTicketStatus.current)) {
         // Update previous state references
         prevTicketStatus.current = totalTicketsByStatus;
         prevOwnersTicketStatus.current = ownersTicketsByStatus;
@@ -105,10 +88,7 @@ export default function TicketList() {
         fetchData();
       }
     }
-  }, [
-    ticketContext?.state.totalTicketsByStatus,
-    ticketContext?.state.ownersTicketsByStatus,
-  ]);
+  }, [ticketContext?.state.totalTicketsByStatus, ticketContext?.state.ownersTicketsByStatus]);
   // ! get users
   async function getUsers(search: string) {
     try {
@@ -116,12 +96,10 @@ export default function TicketList() {
 
       if (response?.status === 200) {
         setUsers(
-          response?.data?.data?.list?.map(
-            (item: { email: string; _id: string }) => ({
-              label: item?.email,
-              value: item?._id,
-            })
-          ) as any[]
+          response?.data?.data?.list?.map((item: { email: string; _id: string }) => ({
+            label: item?.email,
+            value: item?._id,
+          })) as any[]
         );
       }
     } catch (error) {
@@ -178,11 +156,7 @@ export default function TicketList() {
             pagenum: responseData?.page,
             total: responseData?.totalCount,
           });
-          setHasMore(
-            responseData?.totalCount >
-              pagenum *
-                parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
-          ); // Check if more data exists
+          setHasMore(responseData?.totalCount > pagenum * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")); // Check if more data exists
         }
       } catch (error) {
         errorResponseApiHandler(error as AxiosError);
@@ -249,55 +223,33 @@ export default function TicketList() {
   const handleDateChange = (dateRange: [string | null, string | null]) => {
     const [startDate, endDate] = dateRange;
     // Filter out null values and ensure the result is an array of strings
-    const validDateRange: string[] = [startDate, endDate].filter(
-      (date): date is string => date !== null
-    );
-    const deletedPrevioiusData = filterOptions.filter(
-      (item) => !item.includes("Erstellt zwischen")
-    );
+    const validDateRange: string[] = [startDate, endDate].filter((date): date is string => date !== null);
+    const deletedPrevioiusData = filterOptions.filter((item) => !item.includes("Erstellt zwischen"));
 
     if (validDateRange.length === 2) {
       setSearchByDate(validDateRange);
-      setFilterOptions([
-        ...deletedPrevioiusData,
-        formatDateRange(validDateRange, "Erstellt"),
-      ]);
+      setFilterOptions([...deletedPrevioiusData, formatDateRange(validDateRange, "Erstellt")]);
     }
   };
 
-  const handleFolloUpDateChange = (
-    followUpDateRange: [string | null, string | null]
-  ) => {
+  const handleFolloUpDateChange = (followUpDateRange: [string | null, string | null]) => {
     const [startDate, endDate] = followUpDateRange;
     // Filter out null values and ensure the result is an array of strings
-    const validFollowUpDateRange: string[] = [startDate, endDate].filter(
-      (date): date is string => date !== null
-    );
-    const deletedPrevioiusData = filterOptions.filter(
-      (item) => !item.includes("Wiedervorlage")
-    );
+    const validFollowUpDateRange: string[] = [startDate, endDate].filter((date): date is string => date !== null);
+    const deletedPrevioiusData = filterOptions.filter((item) => !item.includes("Wiedervorlage"));
     // Only set the state if both dates are valid strings
     if (validFollowUpDateRange.length === 2) {
       setSearchByFollowUpDate(validFollowUpDateRange);
-      setFilterOptions([
-        ...deletedPrevioiusData,
-        formatDateRange(validFollowUpDateRange, "Wiedervorlage"),
-      ]);
+      setFilterOptions([...deletedPrevioiusData, formatDateRange(validFollowUpDateRange, "Wiedervorlage")]);
     }
   };
 
   const handleDeleteFilterOptions = (value: string) => {
-    const isExitOnAlocationDropdownData = allocationDropdownData.some(
-      (d) => d.value === value
-    );
-    const isExitOnStatusDropdownData = statusDropDownData.some(
-      (d) => d.value === value
-    );
+    const isExitOnAlocationDropdownData = allocationDropdownData.some((d) => d.value === value);
+    const isExitOnStatusDropdownData = statusDropDownData.some((d) => d.value === value);
     const isExitOnDateRange = value.includes("Erstellt");
     const isExitOnFollowUpDateRange = value.includes("Wiedervorlage");
-    const isExistOnPerson = userAndAnonUsers?.some(
-      (d: { label: string }) => d.label === value
-    );
+    const isExistOnPerson = userAndAnonUsers?.some((d: { label: string }) => d.label === value);
 
     if (isExitOnAlocationDropdownData) {
       setAllocation("");
@@ -390,11 +342,7 @@ export default function TicketList() {
         <div className="w-full md:w-fit">
           <div className="h-fit relative">
             <OutsideClickHandler onOutsideClick={handleOutsideClick}>
-              <CustomDropdown
-                rotate={openPersonSelect ? "rotate-180" : "rotate-0"}
-                onClick={handlePersonSelect}
-                label="Personen"
-              />
+              <CustomDropdown rotate={openPersonSelect ? "rotate-180" : "rotate-0"} onClick={handlePersonSelect} label="Personen" />
               {openPersonSelect && (
                 <div className="absolute top-[107%] left-0 w-full md:w-[350px] z-10 bg-white">
                   <CustomAutoComplete
