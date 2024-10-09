@@ -590,9 +590,27 @@ header::before {
   }
 }
 
-.custom-scrollbar::-webkit-scrollbar-track {
-  border-radius: 5px;
-  background-color: white;
+.custom-scrollbar::-webkit-scrollbar-track
+{
+	border-radius: 5px;
+	background-color: white;
+}
+ 
+.custom-scrollbar::-webkit-scrollbar
+{
+	width: 10px;
+	background-color: #EEEEEE;
+}
+ 
+.custom-scrollbar::-webkit-scrollbar-thumb
+{
+	border-radius: 999px;
+	background-color: #EEEEEE;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover
+{
+	border-radius: 5px;
+	background-color: #3C3C3C;
 }
 
 .custom-scrollbar::-webkit-scrollbar {

@@ -37,7 +37,7 @@ interface TicketDetailsRightSidebarProps {
   handleAssignTicketOwner: (ownerId: string) => Promise<void>;
   handleCategoryChange: (categoryId: string) => Promise<void>;
   getUsers: (search: string) => Promise<void>;
-  updateCreator: ({ value }: { value: string | null }) => Promise<void>;
+  updateCreator: ({ value, ticketId }: { value: string | null; ticketId?: string }) => Promise<void>;
   updateTicketIdName: () => Promise<void>;
   setEditOrDelete: Dispatch<
     SetStateAction<{
@@ -159,7 +159,8 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                         }}
                         searchData={setCreatorSearchValue}
                         onChange={(e, value: any) => {
-                          updateCreator(value?.value);
+                          // updateCreator(value?.value, ticket?._id as string);
+                          updateCreator({ value: value?.value, ticketId: ticketId });
                         }}
                       />
                     </div>
@@ -418,6 +419,43 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                       />
                     </div>
                   </div>
+                ) : editOrDelete.from === "timekeeping" &&
+                  editOrDelete.action === "edit" &&
+                  editOrDelete.timeKeepingId === timeKeeping?._id ? (
+                  <div>
+                    <div className="space-y-4 p-4">
+                      <TextInput
+                        label="Description"
+                        multiline
+                        rows={3}
+                        fullWidth
+                        value={timeKeepingDescription}
+                        onChange={(e) => setTimeKeepingDescription(e.target.value)}
+                      />
+                      <TimeInput
+                        label="24 hours"
+                        ampm={false}
+                        onChange={(newValue) => {
+                          if (newValue) {
+                            setTimeKeepingHour(convertToMilliseconds(newValue.format("HH:mm")));
+                          }
+                        }}
+                      />
+                      <ButtonPrimary text="Update" onClick={updateTimekeeping} type="submit" classes="w-full" />
+                      <ButtonSecondary
+                        text="Cancel"
+                        onClick={() =>
+                          setEditOrDelete({
+                            from: "",
+                            action: "",
+                            timeKeepingId: "",
+                          })
+                        }
+                        type="submit"
+                        classes="w-full"
+                      />
+                    </div>
+                  </div>
                 ) : (
                   <div className="text-color707070 flex col-span-3 flex-col">
                     <div className="flex justify-between space-x-2">
@@ -539,42 +577,6 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
               text="Neuen Eintrag hinzufügen"
               containerClasses={`${timeKeepings.length && "mt-4"} mx-3`}
             />
-          )}
-          {editOrDelete.from === "timekeeping" && editOrDelete.action === "edit" && (
-            <div>
-              <div className="space-y-4 p-4">
-                <TextInput
-                  label="Description"
-                  multiline
-                  rows={3}
-                  fullWidth
-                  value={timeKeepingDescription}
-                  onChange={(e) => setTimeKeepingDescription(e.target.value)}
-                />
-                <TimeInput
-                  label="24 hours"
-                  ampm={false}
-                  onChange={(newValue) => {
-                    if (newValue) {
-                      setTimeKeepingHour(convertToMilliseconds(newValue.format("HH:mm")));
-                    }
-                  }}
-                />
-                <ButtonPrimary text="Update" onClick={updateTimekeeping} type="submit" classes="w-full" />
-                <ButtonSecondary
-                  text="Cancel"
-                  onClick={() =>
-                    setEditOrDelete({
-                      from: "",
-                      action: "",
-                      timeKeepingId: "",
-                    })
-                  }
-                  type="submit"
-                  classes="w-full"
-                />
-              </div>
-            </div>
           )}
         </Box>
       </div>
