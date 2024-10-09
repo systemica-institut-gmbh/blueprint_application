@@ -97,7 +97,7 @@ const Header: React.FC = () => {
   }, [router]);
 
   // Array for page links; can be dynamically populated
-  const pageLinks: { text: string; href: string }[] = [];
+  const pageLinks: { text: string; href: string }[] = [{ text: "Impressum und Datenschutz", href: "/n/Impressum-und-Datenschutz" }];
 
   return (
     <>
@@ -179,7 +179,15 @@ const Header: React.FC = () => {
                           payload: { isMobile: false, selectedMenu: 1 },
                         });
                       }}
-                      onMouseEnter={() => setHoveredBtn({ hilfe: true, login: false })}
+                      onMouseEnter={() => {
+                        if (HeaderState?.selectedMenu !== 1) {
+                          HeaderDispatch({
+                            type: "HEADER",
+                            payload: { isMobile: false, selectedMenu: 0 },
+                          });
+                        }
+                        setHoveredBtn({ hilfe: true, login: false });
+                      }}
                       onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}>
                       <SearchIcon
                         color={hoveredBtn.hilfe || HeaderState?.selectedMenu === 1 ? themeColors.colorD91A32 : themeColors.color707070}
@@ -207,7 +215,15 @@ const Header: React.FC = () => {
                           payload: { isMobile: false, selectedMenu: 2 },
                         });
                       }}
-                      onMouseEnter={() => setHoveredBtn({ hilfe: false, login: true })}
+                      onMouseEnter={() => {
+                        if (HeaderState?.selectedMenu !== 2) {
+                          HeaderDispatch({
+                            type: "HEADER",
+                            payload: { isMobile: false, selectedMenu: 0 },
+                          });
+                        }
+                        setHoveredBtn({ hilfe: false, login: true });
+                      }}
                       onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}>
                       <LoginIcon
                         color={hoveredBtn.login || HeaderState?.selectedMenu === 2 ? themeColors.colorD91A32 : themeColors.color707070}

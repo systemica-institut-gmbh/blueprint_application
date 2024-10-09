@@ -62,7 +62,7 @@ header::before {
 }
 
 .wrap {
-  max-width: 1120px;
+  max-width: 1170px;
   margin-right: auto;
   margin-left: auto;
 }
@@ -144,7 +144,7 @@ header::before {
 .manage-content {
   justify-content: space-between;
   align-items: flex-start;
-  max-width: 1120px;
+  max-width: 1170px;
   width: 100%;
   position: relative;
   margin-right: auto;
@@ -224,14 +224,14 @@ header::before {
   position: fixed;
   z-index: 1040;
   background-color: #0e0e0e1a;
-  backdrop-filter: blur(35px);
+  backdrop-filter: blur(15px);
   margin-top: 52px;
   top: 0;
   left: 0;
 }
 
 .blog-modal-container {
-  height: 300px;
+  height: 350px;
   width: 100%;
   display: flex;
   justify-content: center;
@@ -281,7 +281,7 @@ header::before {
 }
 
 .box-container {
-  max-width: 1120px;
+  max-width: 1170px;
   margin: 0 auto;
 }
 
@@ -613,6 +613,19 @@ header::before {
   background-color: rgba(217, 26, 50, 0.1);
   color: #d91a32;
 }
+
+.flyout-enter {
+  opacity: 1;
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+  overflow: hidden;
+}
+
+.flyout-exit {
+  opacity: 0;
+  transition: max-height 0.3s ease, opacity 0.3s ease;
+  overflow: hidden;
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;

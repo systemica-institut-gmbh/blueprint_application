@@ -1,4 +1,4 @@
-import React, { useContext, useRef } from "react";
+import React, { useContext, useRef, useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import { CancelIcon } from "@blueprint/frontend/components/icons/icons";
@@ -19,9 +19,10 @@ import FlyoutTotp from "./flyoutTotp";
  * @param {Array} props.pageLinks - Array of page link objects containing text and href.
  * @returns {JSX.Element} - The rendered flyout menus component.
  */
-const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = ({ pageLinks }) => {
+const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string; submenu?: React.ReactNode }[] }> = ({ pageLinks }) => {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false); // Track visibility for transitions
 
   // Context for managing header state and dispatching actions
   const { state: HeaderState, dispatch: HeaderDispatch } = useContext(HeaderContext) || {
@@ -32,6 +33,10 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
   const { dispatch: AuthDispatch } = useContext(AuthContext) || {
     dispatch: () => {},
   };
+
+  useEffect(() => {
+    setIsVisible(!!HeaderState?.selectedMenu); // Update visibility based on selected menu
+  }, [HeaderState?.selectedMenu]);
 
   /**
    * Handles click on the container, resetting the selected menu in the header state.
@@ -110,7 +115,7 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
             </ButtonIcon>
             <div className="pt-12">
               {HeaderState?.mobileMenu && pageLinks?.length > 0 && (
-                <ul className="flex flex-col items-start mb-4">
+                <ul className="flex flex-col items-start">
                   {/* Render page links in the mobile menu */}
                   {pageLinks.map((item) => (
                     <li
@@ -181,25 +186,32 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
                 </div>
               </div>
 
-              {HeaderState?.isMobile && renderMenus()}
+              {HeaderState?.selectedMenu && HeaderState?.isMobile && [1, 2, 3, 4, 5].includes(HeaderState?.selectedMenu) && renderMenus()}
             </div>
           </div>
         </div>
       </div>
 
       {/* Desktop flyout/menu content */}
-      {!HeaderState?.isMobile &&
-        (HeaderState?.selectedMenu === 1 ||
-          HeaderState?.selectedMenu === 2 ||
-          HeaderState?.selectedMenu === 3 ||
-          HeaderState?.selectedMenu === 4 ||
-          HeaderState?.selectedMenu === 5) && (
-          <div className="blog-modal-section" onClick={handleContainerClick}>
-            <div ref={containerRef} className={`blog-modal-container container-register`} onClick={(event) => event.stopPropagation()}>
-              <div className="w-[365px]">{renderMenus()}</div>
-            </div>
+      {HeaderState?.selectedMenu && !HeaderState?.isMobile && [1, 2, 3, 4, 5].includes(HeaderState?.selectedMenu) && (
+        <div className="blog-modal-section" onClick={handleContainerClick}>
+          <div
+            ref={containerRef}
+            className={`blog-modal-container ${HeaderState?.selectedMenu === 3 ? "container-register" : ""} ${isVisible ? "flyout-enter" : "flyout-exit"}`}
+            onClick={(event) => event.stopPropagation()}
+            style={{
+              maxHeight: isVisible
+                ? HeaderState?.selectedMenu === 1
+                  ? "300px"
+                  : HeaderState?.selectedMenu === 2 || HeaderState?.selectedMenu === 3
+                  ? "440px"
+                  : "250px"
+                : "0px",
+            }}>
+            <div className="w-[365px] transition-opacity duration-500 opacity-1 animate-fade-in">{renderMenus()}</div>
           </div>
-        )}
+        </div>
+      )}
     </>
   );
 };
