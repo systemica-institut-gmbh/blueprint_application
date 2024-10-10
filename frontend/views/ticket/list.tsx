@@ -3,10 +3,7 @@ import { AxiosError } from "axios";
 import { themeColors } from "constants/colorCodes";
 import { useRouter } from "next/router";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import {
-  getTicketOwners,
-  getTickets,
-} from "services/ticket/ticketService";
+import { getTicketOwners, getTickets } from "services/ticket/ticketService";
 import { ITicket } from "@shared/interfaces/ticketInterface";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
@@ -50,9 +47,9 @@ export default function TicketList() {
   const [openPersonSelect, setOpenPersonSelect] = useState(false);
 
   useEffect(() => {
-    if(status===undefined)
-      {setFilter([]);}
-    else if (typeof status === "string") {
+    if (status === undefined) {
+      setFilter([]);
+    } else if (typeof status === "string") {
       setFilter([status]); // If status is a string, set it as an array with a single value
     } else if (Array.isArray(status)) {
       setFilter(status); // If status is already an array, set it directly
@@ -120,8 +117,8 @@ export default function TicketList() {
         setIsLoading(true);
         const _id = AuthState?.userData?._id;
         if (!_id) return;
-        let response:any;
-        if(pathname === "/app/tickets/my"){
+        let response: any;
+        if (pathname === "/app/tickets/my") {
           response = await getTickets(
             pagenum,
             process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
@@ -133,18 +130,18 @@ export default function TicketList() {
             searchByFollowUpDate,
             true
           );
-        }
-        else response = await getTickets(
-          pagenum,
-          process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
-          searchQuery,
-          searchQueryPersonValue,
-          allocation,
-          status ? (Array.isArray(status) ? status : [status]) : filter,
-          searchByDate,
-          searchByFollowUpDate,
-          false
-        );
+        } else
+          response = await getTickets(
+            pagenum,
+            process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+            searchQuery,
+            searchQueryPersonValue,
+            allocation,
+            status ? (Array.isArray(status) ? status : [status]) : filter,
+            searchByDate,
+            searchByFollowUpDate,
+            false
+          );
         let responseList;
         const responseData = response?.data?.data;
         responseList = response?.data?.data?.list;
@@ -165,15 +162,7 @@ export default function TicketList() {
         scrolled = false;
       }
     },
-    [
-      AuthState?.userData?._id,
-      searchQuery,
-      searchByDate,
-      searchByFollowUpDate,
-      filter,
-      searchQueryPerson,
-      allocation,
-    ]
+    [AuthState?.userData?._id, searchQuery, searchByDate, searchByFollowUpDate, filter, searchQueryPerson, allocation]
   );
 
   const handleScroll = () => {
@@ -288,18 +277,7 @@ export default function TicketList() {
           {pathname === "/app/tickets/my" ? "Meine Tickets" : pathname === "/app/tickets" ? "Alle Tickets" : ""}
         </p>
         <div className="flex items-center space-x-4">
-          <TextInput
-            secondaryTextInput
-            secondaryTextInputProps={{
-              backgroundColor: themeColors.PrimaryBtnTxtColor,
-              border: `1px solid ${themeColors.colorD6D8DC}`,
-            }}
-            type="text"
-            label="Suche"
-            name="Suche"
-            value={searchQuery || ""}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
+          <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} />
         </div>
       </div>
       <div className="flex mt-10 flex-wrap gap-4">
@@ -310,9 +288,7 @@ export default function TicketList() {
             secondaryButton={{ paddingVertical: "12px" }}
             onChange={(e) => {
               setAllocation(e.target.value);
-              const deletedPrevioiusData = filterOptions.filter(
-                (item) => !allocationDropdownData.some((d: { value: string }) => d.value === item)
-              );
+              const deletedPrevioiusData = filterOptions.filter((item) => !allocationDropdownData.some((d: { value: string }) => d.value === item));
               setFilterOptions([...deletedPrevioiusData, e.target.value]);
             }}
             options={allocationDropdownData}
@@ -329,14 +305,12 @@ export default function TicketList() {
               "& .MuiOutlinedInput-notchedOutline": {
                 border: "none !important", // Remove the border
               },
-          }}
+            }}
             label="Status"
             value={filter || ""}
             onChange={(e) => {
               const { value } = e.target;
-              const deletedPrevioiusData = filterOptions.filter(
-                (item) => !statusDropDownData.some((d: { value: string }) => d.value === item)
-              );
+              const deletedPrevioiusData = filterOptions.filter((item) => !statusDropDownData.some((d: { value: string }) => d.value === item));
               setFilterOptions([...deletedPrevioiusData, ...value]);
 
               setFilter(typeof value === "string" ? value.split(",") : value);
@@ -364,9 +338,7 @@ export default function TicketList() {
                     onChange={(e, value: any) => {
                       setSearchQueryPerson(value?.label);
                       setSearchQueryPersonValue(value?.value);
-                      const deletedPrevioiusData = filterOptions.filter(
-                        (item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item)
-                      );
+                      const deletedPrevioiusData = filterOptions.filter((item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item));
                       setFilterOptions([...deletedPrevioiusData, value?.label]);
                       setOpenPersonSelect(false);
                       setSearchPerson("");
@@ -422,13 +394,7 @@ export default function TicketList() {
           <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]"></div>
         </div>
       )}
-      <TicketListTable
-        getUsers={getUsers}
-        fetchData={fetchData}
-        users={users}
-        userAndAnonUsers={userAndAnonUsers}
-        ticketList={ticketList}
-      />
+      <TicketListTable getUsers={getUsers} fetchData={fetchData} users={users} userAndAnonUsers={userAndAnonUsers} ticketList={ticketList} />
     </>
   );
 }

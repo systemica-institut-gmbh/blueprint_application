@@ -1,5 +1,6 @@
-import React from 'react';
+import React from "react";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { themeInputSizes } from "constants/inputSizes";
 
 const CustomDropdown = ({
   label,
@@ -17,10 +18,11 @@ const CustomDropdown = ({
   return (
     <div
       onClick={onClick}
-      className={`flex text-colorD91A32 pb-[11px] ${paddingTop ? paddingTop : "pt-[11px]"} font-medium cursor-pointer justify-between space-x-[1px] h-fit items-center pl-[16px] pr-[11px] md:pr-[10px] bg-[#d91a321a] w-full ${
-        isJustifyBetween ? "md:justify-between" : "md:justify-center"
-      }`}
-    >
+      className={`flex text-colorD91A32 pb-[11px] ${
+        paddingTop ? paddingTop : "pt-[11px]"
+      } font-medium cursor-pointer justify-between space-x-[1px] h-fit items-center pl-[16px] pr-[11px] md:pr-[10px] bg-[#d91a321a] w-full ${
+        themeInputSizes?.InputStyle === 2 ? "rounded-[4px]" : "rounded-none"
+      } ${isJustifyBetween ? "md:justify-between" : "md:justify-center"}`}>
       <span style={{ fontFamily: "Inter Tight" }} className="font-medium">
         {label}
       </span>

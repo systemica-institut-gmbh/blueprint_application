@@ -4,6 +4,7 @@ import FormControl from "@mui/material/FormControl";
 import Select, { SelectChangeEvent } from "@mui/material/Select";
 import { themeColors } from "../../constants/colorCodes";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { themeInputSizes } from "constants/inputSizes";
 interface PrimaryDropdownSelectProps {
   label: string;
   value: string | undefined;
@@ -20,77 +21,67 @@ interface PrimaryDropdownSelectProps {
   };
 }
 
-export default function PrimaryDropdownSelect({
-  label,
-  value = "",
-  onChange,
-  options,
-  bgColor,
-  textColor,
-  secondaryButton,
-}: PrimaryDropdownSelectProps) {
+export default function PrimaryDropdownSelect({ label, value = "", onChange, options, bgColor, textColor, secondaryButton }: PrimaryDropdownSelectProps) {
   return (
-    <div>
-      <FormControl
-        sx={{
-          "& .css-1d3z3hw-MuiOutlinedInput-notchedOutline": {
-            border: "none",
-            borderRadius: 0,
-            opacity: 0.1,
-          },
-          "& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.MuiSelect-select": {
-            fontWeight: 500,
-            fontFamily: "Inter Tight !important",
-            color: textColor ? textColor : themeColors.colorD91A32,
-            fontSize: secondaryButton?.fontSize ? secondaryButton?.fontSize : "16px",
-            paddingLeft: "16px"
-          },
-          "& .MuiSelect-select": {
-            paddingBottom: secondaryButton?.paddingVertical ? secondaryButton.paddingVertical : "14px",
-            paddingTop: secondaryButton ? secondaryButton.paddingVertical : "14px",
-            paddingLeft: secondaryButton ? secondaryButton.paddingLeft : "16px !important",
-            paddingRight: secondaryButton ? secondaryButton.paddingRight : "36px !important",
-            background: bgColor ? bgColor : "#d91a321a",
-            borderRadius: 0
-          },
-          "& .MuiSvgIcon-root": {
-            color: textColor ? textColor : themeColors.colorD91A32,
-            marginRight: "3px",
-            marginTop: "2px",
-          },
-          "@media (max-width: 600px)": {
-            // Adjust the breakpoint as needed
-            width: "100%",
-          },
-        }}
-        size="small"
-      >
-        <Select
-          value={value}
-          onChange={onChange}
-          displayEmpty
-          autoWidth
-          IconComponent={(props) => (
-            <ExpandMoreIcon
-              {...props}
-              sx={{
-                width: "20px",
-                height: "20px",
-              }}
-            />
-          )}
-          label={label}
-        >
-          <MenuItem className="hidden" disabled value="">
-            {label}
+    <FormControl
+      sx={{
+        "& .css-1d3z3hw-MuiOutlinedInput-notchedOutline": {
+          border: "none",
+          borderRadius: 0,
+          opacity: 0.1,
+        },
+        "& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.MuiSelect-select": {
+          fontWeight: 500,
+          fontFamily: "Inter Tight !important",
+          color: textColor ? textColor : themeColors.colorD91A32,
+          fontSize: secondaryButton?.fontSize ? secondaryButton?.fontSize : "16px",
+          paddingLeft: "16px",
+        },
+        "& .MuiSelect-select": {
+          paddingBottom: secondaryButton?.paddingVertical ? secondaryButton.paddingVertical : "14px",
+          paddingTop: secondaryButton ? secondaryButton.paddingVertical : "14px",
+          paddingLeft: secondaryButton ? secondaryButton.paddingLeft : "16px !important",
+          paddingRight: secondaryButton ? secondaryButton.paddingRight : "36px !important",
+          background: bgColor ? bgColor : "#d91a321a",
+          borderRadius: 0,
+        },
+        "& .MuiSvgIcon-root": {
+          color: textColor ? textColor : themeColors.colorD91A32,
+          marginRight: "3px",
+          marginTop: "2px",
+        },
+        "@media (max-width: 600px)": {
+          width: "100%",
+        },
+        "& .MuiOutlinedInput-input.MuiSelect-select": {
+          borderRadius: themeInputSizes.InputStyle === 2 ? "4px" : "unset",
+        },
+      }}
+      size="small">
+      <Select
+        value={value}
+        onChange={onChange}
+        displayEmpty
+        autoWidth
+        IconComponent={(props) => (
+          <ExpandMoreIcon
+            {...props}
+            sx={{
+              width: "20px",
+              height: "20px",
+            }}
+          />
+        )}
+        label={label}>
+        <MenuItem className="hidden" disabled value="">
+          {label}
+        </MenuItem>
+        {options.map((option) => (
+          <MenuItem key={option.value} value={option.value}>
+            {option.label}
           </MenuItem>
-          {options.map((option) => (
-            <MenuItem key={option.value} value={option.value}>
-              {option.label}
-            </MenuItem>
-          ))}
-        </Select>
-      </FormControl>
-    </div>
+        ))}
+      </Select>
+    </FormControl>
   );
 }
