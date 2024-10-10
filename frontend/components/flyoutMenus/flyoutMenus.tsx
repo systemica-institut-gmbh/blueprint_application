@@ -193,7 +193,7 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
       </div>
 
       {/* Desktop flyout/menu content */}
-      {HeaderState?.selectedMenu && !HeaderState?.isMobile && [1, 2, 3, 4, 5].includes(HeaderState?.selectedMenu) && (
+      {HeaderState?.selectedMenu && !HeaderState?.isMobile && [1, 2, 3, 4, 5].includes(HeaderState?.selectedMenu) ? (
         <div className="blog-modal-section" onClick={handleContainerClick}>
           <div
             ref={containerRef}
@@ -211,7 +211,7 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
             <div className="w-[365px] transition-opacity duration-500 opacity-1 animate-fade-in">{renderMenus()}</div>
           </div>
         </div>
-      )}
+      ) : null}
 
       {HeaderState?.subMenuContent && !HeaderState?.isMobile && HeaderState?.selectedMenu === 6 && (
         <div className="blog-modal-section" onClick={handleContainerClick}>
