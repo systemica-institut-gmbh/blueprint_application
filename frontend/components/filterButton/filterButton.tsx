@@ -25,9 +25,9 @@ export default function PrimaryDropdownSelect({ label, value = "", onChange, opt
   return (
     <FormControl
       sx={{
-        "& .css-1d3z3hw-MuiOutlinedInput-notchedOutline": {
-          border: "none",
-          borderRadius: 0,
+        "& .MuiOutlinedInput-notchedOutline": {
+          border: themeInputSizes.InputStyle === 2 ? "1px" : 0,
+          borderRadius: themeInputSizes.InputStyle === 2 ? "4px" : 0,
           opacity: 0.1,
         },
         "& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.MuiSelect-select": {
@@ -43,7 +43,7 @@ export default function PrimaryDropdownSelect({ label, value = "", onChange, opt
           paddingLeft: secondaryButton ? secondaryButton.paddingLeft : "16px !important",
           paddingRight: secondaryButton ? secondaryButton.paddingRight : "36px !important",
           background: bgColor ? bgColor : "#d91a321a",
-          borderRadius: 0,
+          borderRadius: themeInputSizes.InputStyle === 2 ? "4px" : "unset",
         },
         "& .MuiSvgIcon-root": {
           color: textColor ? textColor : themeColors.colorD91A32,
@@ -55,6 +55,9 @@ export default function PrimaryDropdownSelect({ label, value = "", onChange, opt
         },
         "& .MuiOutlinedInput-input.MuiSelect-select": {
           borderRadius: themeInputSizes.InputStyle === 2 ? "4px" : "unset",
+        },
+        "& .MuiOutlinedInput-root": {
+          borderRadius: themeInputSizes.InputStyle === 2 ? "4px" : 0,
         },
       }}
       size="small">
