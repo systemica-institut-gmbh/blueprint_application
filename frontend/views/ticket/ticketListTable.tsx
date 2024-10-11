@@ -11,13 +11,7 @@ import { useRouter } from "next/router";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { assignTicketOwner, updateTicketCreator, updateTicketStatus } from "services/ticket/ticketService";
 
-const TicketListTable: React.FC<TicketListTableProps> = ({
-  ticketList,
-  userAndAnonUsers,
-  users,
-  fetchData,
-  getUsers,
-}) => {
+const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAnonUsers, users, fetchData, getUsers }) => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [assigneeAnchor, setAssigneeAnchor] = useState<HTMLElement | null>(null);
   const router = useRouter();
@@ -167,8 +161,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({
           className="cursor-pointer"
           onClick={() => {
             router.push(`/app/tickets/${item?._id}`);
-          }}
-        >
+          }}>
           {item.ticketId}
         </div>
       ),
@@ -184,8 +177,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({
           className="cursor-pointer"
           onClick={() => {
             router.push(`/app/tickets/${item?._id}`);
-          }}
-        >
+          }}>
           {item.title}
         </div>
       ),
@@ -227,8 +219,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({
             } else {
               router.push(`/app/tickets/${item?._id}`);
             }
-          }}
-        >
+          }}>
           <span className="pt-4 col-span-5">
             <div className="pr-8">
               <span
@@ -236,14 +227,12 @@ const TicketListTable: React.FC<TicketListTableProps> = ({
                   e.stopPropagation();
                   handleClick(e);
                 }}
-                className="relative"
-              >
+                className="relative">
                 <span
                   onClick={(e) => {
                     e.stopPropagation();
                     router.push(`/app/tickets/${item?._id}`);
-                  }}
-                >
+                  }}>
                   {item?.creatorId?.email || item?.deviatedCreatorId?.email || "N/A"}
                 </span>
                 {edit.hoverEditCreator && item._id === edit.id && edit.id !== edit?.isEdit?.editForId && (
@@ -254,8 +243,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({
                         ...edit,
                         isEdit: { editFor: "creator", editForId: item._id },
                       });
-                    }}
-                  >
+                    }}>
                     <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path
                         d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z"
@@ -264,12 +252,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({
                         strokeLinejoin="round"
                       />
                       <path d="M7.4375 3.5L10.5 6.5625" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
-                      <path
-                        d="M11.813 11.813H5.25048L2.21582 8.77832"
-                        stroke="#D91A32"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
+                      <path d="M11.813 11.813H5.25048L2.21582 8.77832" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </span>
                 )}
@@ -343,8 +326,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({
             } else {
               router.push(`/app/tickets/${item?._id}`);
             }
-          }}
-        >
+          }}>
           <span className="pt-4 col-span-5">
             <div className="pr-8">
               <span
@@ -352,14 +334,12 @@ const TicketListTable: React.FC<TicketListTableProps> = ({
                   e.stopPropagation();
                   handleAssigneeClick(e);
                 }}
-                className="relative"
-              >
+                className="relative">
                 <span
                   onClick={(e) => {
                     e.stopPropagation();
                     router.push(`/app/tickets/${item?._id}`);
-                  }}
-                >
+                  }}>
                   {item?.ownerId?.email || "N/A"}
                 </span>
                 {edit.hoverEditAssignee && item?._id === edit.id && edit.id !== edit.isEdit.editForId && (
@@ -370,8 +350,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({
                         ...edit,
                         isEdit: { editFor: "assignee", editForId: item?._id },
                       });
-                    }}
-                  >
+                    }}>
                     <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path
                         d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z"
@@ -380,12 +359,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({
                         strokeLinejoin="round"
                       />
                       <path d="M7.4375 3.5L10.5 6.5625" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
-                      <path
-                        d="M11.813 11.813H5.25048L2.21582 8.77832"
-                        stroke="#D91A32"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
+                      <path d="M11.813 11.813H5.25048L2.21582 8.77832" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </span>
                 )}
@@ -431,8 +405,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({
             className="cursor-pointer capitalize"
             onClick={() => {
               router.push(`/app/tickets/${item?._id}`);
-            }}
-          >
+            }}>
             {item.status?.replace(/_/g, " ")}
           </div>
         ) : (
@@ -472,8 +445,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({
           className="cursor-pointer"
           onClick={() => {
             router.push(`/app/tickets/${item?._id}`);
-          }}
-        >
+          }}>
           {new Intl.DateTimeFormat("de-DE", {
             day: "2-digit",
             month: "2-digit",
@@ -495,8 +467,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({
           className="cursor-pointer"
           onClick={() => {
             router.push(`/app/tickets/${item?._id}`);
-          }}
-        >
+          }}>
           {
             // Assuming item.followUpDate is in "YYYY-MM-DD" format
             item.followUpDate ? (
@@ -527,7 +498,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({
 
   return (
     <div className="mt-8 w-full overflow-x-auto">
-      <Table columns={columns} data={ticketList} nonOverflow={true} />
+      <Table columns={columns} data={ticketList} />
     </div>
   );
 };

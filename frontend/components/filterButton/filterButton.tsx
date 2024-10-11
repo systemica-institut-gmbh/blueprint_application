@@ -30,19 +30,16 @@ export default function PrimaryDropdownSelect({ label, value = "", onChange, opt
           borderRadius: themeInputSizes.InputStyle === 2 ? "4px" : 0,
           opacity: 0.1,
         },
-        "& .css-jedpe8-MuiSelect-select-MuiInputBase-input-MuiOutlinedInput-input.MuiSelect-select": {
-          fontWeight: 500,
-          fontFamily: "Inter Tight !important",
-          color: textColor ? textColor : themeColors.colorD91A32,
-          fontSize: secondaryButton?.fontSize ? secondaryButton?.fontSize : "16px",
-          paddingLeft: "16px",
-        },
         "& .MuiSelect-select": {
           paddingBottom: secondaryButton?.paddingVertical ? secondaryButton.paddingVertical : "14px",
           paddingTop: secondaryButton ? secondaryButton.paddingVertical : "14px",
           paddingLeft: secondaryButton ? secondaryButton.paddingLeft : "16px !important",
           paddingRight: secondaryButton ? secondaryButton.paddingRight : "36px !important",
           background: bgColor ? bgColor : "#d91a321a",
+          fontWeight: 500,
+          fontFamily: "Inter Tight !important",
+          color: textColor ? textColor : themeColors.colorD91A32,
+          fontSize: secondaryButton?.fontSize ? secondaryButton?.fontSize : "16px",
           borderRadius: themeInputSizes.InputStyle === 2 ? "4px" : "unset",
         },
         "& .MuiSvgIcon-root": {
