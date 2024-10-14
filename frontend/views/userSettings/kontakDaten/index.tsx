@@ -9,9 +9,10 @@ import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import TextArea from "@blueprint/frontend/components/textArea/textArea";
-import {  PencilIcon } from "@blueprint/frontend/components/icons/icons";
+import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { updateUserNote } from "services/user/userService";
+import { themeInputSizes } from "constants/inputSizes";
 
 /**
  * `KontakDatenForm` component renders a form for updating user contact information and settings.
@@ -46,7 +47,7 @@ const KontakDatenForm: React.FC<{
   const handleUserNote = async () => {
     try {
       await updateUserNote(userData?._id!, note);
-      setIsUpdateNote?.((prev) => !prev)
+      setIsUpdateNote?.((prev) => !prev);
     } catch (error) {
       console.log(error);
     }
@@ -100,10 +101,7 @@ const KontakDatenForm: React.FC<{
       zahlungsmethode: userData.zahlungsmethode,
       email: userData.email,
       tfaEnabled: userData.tfaEnabled,
-      primärfarbe:
-        userData?.primärfarbe && userData?.primärfarbe.startsWith("#")
-          ? userData?.primärfarbe.substring(1)
-          : userData.primärfarbe,
+      primärfarbe: userData?.primärfarbe && userData?.primärfarbe.startsWith("#") ? userData?.primärfarbe.substring(1) : userData.primärfarbe,
     };
 
     // Update form fields with user settings
@@ -144,11 +142,11 @@ const KontakDatenForm: React.FC<{
   };
 
   return (
-    <div className={`${noteAvailability ? "border border-colorD6D8DC p-4" : ""}`}>
+    <div className={`${noteAvailability ? `border border-colorD6D8DC p-4 ${themeInputSizes.InputStyle === 2 ? "rounded-[4px]" : ""}` : ""}`}>
       {/* Personal Details Section */}
 
       {noteAvailability && (
-        <div className="bg-[#FAFAFA] p-4">
+        <div className={`bg-[#FAFAFA] p-4 ${themeInputSizes.InputStyle === 2 ? "rounded-[4px]" : ""}`}>
           <div className="flex space-x-2">
             <div className="flex-shrink-0">
               <div className="flex justify-center items-center w-14 h-14 rounded-full bg-SecondaryHoverBtnColor">
@@ -158,9 +156,7 @@ const KontakDatenForm: React.FC<{
             <div className="flex flex-grow space-y-2 flex-col">
               <div className="flex justify-between">
                 <div className="text-color3C3C3C text-sm font-bold">
-                  {userData?.vorname || userData?.nachname
-                    ? `${userData?.vorname || ""} ${userData?.nachname || ""}`.trim()
-                    : "No Name"}
+                  {userData?.vorname || userData?.nachname ? `${userData?.vorname || ""} ${userData?.nachname || ""}`.trim() : "No Name"}
                 </div>
                 <div className="text-color3C3C3C text-sm font-bold">STICKY NOTE</div>
               </div>
@@ -179,10 +175,7 @@ const KontakDatenForm: React.FC<{
                 <div className="text-sm min-h-32 text-FilledInputInputLabelColor">
                   <span>
                     {note || " Write your note here.."}
-                    <span
-                      onClick={() => setEditNote(true)}
-                      className="inline-flex ml-1 cursor-pointer translate-y-[2px] items-center"
-                    >
+                    <span onClick={() => setEditNote(true)} className="inline-flex ml-1 cursor-pointer translate-y-[2px] items-center">
                       <PencilIcon color={themeColors.colorD91A32} className="ml-1" />
                     </span>
                   </span>
