@@ -113,7 +113,7 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
               }}>
               <CancelIcon color={themeColors.color3C3C3C} />
             </ButtonIcon>
-            <div className="pt-12">
+            <div className="mt-12 menus-scroll">
               {HeaderState?.mobileMenu && pageLinks?.length > 0 && (
                 <ul className="flex flex-col items-start">
                   {/* Render page links in the mobile menu */}
@@ -186,7 +186,7 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
                 </div>
               </div>
 
-              {HeaderState?.selectedMenu && HeaderState?.isMobile && [1, 2, 3, 4, 5].includes(HeaderState?.selectedMenu) && renderMenus()}
+              {HeaderState?.selectedMenu && HeaderState?.isMobile && [1, 2, 3, 4, 5].includes(HeaderState?.selectedMenu) ? renderMenus() : null}
             </div>
           </div>
         </div>
@@ -213,7 +213,7 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
         </div>
       ) : null}
 
-      {HeaderState?.subMenuContent && !HeaderState?.isMobile && HeaderState?.selectedMenu === 6 && (
+      {HeaderState?.subMenuContent && !HeaderState?.isMobile && HeaderState?.selectedMenu === 6 ? (
         <div className="blog-modal-section" onClick={handleContainerClick}>
           <div
             ref={containerRef}
@@ -226,7 +226,7 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
             <div className="manage-content w-full transition-opacity duration-500 opacity-1 animate-fade-in xl:!p-0">{HeaderState?.subMenuContent}</div>
           </div>
         </div>
-      )}
+      ) : null}
     </>
   );
 };

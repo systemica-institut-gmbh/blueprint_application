@@ -70,6 +70,12 @@ const CookieBox: React.FC = (): JSX.Element => {
           const parsedCookie = JSON.parse(cookieConsent);
           const currentDate = new Date();
           const cookieExpirationDate = new Date(parsedCookie.expiresAt);
+          if (!parsedCookie || !parsedCookie.expiresAt) {
+            console.error("Invalid cookie consent data.");
+          }
+
+          console.log("currentDate", currentDate);
+          console.log("cookieExpirationDate", cookieExpirationDate);
 
           if (currentDate > cookieExpirationDate) {
             console.log("true", true);
