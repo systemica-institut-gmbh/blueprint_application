@@ -30,6 +30,10 @@ export default function PrimaryDropdownSelect({ label, value = "", onChange, opt
           borderRadius: themeInputSizes.InputStyle === 2 ? "4px" : 0,
           opacity: 0.1,
         },
+        "& .Mui-focused .MuiOutlinedInput-notchedOutline": {
+          border: themeInputSizes.InputStyle === 2 ? "1px" : "none",
+          borderRadius: themeInputSizes.InputStyle === 2 ? "4px" : 0,
+        },
         "& .MuiSelect-select": {
           paddingBottom: secondaryButton?.paddingVertical ? secondaryButton.paddingVertical : "14px",
           paddingTop: secondaryButton ? secondaryButton.paddingVertical : "14px",
@@ -57,7 +61,8 @@ export default function PrimaryDropdownSelect({ label, value = "", onChange, opt
           borderRadius: themeInputSizes.InputStyle === 2 ? "4px" : 0,
         },
       }}
-      size="small">
+      size="small"
+    >
       <Select
         value={value}
         onChange={onChange}
@@ -72,8 +77,9 @@ export default function PrimaryDropdownSelect({ label, value = "", onChange, opt
             }}
           />
         )}
-        label={label}>
-        <MenuItem className="hidden" disabled value="">
+        label={label}
+      >
+        <MenuItem sx={{ display: "none !important" }} value="">
           {label}
         </MenuItem>
         {options.map((option) => (
