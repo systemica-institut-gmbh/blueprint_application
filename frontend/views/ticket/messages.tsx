@@ -1,12 +1,9 @@
-import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { AxiosError } from "axios";
-import { useCallback, useEffect, useState } from "react";
-import { getTicketMessagesById } from "services/ticket/ticketService";
+import { useEffect, useState } from "react";
 import MessageBox from "./messageBox";
 import { IMessage, ITicket } from "@shared/interfaces/ticketInterface";
 import MessageReplyBox from "./messageReplyBox";
-import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
+import { themeInputSizes } from "constants/inputSizes";
 
 export default function TicketMessages({
   ticket,
@@ -22,7 +19,7 @@ export default function TicketMessages({
 }: {
   ticket: Omit<ITicket, "creatorId"> | null;
   id?: string;
-  page: { pagenum: number, total: number};
+  page: { pagenum: number; total: number };
   isInternalComments?: boolean;
   isAnlagen?: boolean;
   creatorDetails?: UserSettingValues | null;
@@ -74,10 +71,9 @@ export default function TicketMessages({
   return (
     <>
       <div
-        className={`${
-          !isInternalComments ? "border-y" : ""
-        } md:h-[36dvh] mb-6 ticket-messages custom-scrollbar overflow-auto`}
-      >
+        className={`${!isInternalComments ? "border-y" : ""} md:h-[36dvh] mb-6 ticket-messages custom-scrollbar overflow-auto ${
+          themeInputSizes?.InputStyle === 2 ? "rounded-[4px]" : ""
+        }`}>
         {!isInternalComments && (
           <MessageBox
             creatorDetails={creatorDetails}

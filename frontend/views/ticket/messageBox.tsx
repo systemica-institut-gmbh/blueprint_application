@@ -12,6 +12,7 @@ import { deleteTicketMessage } from "services/ticket/ticketService";
 import FileCard from "./fileCard";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import { Avatar } from "@mui/material";
+import { themeInputSizes } from "constants/inputSizes";
 
 export default function MessageBox({
   ticket,
@@ -77,23 +78,19 @@ export default function MessageBox({
     window.URL.revokeObjectURL(url);
   };
 
-  
   const getInitials = (vorname: string, nachname: string): string => {
     return vorname && nachname ? (vorname?.charAt(0).toUpperCase() || "") + (nachname.charAt(0).toUpperCase() || "") : "";
   };
 
   return (
     <div
-      className={`border border-colorD6D8DC ${
-        isAnlagen || index === (messagesCount ?? 0) - 1 || !isMessageAvailable ? "border-b" : "border-b-0"
-      } p-3 ${message?.messageType === "internal_comment" ? "bg-[#fafafa]" : ""}`}
-    >
+      className={`border border-colorD6D8DC ${isAnlagen || index === (messagesCount ?? 0) - 1 || !isMessageAvailable ? "border-b" : "border-b-0"} p-3 ${
+        message?.messageType === "internal_comment" ? "bg-[#fafafa]" : ""
+      } ${themeInputSizes?.InputStyle === 2 ? "rounded-[4px]" : ""}`}>
       {open ? (
         <>
           <div className={`interFonts text-color0E0E0E text-xl font-bold pb-4`}>Are you sure?</div>
-          <div className={`interFonts text-color707070 text-base font-normal`}>
-            Are you sure you want to delete this message?
-          </div>
+          <div className={`interFonts text-color707070 text-base font-normal`}>Are you sure you want to delete this message?</div>
           <div className="pt-4 flex gap-x-2">
             <ButtonSecondary type="button" classes="text-xs !px-2 !py-1 !h-[28px]" text="Cancel" onClick={closeModel} />
             <ButtonPrimary type="button" classes="text-xs !px-2 !py-1 !h-[28px]" text="Delete" onClick={agreeModel} />
@@ -104,7 +101,7 @@ export default function MessageBox({
           <div className="flex-shrink-0">
             {message?.userDetails?.logo && (
               <Avatar
-                sx={{ width: 60, height: 60, "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor } }}
+                sx={{ "width": 60, "height": 60, "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor } }}
                 alt=""
                 src={message?.userDetails?.logo?.split(":").slice(1).join(":")}
               />
@@ -120,8 +117,8 @@ export default function MessageBox({
               <div className="flex justify-center items-center w-14 h-14 rounded-full bg-SecondaryHoverBtnColor">
                 <Avatar
                   sx={{
-                    width: 60,
-                    height: 60,
+                    "width": 60,
+                    "height": 60,
                     "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
                   }}
                   alt=""
@@ -135,15 +132,12 @@ export default function MessageBox({
                 {ticket?.replyEmail && <p>{ticket?.replyEmail}</p>}
                 {message?.messageType && (
                   <p>
-                    <span className="capitalize">{message?.messageType.replace(/_/g, " ")}</span>{" "}
-                    {"<" + (message?.repliedBy?.email || replyEmail) + ">"}
+                    <span className="capitalize">{message?.messageType.replace(/_/g, " ")}</span> {"<" + (message?.repliedBy?.email || replyEmail) + ">"}
                   </p>
                 )}
               </div>
               <div className="text-[#A6A6A6] text-sm flex">
-                {message?.messageType === "internal_comment" && (
-                  <div className="text-color3C3C3C mr-6 text-sm font-bold">INTERN</div>
-                )}
+                {message?.messageType === "internal_comment" && <div className="text-color3C3C3C mr-6 text-sm font-bold">INTERN</div>}
                 {(ticket?.createdAt || message?.createdAt) && (
                   <span className="text-sm">
                     {new Intl.DateTimeFormat("de-DE", {
@@ -172,14 +166,8 @@ export default function MessageBox({
                       key={t._id}
                       onClick={() => handleDownload(t.url)}
                       onMouseLeave={() => setHoverAttachment("")}
-                      onMouseEnter={() => setHoverAttachment(t._id)}
-                    >
-                      <FileCard
-                        downloadIcon={hoverAttachment === t._id}
-                        size={t.size}
-                        fileName={t.fileName}
-                        fileType={t.url}
-                      />
+                      onMouseEnter={() => setHoverAttachment(t._id)}>
+                      <FileCard downloadIcon={hoverAttachment === t._id} size={t.size} fileName={t.fileName} fileType={t.url} />
                     </span>
                   ))}
                 </div>
