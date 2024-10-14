@@ -184,7 +184,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
     },
     {
       header: "Ersteller",
-      key: "creatorId",
+      key: "creatorId.email || deviatedCreatorId.email",
       sortable: true,
       sortOrder: "ascending",
       thClassName: "whitespace-wrap",
@@ -289,7 +289,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
     },
     {
       header: "Betreuer",
-      key: "ownerId",
+      key: "ownerId.email",
       sortable: true,
       sortOrder: "ascending",
       thClassName: "whitespace-wrap",
