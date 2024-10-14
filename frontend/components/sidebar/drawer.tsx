@@ -213,7 +213,7 @@ const SidebarDrawer = () => {
       },
       allowedRoles: [1, 2, 3], // Super admin, Admin and user can access
       separator: "Konto",
-      path: ["/app/user-settings"],
+      path: ["/app/user-settings", "/app/user-settings/kontakdaten", "/app/user-settings/change-login", "/app/user-settings/2fa"],
     },
     {
       icon: (
