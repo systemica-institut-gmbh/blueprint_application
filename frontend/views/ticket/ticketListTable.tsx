@@ -2,6 +2,7 @@ import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplet
 import Popover from "@blueprint/frontend/components/popover/popover";
 import Table from "@blueprint/frontend/components/table/table";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { Avatar } from "@mui/material";
 import { ITicket, TableColumn, TicketListTableProps } from "@shared/interfaces/ticketInterface";
 import { AxiosError } from "axios";
 import PrimaryDropdownSelect from "components/filterButton/filterButton";
@@ -147,6 +148,13 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null, roleData: null }, // Initialize roleData with null
   };
+
+  const getInitials = (vorname: string, nachname: string): string => {
+    return vorname && nachname
+      ? (vorname?.charAt(0).toUpperCase() || "") + (nachname.charAt(0).toUpperCase() || "")
+      : "";
+  };
+
   // Column definitions for the CMS table
   const columns: TableColumn[] = [
     {
@@ -161,7 +169,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
           className="cursor-pointer"
           onClick={() => {
             router.push(`/app/tickets/${item?._id}`);
-          }}>
+          }}
+        >
           {item.ticketId}
         </div>
       ),
@@ -177,7 +186,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
           className="cursor-pointer"
           onClick={() => {
             router.push(`/app/tickets/${item?._id}`);
-          }}>
+          }}
+        >
           {item.title}
         </div>
       ),
@@ -219,7 +229,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
             } else {
               router.push(`/app/tickets/${item?._id}`);
             }
-          }}>
+          }}
+        >
           <span className="pt-4 col-span-5">
             <div className="pr-8">
               <span
@@ -227,14 +238,55 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
                   e.stopPropagation();
                   handleClick(e);
                 }}
-                className="relative">
-                <span
+                className="relative"
+              >
+                <div
+                  className="w-fit flex gap-2 items-center"
                   onClick={(e) => {
                     e.stopPropagation();
                     router.push(`/app/tickets/${item?._id}`);
-                  }}>
+                  }}
+                >
+                  {item?.creatorUserDetails?.logo && (
+                    <Avatar
+                      sx={{
+                        width: 28,
+                        height: 28,
+                        "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                      }}
+                      alt=""
+                      src={item?.creatorUserDetails?.logo?.split(":").slice(1).join(":")}
+                    />
+                  )}
+                  {!item?.creatorUserDetails?.logo &&
+                    item?.creatorUserDetails?.nachname &&
+                    item?.creatorUserDetails?.vorname && (
+                      <div className="flex justify-center items-center w-7 h-7 rounded-full bg-SecondaryHoverBtnColor">
+                        <span className={`text-colorD91A32 text-[10px] font-semibold interFonts`}>
+                          {getInitials(
+                            item?.creatorUserDetails.vorname as string,
+                            item?.creatorUserDetails.nachname as string
+                          )}
+                        </span>
+                      </div>
+                    )}
+                  {!item?.creatorUserDetails?.logo &&
+                    !item?.creatorUserDetails?.nachname &&
+                    !item?.creatorUserDetails?.vorname && (
+                      <div className="flex justify-center items-center w-7 h-7 rounded-full bg-SecondaryHoverBtnColor">
+                        <Avatar
+                          sx={{
+                            width: 28,
+                            height: 28,
+                            "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                          }}
+                          alt=""
+                          src={item?.creatorUserDetails?.logo?.split(":").slice(1).join(":")}
+                        />
+                      </div>
+                    )}
                   {item?.creatorId?.email || item?.deviatedCreatorId?.email || "N/A"}
-                </span>
+                </div>
                 {edit.hoverEditCreator && item._id === edit.id && edit.id !== edit?.isEdit?.editForId && (
                   <span
                     className={`absolute top-[50%] translate-y-[-50%] right-[-24px]`}
@@ -243,7 +295,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
                         ...edit,
                         isEdit: { editFor: "creator", editForId: item._id },
                       });
-                    }}>
+                    }}
+                  >
                     <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path
                         d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z"
@@ -252,7 +305,12 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
                         strokeLinejoin="round"
                       />
                       <path d="M7.4375 3.5L10.5 6.5625" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
-                      <path d="M11.813 11.813H5.25048L2.21582 8.77832" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
+                      <path
+                        d="M11.813 11.813H5.25048L2.21582 8.77832"
+                        stroke="#D91A32"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   </span>
                 )}
@@ -326,7 +384,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
             } else {
               router.push(`/app/tickets/${item?._id}`);
             }
-          }}>
+          }}
+        >
           <span className="pt-4 col-span-5">
             <div className="pr-8">
               <span
@@ -334,14 +393,55 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
                   e.stopPropagation();
                   handleAssigneeClick(e);
                 }}
-                className="relative">
-                <span
+                className="relative"
+              >
+                <div
+                  className="w-fit flex gap-2 items-center"
                   onClick={(e) => {
                     e.stopPropagation();
                     router.push(`/app/tickets/${item?._id}`);
-                  }}>
+                  }}
+                >
+                  {item?.ownerUserDetails?.logo && (
+                    <Avatar
+                      sx={{
+                        width: 28,
+                        height: 28,
+                        "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                      }}
+                      alt=""
+                      src={item?.ownerUserDetails?.logo?.split(":").slice(1).join(":")}
+                    />
+                  )}
+                  {!item?.ownerUserDetails?.logo &&
+                    item?.ownerUserDetails?.nachname &&
+                    item?.ownerUserDetails?.vorname && (
+                      <div className="flex justify-center items-center w-7 h-7 rounded-full bg-SecondaryHoverBtnColor">
+                        <span className={`text-colorD91A32 text-[10px] font-semibold interFonts`}>
+                          {getInitials(
+                            item?.ownerUserDetails.vorname as string,
+                            item?.ownerUserDetails.nachname as string
+                          )}
+                        </span>
+                      </div>
+                    )}
+                  {!item?.ownerUserDetails?.logo &&
+                    !item?.ownerUserDetails?.nachname &&
+                    !item?.ownerUserDetails?.vorname && (
+                      <div className="flex justify-center items-center w-7 h-7 rounded-full bg-SecondaryHoverBtnColor">
+                        <Avatar
+                          sx={{
+                            width: 28,
+                            height: 28,
+                            "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                          }}
+                          alt=""
+                          src={item?.ownerUserDetails?.logo?.split(":").slice(1).join(":")}
+                        />
+                      </div>
+                    )}
                   {item?.ownerId?.email || "N/A"}
-                </span>
+                </div>
                 {edit.hoverEditAssignee && item?._id === edit.id && edit.id !== edit.isEdit.editForId && (
                   <span
                     className={`absolute top-[50%] translate-y-[-50%] right-[-24px]`}
@@ -350,7 +450,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
                         ...edit,
                         isEdit: { editFor: "assignee", editForId: item?._id },
                       });
-                    }}>
+                    }}
+                  >
                     <svg width="16" height="16" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path
                         d="M5.25 11.8129H2.625C2.50897 11.8129 2.39769 11.7668 2.31564 11.6848C2.23359 11.6027 2.1875 11.4915 2.1875 11.3754V8.93164C2.1875 8.87419 2.19882 8.8173 2.2208 8.76422C2.24279 8.71114 2.27502 8.66291 2.31564 8.62228L8.87814 2.05978C8.96019 1.97773 9.07147 1.93164 9.1875 1.93164C9.30353 1.93164 9.41481 1.97773 9.49686 2.05978L11.9406 4.50356C12.0227 4.58561 12.0688 4.69689 12.0688 4.81292C12.0688 4.92895 12.0227 5.04023 11.9406 5.12228L5.25 11.8129Z"
@@ -359,7 +460,12 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
                         strokeLinejoin="round"
                       />
                       <path d="M7.4375 3.5L10.5 6.5625" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
-                      <path d="M11.813 11.813H5.25048L2.21582 8.77832" stroke="#D91A32" strokeLinecap="round" strokeLinejoin="round" />
+                      <path
+                        d="M11.813 11.813H5.25048L2.21582 8.77832"
+                        stroke="#D91A32"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
                     </svg>
                   </span>
                 )}
@@ -405,7 +511,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
             className="cursor-pointer capitalize"
             onClick={() => {
               router.push(`/app/tickets/${item?._id}`);
-            }}>
+            }}
+          >
             {item.status?.replace(/_/g, " ")}
           </div>
         ) : (
@@ -445,7 +552,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
           className="cursor-pointer"
           onClick={() => {
             router.push(`/app/tickets/${item?._id}`);
-          }}>
+          }}
+        >
           {new Intl.DateTimeFormat("de-DE", {
             day: "2-digit",
             month: "2-digit",
@@ -467,7 +575,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
           className="cursor-pointer"
           onClick={() => {
             router.push(`/app/tickets/${item?._id}`);
-          }}>
+          }}
+        >
           {
             // Assuming item.followUpDate is in "YYYY-MM-DD" format
             item.followUpDate ? (

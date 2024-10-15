@@ -18,10 +18,6 @@ export default function ClassificationBox({
   ticket: Omit<ITicket, "creatorId"> | null;
   fetchTicketData: () => void;
 }) {
-  const { state: AuthState } = useContext(AuthContext) || {
-    state: { roleData: null }, // Initialize roleData with null
-  };
-  const [isClassification, setClassification] = useState(false);
   const [classifications1, setClassifications1] = useState<{ label: string; value: string }[]>([]);
   const [classifications2, setClassifications2] = useState<{ label: string; value: string }[]>([]);
   const [classifications3, setClassifications3] = useState<{ label: string; value: string }[]>([]);
@@ -193,7 +189,6 @@ export default function ClassificationBox({
       const response = await updateClassification(ticket?._id, classificationNo, classificationId);
       if (response?.status === 200) {
         fetchTicketData();
-        setClassification(false);
         setSearch1("");
         setSearch2("");
         setSearch3("");
@@ -231,44 +226,6 @@ export default function ClassificationBox({
       <div>Kategorien</div>
       <div className="col-span-3 pl-5">
         <div className="flex flex-col">
-          {/* {editClassification === 1 ? (
-            <Autocomplete
-              disablePortal
-              renderInput={(params) => <TextInput {...params} label="Search" fullWidth />}
-              options={classifications1 || []}
-              id="search"
-              onInputChange={(e, value) => {
-                setSearch1(value);
-              }}
-              onChange={(e, value) => {
-                handleClassificationChange("1", value?.value as string);
-              }}
-            />
-          ) : (
-            <div className="flex items-center space-x-2">
-              <span className="text-color707070">{ticket?.classification1Id?.name || "N/A"}</span>
-              <span className="cursor-pointer">
-                <PencilIcon
-                  color={themeColors.colorD91A32}
-                  className="w-[14px] h-[14px]"
-                  cursor="pointer"
-                  onClick={() => {
-                    setEditClassification(1);
-                  }}
-                />
-              </span>
-              <span className="cursor-pointer">
-                <DeleteIcon
-                  color={themeColors.colorD91A32}
-                  className="w-[14px]"
-                  cursor="pointer"
-                  onClick={() => {
-                    setDeleteClassification(1)
-                  }}
-                />
-              </span>
-            </div>
-          )} */}
           {editClassification === 1 && (
             <Autocomplete
               disablePortal

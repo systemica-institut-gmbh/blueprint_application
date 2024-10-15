@@ -17,9 +17,10 @@ import Chip from "@blueprint/frontend/components/chip/chip";
 import CustomDropdown from "./customDropdown";
 import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
 import PrimaryDropdownSelect from "components/filterButton/filterButton";
-import { allocationDropdownData, statusDropDownData } from "constants/data";
+import { allocationDropdownData, statusDropDownData } from "constants/filterData";
 import { formatDateRange } from "utils";
 import TicketListTable from "./ticketListTable";
+import FilterButtonMultiSelect from "components/filterButtonMultiSelect/filterButtonMultiSelect";
 
 export default function TicketList() {
   const { state: AuthState } = useContext(AuthContext) || {
@@ -277,7 +278,13 @@ export default function TicketList() {
           {pathname === "/app/tickets/my" ? "Meine Tickets" : pathname === "/app/tickets" ? "Alle Tickets" : ""}
         </p>
         <div className="flex items-center space-x-4">
-          <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} />
+          <TextInput
+            type="text"
+            label="Suche"
+            name="Suche"
+            value={searchQuery || ""}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
         </div>
       </div>
       <div className="flex mt-10 flex-wrap gap-4">
@@ -288,14 +295,16 @@ export default function TicketList() {
             secondaryButton={{ paddingVertical: "12px" }}
             onChange={(e) => {
               setAllocation(e.target.value);
-              const deletedPrevioiusData = filterOptions.filter((item) => !allocationDropdownData.some((d: { value: string }) => d.value === item));
+              const deletedPrevioiusData = filterOptions.filter(
+                (item) => !allocationDropdownData.some((d: { value: string }) => d.value === item)
+              );
               setFilterOptions([...deletedPrevioiusData, e.target.value]);
             }}
             options={allocationDropdownData}
           />
         </div>
         <div className="min-w-full md:min-w-[98px]">
-          <DropdownMultiSelect
+          <FilterButtonMultiSelect
             secondaryDropdownMulti
             secondaryDropdownMultiProps={{
               backgroundColor: "rgba(217, 26, 50, 0.1)",
@@ -310,7 +319,9 @@ export default function TicketList() {
             value={filter || ""}
             onChange={(e) => {
               const { value } = e.target;
-              const deletedPrevioiusData = filterOptions.filter((item) => !statusDropDownData.some((d: { value: string }) => d.value === item));
+              const deletedPrevioiusData = filterOptions.filter(
+                (item) => !statusDropDownData.some((d: { value: string }) => d.value === item)
+              );
               setFilterOptions([...deletedPrevioiusData, ...value]);
 
               setFilter(typeof value === "string" ? value.split(",") : value);
@@ -321,7 +332,11 @@ export default function TicketList() {
         <div className="w-full md:w-fit">
           <div className="h-fit relative">
             <OutsideClickHandler onOutsideClick={handleOutsideClick}>
-              <CustomDropdown rotate={openPersonSelect ? "rotate-180" : "rotate-0"} onClick={handlePersonSelect} label="Personen" />
+              <CustomDropdown
+                rotate={openPersonSelect ? "rotate-180" : "rotate-0"}
+                onClick={handlePersonSelect}
+                label="Personen"
+              />
               {openPersonSelect && (
                 <div className="absolute top-[107%] left-0 w-full md:w-[350px] z-10 bg-white">
                   <CustomAutoComplete
@@ -338,7 +353,9 @@ export default function TicketList() {
                     onChange={(e, value: any) => {
                       setSearchQueryPerson(value?.label);
                       setSearchQueryPersonValue(value?.value);
-                      const deletedPrevioiusData = filterOptions.filter((item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item));
+                      const deletedPrevioiusData = filterOptions.filter(
+                        (item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item)
+                      );
                       setFilterOptions([...deletedPrevioiusData, value?.label]);
                       setOpenPersonSelect(false);
                       setSearchPerson("");
@@ -394,7 +411,13 @@ export default function TicketList() {
           <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]"></div>
         </div>
       )}
-      <TicketListTable getUsers={getUsers} fetchData={fetchData} users={users} userAndAnonUsers={userAndAnonUsers} ticketList={ticketList} />
+      <TicketListTable
+        getUsers={getUsers}
+        fetchData={fetchData}
+        users={users}
+        userAndAnonUsers={userAndAnonUsers}
+        ticketList={ticketList}
+      />
     </>
   );
 }

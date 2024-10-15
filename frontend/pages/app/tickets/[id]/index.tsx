@@ -479,7 +479,7 @@ function Ticket() {
           )}
         </div>
         {/* Tabs title, status and download button in a row*/}
-        <div className="mb-6 flex items-end gap-6 flex-col-reverse lg:flex-row">
+        <div className="mb-6 flex items-start xl:items-end gap-6 flex-col-reverse lg:flex-row">
           <div className="flex-1">
             <div className="flex">
               <ul className="flex text-sm">
@@ -549,29 +549,31 @@ function Ticket() {
               <div className="flex-1 border-b"></div>
             </div>
           </div>
-          <div className="2xl:w-[30%] md:w-[35%] w-full">
+          <div className="2xl:w-[30%] xl:w-[35%] w-full">
             <div className="flex justify-between items-center">
-              <PrimaryDropdownSelect
-                label="Status"
-                secondaryButton={{
-                  paddingLeft: "16px !important",
-                  paddingVertical: "12px",
-                  iconColor: themeColors.SecondaryBtnTxtColor,
-                }}
-                bgColor={themeColors.PrimaryBtnColor}
-                textColor={themeColors.activeMenuTxt}
-                value={ticket?.status}
-                onChange={(e) => {
-                  handleTicketStatus(ticket?._id!, e.target.value);
-                }}
-                options={[
-                  { label: "Open", value: "open" },
-                  { label: "In Progress", value: "in_progress" },
-                  { label: "Follow Up", value: "follow_up" },
-                  { label: "Archived", value: "archived" },
-                  { label: "Closed", value: "closed" },
-                ]}
-              />
+              <div className="w-fit md:w-full">
+                <PrimaryDropdownSelect
+                  label="Status"
+                  secondaryButton={{
+                    paddingLeft: "16px !important",
+                    paddingVertical: "10px",
+                    iconColor: themeColors.SecondaryBtnTxtColor,
+                  }}
+                  bgColor={themeColors.PrimaryBtnColor}
+                  textColor={themeColors.activeMenuTxt}
+                  value={ticket?.status}
+                  onChange={(e) => {
+                    handleTicketStatus(ticket?._id!, e.target.value);
+                  }}
+                  options={[
+                    { label: "Open", value: "open" },
+                    { label: "In Progress", value: "in_progress" },
+                    { label: "Follow Up", value: "follow_up" },
+                    { label: "Archived", value: "archived" },
+                    { label: "Closed", value: "closed" },
+                  ]}
+                />
+              </div>
               <div className="col-span-2 flex justify-end">
                 <ToogleMenu
                   menuItems={[
@@ -612,7 +614,7 @@ function Ticket() {
           </div>
         </div>
         {/* Tabs detail*/}
-        <div className="flex gap-6 flex-col-reverse lg:flex-row">
+        <div className="flex gap-6 flex-col lg:flex-row">
           {/* Tabs detail and text editor*/}
           <div className="flex-1">
             {tab === "messages" && (

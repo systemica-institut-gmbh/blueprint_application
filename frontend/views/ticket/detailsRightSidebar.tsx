@@ -125,7 +125,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
     };
 
   return (
-    <div className="2xl:w-[30%] md:w-[35%] w-full">
+    <div className="2xl:w-[30%] xl:w-[35%] w-full">
       <div className="flex flex-col space-y-3">
         {/* Details content here */}
         <Box style={{ background: themeColors.colorF3F3F3 }} title="Details" />
@@ -183,7 +183,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                     ticket?.creatorUserDetails?.nachname &&
                     ticket?.creatorUserDetails?.vorname && (
                       <div className="flex justify-center items-center w-6 h-6 rounded-full bg-SecondaryHoverBtnColor">
-                        <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>
+                        <span className={`text-colorD91A32 text-[10px] font-semibold interFonts`}>
                           {getInitials(
                             ticket?.creatorUserDetails.vorname as string,
                             ticket?.creatorUserDetails.nachname as string

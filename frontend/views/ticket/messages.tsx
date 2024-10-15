@@ -76,7 +76,7 @@ export default function TicketMessages({
       <div
         className={`${
           !isInternalComments ? "border-y" : ""
-        } md:h-[36dvh] mb-6 ticket-messages custom-scrollbar overflow-auto`}
+        } max-h-[36vh] xl:h-[36dvh] mb-6 ticket-messages custom-scrollbar overflow-auto`}
       >
         {!isInternalComments && (
           <MessageBox

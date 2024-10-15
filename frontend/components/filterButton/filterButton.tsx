@@ -77,11 +77,14 @@ export default function PrimaryDropdownSelect({ label, value = "", onChange, opt
             }}
           />
         )}
+        renderValue={(selected) => {
+          if (selected.length === 0) {
+            return <span>{label}</span>;
+          }
+          return selected
+        }}
         label={label}
       >
-        <MenuItem sx={{ display: "none !important" }} value="">
-          {label}
-        </MenuItem>
         {options.map((option) => (
           <MenuItem key={option.value} value={option.value}>
             {option.label}
