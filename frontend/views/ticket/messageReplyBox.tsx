@@ -39,7 +39,8 @@ export default function MessageReplyBox({ id, fetchData }: { id?: string , fetch
     const inputData = { ...data };
     // ! parse markdown to html
     const md = markdownit();
-    const result = md.render(inputData.textAsHtml);
+    const inputText = inputData.textAsHtml || "";
+    const result = md.render(inputText);
     inputData.textAsHtml = result;
     delete inputData.internalComment
     if(!id) return

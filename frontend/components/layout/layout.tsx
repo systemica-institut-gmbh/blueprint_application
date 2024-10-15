@@ -43,7 +43,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
         component="main"
         sx={{
           flexGrow: 1,
-          width: { sm: `calc(100% - ${240}px)` },
+          width: { sm: `calc(100% - ${250}px)` },
         }}
       >
         <div className="app-main-content">

@@ -27,10 +27,6 @@ export default function ClassificationBox({
   ticket: Omit<ITicket, "creatorId"> | null;
   fetchTicketData: () => void;
 }) {
-  const { state: AuthState } = useContext(AuthContext) || {
-    state: { roleData: null }, // Initialize roleData with null
-  };
-  const [isClassification, setClassification] = useState(false);
   const [classifications1, setClassifications1] = useState<
     { label: string; value: string }[]
   >([]);
@@ -258,7 +254,6 @@ export default function ClassificationBox({
       );
       if (response?.status === 200) {
         fetchTicketData();
-        setClassification(false);
         setSearch1("");
         setSearch2("");
         setSearch3("");

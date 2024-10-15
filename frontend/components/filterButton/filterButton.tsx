@@ -12,7 +12,7 @@ interface PrimaryDropdownSelectProps {
   options: { label: string; value: string | number }[];
   bgColor?: string;
   textColor?: string;
-  secondaryButton?: {
+  filterButtonDesignProps?: {
     paddingVertical?: string;
     paddingLeft?: string;
     paddingRight?: string;
@@ -21,7 +21,15 @@ interface PrimaryDropdownSelectProps {
   };
 }
 
-export default function PrimaryDropdownSelect({ label, value = "", onChange, options, bgColor, textColor, secondaryButton }: PrimaryDropdownSelectProps) {
+export default function PrimaryDropdownSelect({
+  label,
+  value = "",
+  onChange,
+  options,
+  bgColor,
+  textColor,
+  filterButtonDesignProps,
+}: PrimaryDropdownSelectProps) {
   return (
     <FormControl
       sx={{
@@ -35,15 +43,15 @@ export default function PrimaryDropdownSelect({ label, value = "", onChange, opt
           borderRadius: themeInputSizes.InputStyle === 2 ? "4px" : 0,
         },
         "& .MuiSelect-select": {
-          paddingBottom: secondaryButton?.paddingVertical ? secondaryButton.paddingVertical : "14px",
-          paddingTop: secondaryButton ? secondaryButton.paddingVertical : "14px",
-          paddingLeft: secondaryButton ? secondaryButton.paddingLeft : "16px !important",
-          paddingRight: secondaryButton ? secondaryButton.paddingRight : "36px !important",
+          paddingBottom: filterButtonDesignProps?.paddingVertical ? filterButtonDesignProps.paddingVertical : "14px",
+          paddingTop: filterButtonDesignProps ? filterButtonDesignProps.paddingVertical : "14px",
+          paddingLeft: filterButtonDesignProps ? filterButtonDesignProps.paddingLeft : "16px !important",
+          paddingRight: filterButtonDesignProps ? filterButtonDesignProps.paddingRight : "36px !important",
           background: bgColor ? bgColor : "#d91a321a",
           fontWeight: 500,
           fontFamily: "Inter Tight !important",
           color: textColor ? textColor : themeColors.colorD91A32,
-          fontSize: secondaryButton?.fontSize ? secondaryButton?.fontSize : "16px",
+          fontSize: filterButtonDesignProps?.fontSize ? filterButtonDesignProps?.fontSize : "16px",
           borderRadius: themeInputSizes.InputStyle === 2 ? "4px" : "unset",
         },
         "& .MuiSvgIcon-root": {
@@ -77,11 +85,14 @@ export default function PrimaryDropdownSelect({ label, value = "", onChange, opt
             }}
           />
         )}
+        renderValue={(selected) => {
+          if (selected.length === 0) {
+            return <span>{label}</span>;
+          }
+          return selected;
+        }}
         label={label}
       >
-        <MenuItem sx={{ display: "none !important" }} value="">
-          {label}
-        </MenuItem>
         {options.map((option) => (
           <MenuItem key={option.value} value={option.value}>
             {option.label}
