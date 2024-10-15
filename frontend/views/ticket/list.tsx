@@ -38,8 +38,8 @@ export default function TicketList() {
   const [hasMore, setHasMore] = useState(true);
   const { status } = router.query;
   const [allocation, setAllocation] = useState("");
-  const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string }[]>([]);
-  const [users, setUsers] = useState<{ label: string; value: string }[]>([]);
+  const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string, userDetails: any }[]>([]);
+  const [users, setUsers] = useState<{ label: string; value: string; userDetails: any }[]>([]);
   const ticketContext = useContext(TicketContext);
   const { pathname } = useRouter();
   const [filterOptions, setFilterOptions] = useState<string[]>([]);
@@ -93,9 +93,14 @@ export default function TicketList() {
 
       if (response?.status === 200) {
         setUsers(
-          response?.data?.data?.list?.map((item: { email: string; _id: string }) => ({
+          response?.data?.data?.list?.map((item: { email: string; _id: string; userDetails: any }) => ({
             label: item?.email,
             value: item?._id,
+            userDetails: {
+              vorname: item.userDetails?.vorname || "",
+              nachname: item.userDetails?.nachname || "",
+              logo: item.userDetails?.logo || "",
+            },
           })) as any[]
         );
       }
@@ -190,9 +195,14 @@ export default function TicketList() {
         setIsLoading(true);
         const response = await getAllUserAndAnonUsers();
         setUserAndAnonUsers(
-          response?.data?.data.map((item: { email: string; _id: string }) => ({
+          response?.data?.data.map((item: { email: string; _id: string; userDetails: any }) => ({
             label: item?.email,
             value: item?._id,
+            userDetails: {
+              vorname: item.userDetails?.vorname || "",
+              nachname: item.userDetails?.nachname || "",
+              logo: item.userDetails?.logo || ""
+            },
           })) as any[]
         );
       } catch (error) {
@@ -346,6 +356,11 @@ export default function TicketList() {
                             {
                               label: AuthState.userData?.email,
                               value: AuthState.userData?._id,
+                              userDetails: {
+                                nachname: AuthState.userData?.nachname,
+                                vorname: AuthState.userData?.vorname,
+                                logo: AuthState.userData?.logo,
+                              },
                             },
                           ]
                     }

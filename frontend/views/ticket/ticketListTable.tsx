@@ -324,6 +324,11 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
                               {
                                 label: AuthState.userData?.email,
                                 value: AuthState.userData?._id,
+                                userDetails: {
+                                  nachname: AuthState.userData?.nachname,
+                                  vorname: AuthState.userData?.vorname,
+                                  logo: AuthState.userData?.logo,
+                                },
                               },
                             ]
                       }
@@ -480,6 +485,11 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
                               {
                                 label: AuthState.userData?.email,
                                 value: AuthState.userData?._id,
+                                userDetails: {
+                                  nachname: AuthState.userData?.nachname,
+                                  vorname: AuthState.userData?.vorname,
+                                  logo: AuthState.userData?.logo,
+                                },
                               },
                             ]
                       }
