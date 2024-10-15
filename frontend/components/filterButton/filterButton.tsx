@@ -34,8 +34,8 @@ export default function PrimaryDropdownSelect({
     <FormControl
       sx={{
         "& .MuiOutlinedInput-notchedOutline": {
-          border: themeInputSizes.InputStyle === 2 ? "1px" : 0,
-          borderRadius: themeInputSizes.InputStyle === 2 ? "4px" : 0,
+          border: themeInputSizes.InputStyle === 2 ? "1px !important" : "none !important",
+          borderRadius: themeInputSizes.InputStyle === 2 ? "4px !important" : "none !important",
           opacity: 0.1,
         },
         "& .Mui-focused .MuiOutlinedInput-notchedOutline": {
