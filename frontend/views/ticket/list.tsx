@@ -123,7 +123,7 @@ export default function TicketList() {
             pagenum,
             process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
             searchQuery,
-            AuthState?.userData?._id,
+            searchQueryPersonValue? searchQueryPersonValue:AuthState?.userData?._id,
             allocation,
             status ? (Array.isArray(status) ? status : [status]) : filter,
             searchByDate,
@@ -235,7 +235,7 @@ export default function TicketList() {
 
   const handleDeleteFilterOptions = (value: string) => {
     const isExitOnAlocationDropdownData = allocationDropdownData.some((d) => d.value === value);
-    const isExitOnStatusDropdownData = statusDropDownData.some((d) => d.value === value);
+    const isExitOnStatusDropdownData = statusDropDownData.some((d) => d.label=== value);
     const isExitOnDateRange = value.includes("Erstellt");
     const isExitOnFollowUpDateRange = value.includes("Wiedervorlage");
     const isExistOnPerson = userAndAnonUsers?.some((d: { label: string }) => d.label === value);
@@ -243,8 +243,19 @@ export default function TicketList() {
     if (isExitOnAlocationDropdownData) {
       setAllocation("");
     } else if (isExitOnStatusDropdownData) {
-      const existingStatusData = filter.filter((d) => d !== value);
-      setFilter(existingStatusData);
+      const correspondingValue = statusDropDownData.find((item) => item.label === value)?.value;
+
+      if (correspondingValue) {
+        // Filter out the corresponding value from the current filter state
+        const existingStatusData = filter.filter((d) => d !== correspondingValue);
+    
+        // Update the filterOptions as well (remove the label from filterOptions)
+        const updatedFilterOptions = filterOptions.filter((d) => d !== value);
+    
+        // Set the updated filter and filterOptions
+        setFilter(existingStatusData);  // Set the values in the filter
+        setFilterOptions(updatedFilterOptions);  // Set the labels in the filterOptions
+      }
     } else if (isExistOnPerson) {
       setSearchQueryPerson("");
       setSearchQueryPersonValue("");
@@ -299,34 +310,56 @@ export default function TicketList() {
               );
               setFilterOptions([...deletedPrevioiusData, e.target.value]);
             }}
-            options={allocationDropdownData}
+            options={allocationDropdownData}  
           />
         </div>
         <div className="min-w-full md:min-w-[98px]">
           <FilterButtonMultiSelect
-            filterDropdownMulti
-            filterDropdownMultiDesignProps={{
-              backgroundColor: "rgba(217, 26, 50, 0.1)",
-              textColor: themeColors.colorD91A32,
-            }}
-            sx={{
-              "& .MuiOutlinedInput-notchedOutline": {
-                border: "none !important", // Remove the border
-              },
-            }}
-            label="Status"
-            value={filter || ""}
-            onChange={(e) => {
-              const { value } = e.target;
-              const deletedPrevioiusData = filterOptions.filter(
-                (item) => !statusDropDownData.some((d: { value: string }) => d.value === item)
-              );
-              setFilterOptions([...deletedPrevioiusData, ...value]);
+  filterDropdownMulti
+  filterDropdownMultiDesignProps={{
+    backgroundColor: "rgba(217, 26, 50, 0.1)",
+    textColor: themeColors.colorD91A32,
+  }}
+  sx={{
+    "& .MuiOutlinedInput-notchedOutline": {
+      border: "none !important", // Remove the border
+    },
+  }}
+  label="Status"
+  value={filter || []} // Ensure value is an array
+  onChange={(e) => {
+    const { value } = e.target;
 
-              setFilter(typeof value === "string" ? value.split(",") : value);
-            }}
-            options={statusDropDownData}
-          />
+    // Get the selected values (array)
+    const selectedValues = typeof value === "string" ? value.split(",") : value;
+
+    // Find the corresponding labels for the selected values
+    const selectedLabels = statusDropDownData
+      .filter((item) => selectedValues.includes(item.value))
+      .map((item) => item.label); // Get the labels
+
+    // Filter previous options that are no longer selected
+    const deletedPrevioiusFilter = filterOptions.filter(
+      (item) => !statusDropDownData.some((d) => d.label === item)
+    );
+    const deletedPrevioiusFilterData = filterOptions.filter(
+      (item) => !statusDropDownData.some((d) => d.value === item)
+    );
+
+    // Update filter options with the labels corresponding to the selected values
+    setFilterOptions([...deletedPrevioiusFilter, ...selectedLabels]);
+
+    // Map the labels back to their values
+    const updatedFilter = statusDropDownData
+      .filter((item) => selectedLabels.includes(item.label)) // Get remaining selected items
+      .map((item) => item.value);
+
+    // Combine the deleted previous filter values and the updated filter values
+    setFilter(updatedFilter);
+  }}
+  options={statusDropDownData}
+/>
+
         </div>
         <div className="w-full md:w-fit">
           <div className="h-fit relative">

@@ -74,11 +74,7 @@ const FilterButtonMultiSelect: FC<Props> = ({
           displayEmpty
           input={<OutlinedInput />}
           renderValue={(selected) => {
-            if (selected.length === 0) {
               return <span>{label}</span>;
-            }
-
-            return selected.join(", ");
           }}
           inputProps={{ "aria-label": "Without label" }}
           IconComponent={(props) => (filterDropdownMulti ? <ExpandMoreIcon {...props} /> : undefined)}

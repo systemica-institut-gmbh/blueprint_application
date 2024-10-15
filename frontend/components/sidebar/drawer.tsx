@@ -634,7 +634,7 @@ const SidebarDrawer = () => {
   return (
     <>
       <Grid className="m-1">
-        <div className="flex justify-start items-center px-5 py-3">
+        <div className="flex justify-start items-start px-5 py-3">
           <Grid item xs={3.3}>
             <div className="flex justify-center items-center w-14 h-14 rounded-full bg-SecondaryHoverBtnColor">
               <span
