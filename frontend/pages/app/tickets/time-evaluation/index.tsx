@@ -6,7 +6,7 @@ import { themeColors } from "constants/colorCodes";
 import * as XLSX from "xlsx";
 import {
   getTicketCategories,
-  getTicketId,
+  getTicketIdProperties,
 } from "services/ticket/ticketService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
@@ -171,7 +171,7 @@ const TimeEvaluation = () => {
   useEffect(() => {
     const fetchTicketIds = async () => {
       try {
-        const response = await getTicketId();
+        const response = await getTicketIdProperties();
         setIds(response?.data?.data);
       } catch (error) {
         errorResponseApiHandler(error as AxiosError);
