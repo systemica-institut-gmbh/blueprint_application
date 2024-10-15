@@ -1,4 +1,3 @@
-import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import {
   DownloadIcon,
   MenuIcon,
@@ -554,7 +553,7 @@ function Ticket() {
               <div className="w-fit md:w-full">
                 <PrimaryDropdownSelect
                   label="Status"
-                  secondaryButton={{
+                  filterButtonDesignProps={{
                     paddingLeft: "16px !important",
                     paddingVertical: "10px",
                     iconColor: themeColors.SecondaryBtnTxtColor,

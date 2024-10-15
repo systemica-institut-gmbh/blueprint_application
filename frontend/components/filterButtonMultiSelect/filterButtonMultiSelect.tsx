@@ -27,8 +27,8 @@ type Props = Omit<TextFieldProps, "onChange"> & {
   options: Option[]; // Array of options for the dropdown
   value: any; // Value for the select input
   onChange: (event: SelectChangeEvent<any>) => void; // Correct event type for MUI Select component
-  secondaryDropdownMulti?: boolean;
-  secondaryDropdownMultiProps?: {
+  filterDropdownMulti?: boolean;
+  filterDropdownMultiDesignProps?: {
     backgroundColor: string;
     textColor: string;
   };
@@ -48,15 +48,15 @@ const FilterButtonMultiSelect: FC<Props> = ({
   options,
   value = [],
   onChange,
-  secondaryDropdownMulti,
-  secondaryDropdownMultiProps,
+  filterDropdownMulti,
+  filterDropdownMultiDesignProps,
 }) => {
   return (
     <>
       <FormControl
         sx={{
           "& .MuiFormLabel-root": {
-            paddingLeft: "4px",
+            paddingLeft: filterDropdownMulti ? "4px" : "0px",
           },
         }}
         fullWidth
@@ -65,38 +65,32 @@ const FilterButtonMultiSelect: FC<Props> = ({
           className={`!w-full !interFonts ${
             themeInputSizes?.InputStyle === 2 ? `!rounded-[4px]` : "!rounded-none !rounded-t-none"
           } ${
-            secondaryDropdownMulti
+            filterDropdownMulti
               ? "secondaryDropdownMultiSelect"
               : `${themeInputSizes?.InputStyle === 1 ? "!bg-FilledInputBgColor" : "!bg-none"}`
           }`}
           labelId="demo-multiple-checkbox-label"
           multiple
           displayEmpty
-          input={
-            <OutlinedInput />
-          }
+          input={<OutlinedInput />}
           renderValue={(selected) => {
             if (selected.length === 0) {
-              return (
-                <span>
-                  {label}
-                </span>
-              );
+              return <span>{label}</span>;
             }
 
             return selected.join(", ");
           }}
           inputProps={{ "aria-label": "Without label" }}
-          IconComponent={(props) => (secondaryDropdownMulti ? <ExpandMoreIcon {...props} /> : undefined)}
+          IconComponent={(props) => (filterDropdownMulti ? <ExpandMoreIcon {...props} /> : undefined)}
           value={value}
-          variant={themeInputSizes.InputStyle === 2 || secondaryDropdownMulti ? "outlined" : "filled"}
+          variant={themeInputSizes.InputStyle === 2 || filterDropdownMulti ? "outlined" : "filled"}
           // renderValue={(selected) => (selected as string[]).join(", ")}
           {...register}
           sx={{
-            color: secondaryDropdownMulti
-              ? `${secondaryDropdownMultiProps?.textColor} !important`
+            color: filterDropdownMulti
+              ? `${filterDropdownMultiDesignProps?.textColor} !important`
               : `${themeColors.FilledInputInputLabelColor} !important`,
-            ...(!secondaryDropdownMulti && {
+            ...(!filterDropdownMulti && {
               "& .MuiSelect-select": {
                 paddingTop: "22px",
                 paddingBottom: themeInputSizes.InputStyle === 1 ? "2px" : "11px",
@@ -118,13 +112,14 @@ const FilterButtonMultiSelect: FC<Props> = ({
                 borderColor: themeInputSizes.InputStyle === 2 && themeColors.FilledInputBorderBottomColor,
               },
             }),
-            ...(secondaryDropdownMulti && {
+            ...(filterDropdownMulti && {
               "& .MuiSelect-select": {
                 paddingTop: "11px",
                 paddingBottom: "12px",
                 fontFamily: "Inter Tight !important",
                 fontWeight: "500 !important",
                 paddingLeft: "16px",
+                marginRight: "7px",
               },
               "& .MuiOutlinedInput-root": {
                 "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
@@ -133,7 +128,7 @@ const FilterButtonMultiSelect: FC<Props> = ({
               },
               "& .MuiSvgIcon-root": {
                 marginRight: "5px",
-                color: `${secondaryDropdownMultiProps?.textColor} !important`,
+                color: `${filterDropdownMultiDesignProps?.textColor} !important`,
                 width: "20px",
                 height: "20px",
                 marginTop: "3px",

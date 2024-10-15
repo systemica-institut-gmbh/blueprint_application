@@ -9,7 +9,6 @@ import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { AuthContext } from "context/auth.context";
 import DateRangePicker from "@blueprint/frontend/components/dateRangePicker/dateRangePicker";
-import DropdownMultiSelect from "@blueprint/frontend/components/dropdown/dropdownMulti";
 import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 import { getAllUserAndAnonUsers } from "services/user/userService";
 import { TicketContext } from "context/ticket.context";
@@ -292,7 +291,7 @@ export default function TicketList() {
           <PrimaryDropdownSelect
             label="Zuweisung"
             value={allocation}
-            secondaryButton={{ paddingVertical: "12px" }}
+            filterButtonDesignProps={{ paddingVertical: "12px" }}
             onChange={(e) => {
               setAllocation(e.target.value);
               const deletedPrevioiusData = filterOptions.filter(
@@ -305,8 +304,8 @@ export default function TicketList() {
         </div>
         <div className="min-w-full md:min-w-[98px]">
           <FilterButtonMultiSelect
-            secondaryDropdownMulti
-            secondaryDropdownMultiProps={{
+            filterDropdownMulti
+            filterDropdownMultiDesignProps={{
               backgroundColor: "rgba(217, 26, 50, 0.1)",
               textColor: themeColors.colorD91A32,
             }}

@@ -521,7 +521,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
             value={item?.status}
             bgColor={themeColors.SecondaryBtnColor}
             textColor={themeColors.SecondaryBtnTxtColor}
-            secondaryButton={{
+            filterButtonDesignProps={{
               paddingLeft: "12px !important",
               paddingRight: "28px !important",
               paddingVertical: "4px",
