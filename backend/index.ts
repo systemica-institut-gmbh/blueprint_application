@@ -13,7 +13,9 @@ import { connectToDatabase } from "@blueprint/shared/config";
 import { apiLimiter, loggingMiddleware, authMiddleware } from "@blueprint/shared/middleware";
 import { initBullMQInstance } from "@blueprint/backend/api/config/bullMQConfig";
 import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
-import { seedInitialData } from "api/config/seedInitialDataConfig";
+import { seedInitialData } from "./api/config/seedInitialDataConfig";
+import {initVault} from '@blueprint/backend/api/config/vaultConfig'
+
 import cookieParser from "cookie-parser";
 
 const app = express();
@@ -85,6 +87,9 @@ app.use(
 initBullMQInstance();
 // Listen to Mailbox using IMAP for Ticket System
 listenEmailBoxProcessor();
+
+// Initializating vault
+initVault();
 
 // Connect to the database
 connectToDatabase(seedInitialData)
