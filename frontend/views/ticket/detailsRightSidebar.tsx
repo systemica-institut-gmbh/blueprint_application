@@ -28,8 +28,24 @@ import { getTicketIdProperties } from "services/ticket/ticketService";
 import { useEffect } from "react";
 interface TicketDetailsRightSidebarProps {
   ticket: ITicket | null;
-  userAndAnonUsers: { label: string; value: string }[];
-  users: { label: string; value: string }[];
+  userAndAnonUsers: {
+    label: string;
+    value: string;
+    userDetails: {
+      vorname: string;
+      nachname: string;
+      logo: string;
+    };
+  }[];
+  users: {
+    label: string;
+    value: string;
+    userDetails: {
+      vorname: string;
+      nachname: string;
+      logo: string;
+    };
+  }[];
   categories: { label: string; value: string }[];
   timeKeepings: TimeKeeping[];
   isTimeKeeping: boolean;
@@ -170,6 +186,11 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                                 {
                                   label: AuthState.userData?.email,
                                   value: AuthState.userData?._id,
+                                  userDetails: {
+                                    nachname: AuthState.userData?.nachname,
+                                    vorname: AuthState.userData?.vorname,
+                                    logo: AuthState.userData?.logo,
+                                  },
                                 },
                               ]
                         }
@@ -278,6 +299,11 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                                 {
                                   label: AuthState.userData?.email,
                                   value: AuthState.userData?._id,
+                                  userDetails: {
+                                    nachname: AuthState.userData?.nachname,
+                                    vorname: AuthState.userData?.vorname,
+                                    logo: AuthState.userData?.logo,
+                                  },
                                 },
                               ]
                         }

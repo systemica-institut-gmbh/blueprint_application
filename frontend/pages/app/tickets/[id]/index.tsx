@@ -70,8 +70,8 @@ function Ticket() {
     timeKeepingId?: string | undefined;
     action: string;
   }>({ from: "", action: "" });
-  const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string }[]>([]);
-  const [users, setUsers] = useState<{ label: string; value: string }[]>([]);
+  const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string; userDetails: any }[]>([]);
+  const [users, setUsers] = useState<{ label: string; value: string; userDetails: any }[]>([]);
   const [search, setSearch] = useState("");
   const [categories, setCategories] = useState<
     { label: string; value: string }[]
@@ -89,6 +89,8 @@ function Ticket() {
   const [isLoading, setIsLoading] = useState(false); // Track loading state
   const [hasMore, setHasMore] = useState(true);
   const [messagePage, setMessagePage] = useState({ pagenum: 1, total: 0 });
+
+  console.log(users)
 
   const updateNewTicketTitle = async () => {
     try {
@@ -127,9 +129,14 @@ function Ticket() {
       try {
         const response = await getAllUserAndAnonUsers();
         setUserAndAnonUsers(
-          response?.data?.data.map((item: { email: string; _id: string }) => ({
+          response?.data?.data.map((item: { email: string; _id: string; userDetails: any }) => ({
             label: item?.email,
             value: item?._id,
+            userDetails: {
+              vorname: item.userDetails?.vorname || "",
+              nachname: item.userDetails?.nachname || "",
+              logo: item.userDetails?.logo || "",
+            },
           })) as any[]
         );
       } catch (error) {
@@ -310,12 +317,15 @@ function Ticket() {
 
       if (response?.status === 200) {
         setUsers(
-          response?.data?.data?.list?.map(
-            (item: { email: string; _id: string }) => ({
-              label: item?.email,
-              value: item?._id,
-            })
-          ) as any[]
+          response?.data?.data?.list?.map((item: { email: string; _id: string; userDetails:any }) => ({
+            label: item?.email,
+            value: item?._id,
+            userDetails: {
+              vorname: item.userDetails?.vorname || "",
+              nachname: item.userDetails?.nachname || "",
+              logo: item.userDetails?.logo || "",
+            },
+          })) as any[]
         );
       }
     } catch (error) {
