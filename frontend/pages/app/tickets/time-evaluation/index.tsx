@@ -6,7 +6,7 @@ import { themeColors } from "constants/colorCodes";
 import * as XLSX from "xlsx";
 import {
   getTicketCategories,
-  getTicketId,
+  getTicketIdProperties,
 } from "services/ticket/ticketService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
@@ -45,7 +45,7 @@ const TimeEvaluation = () => {
   const [openPersonSelect, setOpenPersonSelect] = useState(false);
   const [searchPerson, setSearchPerson] = useState("");
   const [userAndAnonUsers, setUserAndAnonUsers] = useState<
-    { label: string; value: string }[]
+    { label: string; value: string, userDetails: any }[]
   >([]);
   const [searchQueryPerson, setSearchQueryPerson] = useState<string>("");
   const [ids, setIds] = useState([]);
@@ -155,9 +155,14 @@ const TimeEvaluation = () => {
       try {
         const response = await getAllUserAndAnonUsers();
         setUserAndAnonUsers(
-          response?.data?.data.map((item: { email: string; _id: string }) => ({
+          response?.data?.data.map((item: { email: string; _id: string; userDetails: any }) => ({
             label: item?.email,
             value: item?._id,
+            userDetails: {
+              vorname: item.userDetails?.vorname || "",
+              nachname: item.userDetails?.nachname || "",
+              logo: item.userDetails?.logo || "",
+            },
           })) as any[]
         );
       } catch (error) {
@@ -171,7 +176,7 @@ const TimeEvaluation = () => {
   useEffect(() => {
     const fetchTicketIds = async () => {
       try {
-        const response = await getTicketId();
+        const response = await getTicketIdProperties();
         setIds(response?.data?.data);
       } catch (error) {
         errorResponseApiHandler(error as AxiosError);
@@ -228,7 +233,7 @@ const TimeEvaluation = () => {
             <div className="flex flex-wrap gap-4">
               <PrimaryDropdownSelect
                 value={id1Value}
-                secondaryButton={{ paddingVertical: "12px" }}
+                filterButtonDesignProps={{ paddingVertical: "12px" }}
                 label="ID1"
                 onChange={(e) => {
                   const deletedPrevioiusData = filterOptions.filter(
@@ -244,7 +249,7 @@ const TimeEvaluation = () => {
               <PrimaryDropdownSelect
                 value={id2Value}
                 label="ID2"
-                secondaryButton={{ paddingVertical: "12px" }}
+                filterButtonDesignProps={{ paddingVertical: "12px" }}
                 onChange={(e) => {
                   const deletedPrevioiusData = filterOptions.filter(
                     (item) => !ids?.filter((d: any) => d.idName === "ID2").some((d: any) => d.idValue === item)
@@ -259,7 +264,7 @@ const TimeEvaluation = () => {
               <PrimaryDropdownSelect
                 value={id3Value}
                 label="ID3"
-                secondaryButton={{ paddingVertical: "12px" }}
+                filterButtonDesignProps={{ paddingVertical: "12px" }}
                 onChange={(e) => {
                   const deletedPrevioiusData = filterOptions.filter(
                     (item) => !ids?.filter((d: any) => d.idName === "ID3").some((d: any) => d.idValue === item)
@@ -274,7 +279,7 @@ const TimeEvaluation = () => {
               <PrimaryDropdownSelect
                 value={categoryValue}
                 label="Kateorien"
-                secondaryButton={{ paddingVertical: "12px" }}
+                filterButtonDesignProps={{ paddingVertical: "12px" }}
                 onChange={(e) => {
                   const deletedPrevioiusData = filterOptions.filter(
                     (item) => !categories?.some((d: { label: string }) => d.label === item)
@@ -322,6 +327,11 @@ const TimeEvaluation = () => {
                                   {
                                     label: AuthState.userData?.email,
                                     value: AuthState.userData?._id,
+                                    userDetails: {
+                                      nachname: AuthState.userData?.nachname,
+                                      vorname: AuthState.userData?.vorname,
+                                      logo: AuthState.userData?.logo,
+                                    },
                                   },
                                 ]
                           }

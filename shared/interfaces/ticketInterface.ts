@@ -84,6 +84,7 @@ export interface INote {
 export interface IOwnerUserDropDown {
   label: string;
   value: string;
+  userDetails: any;
 }
 
 export interface TicketCountByStatus {
@@ -156,7 +157,7 @@ export interface TableColumn {
 export interface TicketListTableProps {
   getUsers: (search: string) => Promise<void>;
   fetchData: () => void; // Adjust the type of fetchData as needed
-  users: Array<{ label: string; value: string }>;
-  userAndAnonUsers: Array<{ label: string; value: string }>; // Adjust the type based on your data structure
+  users: Array<{ label: string; value: string; userDetails: any }>;
+  userAndAnonUsers: Array<{ label: string; value: string; userDetails: any }>; // Adjust the type based on your data structure
   ticketList: Array<any>; // Adjust the type based on your ticket list structure
 }
