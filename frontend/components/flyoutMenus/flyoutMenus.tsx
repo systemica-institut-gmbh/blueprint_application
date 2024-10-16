@@ -50,7 +50,6 @@ const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ isVisibleMenu, setIsVisibleMe
 
   const handleSubmenuClick = (item: any) => {
     if (item.subMenuContent?.items?.length > 0 || item.subMenuContent?.customMenu) {
-      console.log("true", true);
       setSubMenuOpen(true);
       HeaderDispatch({
         type: "HEADER",
