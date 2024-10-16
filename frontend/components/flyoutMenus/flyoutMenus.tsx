@@ -49,11 +49,16 @@ const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ isVisibleMenu, setIsVisibleMe
   };
 
   const handleSubmenuClick = (item: any) => {
-    setSubMenuOpen(true);
-    HeaderDispatch({
-      type: "HEADER",
-      payload: { ...HeaderState, subMenuContent: item.subMenuContent },
-    });
+    if (item.subMenuContent?.items?.length > 0 || item.subMenuContent?.customMenu) {
+      console.log("true", true);
+      setSubMenuOpen(true);
+      HeaderDispatch({
+        type: "HEADER",
+        payload: { ...HeaderState, subMenuContent: item.subMenuContent },
+      });
+    } else {
+      router.push(item.href);
+    }
   };
 
   const subMenuLayout = () => {
