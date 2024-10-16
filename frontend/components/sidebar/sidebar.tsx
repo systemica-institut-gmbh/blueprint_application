@@ -46,8 +46,7 @@ const Sidebar = () => {
             bgcolor: "white",
             color: themeColors?.color3C3C3C,
             boxShadow: "unset",
-          }}
-        >
+          }}>
           <Toolbar>
             {/* Button to open the drawer on mobile */}
             <ButtonIcon aria-label="open drawer" onClick={handleDrawerToggle} className="mr-3 sm:hidden pt-1 text-color3C3C3C">
@@ -58,7 +57,7 @@ const Sidebar = () => {
               <Image src={"/logo.png"} alt="Logo" width={67} height={20} />
             </Link>
             {/* Login button */}
-            <ButtonIcon aria-label="Login" className="ml-auto sm:hidden" onClick={() => router.push("/app/logout")}>
+            <ButtonIcon aria-label="Login" className="ml-auto sm:hidden" onClick={() => router.push("/logout")}>
               <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path
                   d="M8.32617 8.73438L4.06166 13L8.32617 17.2656"
@@ -90,16 +89,14 @@ const Sidebar = () => {
             open={mobileOpen}
             onClose={handleDrawerToggle}
             ModalProps={{ keepMounted: true }}
-            sx={{ "display": { xs: "block", sm: "none" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width: drawerWidth } }}
-          >
+            sx={{ "display": { xs: "block", sm: "none" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width: drawerWidth } }}>
             <SidebarDrawer />
           </Drawer>
           {/* drawer for larger screens */}
           <Drawer
             variant="permanent"
             sx={{ "display": { xs: "none", sm: "block" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width: drawerWidth } }}
-            open
-          >
+            open>
             <SidebarDrawer />
           </Drawer>
         </Box>

@@ -12,7 +12,6 @@ export interface PageLinks {
 }
 
 export interface FlyoutMenusProps {
-  pageLinks: PageLinks[];
   isVisibleMenu: boolean;
   setIsVisibleMenu: React.Dispatch<React.SetStateAction<boolean>>;
   submenuRef: React.RefObject<HTMLDivElement>;
