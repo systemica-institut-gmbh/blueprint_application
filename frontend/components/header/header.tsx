@@ -9,7 +9,7 @@ import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import { LoginIcon, SearchIcon } from "@blueprint/frontend/components/icons/icons";
 import FlyoutMenus from "components/flyoutMenus/flyoutMenus";
 import { TokenPayload } from "@shared/interfaces/contextInterface";
-import { PageLinks } from "@shared/interfaces/headerInterface";
+import { headerPageLinks } from "constants/pageLinks";
 
 /**
  * Header component renders the site's header, including navigation links and action buttons.
@@ -38,8 +38,7 @@ const Header: React.FC = () => {
   let lastScrollY = 0; // Variable to store the last scroll position
 
   // Context for managing header state and dispatching actions
-  const { state: HeaderState, dispatch: HeaderDispatch } = useContext(HeaderContext) || {
-    state: {},
+  const { dispatch: HeaderDispatch } = useContext(HeaderContext) || {
     dispatch: () => {},
   };
 
@@ -100,27 +99,6 @@ const Header: React.FC = () => {
       setIsLoggedin(false);
     }
   }, [router]);
-
-  // Define the page links and their submenus
-  const pageLinks: PageLinks[] = [
-    {
-      text: "subMenu",
-      href: "/n/subMenu",
-      subMenuContent: {
-        items: [
-          { href: "/", text: "Model A", subText: "Order", img: "/testsubmenu1.png" },
-          { href: "/", text: "Model B", subText: "Learn", img: "/testsubmenu2.png" },
-        ],
-      },
-    },
-    {
-      text: "Custom Submenu",
-      href: "/n/custom",
-      subMenuContent: {
-        customMenu: <div>Custom HTML/JSX Content for submenu</div>,
-      },
-    },
-  ];
 
   /**
    * Handles mouse enter event for menu items, shows the flyout menu after a delay
@@ -226,7 +204,7 @@ const Header: React.FC = () => {
             {/* Desktop page links */}
             <div className="xs:hidden lg:block">
               <ul className="flex cursor-pointer">
-                {pageLinks.map((item) => (
+                {headerPageLinks.map((item) => (
                   <li
                     key={item.href}
                     className={`flex justify-center items-center pr-8 font-medium text-base leading-[22px] h-[52px] text-color3C3C3C ${
@@ -338,7 +316,7 @@ const Header: React.FC = () => {
         </header>
       </div>
       {/* Render flyout menus with page links */}
-      <FlyoutMenus pageLinks={pageLinks} isVisibleMenu={isVisibleMenu} setIsVisibleMenu={setIsVisibleMenu} submenuRef={submenuRef} />
+      <FlyoutMenus isVisibleMenu={isVisibleMenu} setIsVisibleMenu={setIsVisibleMenu} submenuRef={submenuRef} />
     </>
   );
 };

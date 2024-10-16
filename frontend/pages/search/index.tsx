@@ -6,7 +6,7 @@ import { useContext, useState } from "react";
 import { CMSList, KitSearch, OptionType } from "@shared/interfaces/cmsInterface";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { getAllByPageTypeService } from "services/cms/cmsService";
-import { Layout } from "components/layout/layout";
+import { AuthLayout } from "components/layout/layout";
 
 /**
  * SearchPage component provides a search interface with autocomplete functionality.
@@ -95,9 +95,9 @@ const SearchPage: React.FC = () => {
   };
 
   return (
-    <Layout>
+    <AuthLayout>
       <div className="flex items-center justify-center transition-opacity duration-500 opacity-1 animate-fade-in">
-        <div className="w-[365px]">
+        <div className="w-full sm:w-[365px] px-[15px] sm:px-0">
           <Search
             isMobile={HeaderState?.isMobile || false}
             searchTerm={searchTerm}
@@ -108,7 +108,7 @@ const SearchPage: React.FC = () => {
           />
         </div>
       </div>
-    </Layout>
+    </AuthLayout>
   );
 };
 

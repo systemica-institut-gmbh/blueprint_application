@@ -7,7 +7,7 @@ import jwt from "jsonwebtoken";
 import { loginService, validateOtpService } from "@blueprint/frontend/services/auth/authService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AuthContext } from "context/auth.context";
-import { Layout } from "components/layout/layout";
+import { AuthLayout } from "components/layout/layout";
 import { TokenPayload } from "@shared/interfaces/contextInterface";
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
@@ -147,9 +147,9 @@ const LoginPage = () => {
   };
 
   return (
-    <Layout>
+    <AuthLayout>
       <div className="flex items-center justify-center transition-opacity duration-500 opacity-1 animate-fade-in">
-        <div className="w-[365px]">
+        <div className="w-full sm:w-[365px] px-[15px] sm:px-0">
           {!tfaEnabled && (
             <Login
               onSubmit={handleLogin}
@@ -196,7 +196,7 @@ const LoginPage = () => {
           )}
         </div>
       </div>
-    </Layout>
+    </AuthLayout>
   );
 };
 

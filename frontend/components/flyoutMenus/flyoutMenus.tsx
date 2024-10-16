@@ -6,16 +6,16 @@ import { themeColors } from "constants/colorCodes";
 import { HeaderContext } from "context/header.context";
 import { AuthContext } from "context/auth.context";
 import { FlyoutMenusProps } from "@shared/interfaces/headerInterface";
+import { headerPageLinks } from "constants/pageLinks";
 
 /**
  * FlyoutMenus component displays various flyout menus based on the selected menu state.
  *
  * @component
  * @param {Object} props - The component properties.
- * @param {Array} props.pageLinks - Array of page link objects containing text and href.
  * @returns {JSX.Element} - The rendered flyout menus component.
  */
-const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ pageLinks, isVisibleMenu, setIsVisibleMenu, submenuRef }) => {
+const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ isVisibleMenu, setIsVisibleMenu, submenuRef }) => {
   // Used for navigating between pages
   const router = useRouter();
   const [minHeight, setMinHeight] = useState("0px"); // Stores the height of the submenu to manage transitions
@@ -98,10 +98,10 @@ const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ pageLinks, isVisibleMenu, set
             </ButtonIcon>
             {/* Render mobile menu links */}
             <div className="mt-12 menus-scroll">
-              {HeaderState?.mobileMenu && pageLinks?.length > 0 && (
+              {HeaderState?.mobileMenu && headerPageLinks?.length > 0 && (
                 <ul className="flex flex-col items-start">
                   {/* Render page links in the mobile menu */}
-                  {pageLinks.map((item) => {
+                  {headerPageLinks.map((item) => {
                     return (
                       <li
                         key={item.href}
@@ -146,9 +146,9 @@ const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ pageLinks, isVisibleMenu, set
               </ul>
 
               {/* Legal links at the bottom */}
-              <div className="pb-6 absolute bottom-0 over">
+              <div className="pb-2 absolute bottom-0 over">
                 <p className="text-md text-color3C3C3C font-medium text-left">
-                  © {process?.env?.NEXT_PUBLIC_APP_NAME} Hausverwaltungsgesellschaft. Alle Rechte vorbehalten.
+                  © {process?.env?.NEXT_PUBLIC_APP_NAME} Hausverwaltungsgesellschaft mbH. Alle Rechte vorbehalten.
                 </p>
                 <div className="flex flex-col pr-4 pt-4">
                   <span
