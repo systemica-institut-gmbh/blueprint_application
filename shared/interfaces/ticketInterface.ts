@@ -1,4 +1,5 @@
 import { TicketStatusEnum } from "@blueprint/shared/interfaces/ticketInterface";
+import { Dispatch, SetStateAction } from "react";
 
 export interface ITicket {
   _id: string;
@@ -160,4 +161,63 @@ export interface TicketListTableProps {
   users: Array<{ label: string; value: string; userDetails: any }>;
   userAndAnonUsers: Array<{ label: string; value: string; userDetails: any }>; // Adjust the type based on your data structure
   ticketList: Array<any>; // Adjust the type based on your ticket list structure
+}
+
+export interface TicketDetailsRightSidebarProps {
+  ticket: ITicket | null;
+  userAndAnonUsers: {
+    label: string;
+    value: string;
+    userDetails: {
+      vorname: string;
+      nachname: string;
+      logo: string;
+    };
+  }[];
+  users: {
+    label: string;
+    value: string;
+    userDetails: {
+      vorname: string;
+      nachname: string;
+      logo: string;
+    };
+  }[];
+  categories: { label: string; value: string }[];
+  timeKeepings: TimeKeeping[];
+  isTimeKeeping: boolean;
+  setIsTimeKeeping: any;
+  fetchData: () => Promise<void>;
+  fetchTicketTimeKeepings: () => Promise<void>;
+  handleAssignTicketOwner: (ownerId: string) => Promise<void>;
+  handleCategoryChange: (categoryId: string) => Promise<void>;
+  getUsers: (search: string) => Promise<void>;
+  updateCreator: ({ value, ticketId }: { value: string | null; ticketId?: string }) => Promise<void>;
+  updateTicketIdName: () => Promise<void>;
+  setEditOrDelete: Dispatch<
+    SetStateAction<{
+      from: string;
+      timeKeepingId?: string | undefined;
+      action: string;
+    }>
+  >; // Replace `any` with actual type if possible
+  editOrDelete: any; // Replace `any` with actual type if possible
+  ticketId: string;
+  setTicketId: Dispatch<SetStateAction<string>>;
+  timeKeepingDescription: string;
+  setTimeKeepingDescription: Dispatch<SetStateAction<string>>;
+  setTimeKeepingHour: Dispatch<SetStateAction<number | null>>;
+  updateTimekeeping: () => Promise<void>;
+  open: boolean;
+  setOpen: Dispatch<SetStateAction<boolean>>;
+  agreeModel: () => Promise<void>;
+  closeModel: () => void;
+  deleteId: string | null;
+  setDeleteId: Dispatch<SetStateAction<string | null>>;
+}
+
+export interface TicketProperty {
+  _id: string;
+  value: any; // Replace `any` with the correct type if known
+  readOnly: boolean; // Assuming this is a boolean, you can adjust the type
 }
