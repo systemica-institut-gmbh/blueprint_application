@@ -6,7 +6,7 @@ import { AxiosError } from "axios";
 import React, { useCallback, useEffect, useState } from "react";
 import { deleteClassification, getClassifications, updateClassification } from "services/ticket/ticketService";
 import ClassificationItem from "./classificationItem";
-import ClassificationDeleteConfirmation from "./classificationDeleteConfirmation";
+import ClassificationDeleteConfirmation from "./ClassificationDeleteConfirmation";
 
 export default function ClassificationBox({
   ticket,

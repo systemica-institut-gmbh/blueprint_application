@@ -1,4 +1,4 @@
-import React, { useContext, useRef, useState, useEffect } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import { CancelIcon } from "@blueprint/frontend/components/icons/icons";
@@ -10,6 +10,7 @@ import FlyoutSearch from "./flyoutSearch";
 import FlyoutRegister from "./flyoutRegister";
 import FlyoutForgotPassword from "./flyoutForgotPassword";
 import FlyoutTotp from "./flyoutTotp";
+import { FlyoutMenusProps } from "@shared/interfaces/headerInterface";
 
 /**
  * FlyoutMenus component displays various flyout menus based on the selected menu state.
@@ -19,34 +20,31 @@ import FlyoutTotp from "./flyoutTotp";
  * @param {Array} props.pageLinks - Array of page link objects containing text and href.
  * @returns {JSX.Element} - The rendered flyout menus component.
  */
-const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = ({ pageLinks }) => {
+const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ pageLinks, isVisibleMenu, setIsVisibleMenu, submenuRef }) => {
+  // Used for navigating between pages
   const router = useRouter();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(false); // Track visibility for transitions
+  const [minHeight, setMinHeight] = useState("0px"); // Stores the height of the submenu to manage transitions
 
-  // Context for managing header state and dispatching actions
+  // Access header state and dispatch from HeaderContext
   const { state: HeaderState, dispatch: HeaderDispatch } = useContext(HeaderContext) || {
     state: {},
     dispatch: () => {},
   };
 
+  // Access AuthContext to dispatch authentication actions
   const { dispatch: AuthDispatch } = useContext(AuthContext) || {
     dispatch: () => {},
   };
 
+  // useEffect to dynamically calculate submenu height when it's visible or the content changes
   useEffect(() => {
-    setIsVisible(!!HeaderState?.selectedMenu); // Update visibility based on selected menu
-  }, [HeaderState?.selectedMenu]);
-
-  /**
-   * Handles click on the container, resetting the selected menu in the header state.
-   */
-  const handleContainerClick = () => {
-    HeaderDispatch({
-      type: "HEADER",
-      payload: { selectedMenu: 0, isMobile: false, subMenuContent: null },
-    });
-  };
+    if (isVisibleMenu && submenuRef.current) {
+      const height = submenuRef.current.scrollHeight; // Get the scrollable height of the submenu
+      setMinHeight(`${height}px`); // Update the minHeight for smooth transition
+    } else {
+      setMinHeight("0px"); // Collapse the menu when it's not visible
+    }
+  }, [isVisibleMenu, HeaderState?.subMenuContent]);
 
   /**
    * Sets authentication data and redirects to the appropriate page.
@@ -96,6 +94,20 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
     }
   };
 
+  /**
+   * Handles the mouse leave event for the submenu,
+   * closes the menu and resets header state if the user is on a specific menu (like login or register).
+   */
+  const handleMouseLeave = () => {
+    if (HeaderState?.selectedMenu === 6) {
+      setIsVisibleMenu(false);
+      HeaderDispatch({
+        type: "HEADER",
+        payload: { selectedMenu: 0, isMobile: false, subMenuContent: null },
+      });
+    }
+  };
+
   return (
     <>
       {/* Mobile menu content */}
@@ -113,6 +125,7 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
               }}>
               <CancelIcon color={themeColors.color3C3C3C} />
             </ButtonIcon>
+            {/* Render mobile menu links */}
             <div className="mt-12 menus-scroll">
               {HeaderState?.mobileMenu && pageLinks?.length > 0 && (
                 <ul className="flex flex-col items-start">
@@ -130,6 +143,7 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
                 </ul>
               )}
 
+              {/* Render Help and Login links if no specific menu is selected */}
               {HeaderState?.selectedMenu == 0 && (
                 <ul className="flex flex-col items-start">
                   <li
@@ -156,6 +170,7 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
                 </ul>
               )}
 
+              {/* Legal links at the bottom */}
               <div className="pb-6 absolute bottom-0 over">
                 <p className="text-md text-color3C3C3C font-medium text-left">
                   © {process?.env?.NEXT_PUBLIC_APP_NAME} Hausverwaltungsgesellschaft. Alle Rechte vorbehalten.
@@ -192,41 +207,48 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
         </div>
       </div>
 
-      {/* Desktop flyout/menu content */}
-      {HeaderState?.selectedMenu && !HeaderState?.isMobile && [1, 2, 3, 4, 5].includes(HeaderState?.selectedMenu) ? (
-        <div className="blog-modal-section" onClick={handleContainerClick}>
-          <div
-            ref={containerRef}
-            className={`blog-modal-container ${HeaderState?.selectedMenu === 3 ? "container-register" : ""} ${isVisible ? "flyout-enter" : "flyout-exit"}`}
-            onClick={(event) => event.stopPropagation()}
-            style={{
-              maxHeight: isVisible
-                ? HeaderState?.selectedMenu === 1
-                  ? "300px"
-                  : HeaderState?.selectedMenu === 2 || HeaderState?.selectedMenu === 3
-                  ? "440px"
-                  : "250px"
-                : "0px",
-            }}>
-            <div className="w-[365px] transition-opacity duration-500 opacity-1 animate-fade-in">{renderMenus()}</div>
+      {/* Desktop menu content */}
+      <div
+        className="blog-modal-section"
+        style={{ visibility: HeaderState?.subMenuContent && !HeaderState?.isMobile && HeaderState?.selectedMenu === 6 ? "visible" : "hidden" }}>
+        <div
+          ref={submenuRef}
+          className={`blog-modal-container ${isVisibleMenu ? "flyout-enter" : "flyout-exit"}`}
+          onMouseLeave={() => handleMouseLeave()}
+          style={{ minHeight: minHeight }}>
+          <div className="manage-content w-full transition-opacity duration-500 opacity-1 animate-fade-in xl:!p-0">
+            <div className="submenu-container">
+              {HeaderState?.subMenuContent?.customMenu ? (
+                <>{HeaderState?.subMenuContent?.customMenu}</>
+              ) : (
+                HeaderState?.subMenuContent?.items &&
+                HeaderState?.subMenuContent?.items?.length > 0 && (
+                  <ul className="submenu-items grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                    {HeaderState?.subMenuContent?.items?.map((item, i) => (
+                      <li
+                        key={`submenu${i}`}
+                        className="flex flex-col items-center cursor-pointer"
+                        onClick={() => {
+                          HeaderDispatch({
+                            type: "HEADER",
+                            payload: { mobileMenu: false, isMobile: false, selectedMenu: 0 },
+                          });
+                          router.push(item.href);
+                        }}>
+                        <div className="flex flex-col gap-4 items-center">
+                          <img src={item.img} alt={item.text} className="h-auto xs:w-[100px] sm:w-[150px]" />
+                          <span className="text-color3C3C3C hover:text-colorD91A32 text-center">{item.text}</span>
+                          <span className="text-color707070 hover:text-colorD91A32 text-center">{item.subText}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              )}
+            </div>
           </div>
         </div>
-      ) : null}
-
-      {HeaderState?.subMenuContent && !HeaderState?.isMobile && HeaderState?.selectedMenu === 6 ? (
-        <div className="blog-modal-section" onClick={handleContainerClick}>
-          <div
-            ref={containerRef}
-            className={`blog-modal-container ${isVisible ? "flyout-enter" : "flyout-exit"}`}
-            onClick={(event) => event.stopPropagation()}
-            style={{
-              justifyContent: "left",
-              maxHeight: isVisible && HeaderState?.selectedMenu === 6 ? "350px" : "0px",
-            }}>
-            <div className="manage-content w-full transition-opacity duration-500 opacity-1 animate-fade-in xl:!p-0">{HeaderState?.subMenuContent}</div>
-          </div>
-        </div>
-      ) : null}
+      </div>
     </>
   );
 };
