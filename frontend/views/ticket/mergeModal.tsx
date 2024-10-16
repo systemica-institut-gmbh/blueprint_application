@@ -142,7 +142,7 @@ const MergeModal = ({
                       rotate={openTicketSelect ? "rotate-180" : "rotate-0"}
                       isJustifyBetween
                       onClick={handlePersonSelect}
-                      label={ticketData?.label.split(" ")[0] || "Personen"}
+                      label={ticketData?.label.split(" ")[0] || "Tickets"}
                     />
                   )}
                   {openTicketSelect && (
