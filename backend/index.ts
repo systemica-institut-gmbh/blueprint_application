@@ -79,6 +79,7 @@ app.use(
     "/api/cookie/delete-all",
     "/api/cookie/set-necessary",
     "/api/ticket/createNewTicket",
+      "/api/fileSanitation/getSanitationToken",
     "/api/cookie/set",
     "/api/contact/create",
   ])
@@ -86,7 +87,9 @@ app.use(
 
 initBullMQInstance();
 // Listen to Mailbox using IMAP for Ticket System
-listenEmailBoxProcessor();
+if (process.env.NODE_ENV === "production") {
+  listenEmailBoxProcessor();
+}
 
 // Initializating vault
 initVault();

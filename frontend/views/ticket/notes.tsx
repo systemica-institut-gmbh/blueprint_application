@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AxiosError } from "axios";
 import NoteBox from './noteBox'
 import { errorResponseApiHandler } from '@blueprint/frontend/utils/errorResponseApiHandler';
-import { INote } from '@shared/interfaces/ticketinterface';
+import { INote } from '@shared/interfaces/ticketInterface';
 import { getTicketNotesById } from 'services/ticket/ticketService';
 import NoteCreateBox from './noteCreateBox';
 import TablePagination from '@blueprint/frontend/components/tablePagination/tablePagination';

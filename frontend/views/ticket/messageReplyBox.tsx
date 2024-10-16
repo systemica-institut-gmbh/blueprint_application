@@ -10,13 +10,14 @@ import { ticketDeskReplyService } from "@blueprint/frontend/services/ticket/tick
 import CheckBox from "../../../blueprint/frontend/components/checkBox/checkBox";
 import { useContext, useState } from "react";
 import { AuthContext } from "context/auth.context";
+import CustomSwitch from "@blueprint/frontend/components/switch/switch";
 
 interface MessageReplyInputs {
   textAsHtml: string;
   internalComment?: boolean;
 }
 
-export default function MessageReplyBox({ id, fetchData }: { id?: string , fetchData: () => void}) {
+export default function MessageReplyBox({ id, fetchData }: { id?: string , fetchData: any}) {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null }, // Initialize roleData with null
   };
@@ -38,7 +39,8 @@ export default function MessageReplyBox({ id, fetchData }: { id?: string , fetch
     const inputData = { ...data };
     // ! parse markdown to html
     const md = markdownit();
-    const result = md.render(inputData.textAsHtml);
+    const inputText = inputData.textAsHtml || "";
+    const result = md.render(inputText);
     inputData.textAsHtml = result;
     delete inputData.internalComment
     if(!id) return
@@ -54,7 +56,7 @@ export default function MessageReplyBox({ id, fetchData }: { id?: string , fetch
 
       if (res.status === 200) {
         // let resData = res?.data?.data;
-        toast.custom(<Toast message={themeMessages?.Success} />);
+        // toast.custom(<Toast message={themeMessages?.Success} />);
         fetchData();
         reset();
         return true;
@@ -72,24 +74,30 @@ export default function MessageReplyBox({ id, fetchData }: { id?: string , fetch
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <fieldset className="space-y-4" disabled={isLoading}>
-        {AuthState?.roleData?.roleType !== 3 && <CheckBox
-          {...register("internalComment")}
-          checked={getValues("internalComment")}
-          errorMessage={errors?.internalComment?.message}
-          onChange={e => {
-            setValue('internalComment', e.target.checked)
-            trigger('internalComment')
-          }}
-        >
-          Internal Comment
-        </CheckBox>}
-        <MarkdownEditor
-          markdown={getValues("textAsHtml")}
-          onChange={handleMarkdown}
-          errorMessage={errors?.textAsHtml?.message}
-        />
+        <div className="relative">
+          <MarkdownEditor
+            markdown={getValues("textAsHtml")}
+            onChange={handleMarkdown}
+            errorMessage={errors?.textAsHtml?.message}
+          />
+          {AuthState?.roleData?.roleType !== 3 && (
+            <div className="absolute top-2 right-5 z-10">
+              <div className="flex space-x-2 items-center">
+                <CustomSwitch
+                  {...register("internalComment")}
+                  checked={getValues("internalComment")}
+                  onChange={(e) => {
+                    setValue("internalComment", e.target.checked);
+                    trigger("internalComment");
+                  }}
+                />
+                <span>Internal Comment</span>
+              </div>
+            </div>
+          )}
+        </div>
         <ButtonSecondary text="Reply" type="submit" classes="w-full" />
       </fieldset>
     </form>
-  )
+  );
 }

@@ -18,18 +18,7 @@ import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import DropdownMultiSelect from "@blueprint/frontend/components/dropdown/dropdownMulti";
 import { SelectChangeEvent } from "@mui/material/Select";
-
-interface TableColumn {
-  header: string;
-  key?: string;
-  render?: (item: any) => JSX.Element;
-  thClassName?: string;
-  tdClassName?: string;
-  dropdownOptions?: string[];
-  onDropdownChange?: (selectedOption: string) => void;
-  sortable?: boolean;
-  sortOrder?: "ascending" | "descending";
-}
+import { TableColumn } from "@shared/interfaces/generalInterface";
 
 /**
  * CmsList Component
@@ -140,8 +129,7 @@ const CmsList: React.FC = () => {
               window.open(url, "_blank");
             }
           }}
-          className="cursor-pointer text-color707070 hover:text-colorD91A32"
-        >
+          className="cursor-pointer text-color707070 hover:text-colorD91A32">
           {item.page}
         </div>
       ),

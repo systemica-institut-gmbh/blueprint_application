@@ -3,12 +3,16 @@ import PersonalDetails from "./personalDetails";
 import PracticalDetails from "./practicalDetails";
 import AddressDetails from "./addressDetails";
 import { useRouter } from "next/router";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { AuthContext } from "context/auth.context";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import TextArea from "@blueprint/frontend/components/textArea/textArea";
+import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
+import { updateUserNote } from "services/user/userService";
+import { themeInputSizes } from "constants/inputSizes";
 
 /**
  * `KontakDatenForm` component renders a form for updating user contact information and settings.
@@ -25,21 +29,49 @@ const KontakDatenForm: React.FC<{
   setZahlungsmethode: React.Dispatch<React.SetStateAction<string>>;
   creatorDetails?: UserSettingValues | null;
   noteAvailability?: boolean;
-}> = ({ zahlungsmethode, setZahlungsmethode,creatorDetails, noteAvailability=true }) => {
+  setIsUpdateNote?: React.Dispatch<React.SetStateAction<boolean>>;
+}> = ({ zahlungsmethode, setZahlungsmethode, creatorDetails, noteAvailability = false, setIsUpdateNote }) => {
   const router = useRouter();
   const [logoName, setLogoName] = useState<string>("");
   const [tfaEnabled, setTfaEnabled] = useState<boolean>(false);
-  const [note, setNote] = useState("")
-
-  const { setValue } = useFormContext();
+  const [note, setNote] = useState("");
+  const [editNote, setEditNote] = useState<boolean>(false);
+  const userNoteRef = useRef<HTMLDivElement | null>(null);
 
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null, roleData: null },
   };
 
-  const userData = creatorDetails ? creatorDetails : AuthState?.userData as UserSettingValues;
+  const userData = creatorDetails ? creatorDetails : (AuthState?.userData as UserSettingValues);
 
-  console.log({userData})
+  const handleUserNote = async () => {
+    try {
+      await updateUserNote(userData?._id!, note);
+      setIsUpdateNote?.((prev) => !prev);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  // Handle outside click
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (userNoteRef.current && !userNoteRef.current.contains(event.target as Node)) {
+        handleUserNote();
+        setEditNote(false);
+      }
+    };
+
+    // Add event listener for clicks
+    document.addEventListener("mousedown", handleClickOutside);
+
+    // Cleanup event listener on unmount
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [userNoteRef, handleUserNote]);
+
+  const { setValue } = useFormContext();
 
   /**
    * Navigates back to the previous page.
@@ -69,10 +101,7 @@ const KontakDatenForm: React.FC<{
       zahlungsmethode: userData.zahlungsmethode,
       email: userData.email,
       tfaEnabled: userData.tfaEnabled,
-      primärfarbe:
-        userData?.primärfarbe && userData?.primärfarbe.startsWith("#")
-          ? userData?.primärfarbe.substring(1)
-          : userData.primärfarbe,
+      primärfarbe: userData?.primärfarbe && userData?.primärfarbe.startsWith("#") ? userData?.primärfarbe.substring(1) : userData.primärfarbe,
     };
 
     // Update form fields with user settings
@@ -101,35 +130,61 @@ const KontakDatenForm: React.FC<{
         setLogoName(logoStr);
       }
     }
+    setNote(userData?.note!);
   }, [userData, setValue]);
 
   const roleData = AuthState?.roleData;
 
   const getInitials = () => {
     return userData?.vorname && userData?.nachname
-      ? (userData?.vorname.charAt(0).toUpperCase() || "") + (userData?.nachname.charAt(0).toUpperCase() || "")
+      ? (userData?.vorname?.charAt(0).toUpperCase() || "") + (userData?.nachname.charAt(0).toUpperCase() || "")
       : roleData?.roleName?.charAt(0)?.toUpperCase() || "";
   };
 
   return (
-    <>
+    <div className={`${noteAvailability ? `border border-colorD6D8DC p-4 ${themeInputSizes.InputStyle === 2 ? "rounded-[4px]" : ""}` : ""}`}>
       {/* Personal Details Section */}
 
-      {noteAvailability && <div className="bg-FilledInputBgColor p-4">
-        <div className="grid grid-cols-12">
-          <div className="flex justify-center items-center w-14 h-14 rounded-full bg-SecondaryHoverBtnColor">
-            <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>{getInitials()}</span>
-          </div>
-          <div className="flex flex-col col-span-11 space-y-4 w-full">
-            <div>
-              <div className="text-color3C3C3C font-bold">No Name</div>
+      {noteAvailability && (
+        <div className={`bg-[#FAFAFA] p-4 ${themeInputSizes.InputStyle === 2 ? "rounded-[4px]" : ""}`}>
+          <div className="flex space-x-2">
+            <div className="flex-shrink-0">
+              <div className="flex justify-center items-center w-14 h-14 rounded-full bg-SecondaryHoverBtnColor">
+                <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>{getInitials()}</span>
+              </div>
             </div>
-            <div>
-              <TextArea className="bg-transparent text-lg text-FilledInputInputLabelColor" value={note} rows={6}  onChange={(e) =>setNote(e.target.value)} placeholder="Write your note here.." />
+            <div className="flex flex-grow space-y-2 flex-col">
+              <div className="flex justify-between">
+                <div className="text-color3C3C3C text-sm font-bold">
+                  {userData?.vorname || userData?.nachname ? `${userData?.vorname || ""} ${userData?.nachname || ""}`.trim() : "No Name"}
+                </div>
+                <div className="text-color3C3C3C text-sm font-bold">STICKY NOTE</div>
+              </div>
+              {editNote ? (
+                <div ref={userNoteRef}>
+                  <TextArea
+                    autoFocus
+                    className="bg-transparent placeholder:font-normal placeholder:text-color707070 placeholder:text-sm text-sm text-FilledInputInputLabelColor"
+                    value={note}
+                    rows={6}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder=""
+                  />
+                </div>
+              ) : (
+                <div className="text-sm min-h-32 text-FilledInputInputLabelColor">
+                  <span>
+                    {note || " Write your note here.."}
+                    <span onClick={() => setEditNote(true)} className="inline-flex ml-1 cursor-pointer translate-y-[2px] items-center">
+                      <PencilIcon color={themeColors.colorD91A32} className="ml-1" />
+                    </span>
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         </div>
-      </div>}
+      )}
 
       <PersonalDetails />
 
@@ -148,7 +203,7 @@ const KontakDatenForm: React.FC<{
           <ButtonPrimary type="submit" text="Bestätigen" />
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

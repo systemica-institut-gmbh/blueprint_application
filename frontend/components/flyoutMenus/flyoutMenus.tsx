@@ -1,4 +1,4 @@
-import React, { useContext, useRef } from "react";
+import React, { useContext, useRef, useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import { CancelIcon } from "@blueprint/frontend/components/icons/icons";
@@ -22,6 +22,7 @@ import FlyoutTotp from "./flyoutTotp";
 const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = ({ pageLinks }) => {
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false); // Track visibility for transitions
 
   // Context for managing header state and dispatching actions
   const { state: HeaderState, dispatch: HeaderDispatch } = useContext(HeaderContext) || {
@@ -33,13 +34,17 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
     dispatch: () => {},
   };
 
+  useEffect(() => {
+    setIsVisible(!!HeaderState?.selectedMenu); // Update visibility based on selected menu
+  }, [HeaderState?.selectedMenu]);
+
   /**
    * Handles click on the container, resetting the selected menu in the header state.
    */
   const handleContainerClick = () => {
     HeaderDispatch({
       type: "HEADER",
-      payload: { selectedMenu: 0, isMobile: false },
+      payload: { selectedMenu: 0, isMobile: false, subMenuContent: null },
     });
   };
 
@@ -105,22 +110,20 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
                   type: "HEADER",
                   payload: { mobileMenu: false, isMobile: false, selectedMenu: 0 },
                 });
-              }}
-            >
+              }}>
               <CancelIcon color={themeColors.color3C3C3C} />
             </ButtonIcon>
-            <div className="pt-12">
+            <div className="mt-12 menus-scroll">
               {HeaderState?.mobileMenu && pageLinks?.length > 0 && (
-                <ul className="flex flex-col items-start mb-4">
+                <ul className="flex flex-col items-start">
                   {/* Render page links in the mobile menu */}
                   {pageLinks.map((item) => (
                     <li
                       key={item.href}
-                      className={`mb-4 interFonts leading-[39px] font-bold text-[32px] text-color3C3C3C hover:text-colorD91A32`}
+                      className={`mb-2 interFonts leading-[39px] font-bold text-[28px] text-color3C3C3C hover:text-colorD91A32`}
                       onClick={() => {
                         router.push(item.href);
-                      }}
-                    >
+                      }}>
                       {item.text}
                     </li>
                   ))}
@@ -130,26 +133,24 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
               {HeaderState?.selectedMenu == 0 && (
                 <ul className="flex flex-col items-start">
                   <li
-                    className={`mb-4 interFonts leading-[39px] font-bold text-[32px] text-color3C3C3C hover:text-colorD91A32`}
+                    className={`mb-2 interFonts leading-[39px] font-bold text-[28px] text-color3C3C3C hover:text-colorD91A32`}
                     onClick={() => {
                       HeaderDispatch({
                         type: "HEADER",
                         payload: { mobileMenu: false, isMobile: false, selectedMenu: 0 },
                       });
                       router.push("/hilfe");
-                    }}
-                  >
+                    }}>
                     Hilfe
                   </li>
                   <li
-                    className={`mb-2 interFonts leading-[39px] font-bold text-[32px] text-color3C3C3C hover:text-colorD91A32`}
+                    className={`mb-1 interFonts leading-[39px] font-bold text-[28px] text-color3C3C3C hover:text-colorD91A32`}
                     onClick={() => {
                       HeaderDispatch({
                         type: "HEADER",
                         payload: { mobileMenu: false, isMobile: true, selectedMenu: 2 },
                       });
-                    }}
-                  >
+                    }}>
                     Anmelden
                   </li>
                 </ul>
@@ -159,7 +160,7 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
                 <p className="text-md text-color3C3C3C font-medium text-left">
                   © {process?.env?.NEXT_PUBLIC_APP_NAME} Hausverwaltungsgesellschaft. Alle Rechte vorbehalten.
                 </p>
-                <div className="flex pr-4 pt-4">
+                <div className="flex flex-col pr-4 pt-4">
                   <span
                     className="cursor-pointer text-md text-color707070 font-normal text-left pr-12"
                     onClick={() => {
@@ -168,44 +169,64 @@ const FlyoutMenus: React.FC<{ pageLinks: { text: string; href: string }[] }> = (
                         payload: { mobileMenu: false, isMobile: false, selectedMenu: 0 },
                       });
                       router.push("/n/Allgemeine-Geschaeftsbedingungen");
-                    }}
-                  >
+                    }}>
                     Allgemeine Geschäftsbedingungen
                   </span>
                   <span
-                    className="cursor-pointer text-md text-color707070 font-normal text-right"
+                    className="cursor-pointer text-md text-color707070 font-normal text-left pb-2"
                     onClick={() => {
                       HeaderDispatch({
                         type: "HEADER",
                         payload: { mobileMenu: false, isMobile: false, selectedMenu: 0 },
                       });
                       router.push("/n/Impressum-und-Datenschutz");
-                    }}
-                  >
+                    }}>
                     Impressum und Datenschutz
                   </span>
                 </div>
               </div>
 
-              {HeaderState?.isMobile && renderMenus()}
+              {HeaderState?.selectedMenu && HeaderState?.isMobile && [1, 2, 3, 4, 5].includes(HeaderState?.selectedMenu) ? renderMenus() : null}
             </div>
           </div>
         </div>
       </div>
 
       {/* Desktop flyout/menu content */}
-      {!HeaderState?.isMobile &&
-        (HeaderState?.selectedMenu === 1 ||
-          HeaderState?.selectedMenu === 2 ||
-          HeaderState?.selectedMenu === 3 ||
-          HeaderState?.selectedMenu === 4 ||
-          HeaderState?.selectedMenu === 5) && (
-          <div className="blog-modal-section" onClick={handleContainerClick}>
-            <div ref={containerRef} className={`blog-modal-container container-register`} onClick={(event) => event.stopPropagation()}>
-              <div className="w-[365px]">{renderMenus()}</div>
-            </div>
+      {HeaderState?.selectedMenu && !HeaderState?.isMobile && [1, 2, 3, 4, 5].includes(HeaderState?.selectedMenu) ? (
+        <div className="blog-modal-section" onClick={handleContainerClick}>
+          <div
+            ref={containerRef}
+            className={`blog-modal-container ${HeaderState?.selectedMenu === 3 ? "container-register" : ""} ${isVisible ? "flyout-enter" : "flyout-exit"}`}
+            onClick={(event) => event.stopPropagation()}
+            style={{
+              maxHeight: isVisible
+                ? HeaderState?.selectedMenu === 1
+                  ? "300px"
+                  : HeaderState?.selectedMenu === 2 || HeaderState?.selectedMenu === 3
+                  ? "440px"
+                  : "250px"
+                : "0px",
+            }}>
+            <div className="w-[365px] transition-opacity duration-500 opacity-1 animate-fade-in">{renderMenus()}</div>
           </div>
-        )}
+        </div>
+      ) : null}
+
+      {HeaderState?.subMenuContent && !HeaderState?.isMobile && HeaderState?.selectedMenu === 6 ? (
+        <div className="blog-modal-section" onClick={handleContainerClick}>
+          <div
+            ref={containerRef}
+            className={`blog-modal-container ${isVisible ? "flyout-enter" : "flyout-exit"}`}
+            onClick={(event) => event.stopPropagation()}
+            style={{
+              justifyContent: "left",
+              maxHeight: isVisible && HeaderState?.selectedMenu === 6 ? "350px" : "0px",
+            }}>
+            <div className="manage-content w-full transition-opacity duration-500 opacity-1 animate-fade-in xl:!p-0">{HeaderState?.subMenuContent}</div>
+          </div>
+        </div>
+      ) : null}
     </>
   );
 };

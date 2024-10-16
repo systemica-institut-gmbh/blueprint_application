@@ -1,46 +1,60 @@
-import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { AxiosError } from "axios";
-import { useCallback, useEffect, useState } from "react";
-import { getTicketMessagesById } from "services/ticket/ticketService";
+import { useEffect, useState } from "react";
 import MessageBox from "./messageBox";
-import { IMessage, ITicket } from "@shared/interfaces/ticketinterface";
+import { IMessage, ITicket } from "@shared/interfaces/ticketInterface";
 import MessageReplyBox from "./messageReplyBox";
-import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
+import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
+import { themeInputSizes } from "constants/inputSizes";
 
-export default function TicketMessages({ ticket, id, isInternalComments }: { ticket: Omit<ITicket, 'creatorId'> | null, id?: string, isInternalComments?: boolean }) {
-  const [messages, setMessages] = useState<IMessage[]>([]);
+export default function TicketMessages({
+  ticket,
+  id,
+  isInternalComments,
+  isAnlagen,
+  creatorDetails,
+  messages,
+  page,
+  fetchData,
+  hasMore,
+  isLoading,
+}: {
+  ticket: Omit<ITicket, "creatorId"> | null;
+  id?: string;
+  page: { pagenum: number; total: number };
+  isInternalComments?: boolean;
+  isAnlagen?: boolean;
+  creatorDetails?: UserSettingValues | null;
+  messages: IMessage[];
+  fetchData: (pagenum: number, scrolled: boolean) => Promise<void>;
+  hasMore: boolean;
+  isLoading: boolean;
+}) {
   const [hiddenMessages, setHiddenMessages] = useState<Set<string>>(new Set());
-  const [page, setPage] = useState({ pagenum: 1, total: 0 });
 
   /**
-  * Fetches CMS list data with pagination and search query.
-  * @param {number} pagenum - The page number to fetch.
-  */
-  const fetchData = useCallback(async (pagenum: number = 1) => {
-    if (!id) return
-    try {
-      const response = await getTicketMessagesById(
-        pagenum,
-        process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
-        id
-      );
-      const responseData = response?.data?.data;
+   * Fetches CMS list data with pagination and search query.
+   * @param {number} pagenum - The page number to fetch.
+   */
 
-      if (response?.status === 200) {
-        setMessages(responseData?.list);
-        setPage({
-          pagenum: responseData?.page,
-          total: responseData?.totalCount,
-        });
-      }
-    } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
-    }
-  }, [id]);
+  const visibleMessages = messages?.filter((message) => !hiddenMessages.has(message._id));
 
   useEffect(() => {
-    fetchData();
-  }, [fetchData]);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [hasMore, isLoading]);
+
+  const handleScroll = () => {
+    const scrollContainer = document.querySelector(".ticket-messages"); // Select your scrollable container
+
+    if (scrollContainer) {
+      // Check if the element exists
+      const { scrollHeight, scrollTop, clientHeight } = scrollContainer;
+
+      if (hasMore && !isLoading && scrollTop + clientHeight >= scrollHeight) {
+        fetchData(page.pagenum + 1, true); // Fetch next page on scroll end
+      }
+    }
+  };
+
   const toggleMessageVisibility = (messageId: string): void => {
     console.log("Toggling visibility for message ID:", messageId);
     setHiddenMessages((prevHiddenMessages) => {
@@ -53,26 +67,57 @@ export default function TicketMessages({ ticket, id, isInternalComments }: { tic
       return updatedHiddenMessages;
     });
   };
+
   return (
     <>
-      {!isInternalComments && <MessageBox ticket={ticket} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />}
-      {isInternalComments ? messages?.filter((m: IMessage) => m?.messageType === 'internal_comment').map((message: IMessage) => !hiddenMessages.has(message._id) ? (
-        <MessageBox key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />
-      ) : null) : messages?.map((message: IMessage) => !hiddenMessages.has(message._id) ? (
-        <MessageBox key={message?._id} message={message} fetchData={fetchData} replyEmail={ticket?.replyEmail} toggleVisibility={toggleMessageVisibility} />
-      ) : null)}
-
-      {page?.total > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-1 mb-4">
-          <TablePagination
-            count={page?.total || 0}
-            page={(page?.pagenum || 1) - 1}
-            rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
-            onPageChange={(newPage) => fetchData(newPage)}
+      <div
+        className={`${!isInternalComments ? "border-y" : ""} max-h-[36vh] xl:h-[36dvh] md:h-[36dvh] mb-6 ticket-messages custom-scrollbar overflow-auto ${
+          themeInputSizes?.InputStyle === 2 ? "rounded-[4px]" : ""
+        }`}>
+        {!isInternalComments && (
+          <MessageBox
+            creatorDetails={creatorDetails}
+            isAnlagen={isAnlagen}
+            isMessageAvailable={visibleMessages.length > 0}
+            ticket={ticket}
+            replyEmail={ticket?.replyEmail}
+            toggleVisibility={toggleMessageVisibility}
           />
-        </div>
-      )}
+        )}
+        {!isAnlagen &&
+          (isInternalComments
+            ? visibleMessages
+                ?.filter((m: IMessage) => m?.messageType === "internal_comment")
+                .map((message: IMessage, index: number, allMessages: IMessage[]) =>
+                  !hiddenMessages.has(message._id) ? (
+                    <MessageBox
+                      key={message?._id}
+                      isMessageAvailable={visibleMessages.length > 0}
+                      messagesCount={allMessages?.length}
+                      index={index}
+                      message={message}
+                      fetchData={fetchData}
+                      replyEmail={ticket?.replyEmail}
+                      toggleVisibility={toggleMessageVisibility}
+                    />
+                  ) : null
+                )
+            : visibleMessages?.map((message: IMessage, index: number, allMessages: IMessage[]) =>
+                !hiddenMessages.has(message._id) ? (
+                  <MessageBox
+                    key={message?._id}
+                    isMessageAvailable={visibleMessages.length > 0}
+                    messagesCount={allMessages?.length}
+                    index={index}
+                    message={message}
+                    fetchData={fetchData}
+                    replyEmail={ticket?.replyEmail}
+                    toggleVisibility={toggleMessageVisibility}
+                  />
+                ) : null
+              ))}
+      </div>
       {ticket?.status !== "closed" && <MessageReplyBox id={id} fetchData={fetchData} />}
     </>
-  )
+  );
 }

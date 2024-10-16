@@ -47,19 +47,19 @@ const PageView: React.FC<PageViewProps> = ({ pageJson, pageSettings, metaPicture
     <Layout>
       <Head>
         <title>{`${process?.env?.NEXT_PUBLIC_APP_NAME} ${pageSettings?.page ? ` - ${pageSettings?.page}` : ""}`}</title>
-        {pageSettings?.metaTitle && <meta name="title" content={pageSettings?.metaTitle} key="meta-title" />}
+        {pageSettings?.metaTitle && <meta name="title" content={pageSettings?.metaTitle || process.env.NEXT_PUBLIC_APP_NAME} key="meta-title" />}
         {pageSettings?.metaDesc && <meta name="description" content={pageSettings?.metaDesc} key="meta-desc" />}
         {pageSettings?.metaKeywords && <meta name="keywords" content={pageSettings?.metaKeywords.join(", ")} key="meta-keywords" />}
         {pageSettings?.structuredData && (
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: pageSettings.structuredData }} key="structured-data" />
         )}
         {pageSettings?.indexPage && <link rel="canonical" href={typeof window !== "undefined" ? window.location.href : ""} key="canonical" />}
-        {pageSettings?.metaTitle && <meta property="og:title" content={pageSettings?.metaTitle} key="og-title" />}
+        {pageSettings?.metaTitle && <meta property="og:title" content={pageSettings?.metaTitle || process.env.NEXT_PUBLIC_APP_NAME} key="og-title" />}
         {pageSettings?.metaDesc && <meta property="og:description" content={pageSettings?.metaDesc} key="og-desc" />}
         {metaPicture && (
           <meta property="og:image" content={typeof window !== "undefined" ? `${window.location.origin}${metaPicture}` : metaPicture} key="og-image" />
         )}
-        {pageSettings?.metaTitle && <meta name="twitter:title" content={pageSettings?.metaTitle} key="twitter-title" />}
+        {pageSettings?.metaTitle && <meta name="twitter:title" content={pageSettings?.metaTitle || process.env.NEXT_PUBLIC_APP_NAME} key="twitter-title" />}
         {pageSettings?.metaDesc && <meta name="twitter:description" content={pageSettings?.metaDesc} key="twitter-desc" />}
         {metaPicture && (
           <meta name="twitter:image" content={typeof window !== "undefined" ? `${window.location.origin}${metaPicture}` : metaPicture} key="twitter-image" />
@@ -150,7 +150,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
         }));
       }
 
-      const metaPicture = `/meta/${responseData?.picture}`;
+      const metaPicture = responseData?.picture ? `/meta/${responseData?.picture}` : null;
       const pageJson = kit;
       const pageSettings = responseData as PageSettingValues;
 

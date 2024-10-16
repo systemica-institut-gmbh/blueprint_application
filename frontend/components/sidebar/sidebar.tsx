@@ -16,7 +16,7 @@ import SidebarDrawer from "./drawer";
  */
 const Sidebar = () => {
   // Width of the drawer
-  const drawerWidth = 240;
+  const drawerWidth = 250;
 
   // Router instance for navigation
   const router = useRouter();

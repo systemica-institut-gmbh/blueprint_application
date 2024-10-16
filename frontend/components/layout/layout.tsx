@@ -2,6 +2,8 @@ import { Box } from "@mui/material";
 import Footer from "components/footer/footer";
 import Header from "components/header/header";
 import Sidebar from "components/sidebar/sidebar";
+import { HeaderContext } from "context/header.context";
+import { useContext } from "react";
 
 /**
  * Layout component to provide a common structure with Header and Footer.
@@ -12,12 +14,18 @@ import Sidebar from "components/sidebar/sidebar";
  * @returns {JSX.Element} The rendered layout with Header, children, and Footer.
  */
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Context for managing header state and dispatching actions
+  const { state: HeaderState } = useContext(HeaderContext) || {
+    state: { isMobile: true },
+  };
   return (
     <>
       <Header />
-      <div className="flex pt-20 sm:pt-40 md:pt-40 lg:pt-40">
-        <div className="main-content">{children}</div>
-      </div>
+      {!HeaderState?.isMobile && (
+        <div className="flex pt-20 sm:pt-40 md:pt-40 lg:pt-40">
+          <div className="main-content">{children}</div>
+        </div>
+      )}
       <Footer />
     </>
   );
@@ -39,7 +47,7 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
         component="main"
         sx={{
           flexGrow: 1,
-          width: { sm: `calc(100% - ${240}px)` },
+          width: { sm: `calc(100% - ${250}px)` },
         }}
       >
         <div className="app-main-content">
