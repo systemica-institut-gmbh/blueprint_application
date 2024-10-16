@@ -338,7 +338,7 @@ header::before {
   position: relative;
   margin-right: auto;
   margin-left: auto;
-  min-height: calc(100vh - 245px);
+  min-height: calc(100vh - 248px);
 }
 
 /* Extra small devices (phones, 600px and down) */

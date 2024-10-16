@@ -16,7 +16,7 @@ import { headerPageLinks } from "constants/pageLinks";
  *
  * @returns {JSX.Element} The rendered header component.
  */
-const Header: React.FC = () => {
+const Header: React.FC<{ showLinks?: boolean; showSearch?: boolean }> = ({ showLinks = true, showSearch = true }) => {
   // Router instance for navigation
   const router = useRouter();
 
@@ -202,29 +202,31 @@ const Header: React.FC = () => {
             </div>
 
             {/* Desktop page links */}
-            <div className="xs:hidden lg:block">
-              <ul className="flex cursor-pointer">
-                {headerPageLinks.map((item) => (
-                  <li
-                    key={item.href}
-                    className={`flex justify-center items-center pr-8 font-medium text-base leading-[22px] h-[52px] text-color3C3C3C ${
-                      router.asPath === item.href ? "!text-colorD91A32" : "hover:!text-colorD91A32"
-                    }`}
-                    onMouseEnter={() => handleMouseEnter(item)} // Handle mouse enter
-                    onMouseLeave={(event) => handleMouseLeave(event)}>
-                    <Link href={router.asPath !== item.href ? item.href : "#"} className={`flex justify-center items-center h-[52px]`}>
-                      {item.text}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {showLinks && (
+              <div className="xs:hidden lg:block">
+                <ul className="flex cursor-pointer">
+                  {headerPageLinks.map((item) => (
+                    <li
+                      key={item.href}
+                      className={`flex justify-center items-center pr-8 font-medium text-base leading-[22px] h-[52px] text-color3C3C3C ${
+                        router.asPath === item.href ? "!text-colorD91A32" : "hover:!text-colorD91A32"
+                      }`}
+                      onMouseEnter={() => handleMouseEnter(item)} // Handle mouse enter
+                      onMouseLeave={(event) => handleMouseLeave(event)}>
+                      <Link href={router.asPath !== item.href ? item.href : "#"} className={`flex justify-center items-center h-[52px]`}>
+                        {item.text}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <div className="text-right">
               {/* Desktop options */}
               <div className="flex xs:hidden sm:block">
                 <div className="flex flex-row justify-between">
-                  {help === 1 && (
+                  {help === 1 && showSearch && (
                     <ButtonIcon
                       aria-label="Help"
                       className={`p-0 mr-4 flex h-[52px]`}
@@ -258,7 +260,7 @@ const Header: React.FC = () => {
 
               {/* Mobile options */}
               <div className="flex xs:flex-wrap sm:hidden">
-                {help === 1 && (
+                {help === 1 && showSearch && (
                   <ButtonIcon
                     aria-label="Search"
                     className="pr-7 flex"
