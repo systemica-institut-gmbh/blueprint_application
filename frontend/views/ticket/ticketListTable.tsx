@@ -11,6 +11,7 @@ import { AuthContext } from "context/auth.context";
 import { useRouter } from "next/router";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { assignTicketOwner, updateTicketCreator, updateTicketStatus } from "services/ticket/ticketService";
+import { getGermanWord } from "utils";
 
 const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAnonUsers, users, fetchData, getUsers }) => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -528,7 +529,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
         ) : (
           <PrimaryDropdownSelect
             label="Status"
-            value={item?.status}
+            value={getGermanWord(item?.status)}
             bgColor={themeColors.SecondaryBtnColor}
             textColor={themeColors.SecondaryBtnTxtColor}
             filterButtonDesignProps={{
