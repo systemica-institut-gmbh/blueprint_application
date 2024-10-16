@@ -4,19 +4,19 @@ export const allocationDropdownData = [
 ];
 
 export const statusDropDownData = [
-  { value: "open", label: "open" },
+  { value: "open", label: "Offen"},
   {
     value: "in_progress",
-    label: "in_progress",
+    label: "In Bearbeitung",
   },
-  { value: "follow_up", label: "follow_up" },
-  { value: "archived", label: "archived" },
+  { value: "follow_up", label: "Wiedervorlage" },
+  { value: "archived", label: "Archiviert" },
   {
     value: "closed",
-    label: "closed",
+    label: "Geschlossen",
   },
   {
     value: "discussion",
-    label: "discussion",
+    label: "Zur Besprechung",
   },
 ];

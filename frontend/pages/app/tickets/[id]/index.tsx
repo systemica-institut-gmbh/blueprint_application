@@ -1,4 +1,3 @@
-import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import {
   DownloadIcon,
   MenuIcon,
@@ -71,8 +70,8 @@ function Ticket() {
     timeKeepingId?: string | undefined;
     action: string;
   }>({ from: "", action: "" });
-  const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string }[]>([]);
-  const [users, setUsers] = useState<{ label: string; value: string }[]>([]);
+  const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string; userDetails: any }[]>([]);
+  const [users, setUsers] = useState<{ label: string; value: string; userDetails: any }[]>([]);
   const [search, setSearch] = useState("");
   const [categories, setCategories] = useState<
     { label: string; value: string }[]
@@ -90,6 +89,8 @@ function Ticket() {
   const [isLoading, setIsLoading] = useState(false); // Track loading state
   const [hasMore, setHasMore] = useState(true);
   const [messagePage, setMessagePage] = useState({ pagenum: 1, total: 0 });
+
+  console.log(users)
 
   const updateNewTicketTitle = async () => {
     try {
@@ -128,9 +129,14 @@ function Ticket() {
       try {
         const response = await getAllUserAndAnonUsers();
         setUserAndAnonUsers(
-          response?.data?.data.map((item: { email: string; _id: string }) => ({
+          response?.data?.data.map((item: { email: string; _id: string; userDetails: any }) => ({
             label: item?.email,
             value: item?._id,
+            userDetails: {
+              vorname: item.userDetails?.vorname || "",
+              nachname: item.userDetails?.nachname || "",
+              logo: item.userDetails?.logo || "",
+            },
           })) as any[]
         );
       } catch (error) {
@@ -311,12 +317,15 @@ function Ticket() {
 
       if (response?.status === 200) {
         setUsers(
-          response?.data?.data?.list?.map(
-            (item: { email: string; _id: string }) => ({
-              label: item?.email,
-              value: item?._id,
-            })
-          ) as any[]
+          response?.data?.data?.list?.map((item: { email: string; _id: string; userDetails:any }) => ({
+            label: item?.email,
+            value: item?._id,
+            userDetails: {
+              vorname: item.userDetails?.vorname || "",
+              nachname: item.userDetails?.nachname || "",
+              logo: item.userDetails?.logo || "",
+            },
+          })) as any[]
         );
       }
     } catch (error) {
@@ -479,7 +488,7 @@ function Ticket() {
           )}
         </div>
         {/* Tabs title, status and download button in a row*/}
-        <div className="mb-6 flex items-end gap-6 flex-col-reverse lg:flex-row">
+        <div className="mb-6 flex items-start xl:items-end gap-6 flex-col-reverse lg:flex-row">
           <div className="flex-1">
             <div className="flex">
               <ul className="flex text-sm">
@@ -549,29 +558,31 @@ function Ticket() {
               <div className="flex-1 border-b"></div>
             </div>
           </div>
-          <div className="2xl:w-[30%] md:w-[35%] w-full">
+          <div className="2xl:w-[30%] xl:w-[35%] w-full">
             <div className="flex justify-between items-center">
-              <PrimaryDropdownSelect
-                label="Status"
-                secondaryButton={{
-                  paddingLeft: "16px !important",
-                  paddingVertical: "12px",
-                  iconColor: themeColors.SecondaryBtnTxtColor,
-                }}
-                bgColor={themeColors.PrimaryBtnColor}
-                textColor={themeColors.activeMenuTxt}
-                value={ticket?.status}
-                onChange={(e) => {
-                  handleTicketStatus(ticket?._id!, e.target.value);
-                }}
-                options={[
-                  { label: "Open", value: "open" },
-                  { label: "In Progress", value: "in_progress" },
-                  { label: "Follow Up", value: "follow_up" },
-                  { label: "Archived", value: "archived" },
-                  { label: "Closed", value: "closed" },
-                ]}
-              />
+              <div className="w-fit md:w-full">
+                <PrimaryDropdownSelect
+                  label="Status"
+                  filterButtonDesignProps={{
+                    paddingLeft: "16px !important",
+                    paddingVertical: "10px",
+                    iconColor: themeColors.SecondaryBtnTxtColor,
+                  }}
+                  bgColor={themeColors.PrimaryBtnColor}
+                  textColor={themeColors.activeMenuTxt}
+                  value={ticket?.status}
+                  onChange={(e) => {
+                    handleTicketStatus(ticket?._id!, e.target.value);
+                  }}
+                  options={[
+                    { label: "Open", value: "open" },
+                    { label: "In Progress", value: "in_progress" },
+                    { label: "Follow Up", value: "follow_up" },
+                    { label: "Archived", value: "archived" },
+                    { label: "Closed", value: "closed" },
+                  ]}
+                />
+              </div>
               <div className="col-span-2 flex justify-end">
                 <ToogleMenu
                   menuItems={[
@@ -612,7 +623,7 @@ function Ticket() {
           </div>
         </div>
         {/* Tabs detail*/}
-        <div className="flex gap-6 flex-col-reverse lg:flex-row">
+        <div className="flex gap-6 flex-col lg:flex-row">
           {/* Tabs detail and text editor*/}
           <div className="flex-1">
             {tab === "messages" && (

@@ -24,10 +24,28 @@ import CustomizedAutocomplete from "@blueprint/frontend/components/customAutoCom
 import { AuthContext } from "context/auth.context";
 import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
 import { Avatar } from "@mui/material";
+import { getTicketIdProperties } from "services/ticket/ticketService";
+import { useEffect } from "react";
 interface TicketDetailsRightSidebarProps {
   ticket: ITicket | null;
-  userAndAnonUsers: { label: string; value: string }[];
-  users: { label: string; value: string }[];
+  userAndAnonUsers: {
+    label: string;
+    value: string;
+    userDetails: {
+      vorname: string;
+      nachname: string;
+      logo: string;
+    };
+  }[];
+  users: {
+    label: string;
+    value: string;
+    userDetails: {
+      vorname: string;
+      nachname: string;
+      logo: string;
+    };
+  }[];
   categories: { label: string; value: string }[];
   timeKeepings: TimeKeeping[];
   isTimeKeeping: boolean;
@@ -37,7 +55,13 @@ interface TicketDetailsRightSidebarProps {
   handleAssignTicketOwner: (ownerId: string) => Promise<void>;
   handleCategoryChange: (categoryId: string) => Promise<void>;
   getUsers: (search: string) => Promise<void>;
-  updateCreator: ({ value, ticketId }: { value: string | null; ticketId?: string }) => Promise<void>;
+  updateCreator: ({
+    value,
+    ticketId,
+  }: {
+    value: string | null;
+    ticketId?: string;
+  }) => Promise<void>;
   updateTicketIdName: () => Promise<void>;
   setEditOrDelete: Dispatch<
     SetStateAction<{
@@ -90,42 +114,58 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
   deleteId,
   setDeleteId,
 }) => {
-  const [ticketProperties, setTicketProperties] = useState([
-    { _id: "ID1", address: "123 Main St" },
-    { _id: "ID2", address: "456 Oak Ave" },
-    { _id: "ID3", address: "789 Maple Dr" },
-    { _id: "ID4", address: "101 Pine Rd" },
-    { _id: "ID5", address: "202 Birch Blvd" },
-  ]);
-    const { state: AuthState } = useContext(AuthContext) || {
-      state: { userData: null, roleData: null }, // Initialize roleData with null
-    };
-
-  const [creatorSearchValue, setCreatorSearchValue] = useState("")
-  const [assingeeSearchValue, setAssigneeSeachValue] = useState("")
-
-  const [deleteCategoryModalOpen, setDeleteCategoryModalOpen] = useState(false);
-
-  const handleCategoryDelete = async () => {
-    try {
-      const response = await deleteCategory(ticket?._id!);
-      if (response?.status === 200) {
-        fetchData();
-        setDeleteCategoryModalOpen(false);
-      }
-    } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
-    }
+  interface TicketProperty {
+    _id: string;
+    value: any;  // Replace `any` with the correct type if known
+    readOnly: boolean;  // Assuming this is a boolean, you can adjust the type
+  }
+  
+  const [ticketProperties, setTicketProperties] = useState<TicketProperty[]>([]);
+  
+  const { state: AuthState } = useContext(AuthContext) || {
+    state: { userData: null, roleData: null }, // Initialize roleData with null
   };
 
-    const getInitials = (vorname: string, nachname: string): string => {
-      return vorname && nachname
-        ? (vorname?.charAt(0).toUpperCase() || "") + (nachname.charAt(0).toUpperCase() || "")
-        : "";
-    };
+  const [creatorSearchValue, setCreatorSearchValue] = useState("");
+  const [assingeeSearchValue, setAssigneeSeachValue] = useState("");
 
+  const [deleteCategoryModalOpen, setDeleteCategoryModalOpen] = useState(false);
+  const [deletePropertyId, setDeletePropertyId] = useState("");
+  const getInitials = (vorname: string, nachname: string): string => {
+    return vorname && nachname
+      ? (vorname?.charAt(0).toUpperCase() || "") +
+          (nachname.charAt(0).toUpperCase() || "")
+      : "";
+  };
+  useEffect(() => {
+    const fetchTicketIds = async () => {
+      try {
+        const response = await getTicketIdProperties();
+  
+        const responseData = response?.data?.data;
+  
+        // Get all keys in the response data
+        const keys = Object.keys(responseData);
+  
+        // Map the response serially into ticketProperties
+        const mappedProperties = keys.slice(0, 5).map((key, index) => ({
+          _id: key, // Use IDs like ID1, ID2, etc.
+          value: responseData[key]?.value || "N/A", // Use the value from the response
+          readOnly: responseData[key]?.readOnly || false, // Optionally include readOnly
+        }));
+  
+        // Set the state
+        setTicketProperties(mappedProperties);
+      } catch (error) {
+        errorResponseApiHandler(error as AxiosError);
+      }
+    };
+  
+    fetchTicketIds();
+  }, []);
+  
   return (
-    <div className="2xl:w-[30%] md:w-[35%] w-full">
+    <div className="2xl:w-[30%] xl:w-[35%] w-full">
       <div className="flex flex-col space-y-3">
         {/* Details content here */}
         <Box style={{ background: themeColors.colorF3F3F3 }} title="Details" />
@@ -133,7 +173,8 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
           <div className="px-2 flex space-y-3 flex-col">
             <div className="grid space-x-5 items-center grid-cols-4">
               <span>Ersteller</span>
-              {editOrDelete.from === "creator" && editOrDelete.action === "edit" ? (
+              {editOrDelete.from === "creator" &&
+              editOrDelete.action === "edit" ? (
                 <div className="col-span-3">
                   <OutsideClickHandler
                     onOutsideClick={() => {
@@ -150,6 +191,11 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                                 {
                                   label: AuthState.userData?.email,
                                   value: AuthState.userData?._id,
+                                  userDetails: {
+                                    nachname: AuthState.userData?.nachname,
+                                    vorname: AuthState.userData?.vorname,
+                                    logo: AuthState.userData?.logo,
+                                  },
                                 },
                               ]
                         }
@@ -160,7 +206,10 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                         searchData={setCreatorSearchValue}
                         onChange={(e, value: any) => {
                           // updateCreator(value?.value, ticket?._id as string);
-                          updateCreator({ value: value?.value, ticketId: ticketId });
+                          updateCreator({
+                            value: value?.value,
+                            ticketId: ticketId,
+                          });
                         }}
                       />
                     </div>
@@ -173,17 +222,22 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                       sx={{
                         width: 24,
                         height: 24,
-                        "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                        "& .MuiAvatar-root": {
+                          background: themeColors.SecondaryHoverBtnColor,
+                        },
                       }}
                       alt=""
-                      src={ticket?.creatorUserDetails?.logo?.split(":").slice(1).join(":")}
+                      src={ticket?.creatorUserDetails?.logo
+                        ?.split(":")
+                        .slice(1)
+                        .join(":")}
                     />
                   )}
                   {!ticket?.creatorUserDetails?.logo &&
                     ticket?.creatorUserDetails?.nachname &&
                     ticket?.creatorUserDetails?.vorname && (
                       <div className="flex justify-center items-center w-6 h-6 rounded-full bg-SecondaryHoverBtnColor">
-                        <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>
+                        <span className={`text-colorD91A32 text-[10px] font-semibold interFonts`}>
                           {getInitials(
                             ticket?.creatorUserDetails.vorname as string,
                             ticket?.creatorUserDetails.nachname as string
@@ -199,15 +253,21 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                           sx={{
                             width: 24,
                             height: 24,
-                            "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                            "& .MuiAvatar-root": {
+                              background: themeColors.SecondaryHoverBtnColor,
+                            },
                           }}
                           alt=""
-                          src={ticket?.creatorUserDetails?.logo?.split(":").slice(1).join(":")}
+                          src={ticket?.creatorUserDetails?.logo
+                            ?.split(":")
+                            .slice(1)
+                            .join(":")}
                         />
                       </div>
                     )}
                   <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070">
-                    {ticket?.creatorId?.email || ticket?.deviatedCreatorId?.email}
+                    {ticket?.creatorId?.email ||
+                      ticket?.deviatedCreatorId?.email}
                   </span>
                   <span className="cursor-pointer">
                     <PencilIcon
@@ -226,7 +286,8 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
             </div>
             <div className="grid space-x-5 items-center grid-cols-4">
               <span>Betreuer</span>
-              {editOrDelete.from === "assignee" && editOrDelete.action === "edit" ? (
+              {editOrDelete.from === "assignee" &&
+              editOrDelete.action === "edit" ? (
                 <div className="col-span-3">
                   <OutsideClickHandler
                     onOutsideClick={() => {
@@ -243,6 +304,11 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                                 {
                                   label: AuthState.userData?.email,
                                   value: AuthState.userData?._id,
+                                  userDetails: {
+                                    nachname: AuthState.userData?.nachname,
+                                    vorname: AuthState.userData?.vorname,
+                                    logo: AuthState.userData?.logo,
+                                  },
                                 },
                               ]
                         }
@@ -265,17 +331,24 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                       sx={{
                         width: 24,
                         height: 24,
-                        "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                        "& .MuiAvatar-root": {
+                          background: themeColors.SecondaryHoverBtnColor,
+                        },
                       }}
                       alt=""
-                      src={ticket?.ownerUserDetails?.logo?.split(":").slice(1).join(":")}
+                      src={ticket?.ownerUserDetails?.logo
+                        ?.split(":")
+                        .slice(1)
+                        .join(":")}
                     />
                   )}
                   {!ticket?.ownerUserDetails?.logo &&
                     ticket?.ownerUserDetails?.nachname &&
                     ticket?.ownerUserDetails?.vorname && (
                       <div className="flex justify-center items-center w-6 h-6 rounded-full bg-SecondaryHoverBtnColor">
-                        <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>
+                        <span
+                          className={`text-colorD91A32 text-xl font-semibold interFonts`}
+                        >
                           {getInitials(
                             ticket?.ownerUserDetails.vorname as string,
                             ticket?.ownerUserDetails.nachname as string
@@ -291,10 +364,15 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                           sx={{
                             width: 24,
                             height: 24,
-                            "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                            "& .MuiAvatar-root": {
+                              background: themeColors.SecondaryHoverBtnColor,
+                            },
                           }}
                           alt=""
-                          src={ticket?.ownerUserDetails?.logo?.split(":").slice(1).join(":")}
+                          src={ticket?.ownerUserDetails?.logo
+                            ?.split(":")
+                            .slice(1)
+                            .join(":")}
                         />
                       </div>
                     )}
@@ -318,90 +396,147 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
             </div>
 
             <div className="grid space-x-5 items-center grid-cols-4">
-              <div className="col-span-4">
-                {ticketProperties.map((ticketProperty, index) => (
-                  <div key={ticketProperty._id} className="grid grid-cols-4 space-x-5 items-center">
-                    {/* ID label with its number */}
-                    <span className="col-span-1">{`ID${index + 1}`}</span>
+            <div className="col-span-4">
+  {ticketProperties.map((ticketProperty, index) => (
+    <div key={ticketProperty._id} className="grid grid-cols-4 space-x-5 items-center">
+      {/* ID label with its number */}
+      <span className="col-span-1">{ticketProperty._id}</span>
 
-                    {/* Editable or static value */}
-                    {editOrDelete.from === `ticketId-${ticketProperty._id}` && editOrDelete.action === "edit" ? (
-                      <div className="col-span-3">
-                        <TextInput
-                          type="text"
-                          label="ID"
-                          name="ID"
-                          value={ticketProperty._id}
-                          onChange={(e) => {
-                            const updatedProperties = [...ticketProperties];
-                            updatedProperties[index]._id = e.target.value;
-                            setTicketProperties(updatedProperties);
-                          }}
-                        />
-                        <div className="mt-2 flex justify-end space-x-2">
-                          <ButtonSecondary
-                            type="button"
-                            classes="text-xs !px-2 !py-1 !h-[24px]"
-                            text="Cancel"
-                            onClick={() => setEditOrDelete({ from: "", action: "" })}
-                          />
-                          <ButtonPrimary
-                            type="button"
-                            classes="text-xs !px-2 !py-1 !h-[24px]"
-                            text="Update"
-                            onClick={() => updateTicketIdName()}
-                          />
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="col-span-3 flex items-center space-x-2 pl-5">
-                        <span className="text-color707070">{ticketProperty._id}</span>
-                        <span className="cursor-pointer">
-                          <PencilIcon
-                            color={themeColors.colorD91A32}
-                            className="w-[14px] h-[14px]"
-                            cursor="pointer"
-                            onClick={() => {
-                              setEditOrDelete({
-                                from: `ticketId-${ticketProperty._id}`,
-                                action: "edit",
-                              });
-                            }}
-                          />
-                        </span>
-                        <span className="cursor-pointer">
-                          <DeleteIcon
-                            color={themeColors.colorD91A32}
-                            className="w-[14px]"
-                            cursor="pointer"
-                            onClick={() => {
-                              setEditOrDelete({
-                                from: `ticketId-${ticketProperty._id}`,
-                                action: "delete",
-                              });
-                            }}
-                          />
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                ))}
+      {/* Editable or static value */}
+      {editOrDelete.from === `ticketId-${ticketProperty._id}` &&
+      editOrDelete.action === "edit" ? (
+        <div className="col-span-3">
+          {/* Check if the field is editable or not */}
+          {ticketProperty.readOnly ? (
+            <TextInput
+              type="text"
+              label="ID"
+              name="ID"
+              value={ticketProperties[index]?.value || "N/A"}
+              onChange={(e) => {
+                const updatedProperties = [...ticketProperties];
+                updatedProperties[index]._id = e.target.value;
+                setTicketProperties(updatedProperties);
+              }}
+            />
+          ) : (
+            <AutocompleteInput
+              label=""
+              disablePortal
+              renderInput={(params) => <TextInput {...params} label="Search" fullWidth />}
+              options={ticketProperty.value || []}
+              id="search"
+              onInputChange={(e, value) => {
+                //setSearch1(value);
+              }}
+              onChange={(e, value) => {
+                const updatedProperties = [...ticketProperties];
+                updatedProperties[index].value = value?.value || "";
+                setTicketProperties(updatedProperties);
+              }}
+            />
+          )}
+
+          {/* Delete Confirmation Modal */}
+          {deletePropertyId === ticketProperty._id.toString() && open && (
+            <div className="border-b pb-2 my-2">
+              <div className="interFonts text-color0E0E0E text-sm font-bold mb-1">
+                Are you sure?
               </div>
+              <div className="interFonts text-color707070 text-xs font-normal">
+                Are you sure you want to delete this ID?
+              </div>
+              <div className="pt-2 flex flex-wrap gap-x-3">
+                <ButtonSecondary
+                  type="button"
+                  classes="text-xs !px-2 !py-1 !h-[24px]"
+                  text="Cancel"
+                  onClick={closeModel}
+                />
+                <ButtonPrimary
+                  type="button"
+                  classes="text-xs !px-2 !py-1 !h-[24px]"
+                  text="Delete"
+                  onClick={agreeModel}
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="mt-2 flex justify-end space-x-2">
+            <ButtonSecondary
+              type="button"
+              classes="text-xs !px-2 !py-1 !h-[24px]"
+              text="Cancel"
+              onClick={() => setEditOrDelete({ from: "", action: "" })}
+            />
+            <ButtonPrimary
+              type="button"
+              classes="text-xs !px-2 !py-1 !h-[24px]"
+              text="Update"
+              onClick={() => updateTicketIdName()}
+            />
+          </div>
+        </div>
+      ) : (
+        <div className="col-span-3 flex items-center space-x-2 pl-5">
+          <span className="text-color707070">N/A</span>
+          <span className="cursor-pointer">
+            <PencilIcon
+              color={themeColors.colorD91A32}
+              className="w-[14px] h-[14px]"
+              cursor="pointer"
+              onClick={() => {
+                setEditOrDelete({
+                  from: `ticketId-${ticketProperty._id}`,
+                  action: "edit",
+                });
+              }}
+            />
+          </span>
+          <span className="cursor-pointer">
+            <DeleteIcon
+              color={themeColors.colorD91A32}
+              className="w-[14px]"
+              cursor="pointer"
+              onClick={() => {
+                setOpen(true);
+                setDeletePropertyId(ticketProperty._id?.toString());  // Convert to string if necessary
+              }}
+            />
+          </span>
+        </div>
+      )}
+    </div>
+  ))}
+
+
+</div>
+
             </div>
             <ClassificationBox ticket={ticket} fetchTicketData={fetchData} />
           </div>
         </Box>
         {/* Details Content End Here */}
         {/* Time keeping content start here */}
-        <Box style={{ background: themeColors.colorF3F3F3 }} title="Bearbeitungshistorie" />
+        <Box
+          style={{ background: themeColors.colorF3F3F3 }}
+          title="Bearbeitungshistorie"
+        />
         <Box>
           <div className="flex space-y-3 flex-col">
             {timeKeepings?.map((timeKeeping) => (
               <Fragment key={timeKeeping?._id}>
                 {deleteId === timeKeeping?._id && open ? (
                   <div className="border-b pb-2 my-2">
-                    <div className={`interFonts text-color0E0E0E text-sm font-bold mb-1`}>Are you sure?</div>
-                    <div className={`interFonts text-color707070 text-xs font-normal`}>
+                    <div
+                      className={`interFonts text-color0E0E0E text-sm font-bold mb-1`}
+                    >
+                      Are you sure?
+                    </div>
+                    <div
+                      className={`interFonts text-color707070 text-xs font-normal`}
+                    >
                       Are you sure you want to delete this note?
                     </div>
                     <div className="pt-2 flex flex-wrap gap-x-3">
@@ -430,18 +565,27 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                         rows={3}
                         fullWidth
                         value={timeKeepingDescription}
-                        onChange={(e) => setTimeKeepingDescription(e.target.value)}
+                        onChange={(e) =>
+                          setTimeKeepingDescription(e.target.value)
+                        }
                       />
                       <TimeInput
                         label="24 hours"
                         ampm={false}
                         onChange={(newValue) => {
                           if (newValue) {
-                            setTimeKeepingHour(convertToMilliseconds(newValue.format("HH:mm")));
+                            setTimeKeepingHour(
+                              convertToMilliseconds(newValue.format("HH:mm"))
+                            );
                           }
                         }}
                       />
-                      <ButtonPrimary text="Update" onClick={updateTimekeeping} type="submit" classes="w-full" />
+                      <ButtonPrimary
+                        text="Update"
+                        onClick={updateTimekeeping}
+                        type="submit"
+                        classes="w-full"
+                      />
                       <ButtonSecondary
                         text="Cancel"
                         onClick={() =>
@@ -465,7 +609,8 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                           timeKeeping?.updatedAt ? (
                             (() => {
                               // Split the date string to avoid timezone issues
-                              const dateParts = timeKeeping?.updatedAt.split("-");
+                              const dateParts =
+                                timeKeeping?.updatedAt.split("-");
                               const date = new Date(
                                 Date.UTC(
                                   parseInt(dateParts[0]),
@@ -490,17 +635,24 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                             sx={{
                               width: 24,
                               height: 24,
-                              "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                              "& .MuiAvatar-root": {
+                                background: themeColors.SecondaryHoverBtnColor,
+                              },
                             }}
                             alt=""
-                            src={timeKeeping?.userDetails?.logo?.split(":").slice(1).join(":")}
+                            src={timeKeeping?.userDetails?.logo
+                              ?.split(":")
+                              .slice(1)
+                              .join(":")}
                           />
                         )}
                         {!timeKeeping?.userDetails?.logo &&
                           timeKeeping?.userDetails?.nachname &&
                           timeKeeping?.userDetails?.vorname && (
                             <div className="flex justify-center items-center w-6 h-6 rounded-full bg-SecondaryHoverBtnColor">
-                              <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>
+                              <span
+                                className={`text-colorD91A32 text-xl font-semibold interFonts`}
+                              >
                                 {getInitials(
                                   ticket?.ownerUserDetails.vorname as string,
                                   ticket?.ownerUserDetails.nachname as string
@@ -516,10 +668,16 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                                 sx={{
                                   width: 24,
                                   height: 24,
-                                  "& .MuiAvatar-root": { background: themeColors.SecondaryHoverBtnColor },
+                                  "& .MuiAvatar-root": {
+                                    background:
+                                      themeColors.SecondaryHoverBtnColor,
+                                  },
                                 }}
                                 alt=""
-                                src={timeKeeping?.userDetails?.logo?.split(":").slice(1).join(":")}
+                                src={timeKeeping?.userDetails?.logo
+                                  ?.split(":")
+                                  .slice(1)
+                                  .join(":")}
                               />
                             </div>
                           )}
@@ -528,7 +686,9 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                         </div>
                       </div>
                       <div className="flex space-x-2 col-span-3 items-center">
-                        <div>{msToHours(timeKeeping?.timeMs).split(" ")[0]}</div>
+                        <div>
+                          {msToHours(timeKeeping?.timeMs).split(" ")[0]}
+                        </div>
                         <span className="cursor-pointer">
                           <PencilIcon
                             color={themeColors.colorD91A32}
@@ -540,7 +700,9 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                                 action: "edit",
                                 timeKeepingId: timeKeeping._id,
                               });
-                              setTimeKeepingDescription(timeKeeping.description);
+                              setTimeKeepingDescription(
+                                timeKeeping.description
+                              );
                               setIsTimeKeeping(false);
                             }}
                           />
@@ -558,7 +720,9 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
                         </span>
                       </div>
                     </div>
-                    <h6 className="font-medium mt-1 border-b pb-3 text-sm">{timeKeeping?.description}</h6>
+                    <h6 className="font-medium mt-1 border-b pb-3 text-sm">
+                      {timeKeeping?.description}
+                    </h6>
                   </div>
                 )}
               </Fragment>
@@ -571,13 +735,15 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
               fetchData={fetchTicketTimeKeepings}
             />
           )}
-          {!isTimeKeeping && editOrDelete.form !== "timekeeping" && editOrDelete.action !== "edit" && (
-            <ButtonDashed
-              onClick={() => setIsTimeKeeping(true)}
-              text="Neuen Eintrag hinzufügen"
-              containerClasses={`${timeKeepings.length && "mt-4"} mx-3`}
-            />
-          )}
+          {!isTimeKeeping &&
+            editOrDelete.form !== "timekeeping" &&
+            editOrDelete.action !== "edit" && (
+              <ButtonDashed
+                onClick={() => setIsTimeKeeping(true)}
+                text="Neuen Eintrag hinzufügen"
+                containerClasses={`${timeKeepings.length && "mt-4"} mx-3`}
+              />
+            )}
         </Box>
       </div>
     </div>

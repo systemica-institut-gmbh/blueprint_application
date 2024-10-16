@@ -9,7 +9,6 @@ import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { AuthContext } from "context/auth.context";
 import DateRangePicker from "@blueprint/frontend/components/dateRangePicker/dateRangePicker";
-import DropdownMultiSelect from "@blueprint/frontend/components/dropdown/dropdownMulti";
 import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 import { getAllUserAndAnonUsers } from "services/user/userService";
 import { TicketContext } from "context/ticket.context";
@@ -17,9 +16,13 @@ import Chip from "@blueprint/frontend/components/chip/chip";
 import CustomDropdown from "./customDropdown";
 import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
 import PrimaryDropdownSelect from "components/filterButton/filterButton";
-import { allocationDropdownData, statusDropDownData } from "constants/data";
+import {
+  allocationDropdownData,
+  statusDropDownData,
+} from "constants/filterData";
 import { formatDateRange } from "utils";
 import TicketListTable from "./ticketListTable";
+import FilterButtonMultiSelect from "components/filterButtonMultiSelect/filterButtonMultiSelect";
 
 export default function TicketList() {
   const { state: AuthState } = useContext(AuthContext) || {
@@ -27,19 +30,22 @@ export default function TicketList() {
   };
   const [filter, setFilter] = useState<string[]>([]);
   const [searchByDate, setSearchByDate] = useState<string[]>([]);
-  const [searchByFollowUpDate, setSearchByFollowUpDate] = useState<string[]>([]);
+  const [searchByFollowUpDate, setSearchByFollowUpDate] = useState<string[]>(
+    []
+  );
   const [ticketList, setTicketList] = useState<ITicket[]>([]);
   const [searchQuery, setSearchQuery] = useState<string>(""); //search query for by Id,title, and ticket context
   const [searchQueryPerson, setSearchQueryPerson] = useState<string>(""); //this is for label
-  const [searchQueryPersonValue, setSearchQueryPersonValue] = useState<string>(""); // this the id that is to send in Service
+  const [searchQueryPersonValue, setSearchQueryPersonValue] =
+    useState<string>(""); // this the id that is to send in Service
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false); // Track loading state
   const [hasMore, setHasMore] = useState(true);
   const { status } = router.query;
   const [allocation, setAllocation] = useState("");
-  const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string }[]>([]);
-  const [users, setUsers] = useState<{ label: string; value: string }[]>([]);
+  const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string, userDetails: any }[]>([]);
+  const [users, setUsers] = useState<{ label: string; value: string; userDetails: any }[]>([]);
   const ticketContext = useContext(TicketContext);
   const { pathname } = useRouter();
   const [filterOptions, setFilterOptions] = useState<string[]>([]);
@@ -57,7 +63,13 @@ export default function TicketList() {
   }, [status]);
   const deepEqual = (obj1: any, obj2: any) => {
     if (obj1 === obj2) return true;
-    if (typeof obj1 !== "object" || obj1 === null || typeof obj2 !== "object" || obj2 === null) return false;
+    if (
+      typeof obj1 !== "object" ||
+      obj1 === null ||
+      typeof obj2 !== "object" ||
+      obj2 === null
+    )
+      return false;
 
     const keys1 = Object.keys(obj1);
     const keys2 = Object.keys(obj2);
@@ -70,13 +82,19 @@ export default function TicketList() {
     return true;
   };
   const prevTicketStatus = useRef(ticketContext?.state.totalTicketsByStatus);
-  const prevOwnersTicketStatus = useRef(ticketContext?.state.ownersTicketsByStatus);
+  const prevOwnersTicketStatus = useRef(
+    ticketContext?.state.ownersTicketsByStatus
+  );
   useEffect(() => {
     if (ticketContext) {
-      const { totalTicketsByStatus, ownersTicketsByStatus } = ticketContext?.state;
+      const { totalTicketsByStatus, ownersTicketsByStatus } =
+        ticketContext?.state;
 
       // Manually compare the previous and current ticket statuses
-      if (!deepEqual(totalTicketsByStatus, prevTicketStatus.current) || !deepEqual(ownersTicketsByStatus, prevOwnersTicketStatus.current)) {
+      if (
+        !deepEqual(totalTicketsByStatus, prevTicketStatus.current) ||
+        !deepEqual(ownersTicketsByStatus, prevOwnersTicketStatus.current)
+      ) {
         // Update previous state references
         prevTicketStatus.current = totalTicketsByStatus;
         prevOwnersTicketStatus.current = ownersTicketsByStatus;
@@ -85,7 +103,10 @@ export default function TicketList() {
         fetchData();
       }
     }
-  }, [ticketContext?.state.totalTicketsByStatus, ticketContext?.state.ownersTicketsByStatus]);
+  }, [
+    ticketContext?.state.totalTicketsByStatus,
+    ticketContext?.state.ownersTicketsByStatus,
+  ]);
   // ! get users
   async function getUsers(search: string) {
     try {
@@ -93,9 +114,14 @@ export default function TicketList() {
 
       if (response?.status === 200) {
         setUsers(
-          response?.data?.data?.list?.map((item: { email: string; _id: string }) => ({
+          response?.data?.data?.list?.map((item: { email: string; _id: string; userDetails: any }) => ({
             label: item?.email,
             value: item?._id,
+            userDetails: {
+              vorname: item.userDetails?.vorname || "",
+              nachname: item.userDetails?.nachname || "",
+              logo: item.userDetails?.logo || "",
+            },
           })) as any[]
         );
       }
@@ -123,7 +149,9 @@ export default function TicketList() {
             pagenum,
             process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
             searchQuery,
-            AuthState?.userData?._id,
+            searchQueryPersonValue
+              ? searchQueryPersonValue
+              : AuthState?.userData?._id,
             allocation,
             status ? (Array.isArray(status) ? status : [status]) : filter,
             searchByDate,
@@ -153,7 +181,11 @@ export default function TicketList() {
             pagenum: responseData?.page,
             total: responseData?.totalCount,
           });
-          setHasMore(responseData?.totalCount > pagenum * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")); // Check if more data exists
+          setHasMore(
+            responseData?.totalCount >
+              pagenum *
+                parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
+          ); // Check if more data exists
         }
       } catch (error) {
         errorResponseApiHandler(error as AxiosError);
@@ -162,7 +194,15 @@ export default function TicketList() {
         scrolled = false;
       }
     },
-    [AuthState?.userData?._id, searchQuery, searchByDate, searchByFollowUpDate, filter, searchQueryPerson, allocation]
+    [
+      AuthState?.userData?._id,
+      searchQuery,
+      searchByDate,
+      searchByFollowUpDate,
+      filter,
+      searchQueryPerson,
+      allocation,
+    ]
   );
 
   const handleScroll = () => {
@@ -190,9 +230,14 @@ export default function TicketList() {
         setIsLoading(true);
         const response = await getAllUserAndAnonUsers();
         setUserAndAnonUsers(
-          response?.data?.data.map((item: { email: string; _id: string }) => ({
+          response?.data?.data.map((item: { email: string; _id: string; userDetails: any }) => ({
             label: item?.email,
             value: item?._id,
+            userDetails: {
+              vorname: item.userDetails?.vorname || "",
+              nachname: item.userDetails?.nachname || "",
+              logo: item.userDetails?.logo || ""
+            },
           })) as any[]
         );
       } catch (error) {
@@ -212,39 +257,76 @@ export default function TicketList() {
   const handleDateChange = (dateRange: [string | null, string | null]) => {
     const [startDate, endDate] = dateRange;
     // Filter out null values and ensure the result is an array of strings
-    const validDateRange: string[] = [startDate, endDate].filter((date): date is string => date !== null);
-    const deletedPrevioiusData = filterOptions.filter((item) => !item.includes("Erstellt zwischen"));
+    const validDateRange: string[] = [startDate, endDate].filter(
+      (date): date is string => date !== null
+    );
+    const deletedPrevioiusData = filterOptions.filter(
+      (item) => !item.includes("Erstellt zwischen")
+    );
 
     if (validDateRange.length === 2) {
       setSearchByDate(validDateRange);
-      setFilterOptions([...deletedPrevioiusData, formatDateRange(validDateRange, "Erstellt")]);
+      setFilterOptions([
+        ...deletedPrevioiusData,
+        formatDateRange(validDateRange, "Erstellt"),
+      ]);
     }
   };
 
-  const handleFolloUpDateChange = (followUpDateRange: [string | null, string | null]) => {
+  const handleFolloUpDateChange = (
+    followUpDateRange: [string | null, string | null]
+  ) => {
     const [startDate, endDate] = followUpDateRange;
     // Filter out null values and ensure the result is an array of strings
-    const validFollowUpDateRange: string[] = [startDate, endDate].filter((date): date is string => date !== null);
-    const deletedPrevioiusData = filterOptions.filter((item) => !item.includes("Wiedervorlage"));
+    const validFollowUpDateRange: string[] = [startDate, endDate].filter(
+      (date): date is string => date !== null
+    );
+    const deletedPrevioiusData = filterOptions.filter(
+      (item) => !item.includes("Wiedervorlage")
+    );
     // Only set the state if both dates are valid strings
     if (validFollowUpDateRange.length === 2) {
       setSearchByFollowUpDate(validFollowUpDateRange);
-      setFilterOptions([...deletedPrevioiusData, formatDateRange(validFollowUpDateRange, "Wiedervorlage")]);
+      setFilterOptions([
+        ...deletedPrevioiusData,
+        formatDateRange(validFollowUpDateRange, "Wiedervorlage"),
+      ]);
     }
   };
 
   const handleDeleteFilterOptions = (value: string) => {
-    const isExitOnAlocationDropdownData = allocationDropdownData.some((d) => d.value === value);
-    const isExitOnStatusDropdownData = statusDropDownData.some((d) => d.value === value);
+    const isExitOnAlocationDropdownData = allocationDropdownData.some(
+      (d) => d.value === value
+    );
+    const isExitOnStatusDropdownData = statusDropDownData.some(
+      (d) => d.label === value
+    );
     const isExitOnDateRange = value.includes("Erstellt");
     const isExitOnFollowUpDateRange = value.includes("Wiedervorlage");
-    const isExistOnPerson = userAndAnonUsers?.some((d: { label: string }) => d.label === value);
+    const isExistOnPerson = userAndAnonUsers?.some(
+      (d: { label: string }) => d.label === value
+    );
 
     if (isExitOnAlocationDropdownData) {
       setAllocation("");
     } else if (isExitOnStatusDropdownData) {
-      const existingStatusData = filter.filter((d) => d !== value);
-      setFilter(existingStatusData);
+      const correspondingValue = statusDropDownData.find(
+        (item) => item.label === value
+      )?.value;
+
+      if (correspondingValue) {
+        // Filter out the corresponding value from the current filter state
+        const existingStatusData = filter.filter(
+          (d) => d !== correspondingValue
+        );
+
+        // Update the filterOptions as well (remove the label from filterOptions)
+        const updatedFilterOptions = filterOptions.filter((d) => d !== value);
+
+        // Set the updated filter and filterOptions
+        setFilter(existingStatusData); // Set the values in the filter
+        setFilterOptions(updatedFilterOptions); // Set the labels in the filterOptions
+      }
     } else if (isExistOnPerson) {
       setSearchQueryPerson("");
       setSearchQueryPersonValue("");
@@ -273,11 +355,23 @@ export default function TicketList() {
       <Breadcrumbs breadcrumbs={[{ href: "tickets", text: "Tickets" }]} />
       {/* Title for the ticket page */}
       <div className="flex items-center justify-between">
-        <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}>
-          {pathname === "/app/tickets/my" ? "Meine Tickets" : pathname === "/app/tickets" ? "Alle Tickets" : ""}
+        <p
+          className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}
+        >
+          {pathname === "/app/tickets/my"
+            ? "Meine Tickets"
+            : pathname === "/app/tickets"
+            ? "Alle Tickets"
+            : ""}
         </p>
         <div className="flex items-center space-x-4">
-          <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} />
+          <TextInput
+            type="text"
+            label="Suche"
+            name="Suche"
+            value={searchQuery || ""}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
         </div>
       </div>
       <div className="flex mt-10 flex-wrap gap-4">
@@ -285,19 +379,24 @@ export default function TicketList() {
           <PrimaryDropdownSelect
             label="Zuweisung"
             value={allocation}
-            secondaryButton={{ paddingVertical: "12px" }}
+            filterButtonDesignProps={{ paddingVertical: "12px" }}
             onChange={(e) => {
               setAllocation(e.target.value);
-              const deletedPrevioiusData = filterOptions.filter((item) => !allocationDropdownData.some((d: { value: string }) => d.value === item));
+              const deletedPrevioiusData = filterOptions.filter(
+                (item) =>
+                  !allocationDropdownData.some(
+                    (d: { value: string }) => d.value === item
+                  )
+              );
               setFilterOptions([...deletedPrevioiusData, e.target.value]);
             }}
             options={allocationDropdownData}
           />
         </div>
         <div className="min-w-full md:min-w-[98px]">
-          <DropdownMultiSelect
-            secondaryDropdownMulti
-            secondaryDropdownMultiProps={{
+          <FilterButtonMultiSelect
+            filterDropdownMulti
+            filterDropdownMultiDesignProps={{
               backgroundColor: "rgba(217, 26, 50, 0.1)",
               textColor: themeColors.colorD91A32,
             }}
@@ -307,13 +406,37 @@ export default function TicketList() {
               },
             }}
             label="Status"
-            value={filter || ""}
+            value={filter || []} // Ensure value is an array
             onChange={(e) => {
               const { value } = e.target;
-              const deletedPrevioiusData = filterOptions.filter((item) => !statusDropDownData.some((d: { value: string }) => d.value === item));
-              setFilterOptions([...deletedPrevioiusData, ...value]);
 
-              setFilter(typeof value === "string" ? value.split(",") : value);
+              // Get the selected values (array)
+              const selectedValues =
+                typeof value === "string" ? value.split(",") : value;
+
+              // Find the corresponding labels for the selected values
+              const selectedLabels = statusDropDownData
+                .filter((item) => selectedValues.includes(item.value))
+                .map((item) => item.label); // Get the labels
+
+              // Filter previous options that are no longer selected
+              const deletedPrevioiusFilter = filterOptions.filter(
+                (item) => !statusDropDownData.some((d) => d.label === item)
+              );
+              const deletedPrevioiusFilterData = filterOptions.filter(
+                (item) => !statusDropDownData.some((d) => d.value === item)
+              );
+
+              // Update filter options with the labels corresponding to the selected values
+              setFilterOptions([...deletedPrevioiusFilter, ...selectedLabels]);
+
+              // Map the labels back to their values
+              const updatedFilter = statusDropDownData
+                .filter((item) => selectedLabels.includes(item.label)) // Get remaining selected items
+                .map((item) => item.value);
+
+              // Combine the deleted previous filter values and the updated filter values
+              setFilter(updatedFilter);
             }}
             options={statusDropDownData}
           />
@@ -321,7 +444,11 @@ export default function TicketList() {
         <div className="w-full md:w-fit">
           <div className="h-fit relative">
             <OutsideClickHandler onOutsideClick={handleOutsideClick}>
-              <CustomDropdown rotate={openPersonSelect ? "rotate-180" : "rotate-0"} onClick={handlePersonSelect} label="Personen" />
+              <CustomDropdown
+                rotate={openPersonSelect ? "rotate-180" : "rotate-0"}
+                onClick={handlePersonSelect}
+                label="Personen"
+              />
               {openPersonSelect && (
                 <div className="absolute top-[107%] left-0 w-full md:w-[350px] z-10 bg-white">
                   <CustomAutoComplete
@@ -332,13 +459,23 @@ export default function TicketList() {
                             {
                               label: AuthState.userData?.email,
                               value: AuthState.userData?._id,
+                              userDetails: {
+                                nachname: AuthState.userData?.nachname,
+                                vorname: AuthState.userData?.vorname,
+                                logo: AuthState.userData?.logo,
+                              },
                             },
                           ]
                     }
                     onChange={(e, value: any) => {
                       setSearchQueryPerson(value?.label);
                       setSearchQueryPersonValue(value?.value);
-                      const deletedPrevioiusData = filterOptions.filter((item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item));
+                      const deletedPrevioiusData = filterOptions.filter(
+                        (item) =>
+                          !userAndAnonUsers?.some(
+                            (d: { label: string }) => d.label === item
+                          )
+                      );
                       setFilterOptions([...deletedPrevioiusData, value?.label]);
                       setOpenPersonSelect(false);
                       setSearchPerson("");
@@ -385,7 +522,11 @@ export default function TicketList() {
       {filterOptions.length ? (
         <div className="flex mt-4 flex-wrap gap-4">
           {filterOptions?.map((d, i) => (
-            <Chip key={i} label={d} onDelete={() => handleDeleteFilterOptions(d)} />
+            <Chip
+              key={i}
+              label={d}
+              onDelete={() => handleDeleteFilterOptions(d)}
+            />
           ))}
         </div>
       ) : null}
@@ -394,7 +535,13 @@ export default function TicketList() {
           <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]"></div>
         </div>
       )}
-      <TicketListTable getUsers={getUsers} fetchData={fetchData} users={users} userAndAnonUsers={userAndAnonUsers} ticketList={ticketList} />
+      <TicketListTable
+        getUsers={getUsers}
+        fetchData={fetchData}
+        users={users}
+        userAndAnonUsers={userAndAnonUsers}
+        ticketList={ticketList}
+      />
     </>
   );
 }
