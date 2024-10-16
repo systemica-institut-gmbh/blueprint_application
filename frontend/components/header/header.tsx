@@ -229,7 +229,7 @@ const Header: React.FC = () => {
                 {pageLinks.map((item) => (
                   <li
                     key={item.href}
-                    className={`flex justify-center items-center pr-8 font-medium text-lg leading-[22px] h-[52px] text-color3C3C3C ${
+                    className={`flex justify-center items-center pr-8 font-medium text-base leading-[22px] h-[52px] text-color3C3C3C ${
                       router.asPath === item.href ? "!text-colorD91A32" : "hover:!text-colorD91A32"
                     }`}
                     onMouseEnter={() => handleMouseEnter(item)} // Handle mouse enter
@@ -258,7 +258,7 @@ const Header: React.FC = () => {
                       }}
                       onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}>
                       <SearchIcon color={hoveredBtn.hilfe ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" />
-                      <p className={`text-lg ${hoveredBtn.hilfe ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>Hilfe</p>
+                      <p className={`text-base ${hoveredBtn.hilfe ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>Hilfe</p>
                     </ButtonIcon>
                   )}
 
@@ -271,7 +271,7 @@ const Header: React.FC = () => {
                       router.push(isLoggedin ? "/app/dashboard" : "/login");
                     }}>
                     <LoginIcon color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" width="16" height="16" />
-                    <p className={`text-lg ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>
+                    <p className={`text-base ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>
                       {isLoggedin ? "Ihr Konto" : "Anmelden"}
                     </p>
                   </ButtonIcon>
