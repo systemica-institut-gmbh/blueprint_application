@@ -1,5 +1,6 @@
 import React, { ReactNode } from "react";
 import { headerListProps, PageJsonItem, PageSettingValues } from "./cmsInterface";
+import { SubMenuContent } from "./headerInterface";
 
 export interface AuthState {
   isLoggedin: boolean;
@@ -56,7 +57,7 @@ export interface HeaderState {
   selectedMenu?: number;
   isMobile?: boolean;
   mobileMenu?: boolean;
-  subMenuContent?: ReactNode | null;
+  subMenuContent?: SubMenuContent | null;
 }
 export interface HeaderAction {
   type: string;

@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import jwt from "jsonwebtoken";
 import { useRouter } from "next/router";
@@ -6,10 +6,10 @@ import Image from "next/image";
 import { HeaderContext } from "context/header.context";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
-import { LoginIcon, SearchIcon, SettingsIcon } from "@blueprint/frontend/components/icons/icons";
+import { LoginIcon, SearchIcon } from "@blueprint/frontend/components/icons/icons";
 import FlyoutMenus from "components/flyoutMenus/flyoutMenus";
-
 import { TokenPayload } from "@shared/interfaces/contextInterface";
+import { PageLinks } from "@shared/interfaces/headerInterface";
 
 /**
  * Header component renders the site's header, including navigation links and action buttons.
@@ -19,8 +19,29 @@ import { TokenPayload } from "@shared/interfaces/contextInterface";
 const Header: React.FC = () => {
   // Router instance for navigation
   const router = useRouter();
-  const [isVisible, setIsVisible] = useState(true);
+
+  const [isVisible, setIsVisible] = useState(true); // visibility of the header
+  const [isVisibleMenu, setIsVisibleMenu] = useState(false); // visibility of the flyout menu for smooth transitions
+  const [lastHoveredItem, setLastHoveredItem] = useState<string | null>(null); // To track which item was last hovered
+  const [hoverTimeout, setHoverTimeout] = useState<NodeJS.Timeout | null>(null); // Timeout reference for delaying flyout menu visibility
+  const [isLoggedin, setIsLoggedin] = useState(false); // To track login status
+  // State to track which button (Help/Login) is hovered
+  const [hoveredBtn, setHoveredBtn] = useState({
+    hilfe: false,
+    login: false,
+  });
+
+  // Fetch help flag from environment variables
+  const help = parseInt(process.env.NEXT_PUBLIC_HELP || "0", 10);
+
+  const submenuRef = useRef<HTMLDivElement | null>(null); // Ref to track submenu visibility
   let lastScrollY = 0; // Variable to store the last scroll position
+
+  // Context for managing header state and dispatching actions
+  const { state: HeaderState, dispatch: HeaderDispatch } = useContext(HeaderContext) || {
+    state: {},
+    dispatch: () => {},
+  };
 
   const handleScroll = () => {
     const currentScrollY = window.scrollY; // Get the current vertical scroll position
@@ -44,31 +65,15 @@ const Header: React.FC = () => {
     lastScrollY = currentScrollY; // Update the last scroll position for the next scroll event
   };
 
+  // Hook to add/remove the scroll event listener
   useEffect(() => {
-    // Add the scroll event listener when the component mounts
-    window.addEventListener("scroll", handleScroll);
-    // Cleanup function to remove the event listener when the component unmounts
+    window.addEventListener("scroll", handleScroll); // Add scroll listener
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scroll", handleScroll); // Clean up listener on unmount
     };
-  }, []); // Empty array so it only runs on mount
+  }, []);
 
-  // Fetch help flag from environment variables
-  const help = parseInt(process.env.NEXT_PUBLIC_HELP || "0", 10);
-
-  const [isLoggedin, setIsLoggedin] = useState(false);
-  // State to track which button is hovered
-  const [hoveredBtn, setHoveredBtn] = useState({
-    hilfe: false,
-    login: false,
-  });
-
-  // Context for managing header state and dispatching actions
-  const { state: HeaderState, dispatch: HeaderDispatch } = useContext(HeaderContext) || {
-    state: {},
-    dispatch: () => {},
-  };
-
+  // Check if the user is logged in by validating the token
   useEffect(() => {
     const token = localStorage.getItem(`${process.env.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-token`);
 
@@ -96,8 +101,99 @@ const Header: React.FC = () => {
     }
   }, [router]);
 
-  // Array for page links; can be dynamically populated
-  const pageLinks: { text: string; href: string; subMenuContent?: React.ReactNode | null }[] = [];
+  // Define the page links and their submenus
+  const pageLinks: PageLinks[] = [
+    {
+      text: "subMenu",
+      href: "/n/subMenu",
+      subMenuContent: {
+        items: [
+          { href: "/", text: "Model A", subText: "Order", img: "/testsubmenu1.png" },
+          { href: "/", text: "Model B", subText: "Learn", img: "/testsubmenu2.png" },
+        ],
+      },
+    },
+    {
+      text: "Custom Submenu",
+      href: "/n/custom",
+      subMenuContent: {
+        customMenu: <div>Custom HTML/JSX Content for submenu</div>,
+      },
+    },
+  ];
+
+  /**
+   * Handles mouse enter event for menu items, shows the flyout menu after a delay
+   * @param item The item that is hovered
+   */
+  const handleMouseEnter = useCallback(
+    (item: any) => {
+      // Only show if submenu exists
+      if (item?.subMenuContent?.items || item?.subMenuContent?.customMenu) {
+        if (lastHoveredItem === item.text) {
+          setLastHoveredItem(item.text);
+          setIsVisibleMenu(true);
+
+          // Dispatch to set the new submenu content
+          HeaderDispatch({
+            type: "HEADER",
+            payload: { mobileMenu: false, isMobile: false, selectedMenu: 6, subMenuContent: item?.subMenuContent || null },
+          });
+          return;
+        }
+
+        // Clear the previous timeout if it exists
+        if (hoverTimeout) {
+          clearTimeout(hoverTimeout);
+        }
+
+        // Set a new timeout to show the menu after a delay
+        const timeoutId = setTimeout(() => {
+          setLastHoveredItem(item.text); // Update last hovered item and show menu
+          setIsVisibleMenu(true);
+
+          // Dispatch to set the new submenu content
+          HeaderDispatch({
+            type: "HEADER",
+            payload: { mobileMenu: false, isMobile: false, selectedMenu: 6, subMenuContent: item?.subMenuContent || null },
+          });
+        }, 200);
+
+        setHoverTimeout(timeoutId); // Store the timeout ID
+      }
+    },
+    [lastHoveredItem, hoverTimeout]
+  );
+
+  /**
+   * Handles mouse leave event for menu items, hides the flyout menu
+   * @param event The mouse leave event
+   */
+  const handleMouseLeave = useCallback(
+    (event: React.MouseEvent<HTMLElement>) => {
+      if (hoverTimeout) {
+        clearTimeout(hoverTimeout); // Clear the hover timeout
+        setHoverTimeout(null); // Reset the timeout reference
+      }
+
+      if (submenuRef.current) {
+        const relatedTarget = event.relatedTarget; // Get the related target of the mouse leave event
+
+        // Check if the related target is valid and is not part of the submenu
+        if (relatedTarget instanceof Node && !submenuRef.current.contains(relatedTarget)) {
+          setIsVisibleMenu(false);
+          setLastHoveredItem(null);
+
+          // Dispatch to reset the submenu content
+          HeaderDispatch({
+            type: "HEADER",
+            payload: { selectedMenu: 0, isMobile: false, subMenuContent: null },
+          });
+        }
+      }
+    },
+    [hoverTimeout]
+  );
 
   return (
     <>
@@ -106,10 +202,11 @@ const Header: React.FC = () => {
           className={`d-header-landing clearfix ${
             HeaderState?.selectedMenu === 0 || HeaderState?.selectedMenu === 6 ? (isVisible ? "fade-in" : "fade-out") : ""
           }`}
-          style={{
+          /* style={{
             // Apply bottom border conditionally
             borderBottom: HeaderState?.selectedMenu === 0 || HeaderState?.selectedMenu === 6 ? `1px solid ${themeColors.colorD6D8DC}` : "unset",
-          }}>
+          }} */
+        >
           <div className="wrap flex justify-between h-52 items-center">
             <div className="title flex">
               <ButtonIcon
@@ -133,45 +230,28 @@ const Header: React.FC = () => {
                 <Image src={"/logo.png"} width={67} height={20} alt="logo" />
               </Link>
             </div>
-            {/* Desktop page links */}
 
+            {/* Desktop page links */}
             <div className="xs:hidden lg:block">
               <ul className="flex cursor-pointer">
                 {pageLinks.map((item) => (
                   <li
                     key={item.href}
-                    className={`flex justify-center items-center mr-8 font-medium text-base leading-[22px] h-[52px] text-color3C3C3C ${
+                    className={`flex justify-center items-center pr-8 font-medium text-base leading-[22px] h-[52px] text-color3C3C3C ${
                       router.asPath === item.href && (HeaderState?.selectedMenu === 0 || HeaderState?.selectedMenu === 6)
                         ? "!text-colorD91A32"
                         : "hover:!text-colorD91A32"
                     }`}
-                    onClick={() => {
-                      HeaderDispatch({
-                        type: "HEADER",
-                        payload: { mobileMenu: false, isMobile: false, selectedMenu: 0 },
-                      });
-                    }}
-                    onMouseEnter={() => {
-                      HeaderDispatch({
-                        type: "HEADER",
-                        payload: { mobileMenu: false, isMobile: false, selectedMenu: 6, subMenuContent: item?.subMenuContent || null },
-                      });
-                    }}>
-                    <Link
-                      href={router.asPath !== item.href ? item.href : "#"}
-                      className={`flex justify-center items-center h-[52px] border-b-2 border-transparent ${
-                        router.asPath === item.href && (HeaderState?.selectedMenu === 0 || HeaderState?.selectedMenu === 6)
-                          ? "!border-colorD91A32"
-                          : HeaderState?.selectedMenu === 0 || HeaderState?.selectedMenu === 6
-                          ? "hover:!border-colorD91A32"
-                          : ""
-                      }`}>
+                    onMouseEnter={() => handleMouseEnter(item)} // Handle mouse enter
+                    onMouseLeave={(event) => handleMouseLeave(event)}>
+                    <Link href={router.asPath !== item.href ? item.href : "#"} className={`flex justify-center items-center h-[52px]`}>
                       {item.text}
                     </Link>
                   </li>
                 ))}
               </ul>
             </div>
+
             <div className="text-right">
               {/* Desktop options */}
               <div className="flex xs:hidden sm:block">
@@ -179,9 +259,7 @@ const Header: React.FC = () => {
                   {help === 1 && (
                     <ButtonIcon
                       aria-label="Help"
-                      className={`p-0 mr-4 flex h-[52px] border-b-2 border-transparent ${
-                        HeaderState?.selectedMenu ? "hover:border-transparent" : "hover:border-colorD91A32"
-                      } `}
+                      className={`p-0 mr-4 flex h-[52px]`}
                       onClick={() => {
                         // Dispatch action to open help menu
                         HeaderDispatch({
@@ -215,9 +293,7 @@ const Header: React.FC = () => {
                   {!isLoggedin && (
                     <ButtonIcon
                       aria-label="Login"
-                      className={`p-0 flex h-[52px] border-b-2 border-transparent ${
-                        HeaderState?.selectedMenu ? "hover:border-transparent" : "hover:border-colorD91A32"
-                      } `}
+                      className={`p-0 flex h-[52px]`}
                       onClick={() => {
                         // Dispatch action to open login menu
                         HeaderDispatch({
@@ -336,7 +412,7 @@ const Header: React.FC = () => {
         </header>
       </div>
       {/* Render flyout menus with page links */}
-      <FlyoutMenus pageLinks={pageLinks} />
+      <FlyoutMenus pageLinks={pageLinks} isVisibleMenu={isVisibleMenu} setIsVisibleMenu={setIsVisibleMenu} submenuRef={submenuRef} />
     </>
   );
 };

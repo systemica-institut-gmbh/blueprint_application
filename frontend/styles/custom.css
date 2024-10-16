@@ -231,12 +231,12 @@ header::before {
 }
 
 .blog-modal-container {
-  height: 350px;
   width: 100%;
   display: flex;
   justify-content: center;
   background-color: #fff;
   padding-top: 40px;
+  padding-bottom: 40px;
 }
 
 .container-register {
@@ -635,14 +635,20 @@ header::before {
 
 .flyout-enter {
   opacity: 1;
-  transition: max-height 0.3s ease, opacity 0.3s ease;
-  overflow: hidden;
+  transform: translateY(0);
+  transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
 }
 
 .flyout-exit {
   opacity: 0;
-  transition: max-height 0.3s ease, opacity 0.3s ease;
-  overflow: hidden;
+  transform: translateY(-20px);
+  transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+}
+
+.submenu-container {
+  transition: min-height 0.5s ease-in-out, opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+  max-height: 100vh;
+  overflow-y: auto;
 }
 
 @keyframes fade-in {
