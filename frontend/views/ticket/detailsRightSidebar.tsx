@@ -114,9 +114,14 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
   deleteId,
   setDeleteId,
 }) => {
-  const [ticketProperties, setTicketProperties] = useState([
-
-  ]);
+  interface TicketProperty {
+    _id: string;
+    value: any;  // Replace `any` with the correct type if known
+    readOnly: boolean;  // Assuming this is a boolean, you can adjust the type
+  }
+  
+  const [ticketProperties, setTicketProperties] = useState<TicketProperty[]>([]);
+  
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null, roleData: null }, // Initialize roleData with null
   };
@@ -422,7 +427,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
               options={ticketProperty.value || []}
               id="search"
               onInputChange={(e, value) => {
-                setSearch1(value);
+                //setSearch1(value);
               }}
               onChange={(e, value) => {
                 const updatedProperties = [...ticketProperties];
