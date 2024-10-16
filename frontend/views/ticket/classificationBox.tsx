@@ -5,8 +5,8 @@ import { ITicket } from "@shared/interfaces/ticketInterface";
 import { AxiosError } from "axios";
 import React, { useCallback, useEffect, useState } from "react";
 import { deleteClassification, getClassifications, updateClassification } from "services/ticket/ticketService";
-import ClassificationDeleteConfirmation from "./ClassificationDeleteConfirmation";
 import ClassificationItem from "./classificationItem";
+import ClassificationDeleteConfirmation from "./classificationDeleteConfirmation";
 
 export default function ClassificationBox({
   ticket,
