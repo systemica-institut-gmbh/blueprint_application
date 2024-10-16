@@ -6,7 +6,7 @@ import { themeColors } from "constants/colorCodes";
 import * as XLSX from "xlsx";
 import {
   getTicketCategories,
-  getTicketIdProperties,
+  getAllIdPropertyValues,
 } from "services/ticket/ticketService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
@@ -176,8 +176,9 @@ const TimeEvaluation = () => {
   useEffect(() => {
     const fetchTicketIds = async () => {
       try {
-        const response = await getTicketIdProperties();
-        setIds(response?.data?.data);
+        const response = await getAllIdPropertyValues();
+       // setIds(response?.data?.data);
+       setIds([]);
       } catch (error) {
         errorResponseApiHandler(error as AxiosError);
       }
@@ -242,8 +243,7 @@ const TimeEvaluation = () => {
                   setFilterOptions([...deletedPrevioiusData, e.target.value]);
                   setId1Value(e.target.value);
                 }}
-                options={ids
-                  .filter((d: any) => d.idName === "ID1")
+                options={ids?.filter((d: any) => d.idName === "ID1")
                   .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
               />
               <PrimaryDropdownSelect
@@ -290,25 +290,7 @@ const TimeEvaluation = () => {
                 options={categories}
               />
 
-              <div className="w-full md:w-fit">
-                <div className="h-[48px]">
-                  <DateRangePicker
-                    paddingTop="pt-[12px]"
-                    styleData={{
-                      backgroundColor: "rgba(217, 26, 50, 0.1)",
-                      textColor: themeColors.colorD91A32,
-                    }}
-                    label="Erstelldatum"
-                    name="Suche"
-                    onDateChange={handleDateChange}
-                    value={searchByDate}
-                    offsetY={-20}
-                    containerHeight={"0"}
-                  />
-                </div>
-              </div>
-
-              <div className="w-full md:w-fit">
+<div className="w-full md:w-fit">
                 <div className="h-fit relative">
                   <OutsideClickHandler onOutsideClick={handleOutsideClick}>
                     <CustomDropdown
@@ -354,6 +336,38 @@ const TimeEvaluation = () => {
                   </OutsideClickHandler>
                 </div>
               </div>
+              
+              <div className="w-full md:w-fit">
+                <div className="h-[48px]">
+                  <DateRangePicker
+                    paddingTop="pt-[12px]"
+                    styleData={{
+                      backgroundColor: "rgba(217, 26, 50, 0.1)",
+                      textColor: themeColors.colorD91A32,
+                    }}
+                    label="Datumsbereich"
+                    name="Suche"
+                    onDateChange={handleDateChange}
+                    value={searchByDate}
+                    offsetY={-20}
+                    containerHeight={"0"}
+                  />
+                </div>
+              </div>
+
+              <PrimaryDropdownSelect
+                value={categoryValue}
+                label="Dauer"
+                filterButtonDesignProps={{ paddingVertical: "12px" }}
+                onChange={(e) => {
+                  const deletedPrevioiusData = filterOptions.filter(
+                    (item) => !categories?.some((d: { label: string }) => d.label === item)
+                  );
+                  setFilterOptions([...deletedPrevioiusData, e.target.value]);
+                  setCategoryValue(e.target.value);
+                }}
+                options={categories}
+              />
             </div>
 
             {filterOptions.length ? (
