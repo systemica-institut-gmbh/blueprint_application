@@ -137,7 +137,7 @@ const Header: React.FC = () => {
           // Dispatch to set the new submenu content
           HeaderDispatch({
             type: "HEADER",
-            payload: { mobileMenu: false, isMobile: false, selectedMenu: 6, subMenuContent: item?.subMenuContent || null },
+            payload: { mobileMenu: false, isMobile: false, subMenuContent: item?.subMenuContent || null },
           });
           return;
         }
@@ -155,7 +155,7 @@ const Header: React.FC = () => {
           // Dispatch to set the new submenu content
           HeaderDispatch({
             type: "HEADER",
-            payload: { mobileMenu: false, isMobile: false, selectedMenu: 6, subMenuContent: item?.subMenuContent || null },
+            payload: { mobileMenu: false, isMobile: false, subMenuContent: item?.subMenuContent || null },
           });
         }, 200);
 
@@ -187,7 +187,7 @@ const Header: React.FC = () => {
           // Dispatch to reset the submenu content
           HeaderDispatch({
             type: "HEADER",
-            payload: { selectedMenu: 0, isMobile: false, subMenuContent: null },
+            payload: { isMobile: false, subMenuContent: null },
           });
         }
       }
@@ -198,15 +198,7 @@ const Header: React.FC = () => {
   return (
     <>
       <div className="d-header-wrap">
-        <header
-          className={`d-header-landing clearfix ${
-            HeaderState?.selectedMenu === 0 || HeaderState?.selectedMenu === 6 ? (isVisible ? "fade-in" : "fade-out") : ""
-          }`}
-          /* style={{
-            // Apply bottom border conditionally
-            borderBottom: HeaderState?.selectedMenu === 0 || HeaderState?.selectedMenu === 6 ? `1px solid ${themeColors.colorD6D8DC}` : "unset",
-          }} */
-        >
+        <header className={`d-header-landing clearfix ${isVisible ? "fade-in" : "fade-out"}`}>
           <div className="wrap flex justify-between h-52 items-center">
             <div className="title flex">
               <ButtonIcon
@@ -216,7 +208,7 @@ const Header: React.FC = () => {
                   // Dispatch action to open mobile menu
                   HeaderDispatch({
                     type: "HEADER",
-                    payload: { mobileMenu: true, isMobile: true, selectedMenu: 0 },
+                    payload: { mobileMenu: true, isMobile: true },
                   });
                 }}>
                 <svg width="18" height="15" viewBox="0 0 18 15" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -237,10 +229,8 @@ const Header: React.FC = () => {
                 {pageLinks.map((item) => (
                   <li
                     key={item.href}
-                    className={`flex justify-center items-center pr-8 font-medium text-base leading-[22px] h-[52px] text-color3C3C3C ${
-                      router.asPath === item.href && (HeaderState?.selectedMenu === 0 || HeaderState?.selectedMenu === 6)
-                        ? "!text-colorD91A32"
-                        : "hover:!text-colorD91A32"
+                    className={`flex justify-center items-center pr-8 font-medium text-lg leading-[22px] h-[52px] text-color3C3C3C ${
+                      router.asPath === item.href ? "!text-colorD91A32" : "hover:!text-colorD91A32"
                     }`}
                     onMouseEnter={() => handleMouseEnter(item)} // Handle mouse enter
                     onMouseLeave={(event) => handleMouseLeave(event)}>
@@ -261,86 +251,30 @@ const Header: React.FC = () => {
                       aria-label="Help"
                       className={`p-0 mr-4 flex h-[52px]`}
                       onClick={() => {
-                        // Dispatch action to open help menu
-                        HeaderDispatch({
-                          type: "HEADER",
-                          payload: { isMobile: false, selectedMenu: 1 },
-                        });
+                        router.push("/search");
                       }}
                       onMouseEnter={() => {
-                        if (HeaderState?.selectedMenu !== 1) {
-                          HeaderDispatch({
-                            type: "HEADER",
-                            payload: { isMobile: false, selectedMenu: 0 },
-                          });
-                        }
                         setHoveredBtn({ hilfe: true, login: false });
                       }}
                       onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}>
-                      <SearchIcon
-                        color={hoveredBtn.hilfe || HeaderState?.selectedMenu === 1 ? themeColors.colorD91A32 : themeColors.color707070}
-                        className="mr-1"
-                      />
-                      <p
-                        className={`text-base ${
-                          hoveredBtn.hilfe || HeaderState?.selectedMenu === 1 ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"
-                        } font-medium`}>
-                        Hilfe
-                      </p>
+                      <SearchIcon color={hoveredBtn.hilfe ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" />
+                      <p className={`text-lg ${hoveredBtn.hilfe ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>Hilfe</p>
                     </ButtonIcon>
                   )}
 
-                  {!isLoggedin && (
-                    <ButtonIcon
-                      aria-label="Login"
-                      className={`p-0 flex h-[52px]`}
-                      onClick={() => {
-                        // Dispatch action to open login menu
-                        HeaderDispatch({
-                          type: "HEADER",
-                          payload: { isMobile: false, selectedMenu: 2 },
-                        });
-                      }}
-                      onMouseEnter={() => {
-                        if (HeaderState?.selectedMenu !== 2) {
-                          HeaderDispatch({
-                            type: "HEADER",
-                            payload: { isMobile: false, selectedMenu: 0 },
-                          });
-                        }
-                        setHoveredBtn({ hilfe: false, login: true });
-                      }}
-                      onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}>
-                      <LoginIcon
-                        color={hoveredBtn.login || HeaderState?.selectedMenu === 2 ? themeColors.colorD91A32 : themeColors.color707070}
-                        className="mr-1"
-                        width="16"
-                        height="16"
-                      />
-                      <p
-                        className={`text-base ${
-                          hoveredBtn.login || HeaderState?.selectedMenu === 2 ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"
-                        } font-medium`}>
-                        Anmelden
-                      </p>
-                    </ButtonIcon>
-                  )}
-
-                  {isLoggedin && (
-                    <ButtonIcon
-                      aria-label="Profil On header"
-                      className="p-0 flex"
-                      onMouseEnter={() => setHoveredBtn({ hilfe: false, login: true })}
-                      onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}
-                      onClick={() => {
-                        router.push("/app/dashboard");
-                      }}>
-                      <LoginIcon color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" width="16" height="16" />
-                      <span className={`text-base ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>
-                        Ihr Konto
-                      </span>
-                    </ButtonIcon>
-                  )}
+                  <ButtonIcon
+                    aria-label={isLoggedin ? "Profil On header" : "Login"}
+                    className="p-0 flex h-[52px]"
+                    onMouseEnter={() => setHoveredBtn({ hilfe: false, login: true })}
+                    onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}
+                    onClick={() => {
+                      router.push(isLoggedin ? "/app/dashboard" : "/login");
+                    }}>
+                    <LoginIcon color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" width="16" height="16" />
+                    <p className={`text-lg ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>
+                      {isLoggedin ? "Ihr Konto" : "Anmelden"}
+                    </p>
+                  </ButtonIcon>
                 </div>
               </div>
 
@@ -351,11 +285,7 @@ const Header: React.FC = () => {
                     aria-label="Search"
                     className="pr-7 flex"
                     onClick={() => {
-                      // Dispatch action to open search menu
-                      HeaderDispatch({
-                        type: "HEADER",
-                        payload: { mobileMenu: false, isMobile: true, selectedMenu: 1 },
-                      });
+                      router.push("/search");
                     }}>
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <path
@@ -373,11 +303,7 @@ const Header: React.FC = () => {
                   className="flex"
                   onClick={() => {
                     if (!isLoggedin) {
-                      // Dispatch action to open login menu on mobile
-                      HeaderDispatch({
-                        type: "HEADER",
-                        payload: { mobileMenu: false, isMobile: true, selectedMenu: 2 },
-                      });
+                      router.push("/login");
                     } else if (isLoggedin) {
                       router.push("/app/dashboard");
                     }

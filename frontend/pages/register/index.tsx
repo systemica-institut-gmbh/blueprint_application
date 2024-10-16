@@ -5,22 +5,24 @@ import { useRouter } from "next/router";
 import { useContext } from "react";
 import { registerService } from "@blueprint/frontend/services/auth/authService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { Layout } from "components/layout/layout";
+import { AuthContext } from "context/auth.context";
 
 /**
- * FlyoutRegister component handles user registration and integrates with the Register component.
+ * RegisterPage component handles user registration and integrates with the Register component.
  *
  * @component
  * @param {Object} props - Component properties.
- * @param {Function} props.setAuthandRedirects - Callback function to handle authentication and redirect.
  * @returns {JSX.Element} The rendered register flyout component.
  */
-const FlyoutRegister: React.FC<{
-  setAuthandRedirects: (responseData: any) => void;
-}> = ({ setAuthandRedirects }) => {
+const RegisterPage = () => {
   const router = useRouter();
 
-  // Context for managing header state and dispatching actions
   const { dispatch: HeaderDispatch } = useContext(HeaderContext) || {
+    dispatch: () => {},
+  };
+
+  const { dispatch: AuthDispatch } = useContext(AuthContext) || {
     dispatch: () => {},
   };
 
@@ -52,19 +54,46 @@ const FlyoutRegister: React.FC<{
     }
   };
 
+  const setAuthandRedirects = (responseData: any) => {
+    localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-token`, responseData?.token);
+    localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`, JSON.stringify(responseData));
+
+    AuthDispatch({
+      type: "LOGIN",
+      payload: {
+        isLoggedin: true,
+        userData: responseData,
+        roleData: responseData?.roleId,
+      },
+    });
+
+    HeaderDispatch({
+      type: "INITIAL_STATE",
+    });
+
+    // Redirect based on user role and information
+    return router.push("/app/dashboard");
+  };
+
   return (
-    <Register
-      onSubmit={handleRegister}
-      termsCondition={true}
-      privacyPolicy={true}
-      loginOption={{
-        text: "Sie haben bereits ein Konto bei uns? Jetzt anmelden.",
-        onLogin: () => {
-          HeaderDispatch({ type: "HEADER", payload: { selectedMenu: 2 } });
-        },
-      }}
-    />
+    <Layout>
+      <div className="flex items-center justify-center transition-opacity duration-500 opacity-1 animate-fade-in">
+        <div className="w-[365px]">
+          <Register
+            onSubmit={handleRegister}
+            termsCondition={true}
+            privacyPolicy={true}
+            loginOption={{
+              text: "Sie haben bereits ein Konto bei uns? Jetzt anmelden.",
+              onLogin: () => {
+                router.push("/login");
+              },
+            }}
+          />
+        </div>
+      </div>
+    </Layout>
   );
 };
 
-export default FlyoutRegister;
+export default RegisterPage;

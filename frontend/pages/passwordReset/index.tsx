@@ -1,14 +1,13 @@
 import ForgotPassword from "@blueprint/frontend/components/forgotPassword/forgotPassword";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { AxiosError } from "axios";
-import { HeaderContext } from "context/header.context";
 import { useRouter } from "next/router";
-import { useContext } from "react";
 import { forgotPasswordService } from "@blueprint/frontend/services/auth/authService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { Layout } from "components/layout/layout";
 
 /**
- * FlyoutForgotPassword component for handling the forgot password functionality.
+ * PasswordReset component for handling the forgot password functionality.
  *
  * This component displays the forgot password form and handles the submission by
  * sending a request to the server to process the password reset.
@@ -16,14 +15,9 @@ import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponse
  * @component
  * @returns {JSX.Element} The ForgotPassword component with handling logic.
  */
-const FlyoutForgotPassword: React.FC = () => {
+const PasswordReset: React.FC = () => {
   // Get router instance from Next.js for navigation
   const router = useRouter();
-
-  // Context for managing header state and dispatching actions
-  const { dispatch: HeaderDispatch } = useContext(HeaderContext) || {
-    dispatch: () => {},
-  };
 
   /**
    * Handles the forgot password submission by sending a request to the server.
@@ -32,7 +26,7 @@ const FlyoutForgotPassword: React.FC = () => {
    * @param {string} data.email - The email address for the password reset request.
    * @returns {Promise<boolean | undefined>} A promise that resolves to true if the request is successful, or false if an error occurs.
    */
-  const handleForgotPassword = async (data: { [key: string]: string | number }): Promise<boolean | undefined> => {
+  const handlePasswordReset = async (data: { [key: string]: string | number }): Promise<boolean | undefined> => {
     try {
       // Send a POST request to the server for password reset
       const response = await forgotPasswordService({
@@ -55,17 +49,22 @@ const FlyoutForgotPassword: React.FC = () => {
   };
 
   return (
-    <ForgotPassword
-      onSubmit={handleForgotPassword} // Function to handle form submission
-      loginOption={{
-        text: "Sie haben bereits ein Konto bei uns? Jetzt anmelden.", // Text for login option
-        onLogin: () => {
-          // Dispatch an action to update the header state
-          HeaderDispatch({ type: "HEADER", payload: { selectedMenu: 2 } });
-        },
-      }}
-    />
+    <Layout>
+      <div className="flex items-center justify-center  transition-opacity duration-500 opacity-1 animate-fade-in">
+        <div className="w-[365px]">
+          <ForgotPassword
+            onSubmit={handlePasswordReset} // Function to handle form submission
+            loginOption={{
+              text: "Sie haben bereits ein Konto bei uns? Jetzt anmelden.", // Text for login option
+              onLogin: () => {
+                router.push("/login");
+              },
+            }}
+          />
+        </div>
+      </div>
+    </Layout>
   );
 };
 
-export default FlyoutForgotPassword;
+export default PasswordReset;
