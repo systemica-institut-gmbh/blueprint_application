@@ -542,12 +542,12 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
               handleTicketStatus(item?._id, e.target.value);
             }}
             options={[
-              { label: "Open", value: "open" },
-              { label: "In Progress", value: "in_progress" },
-              { label: "Follow Up", value: "follow_up" },
-              { label: "Archived", value: "archived" },
-              { label: "Closed", value: "closed" },
-              { label: "Discussion", value: "discussion" },
+              { label: "Offen", value: "open" },
+              { label: "In Bearbeitung", value: "in_progress" },
+              { label: "Follow-up", value: "follow_up" },
+              { label: "Archiviert", value: "archived" },
+              { label: "Geschlossen", value: "closed" },
+              { label: "Zur Besprechung", value: "discussion" },
             ]}
           />
         ),
