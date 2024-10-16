@@ -177,8 +177,7 @@ const TimeEvaluation = () => {
     const fetchTicketIds = async () => {
       try {
         const response = await getAllIdPropertyValues();
-       // setIds(response?.data?.data);
-       setIds([]);
+        setIds(response?.data?.data);
       } catch (error) {
         errorResponseApiHandler(error as AxiosError);
       }
@@ -186,7 +185,6 @@ const TimeEvaluation = () => {
 
     fetchTicketIds();
   }, []);
-
   const handleDeleteFilterOptions = (value: string) => {
     const isExitOnDateRange = value.includes("Erstellt");
     const isExistOnPerson = userAndAnonUsers?.some(
@@ -233,7 +231,7 @@ const TimeEvaluation = () => {
           <div>
             <div className="flex flex-wrap gap-4">
               <PrimaryDropdownSelect
-                value={id1Value}
+                value=""
                 filterButtonDesignProps={{ paddingVertical: "12px" }}
                 label="ID1"
                 onChange={(e) => {
@@ -247,7 +245,7 @@ const TimeEvaluation = () => {
                   .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
               />
               <PrimaryDropdownSelect
-                value={id2Value}
+                value=""
                 label="ID2"
                 filterButtonDesignProps={{ paddingVertical: "12px" }}
                 onChange={(e) => {
@@ -257,12 +255,11 @@ const TimeEvaluation = () => {
                   setFilterOptions([...deletedPrevioiusData, e.target.value]);
                   setId2Value(e.target.value);
                 }}
-                options={ids
-                  .filter((d: any) => d.idName === "ID2")
+                options={ids.filter((d: any) => d.idName === "ID2")
                   .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
               />
               <PrimaryDropdownSelect
-                value={id3Value}
+                value=""
                 label="ID3"
                 filterButtonDesignProps={{ paddingVertical: "12px" }}
                 onChange={(e) => {
@@ -277,7 +274,7 @@ const TimeEvaluation = () => {
                   .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
               />
               <PrimaryDropdownSelect
-                value={categoryValue}
+                value=""
                 label="Kateorien"
                 filterButtonDesignProps={{ paddingVertical: "12px" }}
                 onChange={(e) => {
