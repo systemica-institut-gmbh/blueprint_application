@@ -82,7 +82,7 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                     <TimeInput
                       label="24 hours"
                       ampm={false}
-                      value={timeKeeping.timeMs}
+                      defaultV={timeKeeping.timeMs}
                       onChange={(newValue) => {
                         if (newValue) {
                           setTimeKeepingHour!(convertToMilliseconds(newValue.format("HH:mm")));
