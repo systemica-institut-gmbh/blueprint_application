@@ -1,8 +1,6 @@
 import { Box } from "@mui/material";
 import Footer from "components/footer/footer";
-import FooterAuth from "components/footer/footerAuth";
 import Header from "components/header/header";
-import HeaderAuth from "components/header/headerAuth";
 import Sidebar from "components/sidebar/sidebar";
 import { HeaderContext } from "context/header.context";
 import { useContext } from "react";
@@ -74,13 +72,13 @@ export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }
   };
   return (
     <>
-      <HeaderAuth />
+      <Header showLinks={false} showSearch={false} />
       {!HeaderState?.isMobile && (
         <div className="flex pt-20 sm:pt-40 md:pt-40 lg:pt-40">
           <div className="auth-content">{children}</div>
         </div>
       )}
-      <FooterAuth />
+      <Footer authFooter={true} />
     </>
   );
 };
