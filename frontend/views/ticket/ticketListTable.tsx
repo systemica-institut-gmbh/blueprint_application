@@ -616,7 +616,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
   ];
 
   return (
-    <div className="mt-8 w-full overflow-x-auto">
+    <div className="mt-8 w-[92vw] md:w-full overflow-x-auto">
       <Table columns={columns} data={ticketList} />
     </div>
   );
