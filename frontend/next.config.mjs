@@ -33,6 +33,10 @@ const nextConfig = {
   async rewrites() {
     return [
       {
+        source: "/password-reset",
+        destination: "/passwordReset",
+      },
+      {
         source: "/aktuelles",
         destination: "/hilfeAktuelles",
       },

@@ -625,7 +625,7 @@ const SidebarDrawer = () => {
               {vorname && nachname ? `${vorname} ${nachname}` : roleData?.roleName}
             </p>
             {userId && <p className={`text-color707070 interFonts font-normal text-base`}>{userId}</p>}
-            <ButtonIcon className="pt-2" onClick={() => router.push("/app/logout")}>
+            <ButtonIcon className="pt-2" onClick={() => router.push("/logout")}>
               <LogoutIcon color={themeColors?.colorD91A32} className="mr-1" />
               <span className={`text-colorD91A32 interFonts text-base font-normal`}>Abmelden</span>
             </ButtonIcon>

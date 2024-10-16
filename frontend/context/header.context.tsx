@@ -11,7 +11,6 @@ const { Provider } = HeaderContext;
  * Initial state for the Header context.
  */
 const initialState: HeaderState = {
-  selectedMenu: 0,
   isMobile: false,
   mobileMenu: false,
   subMenuContent: null,
@@ -29,7 +28,6 @@ const headerReducer = (state: HeaderState, action: HeaderAction): HeaderState =>
     case "HEADER":
       return {
         ...state,
-        selectedMenu: action?.payload?.selectedMenu ?? state.selectedMenu,
         isMobile: action?.payload?.isMobile ?? state.isMobile,
         mobileMenu: action?.payload?.mobileMenu ?? state.mobileMenu,
         subMenuContent: action?.payload?.subMenuContent,
