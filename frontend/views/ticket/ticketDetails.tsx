@@ -69,6 +69,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
     const { creatorId, ...rest } = ticket;
     return rest;
   }
+
   return (
     <>
       <Box style={{ background: themeColors.colorF3F3F3 }} title="Details" />
@@ -279,7 +280,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
           <div className="grid space-x-5 items-center grid-cols-4">
             <div className="col-span-4">
               {ticketProperties.map((ticketProperty, index) => (
-                <div key={ticketProperty._id} className="grid grid-cols-4 space-x-5 items-center">
+                <div key={ticketProperty._id} className="grid grid-cols-4 space-x-5 items-start">
                   {/* ID label with its number */}
                   <span className="col-span-1">{ticketProperty._id}</span>
                   {/* Editable or static value */}
@@ -316,30 +317,6 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                         />
                       )}
 
-                      {/* Delete Confirmation Modal */}
-                      {deletePropertyId === ticketProperty._id.toString() && open && (
-                        <div className="border-b pb-2 my-2">
-                          <div className="interFonts text-color0E0E0E text-sm font-bold mb-1">Are you sure?</div>
-                          <div className="interFonts text-color707070 text-xs font-normal">
-                            Are you sure you want to delete this ID?
-                          </div>
-                          <div className="pt-2 flex flex-wrap gap-x-3">
-                            <ButtonSecondary
-                              type="button"
-                              classes="text-xs !px-2 !py-1 !h-[24px]"
-                              text="Cancel"
-                              onClick={closeModel}
-                            />
-                            <ButtonPrimary
-                              type="button"
-                              classes="text-xs !px-2 !py-1 !h-[24px]"
-                              text="Delete"
-                              onClick={agreeModel}
-                            />
-                          </div>
-                        </div>
-                      )}
-
                       <div className="mt-2 flex justify-end space-x-2">
                         <ButtonSecondary
                           type="button"
@@ -353,6 +330,29 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                           text="Update"
                           onClick={() => updateTicketIdName!()}
                         />
+                      </div>
+                    </div>
+                  ) : deletePropertyId === ticketProperty._id.toString() && open ? (
+                    <div className="col-span-3 pl-5">
+                      <div className="border-b pb-2 my-2">
+                        <div className="interFonts text-color0E0E0E text-sm font-bold mb-1">Are you sure?</div>
+                        <div className="interFonts text-color707070 text-xs font-normal">
+                          Are you sure you want to delete this ID?
+                        </div>
+                        <div className="pt-2 flex flex-wrap gap-x-3">
+                          <ButtonSecondary
+                            type="button"
+                            classes="text-xs !px-2 !py-1 !h-[24px]"
+                            text="Cancel"
+                            onClick={closeModel}
+                          />
+                          <ButtonPrimary
+                            type="button"
+                            classes="text-xs !px-2 !py-1 !h-[24px]"
+                            text="Delete"
+                            onClick={agreeModel}
+                          />
+                        </div>
                       </div>
                     </div>
                   ) : (
@@ -378,7 +378,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                           cursor="pointer"
                           onClick={() => {
                             setOpen!(true);
-                            setDeletePropertyId(ticketProperty._id?.toString()); // Convert to string if necessary
+                            setDeletePropertyId(ticketProperty?._id?.toString()); // Convert to string if necessary
                           }}
                         />
                       </span>
