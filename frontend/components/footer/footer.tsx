@@ -136,7 +136,7 @@ const Footer: React.FC<{ authFooter?: boolean }> = ({ authFooter = false }) => {
 
             <div className="footerContents flex flex-col items-center justify-center sm:flex-row md:justify-between xs:mt-6 sm:mt-0">
               {/* Footer Credits */}
-              <p className="font-medium text-sm text-color3C3C3C xs:mb-2 sm:mb-0 xs:items-start sm:items-center xs:justify-start sm:justify-center">
+              <p className="font-medium text-md sm:text-sm text-color3C3C3C xs:mb-2 sm:mb-0 xs:items-start sm:items-center xs:justify-start sm:justify-center">
                 © {process?.env?.NEXT_PUBLIC_APP_NAME} Hausverwaltungsgesellschaft mbH. Alle Rechte vorbehalten.
               </p>
 
@@ -144,10 +144,10 @@ const Footer: React.FC<{ authFooter?: boolean }> = ({ authFooter = false }) => {
               <div className="flex flex-col xs:items-start sm:items-center xs:justify-start sm:justify-end sm:flex-row xs:w-full sm:w-[50%]">
                 <Link
                   href="/n/Allgemeine-Geschaeftsbedingungen"
-                  className="text-color707070 hover:text-colorD91A32 text-sm xs:mb-2 sm:mb-0 xs:mr-0 sm:mr-6 text-left">
+                  className="text-color707070 hover:text-colorD91A32 text-md sm:text-sm xs:mb-2 sm:mb-0 xs:mr-0 sm:mr-6 text-left">
                   Allgemeine Geschäftsbedingungen
                 </Link>
-                <Link href="/n/Impressum-und-Datenschutz" className="text-color707070 hover:text-colorD91A32 text-sm text-left">
+                <Link href="/n/Impressum-und-Datenschutz" className="text-color707070 hover:text-colorD91A32 text-md sm:text-sm text-left">
                   Impressum und Datenschutz
                 </Link>
               </div>
