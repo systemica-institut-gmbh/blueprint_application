@@ -27,7 +27,7 @@ const PrivateRoute: React.FC<{ children: React.ReactNode; allowedRoles: number[]
     // Check if the user role is allowed
     if (roleType && !allowedRoles.includes(roleType)) {
       // Redirect to unauthorized page if user role is not allowed
-      router.push("/app/logout");
+      router.push("/logout");
     }
   }, [AuthState?.roleData?.roleType, allowedRoles, router]);
 
@@ -36,7 +36,7 @@ const PrivateRoute: React.FC<{ children: React.ReactNode; allowedRoles: number[]
 
     // If no token, redirect to logout
     if (!token) {
-      router.push("/app/logout");
+      router.push("/logout");
       return;
     }
 
@@ -48,11 +48,11 @@ const PrivateRoute: React.FC<{ children: React.ReactNode; allowedRoles: number[]
 
       if (currentTime > expirationTime) {
         // Token is expired, redirect to logout
-        router.push("/app/logout");
+        router.push("/logout");
       }
     } catch (error) {
       // Token is invalid, redirect to logout
-      router.push("/app/logout");
+      router.push("/logout");
     }
   }, [router]);
 

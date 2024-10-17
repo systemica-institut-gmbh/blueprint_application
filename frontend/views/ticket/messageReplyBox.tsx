@@ -91,7 +91,7 @@ export default function MessageReplyBox({ id, fetchData }: { id?: string , fetch
                     trigger("internalComment");
                   }}
                 />
-                <span>Internal Comment</span>
+                <span className="md:text-base text-xs">Internal Comment</span>
               </div>
             </div>
           )}

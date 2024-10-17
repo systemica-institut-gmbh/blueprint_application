@@ -48,12 +48,37 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
         sx={{
           flexGrow: 1,
           width: { sm: `calc(100% - ${250}px)` },
-        }}
-      >
+        }}>
         <div className="app-main-content">
           <div className="main-content">{children}</div>
         </div>
       </Box>
     </Box>
+  );
+};
+
+/**
+ * Layout component to provide a common structure with Header and Footer.
+ *
+ * @param {Object} props - Component props.
+ * @param {React.ReactNode} props.children - Child components to render within the layout.
+ *
+ * @returns {JSX.Element} The rendered layout with Header, children, and Footer.
+ */
+export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Context for managing header state and dispatching actions
+  const { state: HeaderState } = useContext(HeaderContext) || {
+    state: { isMobile: true },
+  };
+  return (
+    <>
+      <Header showLinks={false} showSearch={false} />
+      {!HeaderState?.isMobile && (
+        <div className="flex pt-20 sm:pt-40 md:pt-40 lg:pt-40">
+          <div className="auth-content">{children}</div>
+        </div>
+      )}
+      <Footer authFooter={true} />
+    </>
   );
 };

@@ -6,14 +6,15 @@ import { useContext, useState } from "react";
 import { CMSList, KitSearch, OptionType } from "@shared/interfaces/cmsInterface";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { getAllByPageTypeService } from "services/cms/cmsService";
+import { AuthLayout } from "components/layout/layout";
 
 /**
- * FlyoutSearch component provides a search interface with autocomplete functionality.
+ * SearchPage component provides a search interface with autocomplete functionality.
  *
  * @component
- * @returns {JSX.Element} JSX representation of the FlyoutSearch component.
+ * @returns {JSX.Element} JSX representation of the SearchPage component.
  */
-const FlyoutSearch: React.FC = () => {
+const SearchPage: React.FC = () => {
   const [pageList, setPageList] = useState<CMSList[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [searchedData, setSearchedData] = useState<OptionType[]>([]);
@@ -47,7 +48,7 @@ const FlyoutSearch: React.FC = () => {
       if (HeaderDispatch) {
         HeaderDispatch({
           type: "HEADER",
-          payload: { mobileMenu: false, isMobile: false, selectedMenu: 0 },
+          payload: { mobileMenu: false, isMobile: false },
         });
       }
 
@@ -94,15 +95,21 @@ const FlyoutSearch: React.FC = () => {
   };
 
   return (
-    <Search
-      isMobile={HeaderState?.isMobile || false}
-      searchTerm={searchTerm}
-      searchedData={searchedData}
-      handleFocus={handleFocus}
-      handleSelect={handleSelect}
-      handleSearch={handleSearch}
-    />
+    <AuthLayout>
+      <div className="flex items-center justify-center transition-opacity duration-500 opacity-1 animate-fade-in">
+        <div className="w-full sm:w-[365px] px-[15px] sm:px-0">
+          <Search
+            isMobile={HeaderState?.isMobile || false}
+            searchTerm={searchTerm}
+            searchedData={searchedData}
+            handleFocus={handleFocus}
+            handleSelect={handleSelect}
+            handleSearch={handleSearch}
+          />
+        </div>
+      </div>
+    </AuthLayout>
   );
 };
 
-export default FlyoutSearch;
+export default SearchPage;

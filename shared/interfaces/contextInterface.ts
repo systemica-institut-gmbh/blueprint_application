@@ -54,7 +54,6 @@ export interface CMSContextType {
 }
 
 export interface HeaderState {
-  selectedMenu?: number;
   isMobile?: boolean;
   mobileMenu?: boolean;
   subMenuContent?: SubMenuContent | null;
