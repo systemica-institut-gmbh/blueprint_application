@@ -436,7 +436,7 @@ const SidebarDrawer = () => {
           },
         },
       ],
-      plusIcon: false,
+      plusIcon: true,
       onClick: (e: React.MouseEvent<HTMLElement>) => {
         const target = e.currentTarget as HTMLDivElement;
         const parent = target.parentElement as HTMLDivElement;
@@ -574,7 +574,7 @@ const SidebarDrawer = () => {
           },
         },
       ],
-      plusIcon: false,
+      plusIcon: true,
       onClick: (e: React.MouseEvent<HTMLElement>) => {
         const target = e.currentTarget as HTMLDivElement;
         const parent = target.parentElement as HTMLDivElement;

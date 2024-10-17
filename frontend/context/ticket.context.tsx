@@ -127,7 +127,7 @@ const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
         }
       }
     };
-    if (userData._id && router.pathname.includes("tickets")) {
+    if (userData._id && (router.pathname === "/app/tickets" || router.pathname === "/app/tickets/my")) {
       fetchTicketStats(true);
       //uncomment this to enable polling
       const intervalId = setInterval(() => {

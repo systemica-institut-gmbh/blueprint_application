@@ -692,7 +692,7 @@ function Ticket() {
             updateTicketIdName={updateTicketIdName}
             setEditOrDelete={setEditOrDelete}
             editOrDelete={editOrDelete}
-            ticketId={ticketId}
+            ticketId={ticket?._id || ""}
             setTicketId={setTicketId}
             timeKeepingDescription={timeKeepingDescription}
             setTimeKeepingDescription={setTimeKeepingDescription}

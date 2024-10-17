@@ -10,7 +10,7 @@ import {
 } from "services/ticket/ticketService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
-import DateRangePicker from "@blueprint/frontend/components/dateRangePicker/dateRangePicker";
+import DateRangePicker from "@blueprint/frontend/components/datePicker/dateRangePicker";
 import CustomDropdown from "views/ticket/customDropdown";
 import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
 import { getAllUserAndAnonUsers } from "services/user/userService";
