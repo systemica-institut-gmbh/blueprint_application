@@ -7,7 +7,7 @@ import CustomizedAutocomplete from "@blueprint/frontend/components/customAutoCom
 import { AuthContext } from "context/auth.context";
 import { Avatar } from "@mui/material";
 import { DeleteIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
-import { getTicketIdProperties } from "services/ticket/ticketService";
+import { getTicketIdProperties, updateTicketIdProperty, deleteTicketIdProperty } from "services/ticket/ticketService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
@@ -15,6 +15,9 @@ import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autoc
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ClassificationBox from "./classificationBox";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
+import { themeMessages } from "@blueprint/shared/constants";
+import { FollowUp } from "./followUp";
 
 const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
   editOrDelete,
@@ -39,13 +42,8 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null, roleData: null }, // Initialize roleData with null
   };
-  const getInitials = (vorname: string, nachname: string): string => {
-    return vorname && nachname
-      ? (vorname?.charAt(0).toUpperCase() || "") + (nachname.charAt(0).toUpperCase() || "")
-      : "";
-  };
   const [ticketProperties, setTicketProperties] = useState<TicketProperty[]>([]);
-
+  let updatedValue="";
   useEffect(() => {
     const fetchTicketIds = async () => {
       try {
@@ -69,6 +67,45 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
     const { creatorId, ...rest } = ticket;
     return rest;
   }
+  const getInitials = (vorname: string, nachname: string): string => {
+    return vorname && nachname
+      ? (vorname?.charAt(0).toUpperCase() || "") + (nachname.charAt(0).toUpperCase() || "")
+      : "";
+  };
+  const handleUpdateTicket = async (ticketId: string, index: number, updatedValue: string) => {
+    if (!ticketId || !updatedValue) return;
+    let response;
+    try {
+      response = await updateTicketIdProperty(ticketId, `idField${index + 1}`, updatedValue);
+      if (response?.status === 200) {
+        if(fetchData) await fetchData();
+      }
+    } catch (error) {
+      errorResponseApiHandler(error as AxiosError);
+      toast.custom(<Toast message={response?.data?.message} />); 
+    } finally {
+      if(setEditOrDelete)setEditOrDelete({ from: "", action: "" });
+    }
+  };
+  const handleDeleteTicket = async (ticketId: string, index: number) => {
+    if (!ticketId) return;
+    try {
+      const response = await deleteTicketIdProperty(ticketId, `idField${index + 1}`);
+      if (response?.status === 200) {
+        if(fetchData) await fetchData();
+      }
+    } catch (error) {
+      errorResponseApiHandler(error as AxiosError);
+      toast.custom(<Toast message="Failed to delete ticket property!" />); // Error toast
+    }
+    finally {
+      if (closeModel) {
+        closeModel(); // Close the modal if defined
+      }
+    }
+  };
+  
+  
   return (
     <>
       <Box style={{ background: themeColors.colorF3F3F3 }} title="Details" />
@@ -276,10 +313,11 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
               </div>
             )}
           </div>
+          {ticket && fetchData && ticket?.status === "follow_up" && setEditOrDelete &&<FollowUp ticket={ticket} fetchData={fetchData} editOrDelete={editOrDelete} setEditOrDelete={setEditOrDelete}/>}
           <div className="grid space-x-5 items-center grid-cols-4">
             <div className="col-span-4">
               {ticketProperties.map((ticketProperty, index) => (
-                <div key={ticketProperty._id} className="grid grid-cols-4 space-x-5 items-center">
+                <div key={ticketProperty._id} className="grid grid-cols-4 space-x-5 items-start">
                   {/* ID label with its number */}
                   <span className="col-span-1">{ticketProperty._id}</span>
                   {/* Editable or static value */}
@@ -289,13 +327,9 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                       {ticketProperty.readOnly ? (
                         <TextInput
                           type="text"
-                          label="ID"
                           name="ID"
-                          value={ticketProperties[index]?.value || "N/A"}
                           onChange={(e) => {
-                            const updatedProperties = [...ticketProperties];
-                            updatedProperties[index]._id = e.target.value;
-                            setTicketProperties(updatedProperties);
+                            updatedValue=e.target.value;
                           }}
                         />
                       ) : (
@@ -309,35 +343,9 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                             //setSearch1(value);
                           }}
                           onChange={(e, value) => {
-                            const updatedProperties = [...ticketProperties];
-                            updatedProperties[index].value = value?.value || "";
-                            setTicketProperties(updatedProperties);
+                            updatedValue=value;
                           }}
                         />
-                      )}
-
-                      {/* Delete Confirmation Modal */}
-                      {deletePropertyId === ticketProperty._id.toString() && open && (
-                        <div className="border-b pb-2 my-2">
-                          <div className="interFonts text-color0E0E0E text-sm font-bold mb-1">Are you sure?</div>
-                          <div className="interFonts text-color707070 text-xs font-normal">
-                            Are you sure you want to delete this ID?
-                          </div>
-                          <div className="pt-2 flex flex-wrap gap-x-3">
-                            <ButtonSecondary
-                              type="button"
-                              classes="text-xs !px-2 !py-1 !h-[24px]"
-                              text="Cancel"
-                              onClick={closeModel}
-                            />
-                            <ButtonPrimary
-                              type="button"
-                              classes="text-xs !px-2 !py-1 !h-[24px]"
-                              text="Delete"
-                              onClick={agreeModel}
-                            />
-                          </div>
-                        </div>
                       )}
 
                       <div className="mt-2 flex justify-end space-x-2">
@@ -351,13 +359,36 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                           type="button"
                           classes="text-xs !px-2 !py-1 !h-[24px]"
                           text="Update"
-                          onClick={() => updateTicketIdName!()}
+                          onClick={() => handleUpdateTicket(ticketId || "", index, updatedValue)}
                         />
+                      </div>
+                    </div>
+                  ) : deletePropertyId === ticketProperty._id.toString() && open ? (
+                    <div className="col-span-3 pl-5">
+                      <div className="border-b pb-2 my-2">
+                        <div className="interFonts text-color0E0E0E text-sm font-bold mb-1">Are you sure?</div>
+                        <div className="interFonts text-color707070 text-xs font-normal">
+                          Are you sure you want to delete this ID?
+                        </div>
+                        <div className="pt-2 flex flex-wrap gap-x-3">
+                          <ButtonSecondary
+                            type="button"
+                            classes="text-xs !px-2 !py-1 !h-[24px]"
+                            text="Cancel"
+                            onClick={closeModel}
+                          />
+                          <ButtonPrimary
+                            type="button"
+                            classes="text-xs !px-2 !py-1 !h-[24px]"
+                            text="Delete"
+                            onClick={() => handleDeleteTicket(ticketId || "", index)}
+                          />
+                        </div>
                       </div>
                     </div>
                   ) : (
                     <div className="col-span-3 flex items-center space-x-2 pl-5">
-                      <span className="text-color707070">N/A</span>
+                      <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070">{ticket?.[`idField${index + 1}`] || "N/A"}</span>
                       <span className="cursor-pointer">
                         <PencilIcon
                           color={themeColors.colorD91A32}
@@ -378,7 +409,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                           cursor="pointer"
                           onClick={() => {
                             setOpen!(true);
-                            setDeletePropertyId(ticketProperty._id?.toString()); // Convert to string if necessary
+                            setDeletePropertyId(ticketProperty?._id?.toString()); // Convert to string if necessary
                           }}
                         />
                       </span>

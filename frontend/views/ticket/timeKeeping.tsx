@@ -36,6 +36,7 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
       ? (vorname?.charAt(0).toUpperCase() || "") + (nachname.charAt(0).toUpperCase() || "")
       : "";
   };
+  
 
   return (
     <>
@@ -81,6 +82,7 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                     <TimeInput
                       label="24 hours"
                       ampm={false}
+                      defaultV={timeKeeping.timeMs}
                       onChange={(newValue) => {
                         if (newValue) {
                           setTimeKeepingHour!(convertToMilliseconds(newValue.format("HH:mm")));

@@ -1,7 +1,6 @@
 import { TicketDetailsRightSidebarProps } from "@shared/interfaces/ticketInterface";
 import TimeKeeping from "./timeKeeping";
 import TicketDetails from "./ticketDetails";
-
 const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
   ticket,
   userAndAnonUsers,
@@ -32,7 +31,6 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
   deleteId,
   setDeleteId,
 }) => {
-
   return (
     <div className="2xl:w-[30%] xl:w-[35%] w-full">
       <div className="flex flex-col space-y-3">

@@ -28,6 +28,7 @@ export interface ITicket {
     _id: string;
     name: string;
   };
+  [key: `idField${number}`]: string | undefined;
   classification1Id?: {
     name: string;
   };

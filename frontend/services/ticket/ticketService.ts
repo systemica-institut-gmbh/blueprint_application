@@ -218,3 +218,10 @@ export const deleteTicketIdProperty = async (
     { data: { propertyId } }
   );
 };
+
+//this for fetching all idfield value
+export const getAllIdPropertyValues = async (): Promise<any> => {
+  return await axiosInstance.get(
+    `/ticket/getAllIdPropertyValues`
+  );
+};
