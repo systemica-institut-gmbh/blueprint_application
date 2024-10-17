@@ -89,9 +89,15 @@ function Ticket() {
   const [isLoading, setIsLoading] = useState(false); // Track loading state
   const [hasMore, setHasMore] = useState(true);
   const [messagePage, setMessagePage] = useState({ pagenum: 1, total: 0 });
-
-  console.log(users)
-
+  const statusOptions = [
+    { label: "Offen", value: "open" },
+    { label: "In Bearbeitung", value: "in_progress" },
+    { label: "Wiedervorlage", value: "follow_up" },
+    { label: "Archiviert", value: "archived" },
+    { label: "Geschlossen", value: "closed" },
+    { label: "Zur Besprechung", value: "discussion" },
+  ];
+  const selectedStatus = statusOptions.find(option => option.value === ticket?.status)?.label || "";
   const updateNewTicketTitle = async () => {
     try {
       if (ticketTitle) {
@@ -164,10 +170,6 @@ function Ticket() {
     }
   }, [ticket?.creatorId?._id, isUpdateNote]);
 
-  /**
-   * Fetches CMS list data with pagination and search query.
-   * @param {number} pagenum - The page number to fetch.
-   */
   const fetchTicketTimeKeepings = useCallback(
     async (pagenum: number = 1) => {
       if (!ticket) return;
@@ -195,10 +197,7 @@ function Ticket() {
   useEffect(() => {
     fetchTicketTimeKeepings();
   }, [fetchTicketTimeKeepings]);
-  /**
-   * Fetches page data by ID and updates CMS context state.
-   * Handles error responses with errorResponseApiHandler.
-   */
+
   async function fetchData() {
     try {
       const response = await getTicketById(id as string);
@@ -570,17 +569,11 @@ function Ticket() {
                   }}
                   bgColor={themeColors.PrimaryBtnColor}
                   textColor={themeColors.activeMenuTxt}
-                  value={ticket?.status}
+                  value={selectedStatus}
                   onChange={(e) => {
                     handleTicketStatus(ticket?._id!, e.target.value);
                   }}
-                  options={[
-                    { label: "Open", value: "open" },
-                    { label: "In Progress", value: "in_progress" },
-                    { label: "Follow Up", value: "follow_up" },
-                    { label: "Archived", value: "archived" },
-                    { label: "Closed", value: "closed" },
-                  ]}
+                  options={statusOptions}
                 />
               </div>
               <div className="col-span-2 flex justify-end">

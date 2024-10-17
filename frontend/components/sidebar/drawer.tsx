@@ -120,6 +120,7 @@ const SidebarDrawer = () => {
       ),
       text: "Übersicht",
       plusIcon: false,
+      plusIconRedirectUrl:"",
       onClick: () => {
         router.push("/app/dashboard");
       },
@@ -159,6 +160,7 @@ const SidebarDrawer = () => {
       ),
       text: "Webadmin",
       plusIcon: true,
+      plusIconRedirectUrl:"/app/cms/kit",
       onClick: () => {
         CMSDispatch({
           type: "REMOVE_PAGE_DATA",
@@ -190,6 +192,7 @@ const SidebarDrawer = () => {
       ),
       text: "Kontoeinstellungen",
       plusIcon: false,
+      plusIconRedirectUrl:"",
       onClick: () => {
         router.push("/app/user-settings");
       },
@@ -313,6 +316,7 @@ const SidebarDrawer = () => {
       ),
       text: "Tickets",
       plusIcon: false,
+      plusIconRedirectUrl:"",
       onClick: () => {
         router.push("/app/tickets/create-ticket");
       },
@@ -437,6 +441,7 @@ const SidebarDrawer = () => {
         },
       ],
       plusIcon: true,
+      plusIconRedirectUrl:"/app/tickets/create-ticket",
       onClick: (e: React.MouseEvent<HTMLElement>) => {
         const target = e.currentTarget as HTMLDivElement;
         const parent = target.parentElement as HTMLDivElement;
@@ -575,6 +580,7 @@ const SidebarDrawer = () => {
         },
       ],
       plusIcon: true,
+      plusIconRedirectUrl:"/app/tickets/create-ticket",
       onClick: (e: React.MouseEvent<HTMLElement>) => {
         const target = e.currentTarget as HTMLDivElement;
         const parent = target.parentElement as HTMLDivElement;
@@ -706,7 +712,7 @@ const SidebarDrawer = () => {
                           onClick={() => {
                             CMSDispatch({ type: "REMOVE_PAGE_DATA" });
                             CMSDispatch({ type: "IS_PAGE_SET_OR_KIT", payload: { isPageSetOrKit: true } });
-                            router.push("/app/cms/kit");
+                            router.push(item.plusIconRedirectUrl);
                           }}
                           xmlns="http://www.w3.org/2000/svg"
                           width="13"
