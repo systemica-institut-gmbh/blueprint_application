@@ -168,7 +168,7 @@ const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ isVisibleMenu, setIsVisibleMe
               {subMenuOpen && subMenuLayout()}
 
               {/* Legal links at the bottom */}
-              <div className="pb-2 absolute bottom-0 over">
+              <div className="pb-2 fixed bottom-0 over">
                 <p className="text-md text-color3C3C3C font-medium text-left">
                   © {process?.env?.NEXT_PUBLIC_APP_NAME} Hausverwaltungsgesellschaft mbH. Alle Rechte vorbehalten.
                 </p>
