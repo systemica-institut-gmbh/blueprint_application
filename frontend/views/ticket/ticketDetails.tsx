@@ -17,6 +17,7 @@ import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ClassificationBox from "./classificationBox";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@blueprint/shared/constants";
+import { FollowUp } from "./followUp";
 
 const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
   editOrDelete,
@@ -312,6 +313,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
               </div>
             )}
           </div>
+          {ticket && fetchData && ticket?.status === "follow_up" && <FollowUp ticket={ticket} fetchData={fetchData} editOrDelete={editOrDelete} setEditOrDelete={setEditOrDelete}/>}
           <div className="grid space-x-5 items-center grid-cols-4">
             <div className="col-span-4">
               {ticketProperties.map((ticketProperty, index) => (
