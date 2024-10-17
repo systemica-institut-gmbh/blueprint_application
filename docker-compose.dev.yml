@@ -69,21 +69,18 @@ services:
 
   vault:
     container_name: blueprint-application-dev-container-vault
-    image: hashicorp/vault:1.13.0
+    build: 
+      context: .
+      dockerfile: Dockerfile.vault.dev
+    environment:
+      - VAULT_ADDR=http://localhost:8200  
     ports:
       - "8200:8200"
       - "8201:8201"
-    environment:
-      - VAULT_ADDR=http://localhost:8200  
     cap_add:
       - IPC_LOCK
-    volumes:
-      - ./shared/config/vault.hcl:/vault/config/vault.hcl
-      - ./shared/config/vault/file:/vault/file 
     networks:
       - blueprint-application-dev
-  
-    command: ["vault", "server", "-config=/vault/config/vault.hcl"]
 
 
 networks:
