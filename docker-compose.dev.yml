@@ -3,7 +3,6 @@ version: "3.8"
 services:
   frontend:
     container_name: blueprint-application-dev-container-frontend
-    platform: "linux/arm64"
     build:
       context: .
       dockerfile: Dockerfile.frontend.dev
@@ -21,7 +20,6 @@ services:
 
   backend:
     container_name: blueprint-application-dev-container-backend
-    platform: "linux/arm64"
     build:
       context: .
       dockerfile: Dockerfile.backend.dev
@@ -48,8 +46,7 @@ services:
 
   mongodb:
     container_name: blueprint-application-dev-container-mongodb
-    platform: "linux/arm64"
-    image: arm64v8/mongo:7.0.0
+    image: mongo:7.0.0
     ports:
       - 27017:27017
     networks:
@@ -59,8 +56,7 @@ services:
 
   redis:
     container_name: blueprint-application-dev-container-redis
-    platform: "linux/arm64"
-    image: arm64v8/redis:7.2.5-alpine
+    image: redis:7.2.5-alpine
     restart: always
     ports:
       - 6379:6379
