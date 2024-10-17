@@ -66,14 +66,17 @@ services:
       - 6379:6379
     networks:
       - blueprint-application-dev
+    command: redis-server /usr/local/etc/redis/redis.conf
+    volumes:
+      - ./shared/config/redis.dev.conf:/usr/local/etc/redis/redis.conf
 
   vault:
     container_name: blueprint-application-dev-container-vault
-    build: 
+    build:
       context: .
       dockerfile: Dockerfile.vault.dev
     environment:
-      - VAULT_ADDR=http://localhost:8200  
+      - VAULT_ADDR=http://localhost:8200
     ports:
       - "8200:8200"
       - "8201:8201"
@@ -81,7 +84,7 @@ services:
       - IPC_LOCK
     networks:
       - blueprint-application-dev
-      
+
 networks:
   blueprint-application-dev:
     driver: bridge
