@@ -50,7 +50,7 @@ const Footer: React.FC<{ authFooter?: boolean }> = ({ authFooter = false }) => {
               </p>
 
               {/* Links Section */}
-              <div className="flex flex-col xs:items-start sm:items-start xs:justify-start sm:justify-start sm:flex-row xs:w-full sm:w-[50%]">
+              <div className="flex flex-col xs:items-start sm:items-end xs:justify-start sm:justify-end sm:flex-row xs:w-full sm:w-[50%]">
                 <Link
                   href="/n/Allgemeine-Geschaeftsbedingungen"
                   className="text-color707070 hover:text-colorD91A32 text-md sm:text-sm xs:mr-0 sm:mr-6 text-left">
