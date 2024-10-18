@@ -36,9 +36,6 @@ services:
       - blueprint-application
     volumes:
       - ./frontend/public:/usr/src/app/frontend/public
-    environment:
-      - NODE_ENV=production
-      - REDIS_HOST=redis
 
   mongodb:
     container_name: blueprint-application-container-mongodb
@@ -62,21 +59,19 @@ services:
       - blueprint-application 
     
   vault:
-    image: hashicorp/vault:1.13.0
+    container_name: blueprint-application-container-vault
+    build:
+      context: .
+      dockerfile: Dockerfile.vault
     environment:
-      - VAULT_ADDR=http://localhost:8200  
+      - VAULT_ADDR=http://localhost:8200
     ports:
       - "8200:8200"
       - "8201:8201"
     cap_add:
       - IPC_LOCK
-    volumes:
-      - ./shared/config/vault.hcl:/vault/config/vault.hcl
-      - ./shared/config/vault/file:/vault/file 
     networks:
       - blueprint-application
-  
-    command: ["vault", "server", "-config=/vault/config/vault.hcl"]
 
 networks:
   blueprint-application:

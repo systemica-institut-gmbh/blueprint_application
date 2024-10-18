@@ -1,0 +1,30 @@
+FROM hashicorp/vault:1.13.0
+
+COPY /blueprint/shared/config/unseal-keys.json unseal-keys.json
+
+# Install Node.js (using Alpine's package manager)
+RUN apk add --no-cache nodejs npm
+
+# Copy package.json files and install dependencies
+COPY /blueprint/shared/package*.json ./blueprint/shared/
+RUN cd ./blueprint/shared && npm install
+
+# Copy the rest of the shared files
+COPY /blueprint/shared/scripts/unsealVault.ts ./blueprint/shared/scripts/unsealVault.ts
+COPY /blueprint/shared/config/vaultConfig.ts ./blueprint/shared/config/vaultConfig.ts
+COPY /blueprint/shared/tsconfig.json ./blueprint/shared/tsconfig.json
+COPY /shared/config/vault.hcl ./vault/config/vault.hcl
+COPY /shared/config/vault/file ./vault/file 
+
+COPY /blueprint/shared/package*.json ./blueprint/dist/shared/
+RUN cd ./blueprint/shared && npm run build
+RUN cd ./blueprint/dist/shared && npm install
+RUN cd ./blueprint/dist/shared && npm install caseless
+
+# Make the unseal script executable
+RUN chmod +x ./blueprint/shared/scripts/unsealVault.ts
+
+CMD sh -c "vault server -config=/vault/config/vault.hcl & \
+  sleep 5; \
+  node ./blueprint/dist/shared/scripts/unsealVault.js; \
+  wait"
