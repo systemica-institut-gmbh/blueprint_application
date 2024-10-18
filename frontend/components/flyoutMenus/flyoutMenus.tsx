@@ -203,7 +203,7 @@ const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ isVisibleMenu, setIsVisibleMe
       </div>
 
       {/* Desktop menu content */}
-      <div className="blog-modal-section" style={{ visibility: HeaderState?.subMenuContent && !HeaderState?.isMobile ? "visible" : "hidden" }}>
+      <div className="blog-modal-section" style={{ visibility: isVisibleMenu ? "visible" : "hidden" }}>
         <div
           ref={submenuRef}
           className={`blog-modal-container ${isVisibleMenu ? "flyout-enter" : "flyout-exit"}`}

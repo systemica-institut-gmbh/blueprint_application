@@ -138,6 +138,8 @@ const Header: React.FC<{ showLinks?: boolean; showSearch?: boolean }> = ({ showL
         }, 200);
 
         setHoverTimeout(timeoutId); // Store the timeout ID
+      } else {
+        setIsVisibleMenu(false);
       }
     },
     [lastHoveredItem, hoverTimeout]
@@ -159,7 +161,6 @@ const Header: React.FC<{ showLinks?: boolean; showSearch?: boolean }> = ({ showL
 
         // Check if the related target is valid and is not part of the submenu
         if (relatedTarget instanceof Node && !submenuRef.current.contains(relatedTarget)) {
-          setIsVisibleMenu(false);
           setLastHoveredItem(null);
 
           // Dispatch to reset the submenu content
@@ -211,7 +212,7 @@ const Header: React.FC<{ showLinks?: boolean; showSearch?: boolean }> = ({ showL
                       className={`flex justify-center items-center pr-8 font-medium text-base leading-[22px] h-[52px] text-color3C3C3C ${
                         router.asPath === item.href ? "!text-colorD91A32" : "hover:!text-colorD91A32"
                       }`}
-                      onMouseEnter={() => handleMouseEnter(item)} // Handle mouse enter
+                      onMouseEnter={() => handleMouseEnter(item)}
                       onMouseLeave={(event) => handleMouseLeave(event)}>
                       <Link href={router.asPath !== item.href ? item.href : "#"} className={`flex justify-center items-center h-[52px]`}>
                         {item.text}
