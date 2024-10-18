@@ -8,7 +8,7 @@ import { ITicket } from "@shared/interfaces/ticketInterface";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { AuthContext } from "context/auth.context";
-import DateRangePicker from "@blueprint/frontend/components/dateRangePicker/dateRangePicker";
+import DateRangePicker from "@blueprint/frontend/components/datePicker/dateRangePicker";
 import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 import { getAllUserAndAnonUsers } from "services/user/userService";
 import { TicketContext } from "context/ticket.context";
