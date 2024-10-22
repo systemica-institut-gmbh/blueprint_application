@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import React, { ReactNode } from "react";
 
 export interface SubMenuContent {
   items?: { href: string; text: string; subText?: string; img?: string }[] | null;
@@ -12,7 +12,9 @@ export interface PageLinks {
 }
 
 export interface FlyoutMenusProps {
-  isVisibleMenu: boolean;
-  setIsVisibleMenu: React.Dispatch<React.SetStateAction<boolean>>;
-  submenuRef: React.RefObject<HTMLDivElement>;
+  visibleIndex: number | null;
+  isAnimating: boolean;
+  isLeaving: boolean;
+  handleMouseLeave: (event: React.MouseEvent) => void;
+  submenuRefs: React.MutableRefObject<(HTMLDivElement | null)[]>;
 }
