@@ -1,13 +1,10 @@
 import { AxiosError } from "axios";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import MarkdownEditor from "@blueprint/frontend/components/markdownEditor/markdownEditor";
-import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { themeMessages } from "@shared/constants";
 import { SubmitHandler, useForm } from "react-hook-form";
 import markdownit from "markdown-it";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { ticketDeskReplyService } from "@blueprint/frontend/services/ticket/ticketService";
-import CheckBox from "../../../blueprint/frontend/components/checkBox/checkBox";
 import { useContext, useState } from "react";
 import { AuthContext } from "context/auth.context";
 import CustomSwitch from "@blueprint/frontend/components/switch/switch";
@@ -21,7 +18,6 @@ export default function MessageReplyBox({ id, fetchData }: { id?: string , fetch
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null }, // Initialize roleData with null
   };
-  // Initialize react-hook-form methods and validation
   const {
     register,
     handleSubmit,
@@ -37,8 +33,7 @@ export default function MessageReplyBox({ id, fetchData }: { id?: string , fetch
 
   const onSubmit: SubmitHandler<MessageReplyInputs> = async (data) => {
     const inputData = { ...data };
-    // ! parse markdown to html
-    const md = markdownit();
+    const md = markdownit({html: true});
     const inputText = inputData.textAsHtml || "";
     const result = md.render(inputText);
     inputData.textAsHtml = result;
@@ -55,17 +50,13 @@ export default function MessageReplyBox({ id, fetchData }: { id?: string , fetch
       );
 
       if (res.status === 200) {
-        // let resData = res?.data?.data;
-        // toast.custom(<Toast message={themeMessages?.Success} />);
         fetchData();
         reset();
         return true;
       } else {
-        // Return false if response status is not 200
         return false;
       }
     } catch (error: unknown) {
-      // Handle API error and redirect
       errorResponseApiHandler(error as AxiosError);
       return false;
     }

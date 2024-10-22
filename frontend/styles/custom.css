@@ -689,3 +689,8 @@ header::before {
     opacity: 1;
   }
 }
+
+.prose{
+  font-size: 15px !important;
+  line-height: 15px !important;
+}
