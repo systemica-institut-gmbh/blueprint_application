@@ -168,7 +168,9 @@ const Header: React.FC<{ showLinks?: boolean; showSearch?: boolean }> = ({ showL
             <div className="title flex">
               <ButtonIcon
                 aria-label="menu"
-                className={`p-0 mr-3 ${router.asPath === "/login" ? "hidden" : "block lg:hidden"} `}
+                className={`p-0 mr-3 ${
+                  router.asPath === "/login" || router.asPath === "/register" || router.asPath === "/password-reset" ? "hidden" : "block lg:hidden"
+                } `}
                 onClick={() => {
                   // Dispatch action to open mobile menu
                   HeaderDispatch({
