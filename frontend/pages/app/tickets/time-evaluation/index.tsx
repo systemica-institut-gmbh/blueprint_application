@@ -262,6 +262,20 @@ const TimeEvaluation = () => {
       .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
   />
 ))}
+
+<PrimaryDropdownSelect
+                value=""
+                label="Kategorien"
+                filterButtonDesignProps={{ paddingVertical: "12px" }}
+                onChange={(e) => {
+                  const deletedPrevioiusData = filterOptions.filter(
+                    (item) => !categories?.some((d: { label: string }) => d.label === item)
+                  );
+                  setFilterOptions([...deletedPrevioiusData, e.target.value]);
+                  setCategoryValue(e.target.value);
+                }}
+                options={categories}
+              />
 <div className="w-full md:w-fit">
                 <div className="h-fit relative">
                   <OutsideClickHandler onOutsideClick={handleOutsideClick}>
@@ -340,6 +354,7 @@ const TimeEvaluation = () => {
                 }}
                 options={categories}
               />
+            </div>
 
             {filterOptions.length ? (
               <div className="flex mt-4 flex-wrap gap-4">
