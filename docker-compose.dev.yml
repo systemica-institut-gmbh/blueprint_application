@@ -26,9 +26,12 @@ services:
     ports:
       - 4000:4000
     depends_on:
-      - mongodb
-      - redis
-      - vault
+      vault:
+        condition: service_healthy  # Only start backend when Vault is healthy
+      mongodb: 
+        condition: service_started 
+      redis:  
+        condition: service_started  
     networks:
       - blueprint-application-dev
     volumes:
@@ -40,11 +43,7 @@ services:
       - NODE_ENV=development
       - REDIS_HOST=redis
       - VAULT_ADDR=http://vault:8200
-      - RE_ENCRYPTION_SECRET=mySecret2
-      - VAULT_KEY=Data_encryption_key
-      - VAULT_ROOT_TOKEN=hvs.TxRe8wNoGqKFV5wHjQ0Pr1zz
-      - DEK_ROTATION_PATTERN= 0 0 1 * * *
-      - IS_ROTATION_ON=true
+    restart: on-failure
 
   mongodb:
     container_name: blueprint-application-dev-container-mongodb
@@ -73,6 +72,10 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.vault.dev
+    volumes:
+      - ./shared/config/unseal-keys.json:/blueprint/dist/shared/config/unseal-keys.json
+      - ./shared/config/vault.hcl:/vault/config/vault.hcl
+      - ./shared/config/vault/file:/vault/file
     environment:
       - VAULT_ADDR=http://localhost:8200
     ports:
@@ -82,6 +85,11 @@ services:
       - IPC_LOCK
     networks:
       - blueprint-application-dev
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8200/v1/sys/health?standbyok=true&sealed=false"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
 networks:
   blueprint-application-dev:
