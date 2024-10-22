@@ -1,4 +1,4 @@
-import React, { useContext, useState, useEffect } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import { CancelIcon, ChevronIcon } from "@blueprint/frontend/components/icons/icons";
@@ -14,38 +14,17 @@ import { headerPageLinks } from "constants/pageLinks";
  * @param {Object} props - The component properties.
  * @returns {JSX.Element} - The rendered flyout menus component.
  */
-const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ isVisibleMenu, setIsVisibleMenu, submenuRef }) => {
+const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ visibleIndex, isAnimating, isLeaving, handleMouseLeave, submenuRefs }) => {
   // Used for navigating between pages
   const router = useRouter();
-  const [minHeight, setMinHeight] = useState("0px"); // Stores the height of the submenu to manage transitions
+
   const [subMenuOpen, setSubMenuOpen] = useState(false);
+  const [submenuHeight, setSubmenuHeight] = useState<number>(0); // Height of the currently visible submenu
 
   // Access header state and dispatch from HeaderContext
   const { state: HeaderState, dispatch: HeaderDispatch } = useContext(HeaderContext) || {
     state: {},
     dispatch: () => {},
-  };
-
-  // useEffect to dynamically calculate submenu height when it's visible or the content changes
-  useEffect(() => {
-    if (isVisibleMenu && submenuRef.current) {
-      const height = submenuRef.current.scrollHeight; // Get the scrollable height of the submenu
-      setMinHeight(`${height}px`); // Update the minHeight for smooth transition
-    } else {
-      setMinHeight("0px"); // Collapse the menu when it's not visible
-    }
-  }, [isVisibleMenu, HeaderState?.subMenuContent]);
-
-  /**
-   * Handles the mouse leave event for the submenu,
-   * closes the menu and resets header state if the user is on a specific menu (like login or register).
-   */
-  const handleMouseLeave = () => {
-    setIsVisibleMenu(false);
-    HeaderDispatch({
-      type: "HEADER",
-      payload: { isMobile: false, subMenuContent: null },
-    });
   };
 
   const handleSubmenuClick = (item: any) => {
@@ -93,6 +72,16 @@ const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ isVisibleMenu, setIsVisibleMe
       </>
     );
   };
+
+  // Update submenu height whenever the visible index changes
+  useEffect(() => {
+    if (visibleIndex !== null && submenuRefs.current[visibleIndex]) {
+      const height = submenuRefs.current[visibleIndex]!.scrollHeight; // Get the height of the submenu
+      setSubmenuHeight(height); // Update state with the new height
+    } else {
+      setSubmenuHeight(0); // Reset height if no submenu is visible
+    }
+  }, [visibleIndex]);
 
   return (
     <>
@@ -203,15 +192,45 @@ const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ isVisibleMenu, setIsVisibleMe
       </div>
 
       {/* Desktop menu content */}
-      <div className="blog-modal-section" style={{ visibility: isVisibleMenu ? "visible" : "hidden" }}>
+      <div className={`blog-modal-section`} style={{ display: visibleIndex !== null || isAnimating ? "block" : "none" }}>
         <div
-          ref={submenuRef}
-          className={`blog-modal-container ${isVisibleMenu ? "flyout-enter" : "flyout-exit"}`}
-          onMouseLeave={() => handleMouseLeave()}
-          style={{ minHeight: minHeight }}>
-          <div className="manage-content w-full transition-opacity duration-500 opacity-1 animate-fade-in xl:!p-0">
-            <div className="submenu-container">{subMenuLayout()}</div>
-          </div>
+          className={`blog-modal-container ${visibleIndex !== null && !isLeaving ? "flyout-modal-show" : "flyout-modal-hide"}`}
+          style={{
+            height: visibleIndex !== null ? submenuHeight : 0,
+          }}
+          onMouseLeave={handleMouseLeave}>
+          {headerPageLinks.map(
+            (headerLinkItem, index) =>
+              (headerLinkItem?.subMenuContent?.customMenu || (headerLinkItem?.subMenuContent?.items && headerLinkItem?.subMenuContent?.items.length > 0)) && (
+                <div
+                  key={`header-link-${index}`}
+                  ref={(el) => {
+                    submenuRefs.current[index] = el;
+                  }}
+                  className={`blog-li-${index} ${visibleIndex === index ? (isLeaving ? "" : "submenu-show") : "submenu-hide"}`}>
+                  <div className="manage-content w-full xl:!p-0">
+                    <div className="submenu-container !py-10">
+                      {headerLinkItem?.subMenuContent?.customMenu
+                        ? headerLinkItem.subMenuContent.customMenu
+                        : headerLinkItem?.subMenuContent?.items &&
+                          headerLinkItem?.subMenuContent?.items.length > 0 && (
+                            <ul className="submenu-items grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                              {headerLinkItem.subMenuContent.items.map((item, i) => (
+                                <li key={`submenu-${i}`} className="flex flex-col items-start cursor-pointer">
+                                  <div className="flex flex-col gap-4 items-start">
+                                    <img src={item.img} alt={item.text} className="h-auto xs:w-[100px] sm:w-[150px]" />
+                                    <span className="text-color3C3C3C hover:text-colorD91A32 text-center w-full">{item.text}</span>
+                                    <span className="text-color707070 hover:text-colorD91A32 text-center w-full">{item.subText}</span>
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                    </div>
+                  </div>
+                </div>
+              )
+          )}
         </div>
       </div>
     </>
