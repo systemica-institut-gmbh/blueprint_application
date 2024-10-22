@@ -18,8 +18,8 @@ git submodule update --remote ./blueprint
 
 ## To run app for development
 
-docker-compose -f docker-compose.dev.yml up --build
+cd docker/development && docker-compose up --build
 
 ## To run app for production
 
-docker-compose up --build
+cd docker/production && docker-compose up --build
