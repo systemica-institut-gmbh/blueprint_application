@@ -27,11 +27,11 @@ services:
       - 4000:4000
     depends_on:
       vault:
-        condition: service_healthy  # Only start backend when Vault is healthy
-      mongodb: 
-        condition: service_started 
-      redis:  
-        condition: service_started  
+        condition: service_healthy # Only start backend when Vault is healthy
+      mongodb:
+        condition: service_started
+      redis:
+        condition: service_started
     networks:
       - blueprint-application-dev
     volumes:

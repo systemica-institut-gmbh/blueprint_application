@@ -1,7 +1,7 @@
 FROM hashicorp/vault:1.13.0
 
 # Install Node.js (using Alpine's package manager)
-RUN apk add --no-cache nodejs npm
+RUN apk add --no-cache nodejs npm curl
 
 # Copy package.json files and install dependencies
 COPY /blueprint/shared/package*.json ./blueprint/shared/
