@@ -1,3 +1,3 @@
 /data
-unseal-keys.json
+vault-unseal-keys.json
 .DS_Store
