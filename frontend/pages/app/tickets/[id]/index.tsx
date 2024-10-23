@@ -450,7 +450,7 @@ function Ticket() {
   return (
     <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
       <AdminLayout>
-        <Breadcrumbs breadcrumbs={[{ href: "/tickets", text: "Tickets" }, { text: ticket?.ticketId }]} />
+        <Breadcrumbs breadcrumbs={[{ href: "/app/tickets", text: "Tickets" }, { text: ticket?.ticketId }]} />
         {/* Title for the ticket page */}
         <div className="flex flex-wrap gap-4 justify-between items-center xs:mb-4 sm:mb-7">
           {editOrDelete.from === "title" && editOrDelete.action === "edit" ? (

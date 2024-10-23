@@ -164,7 +164,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
       sortable: true,
       sortOrder: "ascending",
       thClassName: "whitespace-nowrap",
-      tdClassName: "whitespace-nowrap",
+      tdClassName: "whitespace-nowrap !align-top !px-2",
       render: (item: ITicket) => (
         <div
           className="cursor-pointer"
@@ -181,7 +181,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
       key: "title",
       sortable: true,
       sortOrder: "ascending",
-      thClassName: "whitespace-nowrap",
+      thClassName: "whitespace-nowrap !px-2",
+      tdClassName: "!align-top !min-w-[25ch] !px-2",
       render: (item: ITicket) => (
         <div
           className="cursor-pointer"
@@ -198,7 +199,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
       key: "creatorId.email || deviatedCreatorId.email",
       sortable: true,
       sortOrder: "ascending",
-      thClassName: "whitespace-wrap",
+      thClassName: "whitespace-wrap !px-2",
+      tdClassName: "!align-top !px-2",
       render: (item: ITicket) => (
         <div
           onMouseEnter={
@@ -227,9 +229,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
           onClick={(e) => {
             if (edit.isEdit?.editForId === item._id) {
               e.stopPropagation();
-            } else {
-              router.push(`/app/tickets/${item?._id}`);
-            }
+            } 
           }}
         >
           <span className="pt-4 col-span-5">
@@ -245,7 +245,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
                   className="w-fit flex gap-2 items-center"
                   onClick={(e) => {
                     e.stopPropagation();
-                    router.push(`/app/tickets/${item?._id}`);
+                    handleClick(e);
+                   // router.push(`/app/tickets/${item?._id}`);
                   }}
                 >
                   {item?.creatorUserDetails?.logo && (
@@ -286,11 +287,18 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
                         />
                       </div>
                     )}
+                    <div className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[5ch]"  onClick={(e) => {
+                      setEdit({
+                        ...edit,
+                        isEdit: { editFor: "creator", editForId: item._id },
+                      });
+                    }}>
                   {item?.creatorId?.email || item?.deviatedCreatorId?.email || "N/A"}
+                  </div>
                 </div>
                 {edit.hoverEditCreator && item._id === edit.id && edit.id !== edit?.isEdit?.editForId && (
                   <span
-                    className={`absolute top-[50%] translate-y-[-50%] right-[-24px]`}
+                    className={`absolute top-[50%] translate-y-[-50%] right-[-12px]`}
                     onClick={(e) => {
                       setEdit({
                         ...edit,
@@ -356,7 +364,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
       key: "ownerId.email",
       sortable: true,
       sortOrder: "ascending",
-      thClassName: "whitespace-wrap",
+      thClassName: "whitespace-wrap !px-2",
+      tdClassName: "!align-top !px-2",
       render: (item: ITicket) => (
         <div
           onMouseEnter={
@@ -388,7 +397,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
             if (edit.isEdit?.editForId === item._id) {
               e.stopPropagation();
             } else {
-              router.push(`/app/tickets/${item?._id}`);
+              e.stopPropagation();
+              handleAssigneeClick(e);
             }
           }}
         >
@@ -405,7 +415,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
                   className="w-fit flex gap-2 items-center"
                   onClick={(e) => {
                     e.stopPropagation();
-                    router.push(`/app/tickets/${item?._id}`);
+                    handleAssigneeClick(e);
                   }}
                 >
                   {item?.ownerUserDetails?.logo && (
@@ -446,11 +456,18 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
                         />
                       </div>
                     )}
+                    <div className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[5ch]" onClick={(e) => {
+                      setEdit({
+                        ...edit,
+                        isEdit: { editFor: "assignee", editForId: item?._id },
+                      });
+                    }}>
                   {item?.ownerId?.email || "N/A"}
+                  </div>
                 </div>
                 {edit.hoverEditAssignee && item?._id === edit.id && edit.id !== edit.isEdit.editForId && (
                   <span
-                    className={`absolute top-[50%] translate-y-[-50%] right-[-24px]`}
+                    className={`absolute top-[50%] translate-y-[-50%] right-[-12px]`}
                     onClick={(e) => {
                       setEdit({
                         ...edit,
@@ -513,9 +530,10 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
       ),
     },
     {
-      header: "STATUS",
+      header: "Status",
       key: "status",
-      thClassName: "whitespace-nowrap",
+      thClassName: "whitespace-nowrap !px-2",
+      tdClassName:"!align-top !px-2",
       render: (item: ITicket) =>
         AuthState?.roleData?.roleType === 3 ? (
           <div
@@ -531,33 +549,34 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
             label="Status"
             value={getGermanWord(item?.status)}
             bgColor={themeColors.SecondaryBtnColor}
-            textColor={themeColors.SecondaryBtnTxtColor}
+            textColor={themeColors.color0E0E0E}
             filterButtonDesignProps={{
               paddingLeft: "12px !important",
               paddingRight: "28px !important",
-              paddingVertical: "4px",
+              paddingVertical: "5.5px",
               fontSize: "14px",
-              iconColor: themeColors.SecondaryBtnTxtColor,
+              iconColor: themeColors.color0E0E0E,
+              svgMarginRight: "0px"
             }}
             onChange={(e) => {
               handleTicketStatus(item?._id, e.target.value);
             }}
             options={[
               { label: "Offen", value: "open" },
-              { label: "In Bearbeitung", value: "in_progress" },
-              { label: "Follow-up", value: "follow_up" },
+              { label: "Bearbeitet", value: "in_progress" },
+              { label: "Wiedervorlage", value: "follow_up" },
               { label: "Archiviert", value: "archived" },
               { label: "Geschlossen", value: "closed" },
-              { label: "Zur Besprechung", value: "discussion" },
+              { label: "Rückgestellt", value: "discussion" },
             ]}
           />
         ),
     },
     {
-      header: "CREATED AT",
+      header: "Erstelldatum",
       key: "createdAt",
-      thClassName: "whitespace-nowrap",
-      tdClassName: "whitespace-nowrap",
+      thClassName: "whitespace-nowrap !px-2",
+      tdClassName: "whitespace-nowrap !align-top !px-2",
       render: (item: ITicket) => (
         <div
           className="cursor-pointer"
@@ -577,10 +596,10 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
       ),
     },
     {
-      header: "FOLLOW-UP DATE",
+      header: "Wiedervorlage",
       key: "followUpDate",
-      thClassName: "whitespace-nowrap",
-      tdClassName: "whitespace-nowrap",
+      thClassName: "whitespace-nowrap !px-2",
+      tdClassName: "whitespace-nowrap !align-top !px-2",
       render: (item: ITicket) => (
         <div
           className="cursor-pointer"
@@ -608,7 +627,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
                 }).format(date);
               })()
             ) : (
-              <span>No Date Set</span>
+              <span>N/A</span>
             )
           }
         </div>

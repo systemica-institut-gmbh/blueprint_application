@@ -148,6 +148,7 @@ export interface TimeKeeping {
 export interface TableColumn {
   header: string;
   key?: string;
+  editable?: boolean;
   render?: (item: any) => JSX.Element;
   thClassName?: string;
   tdClassName?: string;
