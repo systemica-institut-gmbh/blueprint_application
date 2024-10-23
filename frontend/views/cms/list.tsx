@@ -147,7 +147,7 @@ const CmsList: React.FC = () => {
       header: "",
       tdClassName: "w-[10%]",
       render: (item: any) => (
-        <div className="flex items-center">
+        <div className="flex items-center w-full justify-end min-h-6">
           <span title="Setting" className="cursor-pointer flex justify-end w-full mr-1">
             <SettingsIcon
               width="20"

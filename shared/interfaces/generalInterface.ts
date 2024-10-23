@@ -1,13 +1,25 @@
+import * as React from "react";
+
+interface ValidationRules {
+  required?: boolean;
+  minLength?: number;
+  maxLength?: number;
+  min?: number;
+  max?: number;
+}
+
 export interface TableColumn {
-  header: string;
+  header: string | JSX.Element;
   key?: string;
-  render?: (item: any) => JSX.Element;
+  type?: string;
+  render?: (item: any) => string | JSX.Element;
   thClassName?: string;
   tdClassName?: string;
   dropdownOptions?: string[];
   onDropdownChange?: (selectedOption: string) => void;
   sortable?: boolean;
   sortOrder?: "ascending" | "descending";
+  inputType?: "text" | "number" | "textarea";
   editable?: boolean;
   customInput?: (props: {
     value: string;
@@ -17,4 +29,6 @@ export interface TableColumn {
     colKey: string | undefined;
     item: any;
   }) => JSX.Element;
+  hasValidationError?: boolean; // for validation
+  validationRules?: ValidationRules; // New validation rules
 }
