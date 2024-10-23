@@ -73,7 +73,7 @@ services:
       context: .
       dockerfile: Dockerfile.vault.dev
     volumes:
-      - ./shared/config/unseal-keys.json:/blueprint/dist/shared/config/unseal-keys.json
+      - ./shared/config/vault/unseal-keys.json:/blueprint/dist/shared/config/unseal-keys.json
       - ./shared/config/vault.hcl:/vault/config/vault.hcl
       - ./shared/config/vault/file:/vault/file
     environment:
