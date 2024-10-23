@@ -1,5 +1,5 @@
 import { TicketStatusEnum } from "@blueprint/shared/interfaces/ticketInterface";
-import { Dispatch, SetStateAction } from "react";
+import { Dispatch, SetStateAction, MutableRefObject } from "react";
 
 export interface ITicket {
   _id: string;
@@ -165,6 +165,31 @@ export interface TicketListTableProps {
   ticketList: Array<any>; // Adjust the type based on your ticket list structure
 }
 
+export interface TicketTablePersonProps {
+  edit: any;
+  setEdit: (edit: any) => void;
+  handleClick:(event: React.MouseEvent<HTMLElement>) => void;
+  getInitials: (name: string, surname: string) => string;
+  creatorRef: MutableRefObject<HTMLDivElement | null>;
+  anchor: HTMLElement | null;
+  searchCreator: string;
+  userAndAnonUsers: any[];
+  handleAssignTicketOwner: (owner: string) => void;
+  setSearchAssignee: (assignee: string) => void;
+  setAssigneeAnchor: (anchor: HTMLElement | null) => void;
+  searchAssignee: string;
+  users: any[];
+  assigneeRef: MutableRefObject<HTMLDivElement | null>;
+  assigneeAnchor: HTMLElement | null;
+  assigneeOpen: boolean;
+  themeColors: any;
+  AuthState: any;
+  open: boolean;
+  updateCreator: (value: any) => void;
+  setSearchCreator: (search: string) => void;
+  setAnchor: React.Dispatch<React.SetStateAction<HTMLElement | null>>;
+  handleAssigneeClick: (event: React.MouseEvent<HTMLElement>) => void;
+}
 export interface TicketDetailsRightSidebarProps {
   ticket: ITicket | null;
   userAndAnonUsers: {
