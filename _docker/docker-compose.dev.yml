@@ -1,11 +1,9 @@
-version: "3.8"
-
 services:
   frontend:
     container_name: blueprint-application-dev-container-frontend
     build:
-      context: .
-      dockerfile: Dockerfile.frontend.dev
+      context: ../..
+      dockerfile: docker/development/Dockerfile.frontend
     ports:
       - 3000:3000
     depends_on:
@@ -13,7 +11,7 @@ services:
     networks:
       - blueprint-application-dev
     volumes:
-      - ./:/usr/src/app
+      - ../../:/usr/src/app
       - /usr/src/app/frontend/node_modules
     environment:
       - WATCHPACK_POLLING=true
@@ -22,8 +20,8 @@ services:
   backend:
     container_name: blueprint-application-dev-container-backend
     build:
-      context: .
-      dockerfile: Dockerfile.backend.dev
+      context: ../..
+      dockerfile: docker/development/Dockerfile.backend
     ports:
       - 4000:4000
     depends_on:
@@ -36,10 +34,10 @@ services:
     networks:
       - blueprint-application-dev
     volumes:
-      - ./backend:/usr/src/app/backend
-      - ./shared:/usr/src/app/shared
-      - ./blueprint:/usr/src/app/blueprint
-      - ./:/usr/src/app
+      - ../../backend:/usr/src/app/backend
+      - ../../shared:/usr/src/app/shared
+      - ../../blueprint:/usr/src/app/blueprint
+      - ../../:/usr/src/app
     environment:
       - NODE_ENV=development
       - REDIS_HOST=redis
@@ -54,7 +52,11 @@ services:
     networks:
       - blueprint-application-dev
     volumes:
+<<<<<<<< HEAD:_docker/docker-compose.dev.yml
       - ./data/mongodb:/data/db
+========
+      - ../../data:/data/db
+>>>>>>>> origin/main:docker/development/docker-compose.yml
 
   redis:
     container_name: blueprint-application-dev-container-redis

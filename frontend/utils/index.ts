@@ -20,15 +20,15 @@ export function getGermanWord(value: string) {
     case "open":
       return "Offen";
     case "in_progress":
-      return "In Bearbeitung";
+      return "Bearbeitet";
     case "follow_up":
-      return "Follow-up";
+      return "Wiedervorlage";
     case "archived":
       return "Archiviert";
     case "closed":
       return "Geschlossen";
     case "discussion":
-      return "Zur Besprechung";
+      return "Rückgestellt";
     default:
       return ""; // Return null if the value doesn't match any case
   }

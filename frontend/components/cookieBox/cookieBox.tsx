@@ -64,36 +64,39 @@ const CookieBox: React.FC = (): JSX.Element => {
 
     const checkCookieConsent = async () => {
       const cookieConsent = getCookie("cookieConsent");
+      console.log("Cookie Consent:", cookieConsent);
 
       if (cookieConsent) {
         try {
           const parsedCookie = JSON.parse(cookieConsent);
-          const currentDate = new Date();
-          const cookieExpirationDate = new Date(parsedCookie.expiresAt);
+          console.log("Parsed Cookie:", parsedCookie);
+
           if (!parsedCookie || !parsedCookie.expiresAt) {
             console.error("Invalid cookie consent data.");
+            setTimeout(() => setIsVisible(true), 1000); // Show box if data is invalid
+            return;
           }
 
-          console.log("currentDate", currentDate);
-          console.log("cookieExpirationDate", cookieExpirationDate);
+          const currentDate = new Date();
+          const cookieExpirationDate = new Date(parsedCookie.expiresAt);
+          console.log("Current Date:", currentDate);
+          console.log("Cookie Expiration Date:", cookieExpirationDate);
+
+          if (isNaN(cookieExpirationDate.getTime())) {
+            console.error("Cookie expiration date is invalid.");
+            setTimeout(() => setIsVisible(true), 1000); // Show box if expiration date is invalid
+            return;
+          }
 
           if (currentDate > cookieExpirationDate) {
-            console.log("true", true);
+            console.log("Cookie has expired, resetting cookies.");
             // If the cookie is expired, delete all cookies
             await axiosInstance.post(
               "/cookie/set-necessary",
               {
                 cookies: [
-                  {
-                    name: "cookieConsent",
-                    value: null,
-                    maxAge: -1,
-                  },
-                  {
-                    name: "jwtToken",
-                    value: null,
-                    maxAge: -1,
-                  },
+                  { name: "cookieConsent", value: null, maxAge: -1 },
+                  { name: "jwtToken", value: null, maxAge: -1 },
                 ],
               },
               { withCredentials: true }
@@ -104,7 +107,7 @@ const CookieBox: React.FC = (): JSX.Element => {
             setIsVisible(false); // Hide cookie box if cookie is still valid
           }
         } catch (error) {
-          console.error("Error parsing cookie:", error);
+          console.error("Error parsing cookie or invalid data structure:", error);
           setTimeout(() => setIsVisible(true), 1000); // Show box after 1 second
         }
       } else {
@@ -121,8 +124,6 @@ const CookieBox: React.FC = (): JSX.Element => {
       const currentDate = new Date();
       const expiresAt = new Date(currentDate.getTime() + expirationDays * 24 * 60 * 60 * 1000).toISOString(); // ISO format expiration
 
-      const jwtToken = localStorage.getItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-token`);
-
       if (buttonId === "accept") {
         // set necessary cookies, including expiration date
         await axiosInstance.post(
@@ -133,11 +134,6 @@ const CookieBox: React.FC = (): JSX.Element => {
                 name: "cookieConsent",
                 value: JSON.stringify({ consent: true, expiresAt }),
                 maxAge: 60 * 60 * 24 * expirationDays, // Setting for 60 days
-              },
-              {
-                name: "jwtToken",
-                value: jwtToken,
-                maxAge: 3600, // 1 hour
               },
             ],
           },

@@ -3,8 +3,8 @@ services:
     container_name: blueprint-application-container-frontend
     platform: "linux/arm64"
     build:
-      context: .
-      dockerfile: Dockerfile.frontend
+      context: ../..
+      dockerfile: docker/production/Dockerfile.frontend
     ports:
       - 3000:3000
     depends_on:
@@ -12,7 +12,7 @@ services:
     networks:
       - blueprint-application
     volumes:
-      - ./frontend/public:/usr/src/app/frontend/public
+      - ../../frontend/public:/usr/src/app/frontend/public
     environment:
       - WATCHPACK_POLLING=true
 
@@ -20,8 +20,8 @@ services:
     container_name: blueprint-application-container-backend
     platform: "linux/arm64"
     build:
-      context: .
-      dockerfile: Dockerfile.backend
+      context: ../..
+      dockerfile: docker/production/Dockerfile.backend
     ports:
       - 4000:4000
     depends_on:
@@ -35,7 +35,14 @@ services:
     networks:
       - blueprint-application
     volumes:
+<<<<<<<< HEAD:_docker/docker-compose.yml
       - ./frontend/public:/usr/src/app/frontend/public
+========
+      - ../../frontend/public:/usr/src/app/frontend/public
+    environment:
+      - NODE_ENV=production
+      - REDIS_HOST=redis
+>>>>>>>> origin/main:docker/production/docker-compose.yml
 
   mongodb:
     container_name: blueprint-application-container-mongodb
@@ -46,7 +53,7 @@ services:
     networks:
       - blueprint-application
     volumes:
-      - ./data:/data/db
+      - ../../data:/data/db
 
   redis:
     container_name: blueprint-application-container-redis

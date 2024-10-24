@@ -25,7 +25,7 @@ ENV CHROMIUM_PATH /usr/bin/chromium-browser
 ENV PYTHON /usr/bin/python3
 
 # Copy the entire project to the working directory
-COPY . .
+COPY ../../ . 
 
 # Initialize and update submodules
 RUN git submodule update --init --recursive
@@ -50,18 +50,18 @@ RUN cd ./shared && npm install
 RUN cd ./backend && npm install --build-from-source=re2
 
 # Copy global TypeScript configuration file
-ADD tsconfig.base.json .
+ADD ../../tsconfig.base.json .
 
 # Set work directory to backend and build the backend application
 WORKDIR /usr/src/app/backend
 RUN npm run build
 
 # Copy environment variables to the build output directory
-COPY shared/.env /usr/src/app/backend/dist/shared/.env
-COPY backend/.env /usr/src/app/backend/dist/backend/.env
-COPY blueprint/backend/.env /usr/src/app/backend/dist/blueprint/backend/.env
-COPY blueprint/shared/.env /usr/src/app/backend/dist/blueprint/shared/.env
-COPY blueprint/tasks/.env /usr/src/app/backend/dist/blueprint/tasks/.env
+COPY ../../shared/.env /usr/src/app/backend/dist/shared/.env
+COPY ../../backend/.env /usr/src/app/backend/dist/backend/.env
+COPY ../../blueprint/backend/.env /usr/src/app/backend/dist/blueprint/backend/.env
+COPY ../../blueprint/shared/.env /usr/src/app/backend/dist/blueprint/shared/.env
+COPY ../../blueprint/tasks/.env /usr/src/app/backend/dist/blueprint/tasks/.env
 
 # Expose port 4000 for the application
 EXPOSE 4000

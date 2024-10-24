@@ -18,9 +18,10 @@ import { AuthContext } from "context/auth.context";
 import Chip from "@blueprint/frontend/components/chip/chip";
 import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 import PrimaryDropdownSelect from "components/filterButton/filterButton";
-
+import { getTicketIdProperties} from "services/ticket/ticketService";
+import { TicketProperty } from "@shared/interfaces/ticketInterface";
+import { msToHours } from '@shared/utils/timeConversion';
 function formatDateRange(dates: string[], labelName: string): string {
-  // Helper function to format a single date
   const formatDate = (dateString: string): string => {
     const date = new Date(dateString);
     const day = String(date.getDate()).padStart(2, "0");
@@ -48,12 +49,10 @@ const TimeEvaluation = () => {
     { label: string; value: string, userDetails: any }[]
   >([]);
   const [searchQueryPerson, setSearchQueryPerson] = useState<string>("");
-  const [ids, setIds] = useState([]);
-  const [id1Value, setId1Value] = useState("");
-  const [id2Value, setId2Value] = useState("");
-  const [id3Value, setId3Value] = useState("");
+  const [ids, setIds] = useState<string[]>([]);
+  const [ticketProperties, setTicketProperties] = useState<TicketProperty[]>([]);
   const [filterOptions, setFilterOptions] = useState<string[]>([]);
-
+  const [timekeepings, setTimekeepings]= useState<number[]>([]);
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null, roleData: null }, // Initialize roleData with null
   };
@@ -185,6 +184,25 @@ const TimeEvaluation = () => {
 
     fetchTicketIds();
   }, []);
+
+  useEffect(() => {
+    const fetchTicketIdNames = async () => {
+      try {
+        const response = await getTicketIdProperties();
+        const keys = Object.keys(response?.data?.data);
+        const mappedProperties = keys.slice(0, 5).map((key, index) => ({
+          _id: key, // Use IDs like ID1, ID2, etc.
+          value: `ID${index+1}`, // Use the value from the response
+          readOnly: response[key]?.readOnly || false, // Optionally include readOnly
+        }));
+        setTicketProperties(mappedProperties);
+      } catch (error) {
+        errorResponseApiHandler(error as AxiosError);
+      }
+    };
+
+    fetchTicketIdNames();
+  }, []);
   const handleDeleteFilterOptions = (value: string) => {
     const isExitOnDateRange = value.includes("Erstellt");
     const isExistOnPerson = userAndAnonUsers?.some(
@@ -200,12 +218,6 @@ const TimeEvaluation = () => {
       setSearchQueryPerson("");
     } else if (isExitOnDateRange) {
       setSearchByDate([]);
-    } else if (isExistOnId("ID1")) {
-      setId1Value("");
-    } else if (isExistOnId("ID2")) {
-      setId2Value("");
-    } else if (isExistOnId("ID3")) {
-      setId3Value("");
     } else if (isExisOnCategory) {
       setCategoryValue("");
     }
@@ -230,52 +242,30 @@ const TimeEvaluation = () => {
           </div>
           <div>
             <div className="flex flex-wrap gap-4">
-              <PrimaryDropdownSelect
+            {ids && ticketProperties.map((ticketProperty, index) => (
+  <PrimaryDropdownSelect
+    key={index}
+    value=""
+    label={ticketProperty._id}  // Set the label based on idName
+    filterButtonDesignProps={{ paddingVertical: "12px" }}
+    onChange={(e) => {
+      const deletedPrevioiusData = filterOptions.filter(
+        (item) =>
+          !ids
+            .filter((d: any) => d.idName === ticketProperty.value)
+            .some((d: any) => d.idValue === item)
+      );
+      setFilterOptions([...deletedPrevioiusData, e.target.value]);
+    }}
+    options={ids
+      .filter((d: any) => d.idName === ticketProperty.value)
+      .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
+  />
+))}
+
+<PrimaryDropdownSelect
                 value=""
-                filterButtonDesignProps={{ paddingVertical: "12px" }}
-                label="ID1"
-                onChange={(e) => {
-                  const deletedPrevioiusData = filterOptions.filter(
-                    (item) => !ids?.filter((d: any) => d.idName === "ID1").some((d: any) => d.idValue === item)
-                  );
-                  setFilterOptions([...deletedPrevioiusData, e.target.value]);
-                  setId1Value(e.target.value);
-                }}
-                options={ids?.filter((d: any) => d.idName === "ID1")
-                  .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
-              />
-              <PrimaryDropdownSelect
-                value=""
-                label="ID2"
-                filterButtonDesignProps={{ paddingVertical: "12px" }}
-                onChange={(e) => {
-                  const deletedPrevioiusData = filterOptions.filter(
-                    (item) => !ids?.filter((d: any) => d.idName === "ID2").some((d: any) => d.idValue === item)
-                  );
-                  setFilterOptions([...deletedPrevioiusData, e.target.value]);
-                  setId2Value(e.target.value);
-                }}
-                options={ids.filter((d: any) => d.idName === "ID2")
-                  .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
-              />
-              <PrimaryDropdownSelect
-                value=""
-                label="ID3"
-                filterButtonDesignProps={{ paddingVertical: "12px" }}
-                onChange={(e) => {
-                  const deletedPrevioiusData = filterOptions.filter(
-                    (item) => !ids?.filter((d: any) => d.idName === "ID3").some((d: any) => d.idValue === item)
-                  );
-                  setFilterOptions([...deletedPrevioiusData, e.target.value]);
-                  setId3Value(e.target.value);
-                }}
-                options={ids
-                  .filter((d: any) => d.idName === "ID3")
-                  .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
-              />
-              <PrimaryDropdownSelect
-                value=""
-                label="Kateorien"
+                label="Kategorien"
                 filterButtonDesignProps={{ paddingVertical: "12px" }}
                 onChange={(e) => {
                   const deletedPrevioiusData = filterOptions.filter(
@@ -286,7 +276,6 @@ const TimeEvaluation = () => {
                 }}
                 options={categories}
               />
-
 <div className="w-full md:w-fit">
                 <div className="h-fit relative">
                   <OutsideClickHandler onOutsideClick={handleOutsideClick}>
@@ -353,7 +342,7 @@ const TimeEvaluation = () => {
               </div>
 
               <PrimaryDropdownSelect
-                value={categoryValue}
+                value=""
                 label="Dauer"
                 filterButtonDesignProps={{ paddingVertical: "12px" }}
                 onChange={(e) => {

@@ -11,7 +11,7 @@ RUN apk add --no-cache libc6-compat git
 WORKDIR /usr/src/app
 
 # Copy the entire project to the working directory
-COPY . .
+COPY ../../ .
 
 # Initialize and update submodules
 RUN git submodule update --init --recursive
