@@ -3,7 +3,6 @@ import { loadConfig } from "@blueprint/shared/utils";
 // Load .env files in the desired order
 loadConfig(__dirname); // Load backend/.env last
 loadConfig(__dirname, "..", "shared"); // Load shared/.env second
-loadConfig(__dirname, "..", "blueprint", "shared"); // Load blueprint/shared/.env first
 
 import express from "express";
 import path from "path";
@@ -14,7 +13,7 @@ import { apiLimiter, loggingMiddleware, authMiddleware } from "@blueprint/shared
 import { initBullMQInstance } from "@blueprint/backend/api/config/bullMQConfig";
 import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
 import { seedInitialData } from "./api/config/seedInitialDataConfig";
-import {initVault} from '@blueprint/backend/api/config/vaultConfig'
+import { initVault } from "@blueprint/backend/api/config/vaultConfig";
 
 import cookieParser from "cookie-parser";
 
@@ -79,7 +78,7 @@ app.use(
     "/api/cookie/delete-all",
     "/api/cookie/set-necessary",
     "/api/ticket/createNewTicket",
-      "/api/fileSanitation/getSanitationToken",
+    "/api/fileSanitation/getSanitationToken",
     "/api/cookie/set",
     "/api/contact/create",
   ])
