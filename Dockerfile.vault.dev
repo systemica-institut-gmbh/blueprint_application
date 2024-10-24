@@ -10,6 +10,7 @@ RUN cd ./blueprint/shared && npm install
 # Copy the rest of the shared files
 COPY /blueprint/shared/scripts/unsealVault.ts ./blueprint/shared/scripts/unsealVault.ts
 COPY /blueprint/shared/config/vaultConfig.ts ./blueprint/shared/config/vaultConfig.ts
+COPY /blueprint/shared/utils/updateEnvFile.ts ./blueprint/shared/utils/updateEnvFile.ts
 COPY /blueprint/shared/utils/loadConfig.ts ./blueprint/shared/utils/loadConfig.ts
 COPY /blueprint/shared/tsconfig.json ./blueprint/shared/tsconfig.json
 
