@@ -1,3 +1,8 @@
-/data
-vault-unseal-keys.json
+# os based file
 .DS_Store
+
+# ide based folder
+/.idea
+
+# docker volume
+/data
