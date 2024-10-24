@@ -75,9 +75,9 @@ services:
       dockerfile: Dockerfile.vault.dev
     volumes:
       - ./backend/.env.development:/blueprint/dist/shared/.env.development
-      - ./shared/config/vault/vault-unseal-keys.json:/blueprint/dist/shared/config/vault-unseal-keys.json
+      - ./shared/config/vault/secrets:/blueprint/dist/shared/config/vault/secrets/
       - ./shared/config/vault/vault.hcl:/vault/config/vault.hcl
-      - ./shared/config/vault/file:/vault/file
+      - ./shared/config/vault/db:/vault/file
     environment:
       - VAULT_ADDR=http://localhost:8200
     ports:
