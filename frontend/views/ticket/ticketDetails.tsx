@@ -16,7 +16,6 @@ import ButtonSecondary from "@blueprint/frontend/components/button/buttonSeconda
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ClassificationBox from "./classificationBox";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { themeMessages } from "@blueprint/shared/constants";
 import { FollowUp } from "./followUp";
 
 const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
@@ -144,7 +143,6 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                       }}
                       searchData={setCreatorSearchValue}
                       onChange={(e, value: any) => {
-                        // updateCreator(value?.value, ticket?._id as string);
                         updateCreator!({
                           value: value?.value,
                           ticketId: ticketId,

@@ -1,5 +1,3 @@
-import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
-import Popover from "@blueprint/frontend/components/popover/popover";
 import Table from "@blueprint/frontend/components/table/table";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { Avatar } from "@mui/material";
@@ -41,7 +39,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
     setAnchor(anchor ? null : event.currentTarget);
   };
 
-  // ! update ticket status
+
   const handleTicketStatus = async (ticketId: string, status: string) => {
     try {
       const response = await updateTicketStatus(ticketId, status);
@@ -86,9 +84,10 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
   };
 
   // ! handle assign ticket owner
-  const handleAssignTicketOwner = async (ownerId: string) => {
+  const handleAssignTicketOwner = async (ownerId: string |null) => {
     if (!edit.isEdit.editForId || !ownerId) return;
     try {
+      if(ownerId==="null"){ownerId=null}
       const response = await assignTicketOwner(edit.isEdit.editForId, ownerId);
       if (response?.status === 200) {
         fetchData();
@@ -156,7 +155,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
       : "";
   };
 
-  // Column definitions for the CMS table
+
   const columns: TableColumn[] = [
     {
       header: "ID",
@@ -220,6 +219,49 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
       setAnchor,
       handleAssigneeClick
     }),
+    {
+      header: "Status",
+      key: "status",
+      thClassName: "whitespace-nowrap !px-2",
+      tdClassName:"!align-top !px-2",
+      render: (item: ITicket) =>
+        AuthState?.roleData?.roleType === 3 ? (
+          <div
+            className="cursor-pointer capitalize"
+            onClick={() => {
+              router.push(`/app/tickets/${item?._id}`);
+            }}
+          >
+            {item.status?.replace(/_/g, " ")}
+          </div>
+        ) : (
+          <PrimaryDropdownSelect
+            label="Status"
+            value={getGermanWord(item?.status)}
+            bgColor={themeColors.SecondaryBtnColor}
+            textColor={themeColors.color0E0E0E}
+            filterButtonDesignProps={{
+              paddingLeft: "12px !important",
+              paddingRight: "28px !important",
+              paddingVertical: "5.5px",
+              fontSize: "14px",
+              iconColor: themeColors.color0E0E0E,
+              svgMarginRight: "0px"
+            }}
+            onChange={(e) => {
+              handleTicketStatus(item?._id, e.target.value);
+            }}
+            options={[
+              { label: "Offen", value: "open" },
+              { label: "Bearbeitet", value: "in_progress" },
+              { label: "Wiedervorlage", value: "follow_up" },
+              { label: "Archiviert", value: "archived" },
+              { label: "Geschlossen", value: "closed" },
+              { label: "Rückgestellt", value: "discussion" },
+            ]}
+          />
+        ),
+    },
     {
       header: "Erstelldatum",
       key: "createdAt",

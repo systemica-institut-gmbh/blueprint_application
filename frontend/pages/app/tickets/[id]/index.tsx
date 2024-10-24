@@ -596,7 +596,7 @@ function Ticket() {
                           <span>
                             <MergeIcon color={themeColors.colorD91A32} />
                           </span>
-                          <span className="font-medium text-colorD91A32">Merge</span>
+                          <span className="font-medium text-colorD91A32">Ticket fusionieren</span>
                         </div>
                       ),
                       onClick: () => setShowMergeOption(true),

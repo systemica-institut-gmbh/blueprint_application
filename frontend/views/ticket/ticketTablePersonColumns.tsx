@@ -344,6 +344,10 @@ export const getExtraColumns = ({
                                 logo: AuthState.userData?.logo,
                               },
                             },
+                            {
+                              label: "Ticket entziehen",
+                              value: "null",
+                            },
                           ]
                     }
                     onInputChange={(e, value: any) => {

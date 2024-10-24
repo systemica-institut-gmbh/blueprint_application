@@ -66,7 +66,7 @@ export const getTicketOwners = async (search: string) => {
   );
 };
 
-export const assignTicketOwner = async (id: string, ownerId: string) => {
+export const assignTicketOwner = async (id: string, ownerId: string | null) => {
   return await axiosInstance.post(`/ticket/assignTicketOwner/${id}`, {
     ownerId,
   });
