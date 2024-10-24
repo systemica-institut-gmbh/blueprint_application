@@ -52,11 +52,7 @@ services:
     networks:
       - blueprint-application-dev
     volumes:
-<<<<<<<< HEAD:_docker/docker-compose.dev.yml
       - ./data/mongodb:/data/db
-========
-      - ../../data:/data/db
->>>>>>>> origin/main:docker/development/docker-compose.yml
 
   redis:
     container_name: blueprint-application-dev-container-redis
