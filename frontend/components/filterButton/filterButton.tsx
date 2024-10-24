@@ -18,6 +18,7 @@ interface PrimaryDropdownSelectProps {
     paddingRight?: string;
     fontSize?: string;
     iconColor?: string;
+    svgMarginRight?: string;
   };
 }
 
@@ -56,7 +57,7 @@ export default function PrimaryDropdownSelect({
         },
         "& .MuiSvgIcon-root": {
           color: textColor ? textColor : themeColors.colorD91A32,
-          marginRight: "3px",
+          marginRight: filterButtonDesignProps?.fontSize ? filterButtonDesignProps?.svgMarginRight : "3px",
           marginTop: "2px",
         },
         "@media (max-width: 600px)": {

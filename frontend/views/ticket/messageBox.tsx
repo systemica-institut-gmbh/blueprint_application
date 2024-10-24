@@ -172,13 +172,6 @@ export default function MessageBox({
                   ))}
                 </div>
               ) : null}
-              <div className="flex justify-end">
-                {message && AuthState?.roleData?.roleType !== 3 && (
-                  <div onClick={() => message && toggleVisibility && toggleVisibility(message._id)}>
-                    <EyeIcon className="w-4" color={themeColors?.colorD91A32} />
-                  </div>
-                )}
-              </div>
             </div>
           </div>
         </div>

@@ -79,7 +79,6 @@ export const FollowUp: React.FC<FollowUpProps> = ({ ticket, fetchData, editOrDel
       ) : (
         <>
           <div className="px-4 py-2">
-            {ticket?.status === "follow_up" && (
          <SingleDatePicker
          value={ticket?.followUpDate ? (ticket.followUpDate) : null} // Follow-up date in 'YYYY-MM-DD' format
          onDateChange={handleDateChange} // Handle the date change with string | null
@@ -87,7 +86,6 @@ export const FollowUp: React.FC<FollowUpProps> = ({ ticket, fetchData, editOrDel
          error={false}
          errorMessage=""
        />
-            )}
           </div>
         </>
       )}

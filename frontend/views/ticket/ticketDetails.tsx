@@ -16,7 +16,6 @@ import ButtonSecondary from "@blueprint/frontend/components/button/buttonSeconda
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ClassificationBox from "./classificationBox";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { themeMessages } from "@blueprint/shared/constants";
 import { FollowUp } from "./followUp";
 
 const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
@@ -144,7 +143,6 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                       }}
                       searchData={setCreatorSearchValue}
                       onChange={(e, value: any) => {
-                        // updateCreator(value?.value, ticket?._id as string);
                         updateCreator!({
                           value: value?.value,
                           ticketId: ticketId,
@@ -313,7 +311,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
               </div>
             )}
           </div>
-          {ticket && fetchData && ticket?.status === "follow_up" && setEditOrDelete &&<FollowUp ticket={ticket} fetchData={fetchData} editOrDelete={editOrDelete} setEditOrDelete={setEditOrDelete}/>}
+          {ticket && fetchData  && setEditOrDelete &&<FollowUp ticket={ticket} fetchData={fetchData} editOrDelete={editOrDelete} setEditOrDelete={setEditOrDelete}/>}
           <div className="grid space-x-5 items-center grid-cols-4">
             <div className="col-span-4">
               {ticketProperties.map((ticketProperty, index) => (
