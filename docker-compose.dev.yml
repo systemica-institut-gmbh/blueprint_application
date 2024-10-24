@@ -54,7 +54,7 @@ services:
     networks:
       - blueprint-application-dev
     volumes:
-      - ./data:/data/db
+      - ./data/mongodb:/data/db
 
   redis:
     container_name: blueprint-application-dev-container-redis
