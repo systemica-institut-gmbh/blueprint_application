@@ -105,7 +105,6 @@ const SidebarDrawer = () => {
       ),
       text: "Übersicht",
       plusIcon: false,
-      plusIconRedirectUrl: "",
       onClick: () => {
         router.push("/app/dashboard");
       },
@@ -137,18 +136,15 @@ const SidebarDrawer = () => {
       ),
       text: "Webadmin",
       plusIcon: true,
-      plusIconRedirectUrl: "/app/cms/kit",
       onClick: () => {
         CMSDispatch({
           type: "REMOVE_PAGE_DATA",
         });
+        CMSDispatch({ type: "IS_PAGE_SET_OR_KIT", payload: { isPageSetOrKit: true } });
         router.push("/app/cms");
       },
       iconRedirect: () => {
-        CMSDispatch({
-          type: "REMOVE_PAGE_DATA",
-        });
-        router.push("/app/cms/kit");
+        return router.push("/app/cms/kit");
       },
       allowedRoles: [1, 2], // Admin and Super Admin can access
       separator: "",
@@ -165,7 +161,7 @@ const SidebarDrawer = () => {
       ),
       text: "Kontoeinstellungen",
       plusIcon: false,
-      plusIconRedirectUrl: "",
+
       onClick: () => {
         router.push("/app/user-settings");
       },
@@ -264,7 +260,6 @@ const SidebarDrawer = () => {
       ),
       text: "Tickets",
       plusIcon: false,
-      plusIconRedirectUrl: "",
       onClick: () => {
         router.push("/app/tickets/create-ticket");
       },
@@ -385,7 +380,6 @@ const SidebarDrawer = () => {
         },
       ],
       plusIcon: true,
-      plusIconRedirectUrl: "/app/tickets/create-ticket",
       onClick: (e: React.MouseEvent<HTMLElement>) => {
         const target = e.currentTarget as HTMLDivElement;
         const parent = target.parentElement as HTMLDivElement;
@@ -394,7 +388,7 @@ const SidebarDrawer = () => {
         router.push("/app/tickets");
       },
       iconRedirect: () => {
-        return false;
+        return router.push("/app/tickets/create-ticket");
       },
       allowedRoles: [1, 2, 3], // Super admin, Admin & User can access
       // separator: "Konto",
@@ -408,7 +402,6 @@ const SidebarDrawer = () => {
         "/app/tickets?status=discussion",
       ],
     },
-
     {
       icon: (
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -520,7 +513,6 @@ const SidebarDrawer = () => {
         },
       ],
       plusIcon: true,
-      plusIconRedirectUrl: "/app/tickets/create-ticket",
       onClick: (e: React.MouseEvent<HTMLElement>) => {
         const target = e.currentTarget as HTMLDivElement;
         const parent = target.parentElement as HTMLDivElement;
@@ -529,7 +521,7 @@ const SidebarDrawer = () => {
         router.push("/app/tickets/my");
       },
       iconRedirect: () => {
-        return false;
+        return router.push("/app/tickets/create-ticket");
       },
       allowedRoles: [1, 2], // Super admin, Admin & User can access
       // separator: "Konto",
@@ -626,7 +618,7 @@ const SidebarDrawer = () => {
                       className="px-6 group flex space-x-1 items-center cursor-pointer"
                       onClick={(e) => {
                         e.stopPropagation(); // Stop propagation to parent onClick
-                        item.dropDownIcon && handleDropDown(item.path[0]); // Call the iconRedirect function
+                        item.dropDownIcon && handleDropDown(item.path[0]);
                       }}>
                       {item.dropDownIcon && (
                         <svg
@@ -650,9 +642,11 @@ const SidebarDrawer = () => {
                       {item.plusIcon && (
                         <svg
                           onClick={() => {
-                            CMSDispatch({ type: "REMOVE_PAGE_DATA" });
+                            CMSDispatch({
+                              type: "REMOVE_PAGE_DATA",
+                            });
                             CMSDispatch({ type: "IS_PAGE_SET_OR_KIT", payload: { isPageSetOrKit: true } });
-                            router.push(item.plusIconRedirectUrl);
+                            item.iconRedirect();
                           }}
                           xmlns="http://www.w3.org/2000/svg"
                           width="13"
