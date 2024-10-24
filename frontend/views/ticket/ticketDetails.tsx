@@ -311,7 +311,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
               </div>
             )}
           </div>
-          {ticket && fetchData && ticket?.status === "follow_up" && setEditOrDelete &&<FollowUp ticket={ticket} fetchData={fetchData} editOrDelete={editOrDelete} setEditOrDelete={setEditOrDelete}/>}
+          {ticket && fetchData  && setEditOrDelete &&<FollowUp ticket={ticket} fetchData={fetchData} editOrDelete={editOrDelete} setEditOrDelete={setEditOrDelete}/>}
           <div className="grid space-x-5 items-center grid-cols-4">
             <div className="col-span-4">
               {ticketProperties.map((ticketProperty, index) => (
