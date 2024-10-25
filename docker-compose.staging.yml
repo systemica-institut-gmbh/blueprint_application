@@ -15,6 +15,7 @@ services:
       - blueprint-application
     volumes:
       - ./frontend/public:/usr/src/app/frontend/public
+      - /usr/src/app/frontend/node_modules  
     environment:
       - WATCHPACK_POLLING=true
 
@@ -38,7 +39,12 @@ services:
     networks:
       - blueprint-application
     volumes:
-      - ./frontend/public:/usr/src/app/frontend/public
+      - /usr/src/app/backend/node_modules
+      - /usr/src/app/shared/node_modules
+      - /usr/src/app/blueprint/node_modules
+      - /usr/src/app/blueprint/backend/node_modules
+      - /usr/src/app/blueprint/shared/node_modules
+      - /usr/src/app/blueprint/tasks/node_modules
     restart: on-failure
 
   mongodb:
@@ -73,6 +79,7 @@ services:
       - ./shared/config/vault/secrets:/blueprint/dist/shared/config/vault/secrets/
       - ./shared/config/vault/vault.hcl:/vault/config/vault.hcl
       - ./shared/config/vault/db:/vault/file
+      - /blueprint/shared/node_modules
     environment:
       - VAULT_ADDR=http://localhost:8200
       - NODE_ENV=staging

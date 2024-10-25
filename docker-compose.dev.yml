@@ -40,6 +40,9 @@ services:
       - ./shared:/usr/src/app/shared
       - ./blueprint:/usr/src/app/blueprint
       - ./:/usr/src/app
+      - /usr/src/app/backend/node_modules  # Volume for backend node_modules
+      - /usr/src/app/blueprint/backend/node_modules  # Volume for blueprint backend node_modules
+      - /usr/src/app/blueprint/shared/node_modules  # Volume for blueprint shared node_modules
     environment:
       - NODE_ENV=development
       - REDIS_HOST=redis
@@ -78,6 +81,7 @@ services:
       - ./shared/config/vault/secrets:/blueprint/dist/shared/config/vault/secrets/
       - ./shared/config/vault/vault.hcl:/vault/config/vault.hcl
       - ./shared/config/vault/db:/vault/file
+      - /blueprint/shared/node_modules
     environment:
       - VAULT_ADDR=http://localhost:8200
     ports:
