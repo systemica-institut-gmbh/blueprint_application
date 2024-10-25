@@ -1,0 +1,77 @@
+# Use node:20-alpine as the base image for arm64 architecture
+FROM arm64v8/node:20-alpine As base
+
+# Set the working directory to /usr/src/app
+WORKDIR /usr/src/app
+
+# Install OS dependencies including build tools and libraries needed to build `re2` from source
+RUN apk add --no-cache \
+    ttf-freefont \
+    chromium \
+    git \
+    build-base \
+    python3 \
+    automake \
+    autoconf \
+    libtool \
+    linux-headers \
+    libstdc++ \
+    libc6-compat
+
+# Set environment variable for Chromium path
+ENV CHROMIUM_PATH /usr/bin/chromium-browser
+
+# Ensure Python is available in PATH
+ENV PYTHON /usr/bin/python3
+
+# Copy the entire project to the working directory
+COPY ../../ . 
+
+# Initialize and update submodules
+RUN git submodule update --init --recursive
+
+# Set environment variable for Chromium path
+ENV CHROMIUM_PATH=/usr/bin/chromium-browser
+
+# Remove existing node_modules to avoid issues
+RUN rm -rf node_modules
+
+# Clean any existing re2 binaries to avoid architecture conflicts
+RUN rm -rf ./blueprint/backend/node_modules/re2/build/Release/re2.node
+
+# Install dependencies for each part of the project, ensuring re2 is built from source
+RUN cd ./blueprint/tasks && npm install
+RUN cd ./blueprint/shared && npm install
+
+# Install global npm packages
+RUN npm install -g nodemon ts-node node-gyp
+
+# Force rebuild of re2 from source during installation
+RUN cd ./blueprint/backend && npm install && npm rebuild re2 --build-from-source
+
+RUN cd ./shared && npm install
+RUN cd ./backend && npm install --build-from-source=re2
+
+# Copy global TypeScript configuration file
+ADD ../../tsconfig.base.json .
+
+# Set work directory to backend and build the backend application
+WORKDIR /usr/src/app/backend
+RUN npm run build
+
+# Copy environment variables to the build output directory
+COPY ../../shared/.env.staging /usr/src/app/backend/dist/shared/.env.staging
+COPY ../../backend/.env.staging /usr/src/app/backend/dist/backend/.env.staging
+COPY ../../shared/.env.staging /usr/src/app/backend/dist/shared/
+COPY ../../backend/.env.staging /usr/src/app/backend/dist/backend/
+COPY ../../blueprint/backend/.env.staging /usr/src/app/backend/dist/blueprint/backend/.env.staging
+COPY ../../blueprint/shared/.env.staging /usr/src/app/backend/dist/blueprint/shared/.env
+COPY ../../blueprint/shared/.env.staging /usr/src/app/backend/dist/blueprint/shared/.env.staging
+
+COPY ../../blueprint/tasks/.env.staging /usr/src/app/backend/dist/blueprint/tasks/.env.staging
+# Expose port 4000 for the application
+EXPOSE 4000
+
+# Set final working directory to backend and start the application
+WORKDIR /usr/src/app/backend
+CMD ["npm", "start"]
