@@ -6,7 +6,7 @@ import { AxiosError } from "axios";
 import React, { useCallback, useEffect, useState } from "react";
 import { deleteClassification, getClassifications, updateClassification } from "services/ticket/ticketService";
 import ClassificationItem from "./classificationItem";
-import ClassificationDeleteConfirmation from "./ClassificationDeleteConfirmation";
+import DeleteConfirmation from "./DeleteConfirmation";
 
 export default function ClassificationBox({
   ticket,
@@ -239,7 +239,7 @@ export default function ClassificationBox({
             />
           )}
           {deleteClassificationId === 1 && (
-            <ClassificationDeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} />
+            <DeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} label="classification"/>
           )}
           {editClassification !== 1 && deleteClassificationId !== 1 && !open && (
             <ClassificationItem
@@ -271,7 +271,7 @@ export default function ClassificationBox({
               />
             )}
             {deleteClassificationId === 2 && (
-              <ClassificationDeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} />
+              <DeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} label="classification"/>
             )}
             {editClassification !== 2 && deleteClassificationId !== 2 && !open && (
               <ClassificationItem
@@ -304,7 +304,7 @@ export default function ClassificationBox({
               />
             )}
             {deleteClassificationId === 3 && (
-              <ClassificationDeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} />
+              <DeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} label="classification"/>
             )}
             {editClassification !== 3 && deleteClassificationId !== 3 && !open && (
               <ClassificationItem
@@ -337,7 +337,7 @@ export default function ClassificationBox({
               />
             )}
             {deleteClassificationId === 4 && (
-              <ClassificationDeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} />
+              <DeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} label="classification"/>
             )}
             {editClassification !== 4 && deleteClassificationId !== 4 && !open && (
               <ClassificationItem
@@ -370,7 +370,7 @@ export default function ClassificationBox({
               />
             )}
             {deleteClassificationId === 5 && (
-              <ClassificationDeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} />
+              <DeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} label="classification"/>
             )}
             {editClassification !== 5 && deleteClassificationId !== 5 && !open && (
               <ClassificationItem

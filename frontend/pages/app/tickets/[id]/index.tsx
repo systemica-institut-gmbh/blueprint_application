@@ -469,17 +469,16 @@ function Ticket() {
               onMouseLeave={() => setTitleHover(false)}
               className={`font-bold flex space-x-3 items-center xs:text-2xl sm:text-4xl text-color0E0E0E interFonts flex-1`}
             >
-              <span>{ticket?.title}</span>
+              <span  onClick={() => {
+                      setEditOrDelete({ from: "title", action: "edit" });
+                      setTicketTitle(ticket?.title as string);
+                    }}>{ticket?.title}</span>
               {titleHover && (
                 <span>
                   <PencilIcon
                     color={themeColors.colorD91A32}
                     className="w-6 h-6"
                     cursor="pointer"
-                    onClick={() => {
-                      setEditOrDelete({ from: "title", action: "edit" });
-                      setTicketTitle(ticket?.title as string);
-                    }}
                   />
                 </span>
               )}

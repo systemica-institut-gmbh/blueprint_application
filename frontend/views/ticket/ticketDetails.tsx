@@ -17,6 +17,7 @@ import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ClassificationBox from "./classificationBox";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { FollowUp } from "./followUp";
+import DeleteConfirmation from "./DeleteConfirmation";
 
 const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
   editOrDelete,
@@ -196,7 +197,10 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                       />
                     </div>
                   )}
-                <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070">
+                <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070" 
+                    onClick={() => {
+                      setEditOrDelete!({ from: "creator", action: "edit" });
+                    }}>
                   {ticket?.creatorId?.email || ticket?.deviatedCreatorId?.email}
                 </span>
                 <span className="cursor-pointer">
@@ -295,7 +299,9 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                       />
                     </div>
                   )}
-                <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070">
+                <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070" onClick={() => {
+                      setEditOrDelete!({ from: "assignee", action: "edit" });
+                    }}>
                   {ticket?.ownerId?.email}
                 </span>
                 <span className="cursor-pointer">
@@ -363,7 +369,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                     </div>
                   ) : deletePropertyId === ticketProperty._id.toString() && open ? (
                     <div className="col-span-3 pl-5">
-                      <div className="border-b pb-2 my-2">
+                      {/* <div className="border-b pb-2 my-2">
                         <div className="interFonts text-color0E0E0E text-sm font-bold mb-1">Are you sure?</div>
                         <div className="interFonts text-color707070 text-xs font-normal">
                           Are you sure you want to delete this ID?
@@ -382,7 +388,8 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                             onClick={() => handleDeleteTicket(ticketId || "", index)}
                           />
                         </div>
-                      </div>
+                      </div> */}
+                     {agreeModel && closeModel && <DeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} label=""/>}
                     </div>
                   ) : (
                     <div className="col-span-3 flex items-center space-x-2 pl-5">
