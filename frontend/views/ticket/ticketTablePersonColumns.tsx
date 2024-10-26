@@ -34,8 +34,8 @@ export const getExtraColumns = ({
     key: "creatorId.email || deviatedCreatorId.email",
     sortable: true,
     sortOrder: "ascending",
-    thClassName: "whitespace-wrap !px-2",
-    tdClassName: "!align-top !px-2",
+    thClassName: "!px-2",
+    tdClassName: "!px-2",
     render: (item: ITicket) => (
       <div
         onMouseEnter={
@@ -199,8 +199,8 @@ export const getExtraColumns = ({
     key: "ownerId.email",
     sortable: true,
     sortOrder: "ascending",
-    thClassName: "whitespace-wrap !px-2",
-    tdClassName: "!align-top !px-2",
+    thClassName: "!px-2",
+    tdClassName: "!px-2",
     render: (item: ITicket) => (
       <div
         onMouseEnter={

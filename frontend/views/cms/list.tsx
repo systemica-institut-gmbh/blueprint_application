@@ -119,7 +119,6 @@ const CmsList: React.FC = () => {
       key: "page",
       sortable: true,
       sortOrder: "ascending",
-      thClassName: "whitespace-nowrap",
       tdClassName: "w-[75%]",
       render: (item: any) => (
         <div
@@ -139,7 +138,6 @@ const CmsList: React.FC = () => {
       key: "pageType",
       sortable: true,
       sortOrder: "descending",
-      thClassName: "whitespace-nowrap",
       tdClassName: "w-[15%]",
       render: (item: any) => <div className="text-color70707">{item.pageType === 2 ? "Hilfe" : item.pageType === 3 ? "Blog" : "Normal"}</div>,
     },
