@@ -111,7 +111,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
       <Box style={{ background: themeColors.colorF3F3F3 }} title="Details" />
       <Box>
         <div className="px-2 flex space-y-3 flex-col">
-          <div className="grid space-x-5 items-center grid-cols-4">
+          <div className="grid space-x-5 items-center grid-cols-4 gap-24">
             <span>Ersteller</span>
             {editOrDelete.from === "creator" && editOrDelete.action === "edit" ? (
               <div className="col-span-3">
@@ -197,7 +197,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                       />
                     </div>
                   )}
-                <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070" 
+                <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[7ch] text-color707070" 
                     onClick={() => {
                       setEditOrDelete!({ from: "creator", action: "edit" });
                     }}>
@@ -216,7 +216,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
               </div>
             )}
           </div>
-          <div className="grid space-x-5 items-center grid-cols-4">
+          <div className="grid space-x-5 items-center grid-cols-4 gap-24">
             <span>Betreuer</span>
             {editOrDelete.from === "assignee" && editOrDelete.action === "edit" ? (
               <div className="col-span-3">
@@ -322,10 +322,10 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
             )}
           </div>
           {ticket && fetchData  && setEditOrDelete &&<FollowUp ticket={ticket} fetchData={fetchData} editOrDelete={editOrDelete} setEditOrDelete={setEditOrDelete}/>}
-          <div className="grid space-x-5 items-center grid-cols-4">
+          <div className="grid space-x-5 items-center grid-cols-4 gap-24">
             <div className="col-span-4">
               {ticketProperties.map((ticketProperty, index) => (
-                <div key={ticketProperty._id} className="grid grid-cols-4 space-x-5 items-start">
+                <div key={ticketProperty._id} className="grid grid-cols-4 space-x-5 items-start gap-24">
                   {/* ID label with its number */}
                   <span className="col-span-1">{ticketProperty._id}</span>
                   {/* Editable or static value */}
@@ -373,26 +373,6 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                     </div>
                   ) : deletePropertyId === ticketProperty._id.toString() && open ? (
                     <div className="col-span-3 pl-5">
-                      {/* <div className="border-b pb-2 my-2">
-                        <div className="interFonts text-color0E0E0E text-sm font-bold mb-1">Are you sure?</div>
-                        <div className="interFonts text-color707070 text-xs font-normal">
-                          Are you sure you want to delete this ID?
-                        </div>
-                        <div className="pt-2 flex flex-wrap gap-x-3">
-                          <ButtonSecondary
-                            type="button"
-                            classes="text-xs !px-2 !py-1 !h-[24px]"
-                            text="Cancel"
-                            onClick={closeModel}
-                          />
-                          <ButtonPrimary
-                            type="button"
-                            classes="text-xs !px-2 !py-1 !h-[24px]"
-                            text="Delete"
-                            onClick={() => handleDeleteTicket(ticketId || "", index)}
-                          />
-                        </div>
-                      </div> */}
                      {agreeModel && closeModel && <DeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} label=""/>}
                     </div>
                   ) : (

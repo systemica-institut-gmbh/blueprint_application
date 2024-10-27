@@ -48,7 +48,7 @@ export const FollowUp: React.FC<FollowUpProps> = ({ ticket, fetchData, editOrDel
 
   return (
     <div>
-          <div className="grid space-x-5 items-center grid-cols-4">
+          <div className="grid space-x-5 items-center grid-cols-4 gap-24">
             <span>Wiedervorlage</span>
             {editOrDelete.from === "followup" && editOrDelete.action === "edit" ? (
               <div className="col-span-3">

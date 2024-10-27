@@ -42,7 +42,7 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
     <>
       <Box style={{ background: themeColors.colorF3F3F3 }} title="Bearbeitungshistorie" />
       <Box>
-        <div className="flex space-y-3 flex-col">
+        {/* <div className="flex space-y-3 flex-col">
           {timeKeepings?.map((timeKeeping) => (
             <Fragment key={timeKeeping?._id}>
               {deleteId === timeKeeping?._id && open && agreeModel && closeModel ? (
@@ -86,7 +86,6 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                   <div className="flex justify-between space-x-2">
                     <div className="text-color3C3C3C">
                       {
-                        // Assuming item.followUpDate is in "YYYY-MM-DD" format
                         timeKeeping?.updatedAt ? (
                           (() => {
                             const dateParts = timeKeeping?.updatedAt.split("-");
@@ -187,12 +186,223 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                       </span>
                     </div>
                   </div>
-                  <h6 className="font-medium mt-1 border-b pb-3 text-sm">{timeKeeping?.description}</h6>
+                  <h6 className="font-medium mt-1 pb-3 text-sm">{timeKeeping?.description}</h6>
                 </div>
               )}
             </Fragment>
           ))}
+        </div> */}
+        <div className="space-y-3 flex flex-col">
+  {timeKeepings?.map((timeKeeping) => (
+    <Fragment key={timeKeeping?._id}>
+      {deleteId === timeKeeping?._id && open && agreeModel && closeModel ? (
+        <DeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} label="" />
+      ) : editOrDelete.from === "timekeeping" &&
+        editOrDelete.action === "edit" &&
+        editOrDelete.timeKeepingId === timeKeeping?._id ? (
+        <div className="space-y-4 p-4">
+          <TextInput
+            label="Description"
+            multiline
+            rows={3}
+            fullWidth
+            value={timeKeepingDescription}
+            onChange={(e) => setTimeKeepingDescription && setTimeKeepingDescription(e.target.value)}
+          />
+          <TextInput
+            label="Zeiterfassung(hh:mm)"
+            value={timekeepingHour}
+            fullWidth
+            onChange={(e) => setTimeKeepingHour && setTimeKeepingHour(((e.target.value)))}
+          />
+          <ButtonPrimary text="Update" onClick={updateTimekeeping} type="submit" classes="w-full" />
+          <ButtonSecondary
+            text="Cancel"
+            onClick={() =>
+              setEditOrDelete!({
+                from: "",
+                action: "",
+                timeKeepingId: "",
+              })
+            }
+            type="submit"
+            classes="w-full"
+          />
         </div>
+      ) : (
+        // <div className="border p-4 space-y-2">
+        //   <div className="flex justify-between items-center">
+        //     <div className="text-color3C3C3C">Bearbeiter</div>
+        //     <div className="flex items-center space-x-2">
+        //       {timeKeeping?.userDetails?.logo ? (
+        //         <Avatar
+        //           sx={{ width: 24, height: 24 }}
+        //           alt=""
+        //           src={timeKeeping?.userDetails?.logo?.split(":").slice(1).join(":")}
+        //         />
+        //       ) : (
+        //         <div className="flex items-center justify-center w-6 h-6 rounded-full bg-SecondaryHoverBtnColor">
+        //           <span className="text-colorD91A32 text-xl font-semibold">
+        //             {getInitials(timeKeeping?.userDetails?.vorname, timeKeeping?.userDetails?.nachname)}
+        //           </span>
+        //         </div>
+        //       )}
+        //       <div className="text-ellipsis whitespace-nowrap overflow-hidden max-w-[6ch] text-color707070">{timeKeeping?.userId?.email}</div>
+        //       <span className="cursor-pointer">
+        //         <PencilIcon
+        //           color={themeColors.colorD91A32}
+        //           className="w-[14px] h-[14px]"
+        //           cursor="pointer"
+        //           onClick={() => {
+        //             setEditOrDelete!({
+        //               from: "timekeeping",
+        //               action: "edit",
+        //               timeKeepingId: timeKeeping._id,
+        //             });
+        //             setTimeKeepingDescription!(timeKeeping.description);
+        //             setTimeKeepingHour!(timeKeeping?.timeMs);
+        //             setIsTimeKeeping(false);
+        //           }}
+        //         />
+        //       </span>
+        //       <span className="cursor-pointer">
+        //         <DeleteIcon
+        //           color={themeColors.colorD91A32}
+        //           className="w-[14px]"
+        //           cursor="pointer"
+        //           onClick={() => {
+        //             setOpen!(true);
+        //             setDeleteId!(timeKeeping?._id);
+        //           }}
+        //         />
+        //       </span>
+        //     </div>
+        //   </div>
+        //   <div className="flex justify-between items-center">
+        //     <div className="text-color3C3C3C">Datum</div>
+        //     <div className='text-color707070'>
+        //       {timeKeeping?.updatedAt ? (
+        //         (() => {
+        //           const dateParts = timeKeeping?.updatedAt.split("-");
+        //           const date = new Date(
+        //             Date.UTC(
+        //               parseInt(dateParts[0]),
+        //               parseInt(dateParts[1]) - 1,
+        //               parseInt(dateParts[2])
+        //             )
+        //           );
+        //           return new Intl.DateTimeFormat("de-DE", {
+        //             day: "2-digit",
+        //             month: "2-digit",
+        //             year: "numeric",
+        //           }).format(date);
+        //         })()
+        //       ) : (
+        //         <span className='text-color707070'>No Date Set</span>
+        //       )}
+        //     </div>
+        //   </div>
+        //   <div className="flex justify-between items-center">
+        //     <div className="text-color3C3C3C">Dauer</div>
+        //     <div className='text-color707070'>{timeKeeping?.timeMs}</div>
+        //   </div>
+        //   <div className="flex justify-between items-center">
+        //     <div className="text-color3C3C3C">Kurzbeschrieb</div>
+        //     <div className='text-color707070'>{timeKeeping?.description}</div>
+        //   </div>
+        // </div>
+        <div className="border p-4 space-y-2">
+  <div className="grid grid-cols-[35%_65%] items-center gap-8">
+    <div className="text-color3C3C3C">Bearbeiter</div>
+    <div className="flex items-center space-x-2">
+      {timeKeeping?.userDetails?.logo ? (
+        <Avatar
+          sx={{ width: 24, height: 24 }}
+          alt=""
+          src={timeKeeping?.userDetails?.logo?.split(":").slice(1).join(":")}
+        />
+      ) : (
+        <div className="flex items-center justify-center w-6 h-6 rounded-full bg-SecondaryHoverBtnColor">
+          <span className="text-colorD91A32 text-xl font-semibold">
+            {getInitials(timeKeeping?.userDetails?.vorname, timeKeeping?.userDetails?.nachname)}
+          </span>
+        </div>
+      )}
+      <div className="text-ellipsis whitespace-nowrap overflow-hidden max-w-[6ch] text-color707070">
+        {timeKeeping?.userId?.email}
+      </div>
+      <span className="cursor-pointer">
+        <PencilIcon
+          color={themeColors.colorD91A32}
+          className="w-[14px] h-[14px]"
+          cursor="pointer"
+          onClick={() => {
+            setEditOrDelete!({
+              from: "timekeeping",
+              action: "edit",
+              timeKeepingId: timeKeeping._id,
+            });
+            setTimeKeepingDescription!(timeKeeping.description);
+            setTimeKeepingHour!(timeKeeping?.timeMs);
+            setIsTimeKeeping(false);
+          }}
+        />
+      </span>
+      <span className="cursor-pointer">
+        <DeleteIcon
+          color={themeColors.colorD91A32}
+          className="w-[14px]"
+          cursor="pointer"
+          onClick={() => {
+            setOpen!(true);
+            setDeleteId!(timeKeeping?._id);
+          }}
+        />
+      </span>
+    </div>
+  </div>
+
+  <div className="grid grid-cols-[35%_65%] items-center gap-8">
+    <div className="text-color3C3C3C">Datum</div>
+    <div className="text-color707070">
+      {timeKeeping?.updatedAt ? (
+        (() => {
+          const dateParts = timeKeeping?.updatedAt.split("-");
+          const date = new Date(
+            Date.UTC(
+              parseInt(dateParts[0]),
+              parseInt(dateParts[1]) - 1,
+              parseInt(dateParts[2])
+            )
+          );
+          return new Intl.DateTimeFormat("de-DE", {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+          }).format(date);
+        })()
+      ) : (
+        <span className="text-color707070">No Date Set</span>
+      )}
+    </div>
+  </div>
+
+  <div className="grid grid-cols-[35%_65%] items-center gap-8">
+    <div className="text-color3C3C3C">Dauer</div>
+    <div className="text-color707070">{timeKeeping?.timeMs}</div>
+  </div>
+
+  <div className="grid grid-cols-[35%_65%] items-center gap-8">
+    <div className="text-color3C3C3C">Kurzbeschrieb</div>
+    <div className="text-color707070">{timeKeeping?.description}</div>
+  </div>
+</div>
+
+      )}
+    </Fragment>
+  ))}
+</div>
+
         {isTimeKeeping && (
           <TimeKeepingForm
             setIsTimeKeeping={setIsTimeKeeping}
@@ -200,14 +410,14 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
             fetchData={fetchTicketTimeKeepings ?? (() => {})}
           />
         )}
-        {!isTimeKeeping && editOrDelete.form !== "timekeeping" && editOrDelete.action !== "edit" && (
+      </Box>
+      {!isTimeKeeping && editOrDelete.form !== "timekeeping" && editOrDelete.action !== "edit" && (
           <ButtonDashed
             onClick={() => setIsTimeKeeping(true)}
             text="Neuen Eintrag hinzufügen"
-            containerClasses={`${timeKeepings!.length && "mt-4"} mx-3`}
+            containerClasses={`${timeKeepings!.length && "mt-4"}`}
           />
         )}
-      </Box>
     </>
   );
 };

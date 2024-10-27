@@ -45,18 +45,15 @@ export default function TimeKeepingForm({
       const res = await createTicketKeepingService(ticket?._id, inputData);
 
       if (res.status === 200) {
-        // let resData = res?.data?.data;
         toast.custom(<Toast message={themeMessages?.Success} />);
         setIsTimeKeeping?.(false);
         reset();
         fetchData();
         return true;
       } else {
-        // Return false if response status is not 200
         return false;
       }
     } catch (error: unknown) {
-      // Handle API error and redirect
       errorResponseApiHandler(error as AxiosError);
       return false;
     }
