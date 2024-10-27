@@ -26,7 +26,6 @@ import {
   getTicketOwners,
   getTicketTimeKeepings,
   updateCategory,
-  updateFollowUpDate,
   updateTicketCreator,
   updateTicketId,
   updateTickeTitle,
@@ -46,6 +45,7 @@ import {
 import TicketDetailsRightSidebar from "views/ticket/detailsRightSidebar";
 import MergeModal from "views/ticket/mergeModal";
 import { TimeKeeping } from "@shared/interfaces/ticketInterface";
+import { msToHours, convertToMilliseconds } from "@shared/utils/timeConversion";
 import PrimaryDropdownSelect from "components/filterButton/filterButton";
 function Ticket() {
   const { state: AuthState, dispatch: AuthDispatch } = useContext(
@@ -79,7 +79,7 @@ function Ticket() {
   const [isCategory, setCategory] = useState(false);
   const [ticketId, setTicketId] = useState("");
   const [timeKeepingDescription, setTimeKeepingDescription] = useState("");
-  const [timeKeepingHour, setTimeKeepingHour] = useState<number | null>(null);
+  const [timeKeepingHour, setTimeKeepingHour] = useState<string | null>(null);
   const [ticketTitle, setTicketTitle] = useState("");
   const [titleHover, setTitleHover] = useState(false);
   const ticketTitleRef = useRef<HTMLDivElement | null>(null);
@@ -181,7 +181,12 @@ function Ticket() {
         );
         const responseData = response?.data?.data;
         if (response?.status === 200) {
-          setTimeKeepings(responseData?.list);
+          const convertedTimeKeepings = responseData?.list?.map((item:any) => ({
+            ...item,
+            timeMs: msToHours(item.timeMs),  // Assuming msToHour is the function to convert timeMs to hours
+          }));
+          
+          setTimeKeepings(convertedTimeKeepings);
           setPage({
             pagenum: responseData?.page,
             total: responseData?.totalCount,
@@ -267,7 +272,7 @@ function Ticket() {
       if (timeKeepingHour && timeKeepingDescription) {
         const res = await updateTicketTimekeeping(
           editOrDelete?.timeKeepingId as string,
-          { description: timeKeepingDescription, timeMs: timeKeepingHour }
+          { description: timeKeepingDescription, timeMs: convertToMilliseconds(timeKeepingHour) }
         );
         if (res.status === 200) {
           fetchTicketTimeKeepings();
@@ -336,8 +341,9 @@ function Ticket() {
   }, []);
 
   // ! handle assign ticket owner
-  const handleAssignTicketOwner = async (ownerId: string) => {
+  const handleAssignTicketOwner = async (ownerId: string |null) => {
     try {
+      if(ownerId==="null"){ownerId=null}
       const response = await assignTicketOwner(ticket?._id!, ownerId);
       if (response?.status === 200) {
         fetchData();
@@ -688,6 +694,7 @@ function Ticket() {
             setTicketId={setTicketId}
             timeKeepingDescription={timeKeepingDescription}
             setTimeKeepingDescription={setTimeKeepingDescription}
+            timekeepingHour={timeKeepingHour}
             setTimeKeepingHour={setTimeKeepingHour}
             updateTimekeeping={updateTimekeeping}
             open={open}

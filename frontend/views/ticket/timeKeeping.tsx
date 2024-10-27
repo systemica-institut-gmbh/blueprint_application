@@ -5,8 +5,6 @@ import { ITicket, TicketDetailsRightSidebarProps } from '@shared/interfaces/tick
 import ButtonSecondary from '@blueprint/frontend/components/button/buttonSecondary';
 import ButtonPrimary from '@blueprint/frontend/components/button/buttonPrimary';
 import TextInput from '@blueprint/frontend/components/textInput/textInput';
-import TimeInput from '@blueprint/frontend/components/timeInput/timeInput';
-import { convertToMilliseconds, msToHours } from '@shared/utils/timeConversion';
 import { DeleteIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import TimeKeepingForm from './timeKeepingForm';
 import ButtonDashed from '@blueprint/frontend/components/button/buttonDashed';
@@ -22,6 +20,7 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
   editOrDelete,
   timeKeepingDescription,
   setTimeKeepingDescription,
+  timekeepingHour,
   setTimeKeepingHour,
   setEditOrDelete,
   updateTimekeeping,
@@ -61,15 +60,11 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                       value={timeKeepingDescription}
                       onChange={(e) => setTimeKeepingDescription && setTimeKeepingDescription(e.target.value)}
                     />
-                    <TimeInput
-                      label="24 hours"
-                      ampm={false}
-                      defaultV={timeKeeping.timeMs}
-                      onChange={(newValue) => {
-                        if (newValue) {
-                          setTimeKeepingHour!(convertToMilliseconds(newValue.format("HH:mm")));
-                        }
-                      }}
+                      <TextInput
+                      label="Zeiterfassung(hh:mm)"
+                       value={timekeepingHour}
+                      fullWidth
+                      onChange={(e) => setTimeKeepingHour && setTimeKeepingHour(((e.target.value)))}
                     />
                     <ButtonPrimary text="Update" onClick={updateTimekeeping} type="submit" classes="w-full" />
                     <ButtonSecondary
@@ -94,7 +89,6 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                         // Assuming item.followUpDate is in "YYYY-MM-DD" format
                         timeKeeping?.updatedAt ? (
                           (() => {
-                            // Split the date string to avoid timezone issues
                             const dateParts = timeKeeping?.updatedAt.split("-");
                             const date = new Date(
                               Date.UTC(
@@ -162,7 +156,7 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                       </div>
                     </div>
                     <div className="flex space-x-2 col-span-3 items-center">
-                      <div>{msToHours(timeKeeping?.timeMs).split(" ")[0]}</div>
+                      <div>{timeKeeping?.timeMs}</div>
                       <span className="cursor-pointer">
                         <PencilIcon
                           color={themeColors.colorD91A32}
@@ -175,6 +169,7 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                               timeKeepingId: timeKeeping._id,
                             });
                             setTimeKeepingDescription!(timeKeeping.description);
+                            setTimeKeepingHour!(timeKeeping?.timeMs)
                             setIsTimeKeeping(false);
                           }}
                         />

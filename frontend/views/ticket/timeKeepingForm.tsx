@@ -74,13 +74,13 @@ export default function TimeKeepingForm({
           error={!!errors.description}
           errorMessage={errors?.description?.message as string}
         />
-        <TimeInput
-          label="24 hours"
-          ampm={false}
-          register={register("time", {
-            required: themeMessages.RequiredField,
-          })}
-        />
+                    <TextInput
+                      label="Zeiterfassung(hh:mm)"
+                      fullWidth
+                      register={register("time", {
+                        required: themeMessages.RequiredField,
+                      })}
+                    />
         <ButtonPrimary text="Add" type="submit" classes="w-full" />
       </fieldset>
     </form>

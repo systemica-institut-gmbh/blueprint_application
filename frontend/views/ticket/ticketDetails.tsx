@@ -241,6 +241,10 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                                   logo: AuthState.userData?.logo,
                                 },
                               },
+                              {
+                                label: "Ticket entziehen",
+                                value: "null",
+                              },
                             ]
                       }
                       onInputChange={(e, value) => {
@@ -284,7 +288,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                   )}
                 {!ticket?.ownerUserDetails?.logo &&
                   !ticket?.ownerUserDetails?.nachname &&
-                  !ticket?.ownerUserDetails?.vorname && (
+                  !ticket?.ownerUserDetails?.vorname && ticket?.ownerId?.email &&(
                     <div className="flex justify-center items-center w-6 h-6 rounded-full bg-SecondaryHoverBtnColor">
                       <Avatar
                         sx={{
@@ -302,7 +306,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                 <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070" onClick={() => {
                       setEditOrDelete!({ from: "assignee", action: "edit" });
                     }}>
-                  {ticket?.ownerId?.email}
+                  {ticket?.ownerId?.email||"N/A"}
                 </span>
                 <span className="cursor-pointer">
                   <PencilIcon

@@ -130,7 +130,7 @@ export interface TicketProviderProps {
 export interface TimeKeeping {
   _id: string;
   description: string;
-  timeMs: number;
+  timeMs: string;
   userId: {
     _id: string;
     email: string;
@@ -233,7 +233,8 @@ export interface TicketDetailsRightSidebarProps {
   setTicketId: Dispatch<SetStateAction<string>>;
   timeKeepingDescription: string;
   setTimeKeepingDescription: Dispatch<SetStateAction<string>>;
-  setTimeKeepingHour: Dispatch<SetStateAction<number | null>>;
+  timekeepingHour: string | null,
+  setTimeKeepingHour: Dispatch<SetStateAction<string | null>>;
   updateTimekeeping: () => Promise<void>;
   open: boolean;
   setOpen: Dispatch<SetStateAction<boolean>>;

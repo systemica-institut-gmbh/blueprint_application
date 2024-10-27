@@ -22,6 +22,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
   setTicketId,
   timeKeepingDescription,
   setTimeKeepingDescription,
+  timekeepingHour,
   setTimeKeepingHour,
   updateTimekeeping,
   open,
@@ -63,6 +64,7 @@ const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
           editOrDelete={editOrDelete}
           timeKeepingDescription={timeKeepingDescription}
           setTimeKeepingDescription={setTimeKeepingDescription}
+          timekeepingHour={timekeepingHour}
           setTimeKeepingHour={setTimeKeepingHour}
           setEditOrDelete={setEditOrDelete}
           updateTimekeeping={updateTimekeeping}

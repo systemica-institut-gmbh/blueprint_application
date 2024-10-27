@@ -4,7 +4,7 @@ export const msToHours = (ms: number) => {
     const hours = Math.floor((ms / (1000 * 60 * 60)) % 24).toString();
 
     //return `${hours?.length === 1 ? `0${hours}` : hours}:${minutes?.length === 1 ? `0${minutes}` : minutes}:${seconds?.length === 1 ? `0${seconds}` : seconds}`;
-    return `${hours?.length === 1 ? `0${hours}` : hours}:${minutes?.length === 1 ? `0${minutes}` : minutes} hrs`;
+    return `${hours?.length === 1 ? `0${hours}` : hours}:${minutes?.length === 1 ? `0${minutes}` : minutes}`;
 }
 export const convertToMilliseconds = (time: string): number => {
     // Match HH:mm format
