@@ -1,5 +1,5 @@
 import { Avatar } from '@mui/material';
-import React, { Fragment } from 'react';
+import React, { Fragment, useState } from 'react';
 import { themeColors } from "constants/colorCodes";
 import { ITicket, TicketDetailsRightSidebarProps } from '@shared/interfaces/ticketInterface';
 import ButtonSecondary from '@blueprint/frontend/components/button/buttonSecondary';
@@ -11,6 +11,7 @@ import ButtonDashed from '@blueprint/frontend/components/button/buttonDashed';
 import Box from './box';
 import DeleteConfirmation from './DeleteConfirmation';
 import SingleDatePicker from '@blueprint/frontend/components/datePicker/singleDatePicker';
+import OutsideClickHandler from 'components/outsideClickHandler/outsideClickHandler';
 const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
   timeKeepings,
   deleteId,
@@ -38,12 +39,24 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
       ? (vorname?.charAt(0).toUpperCase() || "") + (nachname.charAt(0).toUpperCase() || "")
       : "";
   };
-  
-
+  const handleTimekeepingChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { value } = e.target;
+    setTimeKeepingHour!(value);
+    validateTimekeepingHour(value); // Validate the input as it changes
+  };
+  const [hasError, setHasError] = useState(false);
+  const validateTimekeepingHour = (value: string) => {
+    const timeFormat = /^(?:[01]\d|2[0-3]):[0-5]\d$/; // Regex for hh:mm format
+    if (!value.match(timeFormat)) {
+      setHasError(true); // Set error state if format is invalid
+    } else {
+      setHasError(false); // Clear error if valid
+    }
+  };
   return (
     <>
       <Box style={{ background: themeColors.colorF3F3F3 }} title="Bearbeitungshistorie" />
-      <Box>
+      {timeKeepings && timeKeepings.length>0 && <Box>
         <div className="space-y-3 flex flex-col">
   {timeKeepings?.map((timeKeeping) => (
     <Fragment key={timeKeeping?._id}>
@@ -73,7 +86,9 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
             label="Zeiterfassung(hh:mm)"
             value={timekeepingHour}
             fullWidth
-            onChange={(e) => setTimeKeepingHour && setTimeKeepingHour(e.target.value)}
+            error={hasError} // Pass error state to TextInput
+            helperText={hasError ? "Time must be in hh:mm format" : ""}
+            onChange={handleTimekeepingChange}
           />
           <ButtonPrimary text="Update" onClick={updateTimekeeping} type="submit" classes="w-full" />
           <ButtonSecondary
@@ -123,7 +138,7 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
             });
             setTimeKeepingDescription!(timeKeeping.description);
             setTimeKeepingHour!(timeKeeping?.timeMs);
-            setTimekeepingDate(timeKeeping?.date);
+            setTimekeepingDate!(timeKeeping?.date);
             setIsTimeKeeping(false);
           }}
         />
@@ -182,15 +197,23 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
     </Fragment>
   ))}
 </div>
-
+</Box>}
         {isTimeKeeping && (
+           <OutsideClickHandler
+           onOutsideClick={() => {
+            setIsTimeKeeping(false);
+           }}
+         >
+          <Box>
           <TimeKeepingForm
             setIsTimeKeeping={setIsTimeKeeping}
             ticket={ticket as ITicket}
             fetchData={fetchTicketTimeKeepings ?? (() => {})}
           />
+          </Box>
+          </OutsideClickHandler>
         )}
-      </Box>
+     
       {!isTimeKeeping && editOrDelete.form !== "timekeeping" && editOrDelete.action !== "edit" && (
           <ButtonDashed
             onClick={() => setIsTimeKeeping(true)}

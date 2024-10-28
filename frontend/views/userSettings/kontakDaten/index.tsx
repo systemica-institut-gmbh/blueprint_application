@@ -173,7 +173,7 @@ const KontakDatenForm: React.FC<{
                 </div>
               ) : (
                 <div className="text-sm min-h-32 text-FilledInputInputLabelColor">
-                  <span>
+                  <span onClick={() => setEditNote(true)} >
                     {note || " Write your note here.."}
                     <span onClick={() => setEditNote(true)} className="inline-flex ml-1 cursor-pointer translate-y-[2px] items-center">
                       <PencilIcon color={themeColors.colorD91A32} className="ml-1" />

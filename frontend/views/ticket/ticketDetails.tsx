@@ -39,6 +39,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
   const [creatorSearchValue, setCreatorSearchValue] = useState("");
   const [assingeeSearchValue, setAssigneeSeachValue] = useState("");
   const [deletePropertyId, setDeletePropertyId] = useState("");
+  const [deletePropertyIndex, setDeletePropertyIndex] =useState(0);
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null, roleData: null }, // Initialize roleData with null
   };
@@ -87,16 +88,17 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
       if(setEditOrDelete)setEditOrDelete({ from: "", action: "" });
     }
   };
-  const handleDeleteTicket = async (ticketId: string, index: number) => {
-    if (!ticketId) return;
+  const handleDeleteTicket = async () => {
+    if (!deletePropertyId) return;
     try {
-      const response = await deleteTicketIdProperty(ticketId, `idField${index + 1}`);
+      if(ticket){const response = await deleteTicketIdProperty(ticket?._id, `idField${deletePropertyIndex + 1}`);
       if (response?.status === 200) {
         if(fetchData) await fetchData();
       }
+    }
+
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
-      toast.custom(<Toast message="Failed to delete ticket property!" />); // Error toast
     }
     finally {
       if (closeModel) {
@@ -104,8 +106,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
       }
     }
   };
-  
-  
+
   return (
     <>
       <Box style={{ background: themeColors.colorF3F3F3 }} title="Details" />
@@ -373,7 +374,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                     </div>
                   ) : deletePropertyId === ticketProperty._id.toString() && open ? (
                     <div className="col-span-3 pl-5">
-                     {agreeModel && closeModel && <DeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} label=""/>}
+                     {agreeModel && closeModel && <DeleteConfirmation agreeModel={handleDeleteTicket} closeModel={closeModel} label=""/>}
                     </div>
                   ) : (
                     <div className="col-span-3 flex items-center space-x-2 pl-5">
@@ -398,7 +399,8 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                           cursor="pointer"
                           onClick={() => {
                             setOpen!(true);
-                            setDeletePropertyId(ticketProperty?._id?.toString()); // Convert to string if necessary
+                            setDeletePropertyId(ticketProperty?._id?.toString()); 
+                            setDeletePropertyIndex(index);
                           }}
                         />
                       </span>

@@ -77,24 +77,29 @@ export default function TimeKeepingForm({
           error={!!errors.description}
           errorMessage={errors?.description?.message as string}
         />
-                    <TextInput
-                      label="Zeiterfassung(hh:mm)"
-                      register={register("time", {
-                        required: themeMessages.RequiredField,
-                      })}
-                    />
-                      
-         <SingleDatePicker
-         value={timekeepingDate} 
-         onDateChange={handleDateChange}
-         reservedDates={[]}
-         error={false}
-         errorMessage=""
-         label="Date"
-         register={register("date", {
-          required: themeMessages.RequiredField,
-        })}
-       />
+        <TextInput
+          label="Zeiterfassung (hh:mm)"
+          register={register("time", {
+            required: themeMessages.RequiredField,
+            pattern: {
+              value: /^(?:[01]\d|2[0-3]):[0-5]\d$/, // Regex for hh:mm format
+              message: "Time must be in hh:mm format", // Error message if format is invalid
+            },
+          })}
+          errorMessage={errors.time?.message} // Display error message from react-hook-form
+        />
+        <SingleDatePicker
+          value={timekeepingDate}
+          onDateChange={handleDateChange}
+          reservedDates={[]}
+          error={false}
+          errorMessage=""
+          label="Date"
+          tableEdit={false}
+          register={register("date", {
+            required: themeMessages.RequiredField,
+          })}
+        />
         <ButtonPrimary text="Add" type="submit" classes="w-full" />
       </fieldset>
     </form>
