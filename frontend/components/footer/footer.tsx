@@ -11,33 +11,6 @@ import { footerPageLinks } from "constants/pageLinks";
  * @returns {JSX.Element} The rendered Footer component.
  */
 const Footer: React.FC<{ authFooter?: boolean }> = ({ authFooter = false }) => {
-  const [iconPosition, setIconPosition] = useState({ left: "50%", top: "12%" });
-
-  useEffect(() => {
-    const updateIconPosition = () => {
-      const width = window.innerWidth;
-
-      if (width <= 599) {
-        setIconPosition({ left: "50%", top: "12%" });
-      } else if (width <= 767) {
-        setIconPosition({ left: "45%", top: "12%" });
-      } else if (width <= 991) {
-        setIconPosition({ left: "40%", top: "12%" });
-      } else {
-        setIconPosition({ left: "55%", top: "12%" });
-      }
-    };
-
-    // Set initial position
-    updateIconPosition();
-
-    // Update position on window resize
-    window.addEventListener("resize", updateIconPosition);
-
-    // Clean up event listener
-    return () => window.removeEventListener("resize", updateIconPosition);
-  }, []);
-
   return (
     <>
       {authFooter && (
@@ -108,9 +81,9 @@ const Footer: React.FC<{ authFooter?: boolean }> = ({ authFooter = false }) => {
                   <li className="mb-2">
                     <Link
                       href={process.env.NODE_ENV === "production" ? "/n/Kontakt" : `/ticket`}
-                      className="font-normal text-lg text-color707070 hover:text-colorD91A32 flex relative">
+                      className="font-normal text-lg text-color707070 hover:text-colorD91A32 flex items-center relative">
                       Ticket erstellen
-                      <BlinkingBulb iconPosition={iconPosition} />
+                      <BlinkingBulb iconPosition={{ left: "50%", top: "12%" }} />
                     </Link>
                   </li>
                   <li className="mb-2">
