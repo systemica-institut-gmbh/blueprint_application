@@ -9,7 +9,6 @@ import TablePagination from "@blueprint/frontend/components/tablePagination/tabl
 import { CMSList } from "@shared/interfaces/cmsInterface";
 import { CMSState } from "@shared/interfaces/contextInterface";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { DeleteIcon, EditIcon, SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import Table from "@blueprint/frontend/components/table/table";
 import { deleteByIdService, getAllService } from "services/cms/cmsService";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
@@ -35,9 +34,6 @@ const CmsList: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [pencilIcon, setPencilIcon] = useState<boolean>(false);
-  const [settingsIcon, setSettingsIcon] = useState<string | null>(null);
-  const [editIcon, setEditIcon] = useState<string | null>(null);
-  const [deleteIcon, setDeleteIcon] = useState<string | null>(null);
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
   const [pageType, setPageType] = useState<string[]>([]);
 
@@ -144,52 +140,35 @@ const CmsList: React.FC = () => {
     {
       header: "",
       tdClassName: "w-[10%]",
-      render: (item: any) => (
-        <div className="flex items-center w-full justify-end min-h-6">
-          <span title="Setting" className="cursor-pointer flex justify-end w-full mr-1">
-            <SettingsIcon
-              width="20"
-              height="20"
-              color={settingsIcon === item?._id ? themeColors?.colorD91A32 : themeColors?.color707070}
-              onClick={(e) => {
-                e.stopPropagation(); // Stop propagation to parent onClick
+      actionButtons: {
+        setting: {
+          display: true,
+          onClick: (item) => {
                 CMSDispatch({
                   type: "IS_PAGE_SET_OR_KIT",
                   payload: { isPageSetOrKit: true },
                 });
                 router.push(`/app/cms/edit/settings/${item?._id}`);
-              }}
-              onMouseEnter={() => setSettingsIcon(item?._id || "")}
-              onMouseLeave={() => setSettingsIcon(null)}
-            />
-          </span>
-          <span title="Edit" className="cursor-pointer flex justify-end mr-1">
-            <EditIcon
-              color={editIcon === item?._id ? themeColors?.colorD91A32 : themeColors?.color707070}
-              onClick={() => {
-                CMSDispatch({
-                  type: "IS_PAGE_SET_OR_KIT",
-                  payload: { isPageSetOrKit: false },
-                });
-                router.push(`/app/cms/edit/${item?._id}`);
-              }}
-              onMouseEnter={() => setEditIcon(item?._id || "")}
-              onMouseLeave={() => setEditIcon(null)}
-            />
-          </span>
-          <span title={`Löschen`} className={`cursor-pointer flex justify-end`}>
-            <DeleteIcon
-              color={deleteIcon === item?._id ? themeColors?.colorD91A32 : themeColors?.color707070}
-              onClick={() => {
-                setOpen(true);
+          },
+        },
+        edit: {
+          display: true,
+          onClick: (item) => {
+            CMSDispatch({
+              type: "IS_PAGE_SET_OR_KIT",
+              payload: { isPageSetOrKit: false },
+            });
+            router.push(`/app/cms/edit/${item?._id}`);
+          },
+        },
+        delete: {
+          display: true,
+          onClick: (item) => {
+            setOpen(true);
                 setDeleteId(item?._id || null);
-              }}
-              onMouseEnter={() => setDeleteIcon(item?._id || "")}
-              onMouseLeave={() => setDeleteIcon(null)}
-            />
-          </span>
-        </div>
-      ),
+          },
+        },
+      },
     },
   ];
 
