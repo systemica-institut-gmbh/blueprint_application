@@ -106,7 +106,6 @@ const MergeModal = ({
     setShowMergeOption(false);
     setError("");
   };
-
   return (
     <ModelDialogue
       open={open}
@@ -116,27 +115,28 @@ const MergeModal = ({
       sx={{
         position: "absolute" as "absolute",
         width: ["100%", "90%"],
-        height: ["100vh", "60%"],
+        minHeight: "12rem", // Ensure small content still takes up a minimum space
+        maxHeight: "90vh", // Prevent the modal from overflowing the viewport height
         maxWidth: "46rem",
         p: [2, 4],
         opacity: open ? "100%" : "0%",
         transition: "all 0.5s ease-in-out",
-        ".MuiTypography-root": {
-          height: "100%",
-        },
+        overflow: "visible", // Allow content like dropdowns to overflow
       }}
     >
-      <div className={`max-h-[42rem] h-full transition-all justify-between flex flex-col gap-6`}>
+      <div className="flex flex-col gap-6">
         <div className="flex flex-col space-y-4">
           <div>
-            <span className="text-xl text-color3C3C3C font-bold">Merge From</span>
+            <span className="text-xl text-color3C3C3C font-bold">
+              Merge From
+            </span>
             <h3 className="text-color707070 mt-1 ">{ticket?.ticketId}</h3>
           </div>
           <div>
             <span className="text-xl text-color3C3C3C font-bold">Merge To</span>
             <h3 className="text-color0E0E0E mt-1 font-bold">
               <div className="w-full">
-                <div className="h-fit relative">
+                <div className="relative">
                   {!openTicketSelect && (
                     <CustomDropdown
                       rotate={openTicketSelect ? "rotate-180" : "rotate-0"}
@@ -147,7 +147,8 @@ const MergeModal = ({
                   )}
                   {openTicketSelect && (
                     <OutsideClickHandler onOutsideClick={handleOutsideClick}>
-                      <div className="absolute font-normal top-[107%] left-0 w-full z-10 bg-white">
+                      {/* Ensure dropdown doesn't trigger an internal scroll */}
+                      <div className="absolute font-normal top-[107%] left-0 w-full z-100 bg-white">
                         <CustomizedAutocomplete
                           options={
                             searchQuery
@@ -176,19 +177,28 @@ const MergeModal = ({
                       </div>
                     </OutsideClickHandler>
                   )}
-                  {error && <div className="text-sm font-thin mt-2 text-colorD91A32">{error}</div>}
+                  {error && (
+                    <div className="text-sm font-thin mt-2 text-colorD91A32">
+                      {error}
+                    </div>
+                  )}
                 </div>
               </div>
             </h3>
           </div>
         </div>
-        
+
         <div className="flex justify-end">
-          <ButtonPrimary key={0} type="button" text={"Confirm"} onClick={handleSubmit} classes="w-28" />
+          <ButtonPrimary
+            key={0}
+            type="button"
+            text={"Bestaigen"}
+            onClick={handleSubmit}
+            classes="w-28"
+          />
         </div>
       </div>
     </ModelDialogue>
   );
 };
-
 export default MergeModal;
