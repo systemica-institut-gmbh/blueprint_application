@@ -210,20 +210,6 @@ header::before {
   visibility: visible; /* Show the edit icon on hover */
 }
 
-.blinking-icon::after {
-  content: "";
-  position: absolute;
-  background-color: #32d91a;
-  border-radius: 50%;
-  width: 10px;
-  height: 10px;
-  -moz-border-radius: 5px;
-  -webkit-border-radius: 5px;
-  animation: fadeInOut 5s ease-in-out infinite;
-  top: 12%;
-  left: 55%;
-}
-
 .container-register {
   height: 440px;
 }
@@ -588,10 +574,10 @@ header::before {
 
 @keyframes fadeInOut {
   0% {
-    box-shadow: 0 0 0 0 #32d91a, 0 0 0 0 #32d91a;
+    box-shadow: 0 0 0 0 var(--bulb-color), 0 0 0 0 var(--bulb-color);
   }
   40% {
-    box-shadow: 0 0 0 10px rgba(255, 10, 130, 0), 0 0 0 0 #32d91a;
+    box-shadow: 0 0 0 10px rgba(255, 10, 130, 0), 0 0 0 0 var(--bulb-color);
   }
   80% {
     box-shadow: 0 0 0 10px rgba(255, 10, 130, 0), 0 0 0 10px rgba(255, 10, 130, 0);
