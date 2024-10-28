@@ -10,7 +10,7 @@ import TimeKeepingForm from './timeKeepingForm';
 import ButtonDashed from '@blueprint/frontend/components/button/buttonDashed';
 import Box from './box';
 import DeleteConfirmation from './DeleteConfirmation';
-
+import SingleDatePicker from '@blueprint/frontend/components/datePicker/singleDatePicker';
 const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
   timeKeepings,
   deleteId,
@@ -22,6 +22,8 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
   setTimeKeepingDescription,
   timekeepingHour,
   setTimeKeepingHour,
+  timekeepingDate,
+  setTimekeepingDate,
   setEditOrDelete,
   updateTimekeeping,
   ticket,
@@ -59,11 +61,19 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
             value={timeKeepingDescription}
             onChange={(e) => setTimeKeepingDescription && setTimeKeepingDescription(e.target.value)}
           />
+                <SingleDatePicker
+         value={timekeepingDate} 
+         onDateChange={(value: string | null) => setTimekeepingDate && setTimekeepingDate(value)}
+         reservedDates={[]}
+         error={false}
+         errorMessage=""
+         label="Date"
+       />
           <TextInput
             label="Zeiterfassung(hh:mm)"
             value={timekeepingHour}
             fullWidth
-            onChange={(e) => setTimeKeepingHour && setTimeKeepingHour(((e.target.value)))}
+            onChange={(e) => setTimeKeepingHour && setTimeKeepingHour(e.target.value)}
           />
           <ButtonPrimary text="Update" onClick={updateTimekeeping} type="submit" classes="w-full" />
           <ButtonSecondary
@@ -113,6 +123,7 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
             });
             setTimeKeepingDescription!(timeKeeping.description);
             setTimeKeepingHour!(timeKeeping?.timeMs);
+            setTimekeepingDate(timeKeeping?.date);
             setIsTimeKeeping(false);
           }}
         />

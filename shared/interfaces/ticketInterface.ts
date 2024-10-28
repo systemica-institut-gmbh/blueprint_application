@@ -236,6 +236,8 @@ export interface TicketDetailsRightSidebarProps {
   setTimeKeepingDescription: Dispatch<SetStateAction<string>>;
   timekeepingHour: string | null,
   setTimeKeepingHour: Dispatch<SetStateAction<string | null>>;
+  timekeepingDate: string | null,
+  setTimekeepingDate: Dispatch<SetStateAction<string | null>>;
   updateTimekeeping: () => Promise<void>;
   open: boolean;
   setOpen: Dispatch<SetStateAction<boolean>>;

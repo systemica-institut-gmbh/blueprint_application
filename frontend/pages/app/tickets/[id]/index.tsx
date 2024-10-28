@@ -80,6 +80,7 @@ function Ticket() {
   const [ticketId, setTicketId] = useState("");
   const [timeKeepingDescription, setTimeKeepingDescription] = useState("");
   const [timeKeepingHour, setTimeKeepingHour] = useState<string | null>(null);
+  const [timeKeepingDate, setTimeKeepingDate] = useState<string | null>(null);
   const [ticketTitle, setTicketTitle] = useState("");
   const [titleHover, setTitleHover] = useState(false);
   const ticketTitleRef = useRef<HTMLDivElement | null>(null);
@@ -269,10 +270,10 @@ function Ticket() {
 
   const updateTimekeeping = async () => {
     try {
-      if (timeKeepingHour && timeKeepingDescription) {
+      if (timeKeepingHour && timeKeepingDescription && timeKeepingDate) {
         const res = await updateTicketTimekeeping(
           editOrDelete?.timeKeepingId as string,
-          { description: timeKeepingDescription, timeMs: convertToMilliseconds(timeKeepingHour) }
+          { description: timeKeepingDescription, timeMs: convertToMilliseconds(timeKeepingHour), date:timeKeepingDate }
         );
         if (res.status === 200) {
           fetchTicketTimeKeepings();
@@ -698,6 +699,8 @@ function Ticket() {
             setTimeKeepingDescription={setTimeKeepingDescription}
             timekeepingHour={timeKeepingHour}
             setTimeKeepingHour={setTimeKeepingHour}
+            timekeepingDate={timeKeepingDate}
+            setTimekeepingDate={setTimeKeepingDate}
             updateTimekeeping={updateTimekeeping}
             open={open}
             setOpen={setOpen}
