@@ -200,6 +200,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                   )}
                 <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[7ch] text-color707070" 
                     onClick={() => {
+                      setCreatorSearchValue("");
                       setEditOrDelete!({ from: "creator", action: "edit" });
                     }}>
                   {ticket?.creatorId?.email || ticket?.deviatedCreatorId?.email}
@@ -210,6 +211,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                     className="w-[14px] h-[14px]"
                     cursor="pointer"
                     onClick={() => {
+                      setCreatorSearchValue("");
                       setEditOrDelete!({ from: "creator", action: "edit" });
                     }}
                   />
@@ -305,6 +307,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                     </div>
                   )}
                 <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070" onClick={() => {
+                      setAssigneeSeachValue("");
                       setEditOrDelete!({ from: "assignee", action: "edit" });
                     }}>
                   {ticket?.ownerId?.email||"N/A"}
@@ -315,6 +318,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                     className="w-[14px] h-[14px]"
                     cursor="pointer"
                     onClick={() => {
+                      setAssigneeSeachValue("");
                       setEditOrDelete!({ from: "assignee", action: "edit" });
                     }}
                   />

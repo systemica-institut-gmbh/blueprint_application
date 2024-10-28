@@ -183,15 +183,17 @@ export default function ClassificationBox({
   const handleClassificationChange = async (classificationNo: string, classificationId: string) => {
     if (!ticket) return;
     try {
-      const response = await updateClassification(ticket?._id, classificationNo, classificationId);
-      if (response?.status === 200) {
-        fetchTicketData();
-        setSearch1("");
-        setSearch2("");
-        setSearch3("");
-        setSearch4("");
-        setSearch5("");
-        setEditClassification(null);
+      if(classificationNo && classificationId){
+        const response = await updateClassification(ticket?._id, classificationNo, classificationId);
+        if (response?.status === 200) {
+          fetchTicketData();
+          setSearch1("");
+          setSearch2("");
+          setSearch3("");
+          setSearch4("");
+          setSearch5("");
+          setEditClassification(null);
+        }
       }
     } catch (error) {
       errorResponseApiHandler(error as AxiosError);
