@@ -8,8 +8,8 @@ import { ITicket } from "@shared/interfaces/ticketInterface";
 import { AxiosError } from "axios";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { convertToMilliseconds } from "@shared/utils/timeConversion";
-import TimeInput from "@blueprint/frontend/components/timeInput/timeInput";
-
+import SingleDatePicker from '@blueprint/frontend/components/datePicker/singleDatePicker';
+import { useState } from "react";
 export default function TimeKeepingForm({
   ticket,
   fetchData,
@@ -24,10 +24,16 @@ export default function TimeKeepingForm({
     register,
     handleSubmit,
     reset,
+    setValue,
     formState: { errors, isLoading },
-  } = useForm<{ description: string; time: string }>();
-
-  const onSubmit: SubmitHandler<{ description: string; time: string }> = async (
+  } = useForm<{ description: string; time: string; date:string }>();
+  const [timekeepingDate, setTimekeepingDate] = useState("");
+  const handleDateChange = (value: string | null) => {
+    const formattedDate = value || ""; // Ensure the value is always a string
+    setTimekeepingDate(formattedDate);
+    setValue("date", formattedDate); // Manually set the date value in the form
+  };
+  const onSubmit: SubmitHandler<{ description: string; time: string, date:string }> = async (
     data
   ) => {
     const inputData: { [key: string]: any } = { ...data };
@@ -73,11 +79,22 @@ export default function TimeKeepingForm({
         />
                     <TextInput
                       label="Zeiterfassung(hh:mm)"
-                      fullWidth
                       register={register("time", {
                         required: themeMessages.RequiredField,
                       })}
                     />
+                      
+         <SingleDatePicker
+         value={timekeepingDate} 
+         onDateChange={handleDateChange}
+         reservedDates={[]}
+         error={false}
+         errorMessage=""
+         label="Date"
+         register={register("date", {
+          required: themeMessages.RequiredField,
+        })}
+       />
         <ButtonPrimary text="Add" type="submit" classes="w-full" />
       </fieldset>
     </form>
