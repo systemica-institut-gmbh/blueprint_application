@@ -20,7 +20,7 @@ import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplet
 import PrimaryDropdownSelect from "components/filterButton/filterButton";
 import { getTicketIdProperties} from "services/ticket/ticketService";
 import { TicketProperty } from "@shared/interfaces/ticketInterface";
-import RadioGroup from '@blueprint/frontend/components/radioGroup/radioGroup';
+import RadioButtonGroup from '@blueprint/frontend/components/radioGroup/radioGroup';
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { DownloadIcon, DownloadIconWithoutSideBorder } from "@blueprint/frontend/components/icons/icons";
 function formatDateRange(dates: string[], labelName: string): string {
@@ -415,7 +415,7 @@ const TimeEvaluation = () => {
                     />
                           {showOptions && (
         <div ref={Radioref}>
-          <RadioGroup
+          <RadioButtonGroup
             label=""
             options={durationRanges}
             value={duration}
