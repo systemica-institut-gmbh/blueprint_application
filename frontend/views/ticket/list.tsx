@@ -378,7 +378,7 @@ export default function TicketList() {
         <div className="md:w-fit md:translate-y-[-1px] translate-y-0 w-full">
           <PrimaryDropdownSelect
             label="Zuweisung"
-            value={allocation}
+            value=""
             filterButtonDesignProps={{ paddingVertical: "12px" }}
             onChange={(e) => {
               setAllocation(e.target.value);
