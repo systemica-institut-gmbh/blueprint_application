@@ -6,3 +6,5 @@
 
 # docker volume
 /data
+
+scripts/node_modules
