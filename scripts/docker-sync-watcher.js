@@ -1,0 +1,37 @@
+const chokidar = require('chokidar');
+const { exec } = require('child_process');
+
+const containerName = 'blueprint-application-dev-container-backend';
+const dockerComposeFile = 'docker-compose.dev.yml';
+// Docker Compose Up - Ensures containers are running
+exec(`docker compose -f ${dockerComposeFile} up`, (err) => {
+  if (err) {
+    console.error(`Error starting Docker containers: ${err}`);
+    return;
+  }
+  console.log('Docker containers are running.');
+});
+
+// Set up Chokidar to watch directories for changes
+const watcher = chokidar.watch(['./frontend', './backend', './shared', './blueprint'], {
+  ignored: /node_modules|\.git/,
+  persistent: true,
+});
+
+// Define action on file change
+watcher.on('change', (path) => {
+  console.log(`File changed: ${path}`);
+
+  // Signal the Docker container to handle the change
+  exec(`docker exec ${containerName} pgrep -f "node" | xargs -I {} docker exec ${containerName} kill -SIGUSR1 {}`, (err) => {
+    if (err) {
+      console.error(`Error sending signal: ${err}`);
+      return;
+    }
+    console.log('Signal sent to backend container.');
+  });
+
+});
+
+
+console.log('Watching for file changes...');

@@ -36,21 +36,24 @@ ENV CHROMIUM_PATH=/usr/bin/chromium-browser
 # Remove existing node_modules to avoid issues
 RUN rm -rf node_modules
 
+COPY ./backend/package.json /usr/src/app/backend/package.json
+COPY ./shared/package.json /usr/src/app/shared/package.json
+
 # Clean any existing re2 binaries to avoid architecture conflicts
 RUN rm -rf ./blueprint/backend/node_modules/re2/build/Release/re2.node
 
 # Install dependencies for each part of the project, ensuring re2 is built from source
-RUN cd ./blueprint/tasks && npm install
-RUN cd ./blueprint/shared && npm install
+RUN cd ./blueprint/tasks && npm install && npm install tsconfig-paths
+RUN cd ./blueprint/shared && npm install && npm install tsconfig-paths
 
 # Install global npm packages
-RUN npm install -g nodemon ts-node node-gyp
+RUN npm install -g nodemon ts-node node-gyp tsconfig-paths
 
 # Force rebuild of re2 from source during installation
-RUN cd ./blueprint/backend && npm install && npm rebuild re2 --build-from-source
+RUN cd ./blueprint/backend && npm install && npm rebuild re2 --build-from-source && npm install tsconfig-paths
 
 RUN cd ./shared && npm install
-RUN cd ./backend && npm install --build-from-source=re2
+RUN cd ./backend && npm install --build-from-source=re2 
 
 # Copy global TypeScript configuration file
 ADD ../../tsconfig.base.json .

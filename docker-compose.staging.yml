@@ -28,9 +28,12 @@ services:
     ports:
       - 4000:4000
     depends_on:
-      - mongodb
-      - redis
-      - vault
+      vault:
+        condition: service_healthy # Only start backend when Vault is healthy
+      mongodb:
+        condition: service_started
+      redis:
+        condition: service_started
     environment:
       - VAULT_ADDR=http://vault:8200
       - REDIS_HOST=redis
@@ -74,7 +77,6 @@ services:
       context: .
       dockerfile: ./docker/staging/Dockerfile.vault.staging
     volumes:
-      - ./backend..env.staging:/blueprint/dist/shared/.env
       - ./backend/.env.staging:/blueprint/dist/shared/.env.staging
       - ./shared/config/vault/secrets:/blueprint/dist/shared/config/vault/secrets/
       - ./shared/config/vault/vault.hcl:/vault/config/vault.hcl
