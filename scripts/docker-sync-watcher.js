@@ -16,6 +16,7 @@ exec(`docker compose -f ${dockerComposeFile} up`, (err) => {
 const watcher = chokidar.watch(["../frontend", "../backend", "../shared", "../blueprint"], {
   ignored: /node_modules|\.git/,
   persistent: true,
+  interval: 3000, // 3 seconds
 });
 
 // Define action on file change
