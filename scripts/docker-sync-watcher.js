@@ -4,6 +4,7 @@ const { exec } = require("child_process");
 const containerName = "blueprint-application-dev-container-backend";
 const dockerComposeFile = "../docker-compose.dev.yml";
 
+console.log("Docker containers stopping...")
 // Docker Compose Up - Ensures containers are running
 exec(`docker compose -f ${dockerComposeFile} down`, (err) => {
   if (err) {
@@ -11,6 +12,7 @@ exec(`docker compose -f ${dockerComposeFile} down`, (err) => {
     return;
   }
   console.log("Docker containers are stopped.");
+  console.log("Docker containers starting again...");
   exec(`docker compose -f ${dockerComposeFile} up --build -d`, (err) => {
     if (err) {
       console.error(`Error starting Docker containers: ${err}`);
