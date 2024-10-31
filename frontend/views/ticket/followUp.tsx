@@ -48,7 +48,7 @@ export const FollowUp: React.FC<FollowUpProps> = ({ ticket, fetchData, editOrDel
 
   return (
     <div>
-          <div className="grid space-x-5 items-center grid-cols-4">
+          <div className="grid space-x-5 items-center grid-cols-4 gap-24">
             <span>Wiedervorlage</span>
             {editOrDelete.from === "followup" && editOrDelete.action === "edit" ? (
               <div className="col-span-3">
@@ -93,7 +93,10 @@ export const FollowUp: React.FC<FollowUpProps> = ({ ticket, fetchData, editOrDel
               </div>
             ) : (
               <div className="flex space-x-2 col-span-3 items-center pl-5">
-                <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070">
+                <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070" 
+                    onClick={() => {
+                      setEditOrDelete!({ from: "followup", action: "edit" });
+                    }}>
                 {ticket?.followUpDate ?  formatDateToDMY(ticket.followUpDate) : 'N/A'}
                 </span>
                 <span className="cursor-pointer">

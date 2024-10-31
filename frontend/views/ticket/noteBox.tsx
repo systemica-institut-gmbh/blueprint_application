@@ -11,6 +11,7 @@ import { useContext, useState } from "react";
 import {
   deleteTicketNote,
 } from "services/ticket/ticketService";
+import DeleteConfirmation from "./DeleteConfirmation";
 
 export default function NoteBox({
   note,
@@ -48,26 +49,7 @@ export default function NoteBox({
     <div className="border p-4">
       {open ? (
         <>
-          <div className={`interFonts text-color0E0E0E text-lg font-bold mb-2`}>
-            Are you sure?
-          </div>
-          <div className={`interFonts text-color707070 text-sm font-normal`}>
-            Are you sure you want to delete this note?
-          </div>
-          <div className="pt-3 flex flex-wrap gap-x-3">
-            <ButtonSecondary
-              type="button"
-              classes="text-xs !px-2 !py-1 !h-[28px]"
-              text="Cancel"
-              onClick={closeModel}
-            />
-            <ButtonPrimary
-              type="button"
-              classes="text-xs !px-2 !py-1 !h-[28px]"
-              text="Delete"
-              onClick={agreeModel}
-            />
-          </div>
+          <DeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} label=""/>
         </>
       ) : (
         <>

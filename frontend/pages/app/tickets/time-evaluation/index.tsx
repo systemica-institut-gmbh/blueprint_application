@@ -1,7 +1,7 @@
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState, useRef } from "react";
 import { themeColors } from "constants/colorCodes";
 import * as XLSX from "xlsx";
 import {
@@ -20,7 +20,9 @@ import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplet
 import PrimaryDropdownSelect from "components/filterButton/filterButton";
 import { getTicketIdProperties} from "services/ticket/ticketService";
 import { TicketProperty } from "@shared/interfaces/ticketInterface";
-import { msToHours } from '@shared/utils/timeConversion';
+import RadioButtonGroup from '@blueprint/frontend/components/radioGroup/radioGroup';
+import TextInput from "@blueprint/frontend/components/textInput/textInput";
+import { DownloadIcon, DownloadIconWithoutSideBorder } from "@blueprint/frontend/components/icons/icons";
 function formatDateRange(dates: string[], labelName: string): string {
   const formatDate = (dateString: string): string => {
     const date = new Date(dateString);
@@ -37,6 +39,80 @@ function formatDateRange(dates: string[], labelName: string): string {
 }
 
 const TimeEvaluation = () => {
+  const [duration, setDuration] = useState<string>("");
+  const [customDuration, setCustomDuration] = useState<string | number>("");
+  const [showOptions, setShowOptions] = useState(false);
+  const Radioref = useRef<HTMLDivElement>(null);
+  const DropdownRef = useRef<HTMLDivElement>(null);
+  const durationRanges = [
+    { label: "<1h", value: "less_than_1h" },
+    { label: ">1h", value: "more_than_1h" },
+    { label: "Individuell", value: "custom" },
+  ];
+
+  // Function to handle duration change
+  const handleDurationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedValue = e.target.value;
+
+    // Only proceed if a valid selection is made
+    if (!selectedValue) return;
+
+    const deletedPreviousData = filterOptions.filter(
+      (item) => !item.includes("Dauer")
+    );
+
+    // Handle if the selected value is not custom
+    if (selectedValue !== "custom") {
+      setDuration(selectedValue);
+      setShowOptions(false); // Hide options after selecting a value
+
+      // Set filter options with the selected duration value
+      setFilterOptions([
+        ...deletedPreviousData,
+        `Dauer: ${selectedValue === "less_than_1h" ? "<1h" : ">1h"}`,
+      ]);
+    } else {
+      // If "custom" is selected, handle the custom input scenario
+      setDuration("custom");
+    }
+  };
+
+  // Handle custom input duration
+  const handleCustomDurationChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const inputValue = event.target.value;
+
+    if (!inputValue) return; // Only proceed if input is not empty
+
+    setCustomDuration(inputValue); // Temporarily set the custom value
+
+    const deletedPreviousData = filterOptions.filter(
+      (item) => !item.includes("Dauer")
+    );
+
+    // When the user clicks outside or confirms, we update the filter options
+    setFilterOptions([
+      ...deletedPreviousData,
+      `Dauer: ${inputValue}h`,
+    ]);
+  };
+
+  const toggleOptions = () => {
+    setShowOptions((prevState) => !prevState);
+  };
+  const handleClickOutsideDauer = (event: MouseEvent) => {
+    if (
+      Radioref.current &&
+      !Radioref.current.contains(event.target as Node)
+    ) {
+      setShowOptions(false); // Close the options when clicking outside
+    }
+  };
+  useEffect(() => {
+    document.addEventListener("mousedown", handleClickOutsideDauer);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutsideDauer);
+    };
+  }, [handleClickOutsideDauer]);
   const [categories, setCategories] = useState<
     { label: string; value: string }[]
   >([]);
@@ -52,31 +128,21 @@ const TimeEvaluation = () => {
   const [ids, setIds] = useState<string[]>([]);
   const [ticketProperties, setTicketProperties] = useState<TicketProperty[]>([]);
   const [filterOptions, setFilterOptions] = useState<string[]>([]);
-  const [timekeepings, setTimekeepings]= useState<number[]>([]);
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null, roleData: null }, // Initialize roleData with null
   };
-
   const jsonData = [
     { name: "John Doe", age: 30, email: "john@example.com" },
     { name: "Jane Smith", age: 25, email: "jane@example.com" },
   ];
   function handleDownload() {
     const worksheet = XLSX.utils.json_to_sheet(jsonData);
-
-    // Create a new workbook
     const workbook = XLSX.utils.book_new();
-
-    // Append the worksheet to the workbook
     XLSX.utils.book_append_sheet(workbook, worksheet, "Data");
-
-    // Generate a binary string representation of the workbook
     const excelBuffer = XLSX.write(workbook, {
       bookType: "xlsx",
       type: "array",
     });
-
-    // Create a Blob from the buffer and create a link to download
     const blob = new Blob([excelBuffer], { type: "application/octet-stream" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -87,7 +153,6 @@ const TimeEvaluation = () => {
     document.body.removeChild(link);
   }
 
-  // ! fetch data
   const fetchCategoryData = useCallback(async (pagenum: number = 1) => {
     try {
       const response = await getTicketCategories(
@@ -122,7 +187,6 @@ const TimeEvaluation = () => {
 
   const handleDateChange = (dateRange: [string | null, string | null]) => {
     const [startDate, endDate] = dateRange;
-    // Filter out null values and ensure the result is an array of strings
     const validDateRange: string[] = [startDate, endDate].filter(
       (date): date is string => date !== null
     );
@@ -222,7 +286,6 @@ const TimeEvaluation = () => {
       setCategoryValue("");
     }
 
-    // Remove the value from filter options regardless of condition
     const existingFilterOptions = filterOptions.filter((d) => d !== value);
     setFilterOptions(existingFilterOptions);
   };
@@ -340,20 +403,45 @@ const TimeEvaluation = () => {
                   />
                 </div>
               </div>
-
-              <PrimaryDropdownSelect
-                value=""
-                label="Dauer"
-                filterButtonDesignProps={{ paddingVertical: "12px" }}
-                onChange={(e) => {
-                  const deletedPrevioiusData = filterOptions.filter(
-                    (item) => !categories?.some((d: { label: string }) => d.label === item)
-                  );
-                  setFilterOptions([...deletedPrevioiusData, e.target.value]);
-                  setCategoryValue(e.target.value);
-                }}
-                options={categories}
-              />
+      <div className="w-full md:w-fit">
+     <div className="h-fit md:max-w-[89px]">
+    
+      <CustomDropdown
+                      paddingTop="pt-[12px]"
+                      rotate={showOptions ? "rotate-180" : "rotate-0"}
+                      isJustifyBetween
+                      onClick={toggleOptions}
+                      label="Dauer"
+                    />
+                          {showOptions && (
+        <div ref={Radioref}>
+          <RadioButtonGroup
+            label=""
+            options={durationRanges}
+            value={duration}
+            onChange={handleDurationChange}
+            errorMessage={""} 
+          />
+          {duration === "custom" && (
+            <TextInput
+              label="Bis zu"
+              type="number"
+              variant="outlined"
+              onChange={handleCustomDurationChange}
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  width: '100px',
+                  "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+                    border: `2px solid ${themeColors.FilledInputBorderBottomColor}`,
+                  },
+                },
+              }}
+            />
+          )}
+        </div>
+      )}
+      </div>
+    </div>
             </div>
 
             {filterOptions.length ? (
@@ -364,32 +452,9 @@ const TimeEvaluation = () => {
               </div>
             ) : null}
           </div>
-
           <button className="flex space-x-3 w-full md:w-fit items-center" onClick={handleDownload}>
             <span>
-              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path
-                  d="M16 4V23"
-                  stroke={themeColors.colorD91A32}
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M7 13.999L16 22.999L25 13.999"
-                  stroke="#D91A32"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M5 27H27"
-                  stroke={themeColors.colorD91A32}
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <DownloadIconWithoutSideBorder width="32" height="32" color={themeColors.colorD91A32}/>
             </span>
             <h3 className="font-medium text-colorD91A32">Zeitauswertung exportieren</h3>
           </button>

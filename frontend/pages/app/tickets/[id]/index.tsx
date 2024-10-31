@@ -26,7 +26,6 @@ import {
   getTicketOwners,
   getTicketTimeKeepings,
   updateCategory,
-  updateFollowUpDate,
   updateTicketCreator,
   updateTicketId,
   updateTickeTitle,
@@ -46,13 +45,14 @@ import {
 import TicketDetailsRightSidebar from "views/ticket/detailsRightSidebar";
 import MergeModal from "views/ticket/mergeModal";
 import { TimeKeeping } from "@shared/interfaces/ticketInterface";
+import { msToHours, convertToMilliseconds } from "@shared/utils/timeConversion";
 import PrimaryDropdownSelect from "components/filterButton/filterButton";
 function Ticket() {
   const { state: AuthState, dispatch: AuthDispatch } = useContext(
     AuthContext
   ) || {
     state: { userData: { email: "" } },
-    dispatch: () => {},
+    dispatch: () => { },
   };
   const router = useRouter();
   const { id } = router.query;
@@ -79,7 +79,8 @@ function Ticket() {
   const [isCategory, setCategory] = useState(false);
   const [ticketId, setTicketId] = useState("");
   const [timeKeepingDescription, setTimeKeepingDescription] = useState("");
-  const [timeKeepingHour, setTimeKeepingHour] = useState<number | null>(null);
+  const [timeKeepingHour, setTimeKeepingHour] = useState<string | null>(null);
+  const [timeKeepingDate, setTimeKeepingDate] = useState<string | null>(null);
   const [ticketTitle, setTicketTitle] = useState("");
   const [titleHover, setTitleHover] = useState(false);
   const ticketTitleRef = useRef<HTMLDivElement | null>(null);
@@ -181,7 +182,12 @@ function Ticket() {
         );
         const responseData = response?.data?.data;
         if (response?.status === 200) {
-          setTimeKeepings(responseData?.list);
+          const convertedTimeKeepings = responseData?.list?.map((item: any) => ({
+            ...item,
+            timeMs: msToHours(item.timeMs),  // Assuming msToHour is the function to convert timeMs to hours
+          }));
+
+          setTimeKeepings(convertedTimeKeepings);
           setPage({
             pagenum: responseData?.page,
             total: responseData?.totalCount,
@@ -264,10 +270,10 @@ function Ticket() {
 
   const updateTimekeeping = async () => {
     try {
-      if (timeKeepingHour && timeKeepingDescription) {
+      if (timeKeepingHour && timeKeepingDescription && timeKeepingDate) {
         const res = await updateTicketTimekeeping(
           editOrDelete?.timeKeepingId as string,
-          { description: timeKeepingDescription, timeMs: timeKeepingHour }
+          { description: timeKeepingDescription, timeMs: convertToMilliseconds(timeKeepingHour), date:timeKeepingDate }
         );
         if (res.status === 200) {
           fetchTicketTimeKeepings();
@@ -316,7 +322,7 @@ function Ticket() {
 
       if (response?.status === 200) {
         setUsers(
-          response?.data?.data?.list?.map((item: { email: string; _id: string; userDetails:any }) => ({
+          response?.data?.data?.list?.map((item: { email: string; _id: string; userDetails: any }) => ({
             label: item?.email,
             value: item?._id,
             userDetails: {
@@ -336,8 +342,9 @@ function Ticket() {
   }, []);
 
   // ! handle assign ticket owner
-  const handleAssignTicketOwner = async (ownerId: string) => {
+  const handleAssignTicketOwner = async (ownerId: string | null) => {
     try {
+      if (ownerId === "null") { ownerId = null }
       const response = await assignTicketOwner(ticket?._id!, ownerId);
       if (response?.status === 200) {
         fetchData();
@@ -413,39 +420,39 @@ function Ticket() {
     }
   };
 
-    const fetchMessageData = useCallback(
-      async (pagenum: number = 1, scrolled: boolean = false) => {
-        if (!ticket?._id) return;
-        try {
-          setIsLoading(true);
-          const response = await getTicketMessagesById(pagenum, process.env.NEXT_PUBLIC_PAGINATION_LIMIT, ticket?._id!);
+  const fetchMessageData = useCallback(
+    async (pagenum: number = 1, scrolled: boolean = false) => {
+      if (!ticket?._id) return;
+      try {
+        setIsLoading(true);
+        const response = await getTicketMessagesById(pagenum, process.env.NEXT_PUBLIC_PAGINATION_LIMIT, ticket?._id!);
 
-          let responseList;
-          const responseData = response?.data?.data;
-          responseList = response?.data?.data?.list;
+        let responseList;
+        const responseData = response?.data?.data;
+        responseList = response?.data?.data?.list;
 
-          if (response?.status === 200) {
-            if (scrolled) setMessages((prev) => [...prev, ...responseList]);
-            else setMessages(responseList);
-            setMessagePage({
-              pagenum: responseData?.page,
-              total: responseData?.totalCount,
-            });
-            setHasMore(responseData?.totalCount > pagenum * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")); // Check if more data exists
-          }
-        } catch (error) {
-          errorResponseApiHandler(error as AxiosError);
-        } finally {
-          setIsLoading(false);
-          scrolled = false;
+        if (response?.status === 200) {
+          if (scrolled) setMessages((prev) => [...prev, ...responseList]);
+          else setMessages(responseList);
+          setMessagePage({
+            pagenum: responseData?.page,
+            total: responseData?.totalCount,
+          });
+          setHasMore(responseData?.totalCount > pagenum * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")); // Check if more data exists
         }
-      },
-      [ticket?._id]
-    );
+      } catch (error) {
+        errorResponseApiHandler(error as AxiosError);
+      } finally {
+        setIsLoading(false);
+        scrolled = false;
+      }
+    },
+    [ticket?._id]
+  );
 
-      useEffect(() => {
-        fetchMessageData();
-      }, [fetchMessageData]);
+  useEffect(() => {
+    fetchMessageData();
+  }, [fetchMessageData]);
 
   return (
     <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
@@ -469,17 +476,16 @@ function Ticket() {
               onMouseLeave={() => setTitleHover(false)}
               className={`font-bold flex space-x-3 items-center xs:text-2xl sm:text-4xl text-color0E0E0E interFonts flex-1`}
             >
-              <span>{ticket?.title}</span>
+              <span onClick={() => {
+                setEditOrDelete({ from: "title", action: "edit" });
+                setTicketTitle(ticket?.title as string);
+              }}>{ticket?.title}</span>
               {titleHover && (
                 <span>
                   <PencilIcon
                     color={themeColors.colorD91A32}
                     className="w-6 h-6"
                     cursor="pointer"
-                    onClick={() => {
-                      setEditOrDelete({ from: "title", action: "edit" });
-                      setTicketTitle(ticket?.title as string);
-                    }}
                   />
                 </span>
               )}
@@ -497,9 +503,9 @@ function Ticket() {
                   style={
                     tab === "messages"
                       ? {
-                          color: themeColors.colorD91A32,
-                          borderColor: themeColors.colorD91A32,
-                        }
+                        color: themeColors.colorD91A32,
+                        borderColor: themeColors.colorD91A32,
+                      }
                       : {}
                   }
                 >
@@ -512,9 +518,9 @@ function Ticket() {
                     style={
                       tab === "users"
                         ? {
-                            color: themeColors.colorD91A32,
-                            borderColor: themeColors.colorD91A32,
-                          }
+                          color: themeColors.colorD91A32,
+                          borderColor: themeColors.colorD91A32,
+                        }
                         : {}
                     }
                   >
@@ -528,9 +534,9 @@ function Ticket() {
                     style={
                       tab === "anlagen"
                         ? {
-                            color: themeColors.colorD91A32,
-                            borderColor: themeColors.colorD91A32,
-                          }
+                          color: themeColors.colorD91A32,
+                          borderColor: themeColors.colorD91A32,
+                        }
                         : {}
                     }
                   >
@@ -544,9 +550,9 @@ function Ticket() {
                     style={
                       tab === "internal-comment"
                         ? {
-                            color: themeColors.colorD91A32,
-                            borderColor: themeColors.colorD91A32,
-                          }
+                          color: themeColors.colorD91A32,
+                          borderColor: themeColors.colorD91A32,
+                        }
                         : {}
                     }
                   >
@@ -573,7 +579,9 @@ function Ticket() {
                   onChange={(e) => {
                     handleTicketStatus(ticket?._id!, e.target.value);
                   }}
-                  options={statusOptions}
+                  options={statusOptions.filter(
+                    (option) => option.value !== "follow_up"
+                  )}
                 />
               </div>
               <div className="col-span-2 flex justify-end">
@@ -689,7 +697,10 @@ function Ticket() {
             setTicketId={setTicketId}
             timeKeepingDescription={timeKeepingDescription}
             setTimeKeepingDescription={setTimeKeepingDescription}
+            timekeepingHour={timeKeepingHour}
             setTimeKeepingHour={setTimeKeepingHour}
+            timekeepingDate={timeKeepingDate}
+            setTimekeepingDate={setTimeKeepingDate}
             updateTimekeeping={updateTimekeeping}
             open={open}
             setOpen={setOpen}

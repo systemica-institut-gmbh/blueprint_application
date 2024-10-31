@@ -162,8 +162,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
       key: "_id",
       sortable: true,
       sortOrder: "ascending",
-      thClassName: "whitespace-nowrap",
-      tdClassName: "whitespace-nowrap !align-top !px-2",
+      tdClassName: "whitespace-nowrap !px-2",
       render: (item: ITicket) => (
         <div
           className="cursor-pointer"
@@ -180,8 +179,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
       key: "title",
       sortable: true,
       sortOrder: "ascending",
-      thClassName: "whitespace-nowrap !px-2",
-      tdClassName: "!align-top !min-w-[25ch] !px-2",
+      thClassName: "!px-2",
+      tdClassName: "!px-2",
       render: (item: ITicket) => (
         <div
           className="cursor-pointer"
@@ -222,8 +221,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
     {
       header: "Status",
       key: "status",
-      thClassName: "whitespace-nowrap !px-2",
-      tdClassName:"!align-top !px-2",
+      thClassName: "!px-2",
+      tdClassName:"!px-2",
       render: (item: ITicket) =>
         AuthState?.roleData?.roleType === 3 ? (
           <div
@@ -254,7 +253,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
             options={[
               { label: "Offen", value: "open" },
               { label: "Bearbeitet", value: "in_progress" },
-              { label: "Wiedervorlage", value: "follow_up" },
+              // { label: "Wiedervorlage", value: "follow_up" },
               { label: "Archiviert", value: "archived" },
               { label: "Geschlossen", value: "closed" },
               { label: "Rückgestellt", value: "discussion" },
@@ -265,8 +264,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
     {
       header: "Erstelldatum",
       key: "createdAt",
-      thClassName: "whitespace-nowrap !px-2",
-      tdClassName: "whitespace-nowrap !align-top !px-2",
+      thClassName: "!px-2",
+      tdClassName: "whitespace-nowrap !px-2",
       render: (item: ITicket) => (
         <div
           className="cursor-pointer"
@@ -285,8 +284,8 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
     {
       header: "Wiedervorlage",
       key: "followUpDate",
-      thClassName: "whitespace-nowrap !px-2",
-      tdClassName: "whitespace-nowrap !align-top !px-2",
+      thClassName: "!px-2",
+      tdClassName: "whitespace-nowrap !px-2",
       render: (item: ITicket) => (
         <div
           className="cursor-pointer"
