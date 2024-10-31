@@ -53,3 +53,9 @@ Where,
 
 - `<backend|shared|both>` - Required: Which folder to choose.
 - `<development|staging>` - Required: Which scope to choice.
+
+We can also add the `--default` flag to automatically use all default values from `.env.example`
+
+- `node --default scripts/create-env.js <backend|shared|both> <development|staging>`
+
+

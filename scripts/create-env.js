@@ -1,40 +1,56 @@
-const fs = require("fs");
-const readline = require("readline");
-const path = require("path");
+import chalk from "chalk";
+import { existsSync, readFileSync, writeFileSync } from "fs";
+import { createInterface } from "readline";
+import { join, dirname } from "path";
+import {fileURLToPath} from 'url';
 
-const rl = readline.createInterface({
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+const rl = createInterface({
   input: process.stdin,
   output: process.stdout,
 });
 
+// Check if --default flag is provided
+const isDefaultFlagSet = process.argv.includes("--default");
+
 const promptUser = (key, defaultValue) => {
   return new Promise((resolve) => {
-    rl.question(`Enter value for ${key} (default: ${defaultValue}): `, (answer) => {
-      resolve(answer || defaultValue);
-    });
+    if (isDefaultFlagSet) {
+      // If --default flag is set, use the default value without prompting
+      console.log(`${chalk.blueBright.bold(key)} set to default value: ${chalk.gray(defaultValue)}`);
+      resolve(defaultValue);
+    } else {
+      rl.question(
+        `${chalk.bold(`Enter value for ${key}`)} ${chalk.gray(`> ${defaultValue}`)}: `,
+        (answer) => {
+          resolve(answer || defaultValue);
+        }
+      );
+    }
   });
 };
 
 const createEnvFile = async (envType, scope) => {
-  const envFilePath = path.join(__dirname, "..", `${scope}/.env.${envType}`);
-
+  const envFilePath = join(__dirname, "..", `${scope}/.env.${envType}`);
   // prompt if env already exist to prevent overriding
-  if (fs.existsSync(envFilePath)) {
-    const shouldContinue = await promptUser(`"${scope}/.env.${envType} already exist! Do you want to continue? (y/n)"`, "n");
+  if (existsSync(envFilePath) && !isDefaultFlagSet) {
+    const shouldContinue = await promptUser(`${chalk.blueBright.bold(`${scope}/.env.${envType}`)} already exist! Do you want to continue? (y/n)`, "n");
     if (shouldContinue.trim() == "n") {
-      rl.close();
       return;
     }
   }
+  console.log('\n');
 
-  const envExamplePath = path.join(__dirname, "..", `${scope}/.env.example`);
-  const envExampleContent = fs.readFileSync(envExamplePath, "utf-8");
+  const envExamplePath = join(__dirname, "..", `${scope}/.env.example`);
+  const envExampleContent = readFileSync(envExamplePath, "utf-8");
   const envVariables = envExampleContent.split("\n").filter((line) => line && !line.startsWith("#"));
 
   const envValues = {};
   for (const variable of envVariables) {
     const [key, defaultValue] = variable.split("=");
-    const userValue = await promptUser(key.trim(), defaultValue.trim());
+    const userValue = await promptUser(chalk.blueBright.bold(key.trim()), defaultValue.trim());
     envValues[key.trim()] = userValue;
   }
 
@@ -42,29 +58,33 @@ const createEnvFile = async (envType, scope) => {
     .map(([key, value]) => `${key}=${value}`)
     .join("\n");
 
-  fs.writeFileSync(envFilePath, envContent);
-  console.log(`Created ${envFilePath} successfully!`);
-  rl.close();
+  writeFileSync(envFilePath, envContent);
+  console.log(chalk.green(`Created ${envFilePath} successfully!`));
+
 };
 
-const main = () => {
+const main = async () => {
   const envType = process.argv[3];
   const scope = process.argv[2];
-  if (!["development", "staging"].includes(envType)) {
-    console.error('Please specify environment either "development" or "staging" as an argument.');
-    process.exit(1);
-  }
   if (!["backend", "shared", "both"].includes(scope)) {
-    console.error('Please specify the scope, "backend", "shared" or "both" as an argument.');
+    console.error(chalk.red.bold(`Error: `) + chalk.yellow('Please specify the scope either ') + chalk.green('"backend"') + chalk.yellow(', ') + chalk.green('"shared"') + chalk.yellow(' or ') + chalk.green('"both"') + chalk.yellow(' as an argument.'));
     process.exit(1);
   }
 
-  if (scope == "both") {
-    createEnvFile(envType, "backend");
-    createEnvFile(envType, "shared");
-  } else {
-    createEnvFile(envType, scope);
+  if (!["development", "staging"].includes(envType)) {
+    console.error(chalk.red.bold('Error: ') + chalk.yellow('Please specify environment either ') + chalk.green('"development"') + chalk.yellow(' or ') + chalk.green('"staging"') + chalk.yellow(' as an argument.'));
+    process.exit(1);
   }
+  
+  
+  if (scope == "both") {
+    await createEnvFile(envType, "backend");
+    console.log("\n");
+    await createEnvFile(envType, "shared");
+  } else {
+    await createEnvFile(envType, scope);
+  }
+  rl.close();
 };
 
 main();
