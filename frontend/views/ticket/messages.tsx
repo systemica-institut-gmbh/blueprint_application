@@ -84,38 +84,60 @@ export default function TicketMessages({
             toggleVisibility={toggleMessageVisibility}
           />
         )}
-        {!isAnlagen &&
-          (isInternalComments
-            ? visibleMessages
-                ?.filter((m: IMessage) => m?.messageType === "internal_comment")
-                .map((message: IMessage, index: number, allMessages: IMessage[]) =>
-                  !hiddenMessages.has(message._id) ? (
-                    <MessageBox
-                      key={message?._id}
-                      isMessageAvailable={visibleMessages.length > 0}
-                      messagesCount={allMessages?.length}
-                      index={index}
-                      message={message}
-                      fetchData={fetchData}
-                      replyEmail={ticket?.replyEmail}
-                      toggleVisibility={toggleMessageVisibility}
-                    />
-                  ) : null
-                )
-            : visibleMessages?.map((message: IMessage, index: number, allMessages: IMessage[]) =>
-                !hiddenMessages.has(message._id) ? (
-                  <MessageBox
-                    key={message?._id}
-                    isMessageAvailable={visibleMessages.length > 0}
-                    messagesCount={allMessages?.length}
-                    index={index}
-                    message={message}
-                    fetchData={fetchData}
-                    replyEmail={ticket?.replyEmail}
-                    toggleVisibility={toggleMessageVisibility}
-                  />
-                ) : null
-              ))}
+      {!isAnlagen &&
+  (isInternalComments
+    ? visibleMessages
+        ?.filter((m: IMessage) => m?.messageType === "internal_comment")
+        .map((message: IMessage, index: number, allMessages: IMessage[]) =>
+          !hiddenMessages.has(message._id) ? (
+            <MessageBox
+              key={message?._id}
+              isMessageAvailable={visibleMessages.length > 0}
+              messagesCount={allMessages?.length}
+              index={index}
+              message={message}
+              fetchData={fetchData}
+              replyEmail={ticket?.replyEmail}
+              toggleVisibility={toggleMessageVisibility}
+            />
+          ) : null
+        )
+    : visibleMessages?.map((message: IMessage, index: number, allMessages: IMessage[]) =>
+        !hiddenMessages.has(message._id) ? (
+          <MessageBox
+            key={message?._id}
+            isMessageAvailable={visibleMessages.length > 0}
+            messagesCount={allMessages?.length}
+            index={index}
+            message={message}
+            fetchData={fetchData}
+            replyEmail={ticket?.replyEmail}
+            toggleVisibility={toggleMessageVisibility}
+          />
+        ) : null
+      ))}
+
+<div>
+  {isAnlagen &&
+    !isInternalComments &&
+    visibleMessages
+      ?.filter((m: IMessage) => m?.messageHtml?.includes("<img"))
+      .map((message: IMessage, index: number, allMessages: IMessage[]) =>
+        !hiddenMessages.has(message._id) ? (
+          <MessageBox
+            key={message?._id}
+            isMessageAvailable={visibleMessages.length > 0}
+            messagesCount={allMessages?.length}
+            index={index}
+            message={message}
+            fetchData={fetchData}
+            replyEmail={ticket?.replyEmail}
+            toggleVisibility={toggleMessageVisibility}
+          />
+        ) : null
+      )}
+</div>
+
       </div>
       {ticket?.status !== "closed" && <MessageReplyBox id={id} fetchData={fetchData} />}
     </>
