@@ -556,8 +556,8 @@ function Ticket() {
                       Nutzer
                     </li>
                   )}
-                {AuthState?.roleData?.roleType !== 3 &&
-                ticket?.attachments?.length ? (
+                {AuthState?.roleData?.roleType !== 3 && 
+                (ticket?.attachments && ticket?.attachments?.length >0 || messages.filter((m) => m.messageHtml.includes("<img")).length > 0) ? (
                   <li
                     className="p-2 border-b cursor-pointer text-color707070 font-medium text-base"
                     onClick={() => setTab("anlagen")}
@@ -573,7 +573,7 @@ function Ticket() {
                     Anlagen
                   </li>
                 ) : null}
-                {AuthState?.roleData?.roleType !== 3 && (
+                {AuthState?.roleData?.roleType !== 3 &&  messages.filter((m) => m.messageType === "internal_comment").length > 0 &&(
                   <li
                     className="p-2 border-b cursor-pointer text-color707070 font-medium text-base"
                     onClick={() => setTab("internal-comment")}
@@ -692,7 +692,7 @@ function Ticket() {
                 isLoading={isLoading}
                 page={messagePage}
                 fetchData={fetchMessageData}
-                messages={messages}
+                messages={messages.filter((m) => m.messageHtml.includes("<img"))}
                 isAnlagen={true}
                 ticket={ticket}
                 id={ticket?._id}
