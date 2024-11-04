@@ -368,7 +368,10 @@ const TimeEvaluation = () => {
                     />
                     <div style={{ position: "relative" }}>
                       {showOptions && (
-                        <div ref={Radioref} className="absolute top-full left-0 z-10 shadow-md bg-white p-2 w-fit">
+                        <div
+                          ref={Radioref}
+                          className="absolute top-full left-0 z-10 shadow-md bg-white p-2 w-fit"
+                        >
                           <RadioButtonGroup
                             label=""
                             options={durationRanges}

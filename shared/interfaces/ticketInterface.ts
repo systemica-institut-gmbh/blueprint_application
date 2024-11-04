@@ -160,10 +160,10 @@ export interface TableColumn {
 }
 export interface TicketListTableProps {
   getUsers: (search: string) => Promise<void>;
-  fetchData: () => void; // Adjust the type of fetchData as needed
+  fetchData: () => void; 
   users: Array<{ label: string; value: string; userDetails: any }>;
-  userAndAnonUsers: Array<{ label: string; value: string; userDetails: any }>; // Adjust the type based on your data structure
-  ticketList: Array<any>; // Adjust the type based on your ticket list structure
+  userAndAnonUsers: Array<{ label: string; value: string; userDetails: any }>; 
+  ticketList: Array<any>; 
 }
 
 export interface TicketTablePersonProps {
@@ -228,8 +228,8 @@ export interface TicketDetailsRightSidebarProps {
       timeKeepingId?: string | undefined;
       action: string;
     }>
-  >; // Replace `any` with actual type if possible
-  editOrDelete: any; // Replace `any` with actual type if possible
+  >; 
+  editOrDelete: any; 
   ticketId: string;
   setTicketId: Dispatch<SetStateAction<string>>;
   timeKeepingDescription: string;
@@ -249,6 +249,15 @@ export interface TicketDetailsRightSidebarProps {
 
 export interface TicketProperty {
   _id: string;
-  value: any; // Replace `any` with the correct type if known
-  readOnly: boolean; // Assuming this is a boolean, you can adjust the type
+  value: any;
+  readOnly: boolean; 
+}
+
+export interface TicketFormValues {
+  ticketSubject: string;
+  ticketDescription: string;
+  creatorEmail: string;
+  textAsHtml: string;
+  attachments?: File[];
+  ownerId?: boolean;
 }
