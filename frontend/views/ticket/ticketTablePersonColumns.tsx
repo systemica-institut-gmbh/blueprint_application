@@ -291,7 +291,7 @@ export const getExtraColumns = ({
                       />
                     </div>
                   )}
-                  <div className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[5ch]" onClick={(e) => {
+                  <div className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[5ch] pr-2" onClick={(e) => {
                     setEdit({
                       ...edit,
                       isEdit: { editFor: "assignee", editForId: item?._id },
