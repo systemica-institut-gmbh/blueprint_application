@@ -1,8 +1,8 @@
-import {Router} from "express"
+import  {Router} from "express"
 ;
-import passwordRoutes from '@blueprint/tasks/api/routes/auth/passwordRoute';
-import paymentRoutes from '@blueprint/tasks/api/routes/payment/paymentRoute';
-import scheduleRoutes from '@blueprint/tasks/api/routes/schedule/scheduleRoute';
+import passwordRoutes from './auth/passwordRoute';
+import paymentRoutes from './payment/paymentRoute';
+import scheduleRoutes from './schedule/scheduleRoute';
 
 const router: Router = Router();
 

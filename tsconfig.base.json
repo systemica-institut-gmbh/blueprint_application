@@ -7,14 +7,15 @@
     { "path": "./blueprint/tasks" },
     { "path": "./backend" },
     { "path": "./frontend" },
-    { "path": "./shared" }
+    { "path": "./shared" },
+    {"path": "./tasks"}
   ],
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
       "@shared/*": ["shared/*"],
-      "@backend/*": ["blueprint/backend/*"],
-      "@tasks/*": ["blueprint/tasks/*"],
+      "@backend/*": ["backend/*"],
+      "@tasks/*": ["tasks/*"],
       "@frontend/*": ["blueprint/frontend/*"],
       "@blueprint/shared/*": ["blueprint/shared/*"],
       "@blueprint/backend/*": ["blueprint/backend/*"],

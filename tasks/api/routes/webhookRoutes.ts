@@ -1,6 +1,6 @@
 import express , {Router} from "express"
 ;
-import paymentWebhookRoutes from '@blueprint/tasks/api/routes/payment/paymentWebhookRoutes';
+import paymentWebhookRoutes from './payment/paymentWebhookRoutes';
 
 const webhookRoutes: Router = express.Router();
 
