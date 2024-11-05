@@ -1,6 +1,6 @@
 import express from "express";
 import { router as blueprintRoutes } from "@blueprint/backend/api/routes/index";
-import { router as taskSchedulerRoutes } from "@tasks/api/routes/index";
+import { router as taskSchedulerRoutes } from "@blueprint/tasks/api/routes/index";
 import cmsRoutes from "./cms/cmsRoutes";
 
 /**
