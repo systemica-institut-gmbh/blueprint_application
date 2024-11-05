@@ -10,7 +10,7 @@ import {
   saveFile,
   updateKit,
   updateSettings,
-} from "api/controllers/cms/cmsController";
+} from "../../../api/controllers/cms/cmsController";
 import express from "express";
 
 const router = express.Router();

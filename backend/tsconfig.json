@@ -13,7 +13,7 @@
     "baseUrl": "./",
     "paths": {
       "@shared/*": ["../shared/*"],
-      "@tasks/*": ["../blueprint/tasks/*"],
+      "@tasks/*": ["../tasks/*"],
       "@blueprint/shared/*": ["../blueprint/shared/*"],
       "@blueprint/backend/*": ["../blueprint/backend/*"],
       "@blueprint/tasks/*": ["../blueprint/tasks/*"]

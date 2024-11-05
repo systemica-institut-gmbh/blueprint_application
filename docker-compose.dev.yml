@@ -50,6 +50,30 @@ services:
       - VAULT_ADDR=http://vault:8200
     restart: on-failure
 
+  tasks:
+    container_name: blueprint-application-dev-container-tasks
+    volumes: 
+      - ./tsconfig.base.json:/usr/src/app/tsconfig.base.json
+      - ./shared:/usr/src/app/shared
+      - ./blueprint/shared:/usr/src/app/blueprint/shared
+      - ./blueprint/tasks:/usr/src/app/blueprint/tasks
+      - ./tasks:/usr/src/app/tasks
+      - /usr/src/app/tasks/node_modules
+      - /usr/src/app/shared/node_modules
+    build:
+      context: .
+      dockerfile: ./docker/development/Dockerfile.tasks.dev
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - REDIS_HOST=redis
+      - NODE_ENV=development
+    depends_on:
+      - redis
+    networks:
+      - blueprint-application-dev
+
   mongodb:
     container_name: blueprint-application-dev-container-mongodb
     image: mongo:7.0.0

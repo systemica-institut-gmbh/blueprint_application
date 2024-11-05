@@ -1,25 +1,26 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "target": "es6",
     "module": "commonjs",
     "strict": true,
     "esModuleInterop": true,
-    "outDir": "../dist/tasks",
-    "rootDir": ".",
+    "outDir": "./dist",
     "skipLibCheck": true,
-    "composite": true,
     "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "node",
     "types": ["node", "express"],
+    "baseUrl": "./",
     "paths": {
-      "@blueprint/shared/*": ["../shared/*"],
-      "@tasks/*": ["./*"]
+      "@shared/*": ["../shared/*"],
+      "@tasks/*": ["../tasks/*"],
+      "@blueprint/shared/*": ["../blueprint/shared/*"],
+      "@blueprint/backend/*": ["../blueprint/backend/*"],
+      "@blueprint/tasks/*": ["../blueprint/tasks/*"]
     }
   },
   "include": ["**/*.ts"],
   "exclude": ["node_modules", "dist"],
-  "references": [{ "path": "../shared"}],
   "ts-node": {
     "require": ["tsconfig-paths/register"]
   }
