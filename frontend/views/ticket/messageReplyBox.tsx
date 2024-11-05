@@ -14,13 +14,20 @@ import { themeColors } from "../../constants/colorCodes";
 import FileUploadWrapper from "@blueprint/frontend/components/dragDropFileUpload/fileUploadWrapper";
 import {
   getSanitationTokenService,
-  processFileService} from "@blueprint/frontend/services/fileSanitation/fileSanitationService"
+  processFileService,
+} from "@blueprint/frontend/services/fileSanitation/fileSanitationService";
 interface MessageReplyInputs {
   textAsHtml: string;
   internalComment?: boolean;
 }
 
-export default function MessageReplyBox({ id, fetchData }: { id?: string , fetchData: any}) {
+export default function MessageReplyBox({
+  id,
+  fetchData,
+}: {
+  id?: string;
+  fetchData: any;
+}) {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null }, // Initialize roleData with null
   };
@@ -73,7 +80,7 @@ export default function MessageReplyBox({ id, fetchData }: { id?: string , fetch
     const token = await getSanitationToken();
     if (!token) {
       setTimeout(() => {
-      //  toast.custom(<Toast message={themeMessages?.InternalServerError} />);
+        //  toast.custom(<Toast message={themeMessages?.InternalServerError} />);
         setLoading(false); // Stop the loading spinner after a delay
       }, 1000);
     }
@@ -91,7 +98,7 @@ export default function MessageReplyBox({ id, fetchData }: { id?: string , fetch
       } catch (error) {
         console.error(`Failed to process file: ${file.name}`, error);
         setTimeout(() => {
-          setLoading(false); 
+          setLoading(false);
         }, 1000);
       }
     }
@@ -100,21 +107,21 @@ export default function MessageReplyBox({ id, fetchData }: { id?: string , fetch
 
   const onSubmit: SubmitHandler<MessageReplyInputs> = async (data) => {
     const inputData = { ...data };
-    const md = markdownit({html: true});
+    const md = markdownit({ html: true });
     const inputText = inputData.textAsHtml || "";
     const result = md.render(inputText);
     inputData.textAsHtml = result;
-    delete inputData.internalComment
-    if(!id) return
+    delete inputData.internalComment;
+    if (!id) return;
     const isInternalComment = data.internalComment;
     try {
-      const res = await ticketDeskReplyService(
-        id,  
-        {
-          messageType: (isInternalComment && AuthState?.roleData?.roleType !== 3) ? "internal_comment" : "desk",
-          ...inputData
-        }
-      );
+      const res = await ticketDeskReplyService(id, {
+        messageType:
+          isInternalComment && AuthState?.roleData?.roleType !== 3
+            ? "internal_comment"
+            : "desk",
+        ...inputData,
+      });
 
       if (res.status === 200) {
         fetchData();
@@ -134,17 +141,17 @@ export default function MessageReplyBox({ id, fetchData }: { id?: string , fetch
       <fieldset className="space-y-4" disabled={isLoading}>
         <div className="relative">
           <FileUploadWrapper
-  setFiles={handleSetFiles}
-  loading={loading}
-  maxSize={1.5}
-  acceptExtensions={['application/pdf']}
-  colorClassName="border-gray-400"
->
-          <MarkdownEditor
-            markdown={getValues("textAsHtml")}
-            onChange={handleMarkdown}
-            errorMessage={errors?.textAsHtml?.message}
-          />
+            setFiles={handleSetFiles}
+            loading={loading}
+            maxSize={1.5}
+            acceptExtensions={["application/pdf"]}
+            colorClassName="border-gray-400"
+          >
+            <MarkdownEditor
+              markdown={getValues("textAsHtml")}
+              onChange={handleMarkdown}
+              errorMessage={errors?.textAsHtml?.message}
+            />
           </FileUploadWrapper>
           <Grid item xs={12} sm={12} md={6} xl={6} sx={{ mt: [4, 0, 4] }}>
             {uploadedFiles.map((file, index) => (

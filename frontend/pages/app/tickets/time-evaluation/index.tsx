@@ -296,7 +296,7 @@ const TimeEvaluation = () => {
                       label="Personen"
                     />
                     {openPersonSelect && (
-                      <div className="absolute top-[107%] left-0 w-[350px] z-10 bg-white">
+                      <div className="absolute top-[100%] left-0 w-[350px] z-10 bg-white">
                         <CustomAutoComplete
                           options={
                             searchPerson
@@ -351,8 +351,10 @@ const TimeEvaluation = () => {
                     name="Suche"
                     onDateChange={handleDateChange}
                     value={searchByDate}
-                    offsetY={-20}
+                    offsetY={-11}
                     containerHeight={"0"}
+                    calendarPosition="bottom-left"
+                    className="no-border-radius"
                   />
                 </div>
               </div>

@@ -253,7 +253,6 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
             options={[
               { label: "Offen", value: "open" },
               { label: "Bearbeitet", value: "in_progress" },
-              // { label: "Wiedervorlage", value: "follow_up" },
               { label: "Archiviert", value: "archived" },
               { label: "Geschlossen", value: "closed" },
               { label: "Rückgestellt", value: "discussion" },
