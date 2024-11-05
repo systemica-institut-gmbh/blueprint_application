@@ -221,7 +221,7 @@ export default function ClassificationBox({
   };
 
   return (
-    <div className="grid space-x-6 grid-cols-4 gap-24">
+    <div className="grid space-x-5 grid-cols-4 gap-24">
       <div>Kategorien</div>
       <div className="col-span-3 pl-5">
         <div className="flex flex-col">

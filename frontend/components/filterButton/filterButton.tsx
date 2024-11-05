@@ -77,6 +77,21 @@ export default function PrimaryDropdownSelect({
         onChange={onChange}
         displayEmpty
         autoWidth
+        MenuProps={{
+          anchorOrigin: {
+            vertical: "bottom",
+            horizontal: "left", 
+          },
+          transformOrigin: {
+            vertical: "top",
+            horizontal: "left",
+          },
+          PaperProps: {
+            sx: {
+              borderRadius: themeInputSizes.InputStyle === 2 ? "4px" : "0px !important",
+            },
+          },
+        }}
         IconComponent={(props) => (
           <ExpandMoreIcon
             {...props}

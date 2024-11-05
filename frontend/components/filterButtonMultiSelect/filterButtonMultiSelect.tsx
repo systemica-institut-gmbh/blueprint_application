@@ -70,6 +70,21 @@ const FilterButtonMultiSelect: FC<Props> = ({
               : `${themeInputSizes?.InputStyle === 1 ? "!bg-FilledInputBgColor" : "!bg-none"}`
           }`}
           labelId="demo-multiple-checkbox-label"
+          MenuProps={{
+            anchorOrigin: {
+              vertical: "bottom",
+              horizontal: "left", 
+            },
+            transformOrigin: {
+              vertical: "top",
+              horizontal: "left",
+            },
+            PaperProps: {
+              sx: {
+                borderRadius: themeInputSizes.InputStyle === 2 ? "4px" : "0px !important",
+              },
+            },
+          }}
           multiple
           displayEmpty
           input={<OutlinedInput />}

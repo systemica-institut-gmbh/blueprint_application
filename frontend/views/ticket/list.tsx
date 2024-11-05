@@ -450,7 +450,7 @@ export default function TicketList() {
                 label="Personen"
               />
               {openPersonSelect && (
-                <div className="absolute top-[107%] left-0 w-full md:w-[350px] z-10 bg-white">
+                <div className="absolute top-[100%] left-0 w-full md:w-[350px] z-10 bg-white">
                   <CustomAutoComplete
                     options={
                       searchPerson
@@ -497,10 +497,13 @@ export default function TicketList() {
                 backgroundColor: "rgba(217, 26, 50, 0.1)",
                 textColor: themeColors.colorD91A32,
               }}
+              offsetY={-11}
               label="Erstelldatum"
               name="Suche"
               onDateChange={handleDateChange}
               value={searchByDate}
+              calendarPosition="bottom-left"
+              className="no-border-radius"
             />
           </div>
         </div>
@@ -515,6 +518,9 @@ export default function TicketList() {
               name="FllowUp"
               onDateChange={handleFolloUpDateChange}
               value={searchByDate}
+              offsetY={-11}
+              calendarPosition="bottom-left"
+              className="no-border-radius"
             />
           </div>
         </div>
