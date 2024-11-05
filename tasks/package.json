@@ -6,7 +6,7 @@
     "test": "tests"
   },
   "scripts": {
-    "dev": "nodemon --watch . --watch ../blueprint --exec ts-node ../index.ts",
+    "dev": "nodemon --watch . --watch ../blueprint --exec ts-node ./index.ts",
     "build": "tsc --project tsconfig.json && tsc-alias -p tsconfig.json",
     "start": "NODE_ENV=staging ts-node  ./dist/tasks/index.js"
   },
