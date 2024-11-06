@@ -54,8 +54,8 @@ const TimeEvaluation = () => {
     { name: "Jane Smith", age: 25, email: "jane@example.com" },
   ];
   const durationRanges = [
-    { label: "<1h", value: "less_than_1h" },
-    { label: ">1h", value: "more_than_1h" },
+    { label: "< 1 h", value: "less_than_1h" },
+    { label: " > 1 h", value: "more_than_1h" },
     { label: "Individuell", value: "custom" },
   ];
 
@@ -372,7 +372,7 @@ const TimeEvaluation = () => {
                       {showOptions && (
                         <div
                           ref={Radioref}
-                          className="absolute top-full left-0 z-10 shadow-md bg-white p-2 w-fit"
+                          className="absolute top-full left-0 z-10 shadow-2xl bg-white py-2"
                         >
                           <RadioButtonGroup
                             label=""

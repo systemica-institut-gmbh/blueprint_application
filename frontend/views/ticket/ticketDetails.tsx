@@ -280,8 +280,8 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                 {!ticket?.ownerUserDetails?.logo &&
                   ticket?.ownerUserDetails?.nachname &&
                   ticket?.ownerUserDetails?.vorname && (
-                    <div className="flex justify-center items-center w-6 h-6 rounded-full bg-SecondaryHoverBtnColor">
-                      <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>
+                    <div className="flex justify-center items-center p-1 rounded-full bg-SecondaryHoverBtnColor">
+                      <span className={`text-colorD91A32 text-xs font-semibold interFonts`}>
                         {getInitials(
                           ticket?.ownerUserDetails.vorname as string,
                           ticket?.ownerUserDetails.nachname as string

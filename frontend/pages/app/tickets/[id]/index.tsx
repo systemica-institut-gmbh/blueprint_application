@@ -623,7 +623,7 @@ function Ticket() {
                           <span>
                             <DownloadIcon color={themeColors.colorD91A32} />
                           </span>
-                          <span className={"font-medium text-colorD91A32"}>
+                          <span className={"font-medium text-colorD91A32 interFonts"}>
                             Ticket exportieren
                           </span>
                         </div>
@@ -636,7 +636,7 @@ function Ticket() {
                           <span>
                             <MergeIcon color={themeColors.colorD91A32} />
                           </span>
-                          <span className="font-medium text-colorD91A32">
+                          <span className="font-medium text-colorD91A32 interFonts">
                             Ticket fusionieren
                           </span>
                         </div>
