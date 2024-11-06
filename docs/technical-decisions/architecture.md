@@ -1,6 +1,6 @@
 # Controller – Service - Processor
 
-## TLDR
+## TL;DR
 
 - **Controller**: Handles HTTP requests, validates input, and invokes the appropriate service methods. Sends responses back to the client.
 - **Service**: Orchestrates the operations and may call multiple processors to perform tasks.
@@ -49,6 +49,8 @@
 - `.../services/pdfService.ts` ✅: Handles all PDF-related business logic.
 - `.../services/emailService.ts` ✅: Handles all email-related business logic.
 - `.../services/authService.ts` ✅: Handles all auth business logic.
+- `.../services/user/userService.ts` ✅: Same as before, but in a subdir.
+- `.../services/pdf/pdfService.ts` ✅: Same as before, but in a subdir
 
 ### Incorrect Examples
 
