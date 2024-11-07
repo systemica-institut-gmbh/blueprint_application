@@ -45,7 +45,9 @@ const TimeEvaluation = () => {
   const [ticketProperties, setTicketProperties] = useState<TicketProperty[]>(
     []
   );
-  const [filterOptions, setFilterOptions] = useState<string[]>([]);
+  const [filterOptions, setFilterOptions] = useState<Record<string, string[]>>(
+    {}
+  );
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null, roleData: null },
   };
@@ -63,19 +65,19 @@ const TimeEvaluation = () => {
     const selectedValue = e.target.value;
     if (!selectedValue) return;
 
-    const deletedPreviousData = filterOptions.filter(
-      (item) => !item.includes("Dauer")
-    );
-    if (selectedValue !== "custom") {
-      setDuration(selectedValue);
-      setShowOptions(false);
-      setFilterOptions([
-        ...deletedPreviousData,
-        `Dauer: ${selectedValue === "less_than_1h" ? "<1h" : ">1h"}`,
-      ]);
-    } else {
-      setDuration("custom");
-    }
+    // Remove previous "Dauer" data from filterOptions and update it with the new selection
+    setFilterOptions((prev) => {
+      const updatedOptions = { ...prev };
+      if (selectedValue !== "custom") {
+        updatedOptions.duration = [
+          `Dauer: ${selectedValue === "less_than_1h" ? "<1h" : ">1h"}`,
+        ];
+        setShowOptions(false);
+      } else {
+        setDuration("custom");
+      }
+      return updatedOptions;
+    });
   };
 
   const handleCustomDurationChange = (
@@ -83,11 +85,12 @@ const TimeEvaluation = () => {
   ) => {
     const inputValue = event.target.value;
     if (!inputValue) return;
+
     setCustomDuration(inputValue);
-    const deletedPreviousData = filterOptions.filter(
-      (item) => !item.includes("Dauer")
-    );
-    setFilterOptions([...deletedPreviousData, `Dauer: ${inputValue}h`]);
+    setFilterOptions((prev) => ({
+      ...prev,
+      duration: [`Dauer: ${inputValue}h`],
+    }));
   };
 
   const toggleOptions = (): void => {
@@ -130,16 +133,12 @@ const TimeEvaluation = () => {
     const validDateRange: string[] = [startDate, endDate].filter(
       (date): date is string => date !== null
     );
-    const deletedPrevioiusData = filterOptions.filter(
-      (item) => !item.includes("Erstellt zwischen")
-    );
-
     if (validDateRange.length === 2) {
       setSearchByDate(validDateRange);
-      setFilterOptions([
-        ...deletedPrevioiusData,
-        formatDateRange(validDateRange, "Erstellt"),
-      ]);
+      setFilterOptions((prev) => ({
+        ...prev,
+        date: [formatDateRange(validDateRange, "Erstellt")],
+      }));
     }
   };
 
@@ -152,13 +151,22 @@ const TimeEvaluation = () => {
     setSearchPerson("");
   };
 
-  const handleDeleteFilterOptions = (value: string) => {
+  const handleDeleteFilterOptions = (key: string, value: string) => {
+    setFilterOptions((prev) => {
+      const updatedValues = prev[key]?.filter((item) => item !== value) || [];
+      const updatedFilterOptions = { ...prev, [key]: updatedValues };
+      if (updatedValues.length === 0) {
+        delete updatedFilterOptions[key];
+      }
+
+      return updatedFilterOptions;
+    });
+
+    // Check which type of filter was deleted and reset associated states if needed
     const isExitOnDateRange = value.includes("Erstellt");
     const isExistOnPerson = userAndAnonUsers?.some(
       (d: { label: string }) => d.label === value
     );
-    const isExistOnId = (idName: string) =>
-      ids?.some((d: any) => d.idName === idName && d.idValue === value);
     const isExisOnCategory = categories?.some(
       (d: { label: string }) => d.label === value
     );
@@ -170,9 +178,6 @@ const TimeEvaluation = () => {
     } else if (isExisOnCategory) {
       setCategoryValue("");
     }
-
-    const existingFilterOptions = filterOptions.filter((d) => d !== value);
-    setFilterOptions(existingFilterOptions);
   };
 
   useEffect(() => {
@@ -248,18 +253,13 @@ const TimeEvaluation = () => {
                     label={ticketProperty._id} // Set the label based on idName
                     filterButtonDesignProps={{ paddingVertical: "12px" }}
                     onChange={(e) => {
-                      const deletedPrevioiusData = filterOptions.filter(
-                        (item) =>
-                          !ids
-                            .filter(
-                              (d: any) => d.idName === ticketProperty.value
-                            )
-                            .some((d: any) => d.idValue === item)
-                      );
-                      setFilterOptions([
-                        ...deletedPrevioiusData,
-                        e.target.value,
-                      ]);
+                      const selectedValue = e.target.value;
+                      setFilterOptions((prev) => ({
+                        ...prev,
+                        [ticketProperty._id]: prev[ticketProperty._id]
+                          ? [...prev[ticketProperty._id], selectedValue]
+                          : [selectedValue],
+                      }));
                     }}
                     options={ids
                       .filter((d: any) => d.idName === ticketProperty.value)
@@ -275,14 +275,13 @@ const TimeEvaluation = () => {
                 label="Kategorien"
                 filterButtonDesignProps={{ paddingVertical: "12px" }}
                 onChange={(e) => {
-                  const deletedPrevioiusData = filterOptions.filter(
-                    (item) =>
-                      !categories?.some(
-                        (d: { label: string }) => d.label === item
-                      )
-                  );
-                  setFilterOptions([...deletedPrevioiusData, e.target.value]);
-                  setCategoryValue(e.target.value);
+                  const selectedValue = e.target.value;
+                  setFilterOptions((prev) => ({
+                    ...prev,
+                    categories: prev.categories
+                      ? [...prev.categories, selectedValue]
+                      : [selectedValue],
+                  }));
                 }}
                 options={categories}
               />
@@ -315,16 +314,13 @@ const TimeEvaluation = () => {
                           }
                           onChange={(e, value: any) => {
                             setSearchQueryPerson(value?.label);
-                            const deletedPrevioiusData = filterOptions.filter(
-                              (item) =>
-                                !userAndAnonUsers?.some(
-                                  (d: { label: string }) => d.label === item
-                                )
-                            );
-                            setFilterOptions([
-                              ...deletedPrevioiusData,
-                              value?.label,
-                            ]);
+                            setFilterOptions((prev) => ({
+                              ...prev,
+                              person: prev.person
+                                ? [...prev.person, value?.label]
+                                : [value?.label],
+                            }));
+
                             setOpenPersonSelect(false);
                             setSearchPerson("");
                           }}
@@ -406,15 +402,17 @@ const TimeEvaluation = () => {
               </div>
             </div>
             <div className="relative">
-              {filterOptions.length ? (
+              {Object.keys(filterOptions).length ? (
                 <div className="fabsolute top-0 flex mt-4 flex-wrap gap-4">
-                  {filterOptions?.map((d, i) => (
-                    <Chip
-                      key={i}
-                      label={d}
-                      onDelete={() => handleDeleteFilterOptions(d)}
-                    />
-                  ))}
+                  {Object.entries(filterOptions).flatMap(([key, values]) =>
+                    values.map((value, i) => (
+                      <Chip
+                        key={`${key}-${i}`}
+                        label={value}
+                        onDelete={() => handleDeleteFilterOptions(key, value)}
+                      />
+                    ))
+                  )}
                 </div>
               ) : (
                 <div className="h-8 mt-4"></div>
