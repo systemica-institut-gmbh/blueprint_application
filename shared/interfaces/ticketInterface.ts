@@ -72,6 +72,7 @@ export interface IMessage {
     nachname: string;
     logo: string;
   };
+  attachments?: [{ fileName: string; size: string; url: string; _id: string }];
 }
 
 export interface INote {

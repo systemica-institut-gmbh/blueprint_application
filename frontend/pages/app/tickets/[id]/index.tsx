@@ -692,7 +692,7 @@ function Ticket() {
                 isLoading={isLoading}
                 page={messagePage}
                 fetchData={fetchMessageData}
-                messages={messages.filter((m) => m.messageHtml.includes("<img"))}
+                messages={messages}
                 isAnlagen={true}
                 ticket={ticket}
                 id={ticket?._id}

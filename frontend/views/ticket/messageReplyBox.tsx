@@ -5,7 +5,7 @@ import { SubmitHandler, useForm } from "react-hook-form";
 import markdownit from "markdown-it";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { ticketDeskReplyService } from "@blueprint/frontend/services/ticket/ticketService";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { AuthContext } from "context/auth.context";
 import CustomSwitch from "@blueprint/frontend/components/switch/switch";
 import CircularProgress from "@mui/material/CircularProgress";
@@ -16,9 +16,11 @@ import {
   getSanitationTokenService,
   processFileService,
 } from "@blueprint/frontend/services/fileSanitation/fileSanitationService";
+
 interface MessageReplyInputs {
   textAsHtml: string;
   internalComment?: boolean;
+  attachments?: File[];
 }
 
 export default function MessageReplyBox({
@@ -29,7 +31,7 @@ export default function MessageReplyBox({
   fetchData: any;
 }) {
   const { state: AuthState } = useContext(AuthContext) || {
-    state: { roleData: null }, // Initialize roleData with null
+    state: { roleData: null },
   };
   const handleDelete = (fileIndex: number) => {
     const updatedFiles = uploadedFiles.filter(
@@ -50,9 +52,16 @@ export default function MessageReplyBox({
     reset,
     formState: { errors, isLoading },
   } = useForm<MessageReplyInputs>();
+
   const handleMarkdown = (value: string) => {
     setValue("textAsHtml", value);
   };
+
+  useEffect(() => {
+    setValue("attachments", uploadedFiles);
+    setLoading(false);
+  }, [uploadedFiles]);
+
   const getSanitationToken = async (): Promise<string> => {
     const tokenData = sessionStorage.getItem("sanitationToken");
     const currentTime = new Date().getTime();
@@ -75,15 +84,32 @@ export default function MessageReplyBox({
 
     return newToken;
   };
+
   const handleSetFiles = async (files: File[]) => {
     setLoading(true);
+
+    if (files.length === 0) {
+      setError("attachments", {
+        type: "manual",
+        message: "At least one file is required.",
+      });
+      setTimeout(() => {
+        setLoading(false);
+      }, 1000);
+      return;
+    } else {
+      clearErrors("attachments");
+    }
+
     const token = await getSanitationToken();
     if (!token) {
       setTimeout(() => {
-        //  toast.custom(<Toast message={themeMessages?.InternalServerError} />);
-        setLoading(false); // Stop the loading spinner after a delay
+        //toast.custom(<Toast message="Internal Server Error" />);
+        setLoading(false);
       }, 1000);
+      return;
     }
+
     let successFiles: File[] = [];
     for (const file of files) {
       try {
@@ -93,7 +119,6 @@ export default function MessageReplyBox({
           successFiles.push(file);
           setUploadedFiles([...successFiles]);
         } else {
-          //toast.custom(<Toast message={response.message} />);
         }
       } catch (error) {
         console.error(`Failed to process file: ${file.name}`, error);
@@ -106,26 +131,33 @@ export default function MessageReplyBox({
   };
 
   const onSubmit: SubmitHandler<MessageReplyInputs> = async (data) => {
-    const inputData = { ...data };
     const md = markdownit({ html: true });
-    const inputText = inputData.textAsHtml || "";
+    const inputText = data.textAsHtml || "";
     const result = md.render(inputText);
-    inputData.textAsHtml = result;
-    delete inputData.internalComment;
-    if (!id) return;
-    const isInternalComment = data.internalComment;
-    try {
-      const res = await ticketDeskReplyService(id, {
-        messageType:
-          isInternalComment && AuthState?.roleData?.roleType !== 3
-            ? "internal_comment"
-            : "desk",
-        ...inputData,
+
+    const formData = new FormData();
+    formData.append("textAsHtml", result);
+    formData.append(
+      "messageType",
+      data.internalComment && AuthState?.roleData?.roleType !== 3
+        ? "internal_comment"
+        : "desk"
+    );
+
+    if (uploadedFiles.length > 0) {
+      uploadedFiles.forEach((file) => {
+        formData.append("attachments", file);
       });
+    }
+    if (!id) return;
+    try {
+      const res = await ticketDeskReplyService(id, formData);
 
       if (res.status === 200) {
         fetchData();
         reset();
+        setUploadedFiles([]);
+       // toast.custom(<Toast message="Reply submitted successfully!" />);
         return true;
       } else {
         return false;
@@ -163,7 +195,7 @@ export default function MessageReplyBox({
                 }}
                 key={file.name}
               >
-                {loading && <CircularProgress />}
+                {loading && <CircularProgress size={5}/>}
                 <div className="mr-2">
                   <svg
                     className="attachIcon"

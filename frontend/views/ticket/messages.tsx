@@ -130,9 +130,8 @@ export default function TicketMessages({
 
         <div>
           {isAnlagen &&
-            !isInternalComments &&
-            visibleMessages
-              ?.filter((m: IMessage) => m?.messageHtml?.includes("<img"))
+            !isInternalComments && messages.length>0 &&
+            messages?.filter((m: IMessage) =>m?.attachments && m?.attachments?.length>0)
               .map(
                 (message: IMessage, index: number, allMessages: IMessage[]) =>
                   !hiddenMessages.has(message._id) ? (
