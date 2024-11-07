@@ -110,7 +110,9 @@ export default function PrimaryDropdownSelect({
         label={label}
       >
         {options.map((option) => (
-          <MenuItem key={option.value} value={option.value}>
+          <MenuItem key={option.value} value={option.value}   sx={{
+            fontFamily: "Inter Tight !important", 
+          }}>
             {option.label}
           </MenuItem>
         ))}
