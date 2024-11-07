@@ -17,7 +17,7 @@ import { AuthContext } from "context/auth.context";
 import Chip from "@blueprint/frontend/components/chip/chip";
 import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 import PrimaryDropdownSelect from "components/filterButton/filterButton";
-import { getTicketIdProperties } from "services/ticket/ticketService";
+import { getTicketIdProperties, getAllTimeEvaluation } from "services/ticket/ticketService";
 import { TicketProperty } from "@shared/interfaces/ticketInterface";
 import RadioButtonGroup from "@blueprint/frontend/components/radioGroup/radioGroup";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
@@ -79,6 +79,39 @@ const TimeEvaluation = () => {
       return updatedOptions;
     });
   };
+
+  const exportTickets = async () => {
+    const params = {
+      propertyIds: (filterOptions.propertyIds || []).map((propertyId, index) => ({
+        index, // Assuming 'index' refers to the ID index, adjust as needed.
+        value: propertyId,
+      })),
+      category: filterOptions.category ? filterOptions.category[0] : undefined,
+      searchPersons: [
+        ...new Set(
+          (filterOptions.person || [])
+            .map((personLabel) => {
+              const user = userAndAnonUsers.find((u) => u.label === personLabel);
+              return user?.value;
+            })
+            .filter((id): id is string => !!id) // Filter out undefined values
+        ),
+      ],
+      duration: filterOptions.duration ? filterOptions.duration[0] : undefined,
+      searchByDate: searchByDate.length ? searchByDate.join(",") : undefined,
+    };
+  
+    try {
+      const response = await getAllTimeEvaluation(params);
+      const tickets = response.data;
+  
+      // Handle or display the tickets metadata as needed
+      console.log(tickets);
+    } catch (error) {
+      console.error("Error fetching ticket data:", error);
+    }
+  };
+  
 
   const handleCustomDurationChange = (
     event: React.ChangeEvent<HTMLInputElement>
@@ -257,8 +290,8 @@ const TimeEvaluation = () => {
                       setFilterOptions((prev) => ({
                         ...prev,
                         [ticketProperty._id]: prev[ticketProperty._id]
-                          ? [...prev[ticketProperty._id], selectedValue]
-                          : [selectedValue],
+                          ? [...prev[ticketProperty._id], `${ticketProperty._id} ${selectedValue}`]
+                          : [`${ticketProperty._id} ${selectedValue}`],
                       }));
                     }}
                     options={ids
@@ -385,6 +418,7 @@ const TimeEvaluation = () => {
                               onChange={handleCustomDurationChange}
                               sx={{
                                 "& .MuiOutlinedInput-root": {
+                                  marginLeft:"18px",
                                   width: "100px",
                                   "&.Mui-focused .MuiOutlinedInput-notchedOutline":
                                     {
@@ -421,9 +455,7 @@ const TimeEvaluation = () => {
           </div>
           <button
             className="flex space-x-3 w-full md:w-fit items-center"
-            onClick={() => {
-              jsonToCSVDownload(jsonData);
-            }}
+            onClick={exportTickets}
           >
             <span>
               <DownloadIconWithoutSideBorder
