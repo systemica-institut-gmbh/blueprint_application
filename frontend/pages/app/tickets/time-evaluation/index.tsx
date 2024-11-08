@@ -35,7 +35,7 @@ const TimeEvaluation = () => {
     { label: string; value: string }[]
   >([]);
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
-  const [categoryValue, setCategoryValue] = useState("");
+  const [categoryMap, setCategoryMap] = useState<Record<string, string>>({});
   const [searchByDate, setSearchByDate] = useState<string[]>([]);
   const [openPersonSelect, setOpenPersonSelect] = useState(false);
   const [searchPerson, setSearchPerson] = useState("");
@@ -72,24 +72,55 @@ const TimeEvaluation = () => {
       value: value.split(" ").pop(), // Extract the ID portion
     }))
   );
+  interface TicketResponse {
+    ticketId: string;
+    creatorEmail?: string;
+    deviatedCreatorEmail?: string;
+    ownerEmail?: string;
+    idField1?: string;
+    idField2?: string;
+    idField3?: string;
+    idField4?: string;
+    idField5?: string;
+    timeKeepings: Array<{
+      Dauer: string;
+      date: string;
+      userEmail: string;
+    }>;
+  }
+  
+  interface FlattenedTicketForCSV {
+    ticketId: string;
+    creatorEmail: string;
+    deviatedCreatorEmail: string;
+    ownerEmail: string;
+    idField1: string;
+    idField2: string;
+    idField3: string;
+    idField4: string;
+    idField5: string;
+    Dauer: string;
+    Date: string;
+    UserEmail: string;
+  }
+  
   const exportTickets = async () => {
+    const categoryIdsForApi = filterOptions.category?.map((name) => categoryMap[name]);
     const params = {
-      propertyIds,
-      category: filterOptions.categories
-        ? filterOptions.categories[0]
-        : undefined,
-      searchPersons: [
+      propertyIds:propertyIds?.length? propertyIds: undefined,
+      category: categoryIdsForApi?.length ? categoryIdsForApi: undefined,
+      searchPersons: filterOptions.person?.length>0?[
         ...new Set(
-          (filterOptions.person || [])
+          (filterOptions.person)
             .map((personLabel) => {
               const user = userAndAnonUsers.find(
                 (u) => u.label === personLabel
               );
               return user?.value;
             })
-            .filter((id): id is string => !!id) // Filter out undefined values
+            .filter((id): id is string => !!id) 
         ),
-      ],
+      ]:undefined,
       duration: filterOptions.duration
         ? filterOptions.duration.join(",")
         : undefined,
@@ -99,7 +130,44 @@ const TimeEvaluation = () => {
     try {
       const response = await getAllTimeEvaluation(params);
       const tickets = response.data;
-      console.log(tickets);
+      const flattenedTickets: FlattenedTicketForCSV[] = tickets.flatMap(ticket => {
+        if (ticket.timeKeepings && ticket.timeKeepings.length > 0) {
+          return ticket.timeKeepings.map(timeKeeping => ({
+            ticketId: ticket.ticketId,
+            creatorEmail: ticket.creatorEmail || '',
+            deviatedCreatorEmail: ticket.deviatedCreatorEmail || '',
+            ownerEmail: ticket.ownerEmail || '',
+            idField1: ticket.idField1 || '',
+            idField2: ticket.idField2 || '',
+            idField3: ticket.idField3 || '',
+            idField4: ticket.idField4 || '',
+            idField5: ticket.idField5 || '',
+            Dauer: timeKeeping.Dauer,
+            Date: timeKeeping.date,
+            UserEmail: timeKeeping.userEmail,
+          }));
+        } else {
+          // Ticket with no timeKeepings, add empty timekeeping fields
+          return {
+            ticketId: ticket.ticketId,
+            creatorEmail: ticket.creatorEmail || '',
+            deviatedCreatorEmail: ticket.deviatedCreatorEmail || '',
+            ownerEmail: ticket.ownerEmail || '',
+            idField1: ticket.idField1 || '',
+            idField2: ticket.idField2 || '',
+            idField3: ticket.idField3 || '',
+            idField4: ticket.idField4 || '',
+            idField5: ticket.idField5 || '',
+            Dauer: '', // Empty because no timeKeeping
+            Date: '',
+            UserEmail: '',
+          };
+        }
+      });
+  
+      // Download CSV with transformed data
+      jsonToCSVDownload(flattenedTickets);
+   //  console.log(tickets);
     } catch (error) {
       console.error("Error fetching ticket data:", error);
     }
@@ -155,6 +223,20 @@ const TimeEvaluation = () => {
     });
   };
 
+  const handleCategorySelect = (selectedCategoryId: string, selectedCategoryName: string) => {
+    setFilterOptions((prev) => ({
+      ...prev,
+      category: prev.category ? [...prev.category, selectedCategoryName] : [selectedCategoryName],
+    }));
+  
+    setCategoryMap((prev) => ({
+      ...prev,
+      [selectedCategoryName]: selectedCategoryId, // Store the name-to-ID mapping
+    }));
+  };
+  
+  
+  
   const toggleOptions = (): void => {
     setShowOptions((prevState) => !prevState);
   };
@@ -162,6 +244,33 @@ const TimeEvaluation = () => {
     setShowOptions(false);
   };
 
+  // const fetchCategoryData = useCallback(async (pagenum: number = 1) => {
+  //   try {
+  //     const response = await getTicketCategories(
+  //       pagenum,
+  //       process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+  //       ""
+  //     );
+  //     const responseData = response?.data?.data;
+
+  //     if (response?.status === 200) {
+  //       setCategories(
+  //         responseData?.list?.map(
+  //           (category: { name: string; _id: string }) => ({
+  //             label: category.name,
+  //             value: category.name,
+  //           })
+  //         )
+  //       );
+  //       setPage({
+  //         pagenum: responseData?.page,
+  //         total: responseData?.totalCount,
+  //       });
+  //     }
+  //   } catch (error) {
+  //     errorResponseApiHandler(error as AxiosError);
+  //   }
+  // }, []);
   const fetchCategoryData = useCallback(async (pagenum: number = 1) => {
     try {
       const response = await getTicketCategories(
@@ -170,13 +279,13 @@ const TimeEvaluation = () => {
         ""
       );
       const responseData = response?.data?.data;
-
+  
       if (response?.status === 200) {
         setCategories(
           responseData?.list?.map(
             (category: { name: string; _id: string }) => ({
-              label: category.name,
-              value: category.name,
+              label: category.name, // Display name
+              value: category._id,  // Store _id for API requests
             })
           )
         );
@@ -189,7 +298,7 @@ const TimeEvaluation = () => {
       errorResponseApiHandler(error as AxiosError);
     }
   }, []);
-
+  
   const handleDateChange = (dateRange: [string | null, string | null]) => {
     const [startDate, endDate] = dateRange;
     const validDateRange: string[] = [startDate, endDate].filter(
@@ -340,13 +449,10 @@ const TimeEvaluation = () => {
                 label="Kategorien"
                 filterButtonDesignProps={{ paddingVertical: "12px" }}
                 onChange={(e) => {
-                  const selectedValue = e.target.value;
-                  setFilterOptions((prev) => ({
-                    ...prev,
-                    categories: prev.categories
-                      ? [...prev.categories, selectedValue]
-                      : [selectedValue],
-                  }));
+                  const selectedOption = categories.find(cat => cat.value === e.target.value);
+                  if (selectedOption) {
+                    handleCategorySelect(selectedOption.value, selectedOption.label);
+                  }
                 }}
                 options={categories}
               />
