@@ -17,7 +17,10 @@ import { AuthContext } from "context/auth.context";
 import Chip from "@blueprint/frontend/components/chip/chip";
 import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 import PrimaryDropdownSelect from "components/filterButton/filterButton";
-import { getTicketIdProperties, getAllTimeEvaluation } from "services/ticket/ticketService";
+import {
+  getTicketIdProperties,
+  getAllTimeEvaluation,
+} from "services/ticket/ticketService";
 import { TicketProperty } from "@shared/interfaces/ticketInterface";
 import RadioButtonGroup from "@blueprint/frontend/components/radioGroup/radioGroup";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
@@ -25,8 +28,7 @@ import { DownloadIconWithoutSideBorder } from "@blueprint/frontend/components/ic
 import { formatDateRange, jsonToCSVDownload } from "utils";
 
 const TimeEvaluation = () => {
-  const [duration, setDuration] = useState<string>("");
-  const [customDuration, setCustomDuration] = useState<string | number>("");
+  const [customDuration, setCustomDuration] = useState<string | undefined>();
   const [showOptions, setShowOptions] = useState(false);
   const Radioref = useRef<HTMLDivElement>(null);
   const [categories, setCategories] = useState<
@@ -61,57 +63,77 @@ const TimeEvaluation = () => {
     { label: "Individuell", value: "custom" },
   ];
 
-  const handleDurationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedValue = e.target.value;
-    if (!selectedValue) return;
+  const [duration, setDuration] = useState<string[]>([]); // Allow multiple selections
+  const propertyIdKeys = ticketProperties.map((property) => property._id); // Assuming _id holds the property key
 
-    // Remove previous "Dauer" data from filterOptions and update it with the new selection
-    setFilterOptions((prev) => {
-      const updatedOptions = { ...prev };
-      if (selectedValue !== "custom") {
-        updatedOptions.duration = [
-          `Dauer: ${selectedValue === "less_than_1h" ? "<1h" : ">1h"}`,
-        ];
-        setShowOptions(false);
-      } else {
-        setDuration("custom");
-      }
-      return updatedOptions;
-    });
-  };
-
+  const propertyIds = propertyIdKeys.flatMap((key, index) =>
+    (filterOptions[key] || []).map((value: string) => ({
+      index,
+      value: value.split(" ").pop(), // Extract the ID portion
+    }))
+  );
   const exportTickets = async () => {
     const params = {
-      propertyIds: (filterOptions.propertyIds || []).map((propertyId, index) => ({
-        index, // Assuming 'index' refers to the ID index, adjust as needed.
-        value: propertyId,
-      })),
-      category: filterOptions.category ? filterOptions.category[0] : undefined,
+      propertyIds,
+      category: filterOptions.categories
+        ? filterOptions.categories[0]
+        : undefined,
       searchPersons: [
         ...new Set(
           (filterOptions.person || [])
             .map((personLabel) => {
-              const user = userAndAnonUsers.find((u) => u.label === personLabel);
+              const user = userAndAnonUsers.find(
+                (u) => u.label === personLabel
+              );
               return user?.value;
             })
             .filter((id): id is string => !!id) // Filter out undefined values
         ),
       ],
-      duration: filterOptions.duration ? filterOptions.duration[0] : undefined,
+      duration: filterOptions.duration
+        ? filterOptions.duration.join(",")
+        : undefined,
       searchByDate: searchByDate.length ? searchByDate.join(",") : undefined,
     };
-  
+
     try {
       const response = await getAllTimeEvaluation(params);
       const tickets = response.data;
-  
-      // Handle or display the tickets metadata as needed
       console.log(tickets);
     } catch (error) {
       console.error("Error fetching ticket data:", error);
     }
   };
-  
+
+  const handleDurationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedValue = e.target.value;
+    if (!selectedValue) return;
+
+    setFilterOptions((prev) => {
+      const updatedOptions = { ...prev };
+
+      if (selectedValue !== "custom") {
+        updatedOptions.duration = [
+          ...(Array.isArray(updatedOptions.duration)
+            ? updatedOptions.duration
+            : []
+          ).filter((val) => val !== "custom"), // Remove any placeholder "custom"
+          `${selectedValue === "less_than_1h" ? "<1h" : ">1h"}`,
+        ];
+        setShowOptions(false);
+        setDuration((prevDuration) => [
+          ...(Array.isArray(prevDuration) ? prevDuration : []).filter(
+            (val) => val !== "custom"
+          ), // Remove any placeholder "custom"
+          selectedValue,
+        ]);
+      } else {
+        setDuration(["custom"]); // Wrap "custom" in an array to match the expected type
+      }
+
+      return updatedOptions;
+    });
+  };
 
   const handleCustomDurationChange = (
     event: React.ChangeEvent<HTMLInputElement>
@@ -119,11 +141,18 @@ const TimeEvaluation = () => {
     const inputValue = event.target.value;
     if (!inputValue) return;
 
-    setCustomDuration(inputValue);
-    setFilterOptions((prev) => ({
-      ...prev,
-      duration: [`Dauer: ${inputValue}h`],
-    }));
+    setCustomDuration(`${inputValue}h`);
+
+    setFilterOptions((prev) => {
+      const nonCustomDurations = Array.isArray(prev.duration)
+        ? prev.duration.filter((dur) => dur !== "custom") // Remove any placeholder "custom"
+        : [];
+
+      return {
+        ...prev,
+        duration: [...nonCustomDurations, `${inputValue}h`],
+      };
+    });
   };
 
   const toggleOptions = (): void => {
@@ -290,7 +319,10 @@ const TimeEvaluation = () => {
                       setFilterOptions((prev) => ({
                         ...prev,
                         [ticketProperty._id]: prev[ticketProperty._id]
-                          ? [...prev[ticketProperty._id], `${ticketProperty._id} ${selectedValue}`]
+                          ? [
+                              ...prev[ticketProperty._id],
+                              `${ticketProperty._id} ${selectedValue}`,
+                            ]
                           : [`${ticketProperty._id} ${selectedValue}`],
                       }));
                     }}
@@ -410,7 +442,7 @@ const TimeEvaluation = () => {
                             onChange={handleDurationChange}
                             errorMessage={""}
                           />
-                          {duration === "custom" && (
+                          {duration.includes("custom") && (
                             <TextInput
                               label="Bis zu"
                               type="number"
@@ -418,7 +450,7 @@ const TimeEvaluation = () => {
                               onChange={handleCustomDurationChange}
                               sx={{
                                 "& .MuiOutlinedInput-root": {
-                                  marginLeft:"18px",
+                                  marginLeft: "18px",
                                   width: "100px",
                                   "&.Mui-focused .MuiOutlinedInput-notchedOutline":
                                     {

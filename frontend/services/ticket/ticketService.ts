@@ -227,7 +227,7 @@ export const getAllIdPropertyValues = async (): Promise<any> => {
 };
 
 interface TimeEvaluationParams {
-  propertyIds?: { index: number; value: string }[];
+  propertyIds?: { index: number; value?: string }[];
   category?: string;
   searchPersons?: string[]; // Array of user IDs (creatorId, deviatedCreatorId, ownerId)
   duration?: string; // Duration filter, e.g., "<1h", ">1h", "upto 5h"
