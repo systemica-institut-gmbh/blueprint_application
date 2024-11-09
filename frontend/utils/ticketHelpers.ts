@@ -43,7 +43,7 @@ export function jsonToCSVDownload(jsonData:any) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.setAttribute("download", "data.xlsx"); // Specify the file name
+  link.setAttribute("download", "tickets.xlsx"); // Specify the file name
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);

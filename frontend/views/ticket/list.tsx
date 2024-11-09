@@ -20,7 +20,7 @@ import {
   allocationDropdownData,
   statusDropDownData,
 } from "constants/filterData";
-import { formatDateRange } from "utils";
+import { formatDateRange } from "utils/ticketHelpers";
 import TicketListTable from "./ticketListTable";
 import FilterButtonMultiSelect from "components/filterButtonMultiSelect/filterButtonMultiSelect";
 
