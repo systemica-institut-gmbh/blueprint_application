@@ -8,7 +8,7 @@ import { ticketDeskReplyService } from "@blueprint/frontend/services/ticket/tick
 import { useContext, useEffect, useRef, useState } from "react";
 import { AuthContext } from "context/auth.context";
 import CustomSwitch from "@blueprint/frontend/components/switch/switch";
-import CircularProgress from "@mui/material/CircularProgress";
+import CircularProgress from "@blueprint/frontend/components/CircularProgress/circularProgress";
 import { Grid } from "@mui/material";
 import { themeColors } from "../../constants/colorCodes";
 import FileUploadWrapper from "@blueprint/frontend/components/dragDropFileUpload/fileUploadWrapper";
