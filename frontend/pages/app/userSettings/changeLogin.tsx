@@ -1,5 +1,5 @@
 import { useRouter } from "next/router";
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 import { AxiosError } from "axios";
 import { AuthContext } from "context/auth.context";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
@@ -71,6 +71,12 @@ const ChangeLogin = (): JSX.Element => {
     }
   };
 
+  useEffect(() => {
+    if (authStateUserData?.registrationMethod === 2) {
+      router.back();
+    }
+  }, [authStateUserData]);
+
   return (
     <PrivateRoute allowedRoles={[1, 2, 3] /* Super user, Admin, and User can access */}>
       <AdminLayout>
@@ -87,9 +93,11 @@ const ChangeLogin = (): JSX.Element => {
         </div>
 
         {/* Form for updating login credentials */}
-        <HookFormProvider onSubmit={onSubmit}>
-          <ChangeLoginComp />
-        </HookFormProvider>
+        {authStateUserData?.registrationMethod === 1 && (
+          <HookFormProvider onSubmit={onSubmit}>
+            <ChangeLoginComp />
+          </HookFormProvider>
+        )}
       </AdminLayout>
     </PrivateRoute>
   );

@@ -1,3 +1,4 @@
+import { CredentialResponse } from "@react-oauth/google";
 import * as React from "react";
 
 interface ValidationRules {
@@ -44,3 +45,5 @@ export interface TableColumn {
     delete?: ActionButton;
   };
 }
+
+export interface OAuthSuccess extends CredentialResponse{}
