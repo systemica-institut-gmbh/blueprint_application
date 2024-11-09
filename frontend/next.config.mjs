@@ -3,7 +3,7 @@ import path from "path";
 const basePath = process.cwd();
 
 const nextConfig = {
-  reactStrictMode: process.env.NODE_ENV === "production" ? false : true,
+  reactStrictMode: process.env.NODE_ENV === "development" ? true : false,
   webpack: (config, { isServer }) => {
     // Resolve aliases
     config.resolve.alias = {
