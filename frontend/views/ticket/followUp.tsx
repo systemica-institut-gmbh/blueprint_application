@@ -101,7 +101,8 @@ export const FollowUp: React.FC<FollowUpProps> = ({
                           sx={{
                             "&.MuiSvgIcon-root": {
                               color: themeColors.FilledInputInputLabelColor,
-                              marginTop: "10px",
+                              marginTop: "6px",
+                              paddingLeft:"5px"
                             },
                           }}
                         />

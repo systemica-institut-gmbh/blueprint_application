@@ -377,12 +377,12 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                           text="Cancel"
                           onClick={() => setEditOrDelete!({ from: "", action: "" })}
                         />
-                        <ButtonPrimary
+                         <ButtonPrimary
                           type="button"
                           classes="text-xs !px-2 !py-1 !h-[24px]"
                           text="Update"
                           onClick={() => handleUpdateTicket(ticketId || "", index, updatedValue)}
-                        />
+                        /> 
                       </div>
                     </div>
                   ) : deletePropertyId === ticketProperty._id.toString() && open ? (
@@ -391,7 +391,12 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                     </div>
                   ) : (
                     <div className="col-span-3 flex items-center space-x-2 pl-5">
-                      <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070">{ticket?.[`idField${index + 1}`] || "N/A"}</span>
+                      <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070"  onClick={() => {
+                            setEditOrDelete!({
+                              from: `ticketId-${ticketProperty._id}`,
+                              action: "edit",
+                            });
+                          }}>{ticket?.[`idField${index + 1}`] || "N/A"}</span>
                       <span className="cursor-pointer">
                         <PencilIcon
                           color={themeColors.colorD91A32}
@@ -423,7 +428,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
               ))}
             </div>
           </div>
-          <ClassificationBox ticket={ticket ? omitCreatorId(ticket) : null} fetchTicketData={fetchData ?? (() => {})} />
+          <ClassificationBox ticket={ticket ? omitCreatorId(ticket) : null} fetchTicketData={fetchData ?? (() => {})}/>
         </div>
       </Box>
     </>
