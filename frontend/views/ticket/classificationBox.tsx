@@ -7,7 +7,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import { deleteClassification, getClassifications, updateClassification } from "services/ticket/ticketService";
 import ClassificationItem from "./classificationItem";
 import DeleteConfirmation from "./DeleteConfirmation";
-import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 export default function ClassificationBox({

@@ -90,11 +90,12 @@ export const FollowUp: React.FC<FollowUpProps> = ({
                 <>
                   <div className="px-4 py-2">
                     <SingleDatePicker
-                      value={ticket?.followUpDate ? formatDateToDMY(ticket.followUpDate) : null} // Follow-up date in 'YYYY-MM-DD' format
+                      value={ticket?.followUpDate ? ticket.followUpDate : null} // Follow-up date in 'YYYY-MM-DD' format
                       onDateChange={handleDateChange} // Handle the date change with string | null
                       reservedDates={[]} // Reserved dates if needed
                       error={false}
                       label="Wiedervorlage"
+                      customFormat={true}
                       errorMessage=""
                       icon={
                         <EditCalendarIcon
@@ -121,9 +122,25 @@ export const FollowUp: React.FC<FollowUpProps> = ({
                 setEditOrDelete!({ from: "followup", action: "edit" });
               }}
             >
-              {ticket?.followUpDate
-                ? formatDateToDMY(ticket.followUpDate)
-                : "N/A"}
+                     {ticket?.followUpDate ? (
+                          (() => {
+                            const dateParts = ticket?.followUpDate.split("-");
+                            const date = new Date(
+                              Date.UTC(
+                                parseInt(dateParts[0]),
+                                parseInt(dateParts[1]) - 1,
+                                parseInt(dateParts[2])
+                              )
+                            );
+                            return new Intl.DateTimeFormat("de-DE", {
+                              day: "2-digit",
+                              month: "2-digit",
+                              year: "numeric",
+                            }).format(date);
+                          })()
+                        ) : (
+                          <span className="text-color707070">N/A</span>
+                        )}
             </span>
             <span className="cursor-pointer">
               <PencilIcon

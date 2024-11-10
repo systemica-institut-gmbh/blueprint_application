@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useState, useRef } from "react";
 import { TimeEvaluationRender } from "views/ticket/timeEvaluationRender";
 import {
-  getTicketCategories,
+  getClassifications,
   getAllIdPropertyValues,
 } from "services/ticket/ticketService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
@@ -51,6 +51,7 @@ const TimeEvaluation = () => {
     { label: " > 1 h", value: "more_than_1h" },
     { label: "Individuell", value: "custom" },
   ];
+
   const propertyIdKeys = ticketProperties.map((property) => property._id);
   const propertyIds = propertyIdKeys.flatMap((key, index) =>
     (filterOptions[key] || []).map((value: string) => ({
@@ -90,38 +91,58 @@ const TimeEvaluation = () => {
     try {
       const response = await getAllTimeEvaluation(params);
       const tickets = response.data;
+
       const flattenedTickets: FlattenedTicketForCSV[] = tickets.flatMap(
         (ticket: TicketForCsv) => {
+          const dynamicFields: Record<string, string> = {};
+
+          ticketProperties.forEach((ticketProperty, index) => {
+            let fieldValue = "";
+            switch (index) {
+              case 0:
+                fieldValue = ticket.idField1 || "";
+                break;
+              case 1:
+                fieldValue = ticket.idField2 || "";
+                break;
+              case 2:
+                fieldValue = ticket.idField3 || "";
+                break;
+              case 3:
+                fieldValue = ticket.idField4 || "";
+                break;
+              case 4:
+                fieldValue = ticket.idField5 || "";
+                break;
+              default:
+                fieldValue = ""; 
+            }
+
+            dynamicFields[ticketProperty._id] = fieldValue;
+          });
           if (ticket.timeKeepings && ticket.timeKeepings.length > 0) {
             return ticket.timeKeepings.map((timeKeeping) => ({
-              ticketId: ticket.ticketId,
-              creatorEmail: ticket.creatorEmail || "",
-              deviatedCreatorEmail: ticket.deviatedCreatorEmail || "",
-              ownerEmail: ticket.ownerEmail || "",
-              idField1: ticket.idField1 || "",
-              idField2: ticket.idField2 || "",
-              idField3: ticket.idField3 || "",
-              idField4: ticket.idField4 || "",
-              idField5: ticket.idField5 || "",
+              TicketId: ticket.ticketId,
+              CreatorEmail: ticket.creatorEmail || "",
+              DeviatedCreatorEmail: ticket.deviatedCreatorEmail || "",
+              OwnerEmail: ticket.ownerEmail || "",
+              ...dynamicFields,
+              Kategory: ticket?.classification1Id,
               Dauer: timeKeeping.Dauer,
               Date: timeKeeping.date,
-              UserEmail: timeKeeping.userEmail,
+              TimekeepingCreator: timeKeeping.userEmail,
             }));
           } else {
-            // Ticket with no timeKeepings, add empty timekeeping fields
             return {
-              ticketId: ticket.ticketId,
-              creatorEmail: ticket.creatorEmail || "",
-              deviatedCreatorEmail: ticket.deviatedCreatorEmail || "",
-              ownerEmail: ticket.ownerEmail || "",
-              idField1: ticket.idField1 || "",
-              idField2: ticket.idField2 || "",
-              idField3: ticket.idField3 || "",
-              idField4: ticket.idField4 || "",
-              idField5: ticket.idField5 || "",
+              TicketId: ticket.ticketId,
+              CreatorEmail: ticket.creatorEmail || "",
+              DeviatedCreatorEmail: ticket.deviatedCreatorEmail || "",
+              OwnerEmail: ticket.ownerEmail || "",
+              ...dynamicFields,
+              Kategory: ticket?.classification1Id || "",
               Dauer: "",
               Date: "",
-              UserEmail: "",
+              TimekeepingCreator: "",
             };
           }
         }
@@ -196,7 +217,7 @@ const TimeEvaluation = () => {
 
     setCategoryMap((prev) => ({
       ...prev,
-      [selectedCategoryName]: selectedCategoryId, // Store the name-to-ID mapping
+      [selectedCategoryName]: selectedCategoryId,
     }));
   };
 
@@ -209,9 +230,10 @@ const TimeEvaluation = () => {
 
   const fetchCategoryData = useCallback(async (pagenum: number = 1) => {
     try {
-      const response = await getTicketCategories(
-        pagenum,
-        process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+      const response = await getClassifications(
+        1,
+        1,
+        process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10",
         ""
       );
       const responseData = response?.data?.data;
@@ -282,7 +304,7 @@ const TimeEvaluation = () => {
     } else if (isExitOnDateRange) {
       setSearchByDate([]);
     } else if (isExisOnCategory) {
-      setCategories([]);
+      // setCategories([]);
     }
   };
 

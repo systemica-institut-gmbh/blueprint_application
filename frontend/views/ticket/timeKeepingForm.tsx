@@ -97,8 +97,9 @@ export default function TimeKeepingForm({
           errorMessage={errors.time?.message} // Display error message from react-hook-form
         />
         <SingleDatePicker
-          value={formatDateToDMY(timekeepingDate)}
+          value={timekeepingDate}
           onDateChange={handleDateChange}
+          customFormat={true}
           reservedDates={[]}
           error={false}
           errorMessage=""
