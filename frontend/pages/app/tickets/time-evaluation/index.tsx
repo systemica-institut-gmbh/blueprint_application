@@ -1,157 +1,211 @@
-import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
-import { AdminLayout } from "components/layout/layout";
-import PrivateRoute from "components/privateRoute/privateRoute";
 import { useCallback, useContext, useEffect, useState, useRef } from "react";
-import { themeColors } from "constants/colorCodes";
-import * as XLSX from "xlsx";
+import { TimeEvaluationRender } from "views/ticket/timeEvaluationRender";
 import {
   getTicketCategories,
   getAllIdPropertyValues,
 } from "services/ticket/ticketService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
-import DateRangePicker from "@blueprint/frontend/components/datePicker/dateRangePicker";
-import CustomDropdown from "views/ticket/customDropdown";
-import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
 import { getAllUserAndAnonUsers } from "services/user/userService";
 import { AuthContext } from "context/auth.context";
-import Chip from "@blueprint/frontend/components/chip/chip";
-import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
-import PrimaryDropdownSelect from "components/filterButton/filterButton";
-import { getTicketIdProperties} from "services/ticket/ticketService";
+import {
+  getTicketIdProperties,
+  getAllTimeEvaluation,
+} from "services/ticket/ticketService";
 import { TicketProperty } from "@shared/interfaces/ticketInterface";
-import RadioButtonGroup from '@blueprint/frontend/components/radioGroup/radioGroup';
-import TextInput from "@blueprint/frontend/components/textInput/textInput";
-import { DownloadIcon, DownloadIconWithoutSideBorder } from "@blueprint/frontend/components/icons/icons";
-function formatDateRange(dates: string[], labelName: string): string {
-  const formatDate = (dateString: string): string => {
-    const date = new Date(dateString);
-    const day = String(date.getDate()).padStart(2, "0");
-    const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are 0-based
-    const year = String(date.getFullYear()).slice(2); // Get last two digits of the year
-    return `${day}.${month}.${year}`;
-  };
-
-  const startDate = formatDate(dates[0]);
-  const endDate = formatDate(dates[1]);
-
-  return `${labelName} zwischen ${startDate} - ${endDate}`;
-}
+import { formatDateRange, jsonToCSVDownload } from "utils/ticketHelpers";
+import { FilterOptions } from "@shared/interfaces/ticketInterface";
+import {
+  FlattenedTicketForCSV,
+  TimeKeepingForCsv,
+  TicketForCsv,
+} from "@shared/interfaces/ticketInterface";
 
 const TimeEvaluation = () => {
-  const [duration, setDuration] = useState<string>("");
-  const [customDuration, setCustomDuration] = useState<string | number>("");
+  const [customDuration, setCustomDuration] = useState<string | undefined>();
   const [showOptions, setShowOptions] = useState(false);
   const Radioref = useRef<HTMLDivElement>(null);
-  const DropdownRef = useRef<HTMLDivElement>(null);
-  const durationRanges = [
-    { label: "<1h", value: "less_than_1h" },
-    { label: ">1h", value: "more_than_1h" },
-    { label: "Individuell", value: "custom" },
-  ];
-
-  // Function to handle duration change
-  const handleDurationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedValue = e.target.value;
-
-    // Only proceed if a valid selection is made
-    if (!selectedValue) return;
-
-    const deletedPreviousData = filterOptions.filter(
-      (item) => !item.includes("Dauer")
-    );
-
-    // Handle if the selected value is not custom
-    if (selectedValue !== "custom") {
-      setDuration(selectedValue);
-      setShowOptions(false); // Hide options after selecting a value
-
-      // Set filter options with the selected duration value
-      setFilterOptions([
-        ...deletedPreviousData,
-        `Dauer: ${selectedValue === "less_than_1h" ? "<1h" : ">1h"}`,
-      ]);
-    } else {
-      // If "custom" is selected, handle the custom input scenario
-      setDuration("custom");
-    }
-  };
-
-  // Handle custom input duration
-  const handleCustomDurationChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const inputValue = event.target.value;
-
-    if (!inputValue) return; // Only proceed if input is not empty
-
-    setCustomDuration(inputValue); // Temporarily set the custom value
-
-    const deletedPreviousData = filterOptions.filter(
-      (item) => !item.includes("Dauer")
-    );
-
-    // When the user clicks outside or confirms, we update the filter options
-    setFilterOptions([
-      ...deletedPreviousData,
-      `Dauer: ${inputValue}h`,
-    ]);
-  };
-
-  const toggleOptions = () => {
-    setShowOptions((prevState) => !prevState);
-  };
-  const handleClickOutsideDauer = (event: MouseEvent) => {
-    if (
-      Radioref.current &&
-      !Radioref.current.contains(event.target as Node)
-    ) {
-      setShowOptions(false); // Close the options when clicking outside
-    }
-  };
-  useEffect(() => {
-    document.addEventListener("mousedown", handleClickOutsideDauer);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutsideDauer);
-    };
-  }, [handleClickOutsideDauer]);
   const [categories, setCategories] = useState<
     { label: string; value: string }[]
   >([]);
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
-  const [categoryValue, setCategoryValue] = useState("");
+  const [categoryMap, setCategoryMap] = useState<Record<string, string>>({});
   const [searchByDate, setSearchByDate] = useState<string[]>([]);
   const [openPersonSelect, setOpenPersonSelect] = useState(false);
   const [searchPerson, setSearchPerson] = useState("");
   const [userAndAnonUsers, setUserAndAnonUsers] = useState<
-    { label: string; value: string, userDetails: any }[]
+    { label: string; value: string; userDetails: any }[]
   >([]);
   const [searchQueryPerson, setSearchQueryPerson] = useState<string>("");
   const [ids, setIds] = useState<string[]>([]);
-  const [ticketProperties, setTicketProperties] = useState<TicketProperty[]>([]);
-  const [filterOptions, setFilterOptions] = useState<string[]>([]);
+  const [duration, setDuration] = useState<string[]>([]);
+  const [ticketProperties, setTicketProperties] = useState<TicketProperty[]>(
+    []
+  );
+  const [filterOptions, setFilterOptions] = useState<FilterOptions>({});
   const { state: AuthState } = useContext(AuthContext) || {
-    state: { userData: null, roleData: null }, // Initialize roleData with null
+    state: { userData: null, roleData: null },
   };
-  const jsonData = [
-    { name: "John Doe", age: 30, email: "john@example.com" },
-    { name: "Jane Smith", age: 25, email: "jane@example.com" },
+  const durationRanges = [
+    { label: "< 1 h", value: "less_than_1h" },
+    { label: " > 1 h", value: "more_than_1h" },
+    { label: "Individuell", value: "custom" },
   ];
-  function handleDownload() {
-    const worksheet = XLSX.utils.json_to_sheet(jsonData);
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Data");
-    const excelBuffer = XLSX.write(workbook, {
-      bookType: "xlsx",
-      type: "array",
+  const propertyIdKeys = ticketProperties.map((property) => property._id);
+  const propertyIds = propertyIdKeys.flatMap((key, index) =>
+    (filterOptions[key] || []).map((value: string) => ({
+      index,
+      value: value.split(" ").pop(), // Extract the ID portion
+    }))
+  );
+
+  const exportTickets = async () => {
+    const categoryIdsForApi = filterOptions.category?.map(
+      (name) => categoryMap[name]
+    );
+    const params = {
+      propertyIds: propertyIds?.length ? propertyIds : undefined,
+      category: categoryIdsForApi?.length ? categoryIdsForApi : undefined,
+      searchPersons:
+        filterOptions.person?.length > 0
+          ? [
+              ...new Set(
+                filterOptions.person
+                  .map((personLabel) => {
+                    const user = userAndAnonUsers.find(
+                      (u) => u.label === personLabel
+                    );
+                    return user?.value;
+                  })
+                  .filter((id): id is string => !!id)
+              ),
+            ]
+          : undefined,
+      duration: filterOptions.duration
+        ? filterOptions.duration.join(",")
+        : undefined,
+      searchByDate: searchByDate.length ? searchByDate.join(",") : undefined,
+    };
+
+    try {
+      const response = await getAllTimeEvaluation(params);
+      const tickets = response.data;
+      const flattenedTickets: FlattenedTicketForCSV[] = tickets.flatMap(
+        (ticket: TicketForCsv) => {
+          if (ticket.timeKeepings && ticket.timeKeepings.length > 0) {
+            return ticket.timeKeepings.map((timeKeeping) => ({
+              ticketId: ticket.ticketId,
+              creatorEmail: ticket.creatorEmail || "",
+              deviatedCreatorEmail: ticket.deviatedCreatorEmail || "",
+              ownerEmail: ticket.ownerEmail || "",
+              idField1: ticket.idField1 || "",
+              idField2: ticket.idField2 || "",
+              idField3: ticket.idField3 || "",
+              idField4: ticket.idField4 || "",
+              idField5: ticket.idField5 || "",
+              Dauer: timeKeeping.Dauer,
+              Date: timeKeeping.date,
+              UserEmail: timeKeeping.userEmail,
+            }));
+          } else {
+            // Ticket with no timeKeepings, add empty timekeeping fields
+            return {
+              ticketId: ticket.ticketId,
+              creatorEmail: ticket.creatorEmail || "",
+              deviatedCreatorEmail: ticket.deviatedCreatorEmail || "",
+              ownerEmail: ticket.ownerEmail || "",
+              idField1: ticket.idField1 || "",
+              idField2: ticket.idField2 || "",
+              idField3: ticket.idField3 || "",
+              idField4: ticket.idField4 || "",
+              idField5: ticket.idField5 || "",
+              Dauer: "",
+              Date: "",
+              UserEmail: "",
+            };
+          }
+        }
+      );
+
+      jsonToCSVDownload(flattenedTickets);
+    } catch (error) {
+      console.error("Error fetching ticket data:", error);
+    }
+  };
+
+  const handleDurationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedValue = e.target.value;
+    if (!selectedValue) return;
+
+    setFilterOptions((prev) => {
+      const updatedOptions = { ...prev };
+
+      if (selectedValue !== "custom") {
+        updatedOptions.duration = [
+          ...(Array.isArray(updatedOptions.duration)
+            ? updatedOptions.duration
+            : []
+          ).filter((val) => val !== "custom"), // Remove any placeholder "custom"
+          `${selectedValue === "less_than_1h" ? "<1h" : ">1h"}`,
+        ];
+        setShowOptions(false);
+        setDuration((prevDuration) => [
+          ...(Array.isArray(prevDuration) ? prevDuration : []).filter(
+            (val) => val !== "custom"
+          ), // Remove any placeholder "custom"
+          selectedValue,
+        ]);
+      } else {
+        setDuration(["custom"]); // Wrap "custom" in an array to match the expected type
+      }
+
+      return updatedOptions;
     });
-    const blob = new Blob([excelBuffer], { type: "application/octet-stream" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", "data.xlsx"); // Specify the file name
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  }
+  };
+
+  const handleCustomDurationChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const inputValue = event.target.value;
+    if (!inputValue) return;
+
+    setCustomDuration(`${inputValue}h`);
+
+    setFilterOptions((prev) => {
+      const nonCustomDurations = Array.isArray(prev.duration)
+        ? prev.duration.filter((dur) => dur !== "custom")
+        : [];
+
+      return {
+        ...prev,
+        duration: [...nonCustomDurations, `${inputValue}h`],
+      };
+    });
+  };
+
+  const handleCategorySelect = (
+    selectedCategoryId: string,
+    selectedCategoryName: string
+  ) => {
+    setFilterOptions((prev) => ({
+      ...prev,
+      category: prev.category
+        ? [...prev.category, selectedCategoryName]
+        : [selectedCategoryName],
+    }));
+
+    setCategoryMap((prev) => ({
+      ...prev,
+      [selectedCategoryName]: selectedCategoryId, // Store the name-to-ID mapping
+    }));
+  };
+
+  const toggleOptions = (): void => {
+    setShowOptions((prevState) => !prevState);
+  };
+  const handleClickOutsideDauer = () => {
+    setShowOptions(false);
+  };
 
   const fetchCategoryData = useCallback(async (pagenum: number = 1) => {
     try {
@@ -167,7 +221,7 @@ const TimeEvaluation = () => {
           responseData?.list?.map(
             (category: { name: string; _id: string }) => ({
               label: category.name,
-              value: category.name,
+              value: category._id,
             })
           )
         );
@@ -181,25 +235,17 @@ const TimeEvaluation = () => {
     }
   }, []);
 
-  useEffect(() => {
-    fetchCategoryData();
-  }, [fetchCategoryData]);
-
   const handleDateChange = (dateRange: [string | null, string | null]) => {
     const [startDate, endDate] = dateRange;
     const validDateRange: string[] = [startDate, endDate].filter(
       (date): date is string => date !== null
     );
-    const deletedPrevioiusData = filterOptions.filter(
-      (item) => !item.includes("Erstellt zwischen")
-    );
-
     if (validDateRange.length === 2) {
       setSearchByDate(validDateRange);
-      setFilterOptions([
-        ...deletedPrevioiusData,
-        formatDateRange(validDateRange, "Erstellt"),
-      ]);
+      setFilterOptions((prev) => ({
+        ...prev,
+        date: [formatDateRange(validDateRange, "Erstellt")],
+      }));
     }
   };
 
@@ -212,68 +258,21 @@ const TimeEvaluation = () => {
     setSearchPerson("");
   };
 
-  useEffect(() => {
-    const fetchUserAndAnonUsersData = async () => {
-      // Dispatch an action to reset authentication state
-      try {
-        const response = await getAllUserAndAnonUsers();
-        setUserAndAnonUsers(
-          response?.data?.data.map((item: { email: string; _id: string; userDetails: any }) => ({
-            label: item?.email,
-            value: item?._id,
-            userDetails: {
-              vorname: item.userDetails?.vorname || "",
-              nachname: item.userDetails?.nachname || "",
-              logo: item.userDetails?.logo || "",
-            },
-          })) as any[]
-        );
-      } catch (error) {
-        errorResponseApiHandler(error as AxiosError);
+  const handleDeleteFilterOptions = (key: string, value: string) => {
+    setFilterOptions((prev) => {
+      const updatedValues = prev[key]?.filter((item) => item !== value) || [];
+      const updatedFilterOptions = { ...prev, [key]: updatedValues };
+      if (updatedValues.length === 0) {
+        delete updatedFilterOptions[key];
       }
-    };
 
-    fetchUserAndAnonUsersData();
-  }, []);
+      return updatedFilterOptions;
+    });
 
-  useEffect(() => {
-    const fetchTicketIds = async () => {
-      try {
-        const response = await getAllIdPropertyValues();
-        setIds(response?.data?.data);
-      } catch (error) {
-        errorResponseApiHandler(error as AxiosError);
-      }
-    };
-
-    fetchTicketIds();
-  }, []);
-
-  useEffect(() => {
-    const fetchTicketIdNames = async () => {
-      try {
-        const response = await getTicketIdProperties();
-        const keys = Object.keys(response?.data?.data);
-        const mappedProperties = keys.slice(0, 5).map((key, index) => ({
-          _id: key, // Use IDs like ID1, ID2, etc.
-          value: `ID${index+1}`, // Use the value from the response
-          readOnly: response[key]?.readOnly || false, // Optionally include readOnly
-        }));
-        setTicketProperties(mappedProperties);
-      } catch (error) {
-        errorResponseApiHandler(error as AxiosError);
-      }
-    };
-
-    fetchTicketIdNames();
-  }, []);
-  const handleDeleteFilterOptions = (value: string) => {
     const isExitOnDateRange = value.includes("Erstellt");
     const isExistOnPerson = userAndAnonUsers?.some(
       (d: { label: string }) => d.label === value
     );
-    const isExistOnId = (idName: string) =>
-      ids?.some((d: any) => d.idName === idName && d.idValue === value);
     const isExisOnCategory = categories?.some(
       (d: { label: string }) => d.label === value
     );
@@ -283,185 +282,79 @@ const TimeEvaluation = () => {
     } else if (isExitOnDateRange) {
       setSearchByDate([]);
     } else if (isExisOnCategory) {
-      setCategoryValue("");
+      setCategories([]);
     }
-
-    const existingFilterOptions = filterOptions.filter((d) => d !== value);
-    setFilterOptions(existingFilterOptions);
   };
 
+  useEffect(() => {
+    const fetchAllData = async () => {
+      try {
+        const userAndAnonUsersResponse = await getAllUserAndAnonUsers();
+        setUserAndAnonUsers(
+          userAndAnonUsersResponse?.data?.data.map(
+            (item: { email: string; _id: string; userDetails: any }) => ({
+              label: item?.email,
+              value: item?._id,
+              userDetails: {
+                vorname: item.userDetails?.vorname || "",
+                nachname: item.userDetails?.nachname || "",
+                logo: item.userDetails?.logo || "",
+              },
+            })
+          ) as any[]
+        );
+        const ticketIdsResponse = await getAllIdPropertyValues();
+        setIds(ticketIdsResponse?.data?.data);
+        const ticketIdNamesResponse = await getTicketIdProperties();
+        const keys = Object.keys(ticketIdNamesResponse?.data?.data);
+        const mappedProperties = keys.slice(0, 5).map((key, index) => ({
+          _id: key,
+          value: `ID${index + 1}`,
+          readOnly: ticketIdNamesResponse[key]?.readOnly || false,
+        }));
+        setTicketProperties(mappedProperties);
+      } catch (error) {
+        errorResponseApiHandler(error as AxiosError);
+      }
+    };
+
+    fetchAllData();
+  }, []);
+
+  useEffect(() => {
+    fetchCategoryData();
+  }, [fetchCategoryData]);
+
   return (
-    <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
-      <AdminLayout>
-        <Breadcrumbs breadcrumbs={[{ href: "time-evaluation", text: "Zeitauswertung" }]} />
-        <div className="flex flex-col space-y-8">
-          <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts`}>Zeitauswertung</p>
-          <div className="bg-colorF3F3F3 text-lg p-4">
-            <h6 className="font-bold">Hinweis</h6>
-            <p className="text-color707070 mt-3">
-              Die Zeitauswertung kann entsprechend der nachfolgenden Bedingungen konfiguriert und anschliessend als
-              .xlsx Dokument heruntergeladen werden.
-            </p>
-          </div>
-          <div>
-            <div className="flex flex-wrap gap-4">
-            {ids && ticketProperties.map((ticketProperty, index) => (
-  <PrimaryDropdownSelect
-    key={index}
-    value=""
-    label={ticketProperty._id}  // Set the label based on idName
-    filterButtonDesignProps={{ paddingVertical: "12px" }}
-    onChange={(e) => {
-      const deletedPrevioiusData = filterOptions.filter(
-        (item) =>
-          !ids
-            .filter((d: any) => d.idName === ticketProperty.value)
-            .some((d: any) => d.idValue === item)
-      );
-      setFilterOptions([...deletedPrevioiusData, e.target.value]);
-    }}
-    options={ids
-      .filter((d: any) => d.idName === ticketProperty.value)
-      .map((id: any) => ({ label: id.idValue, value: id.idValue }))}
-  />
-))}
-
-<PrimaryDropdownSelect
-                value=""
-                label="Kategorien"
-                filterButtonDesignProps={{ paddingVertical: "12px" }}
-                onChange={(e) => {
-                  const deletedPrevioiusData = filterOptions.filter(
-                    (item) => !categories?.some((d: { label: string }) => d.label === item)
-                  );
-                  setFilterOptions([...deletedPrevioiusData, e.target.value]);
-                  setCategoryValue(e.target.value);
-                }}
-                options={categories}
-              />
-<div className="w-full md:w-fit">
-                <div className="h-fit relative">
-                  <OutsideClickHandler onOutsideClick={handleOutsideClick}>
-                    <CustomDropdown
-                      paddingTop="pt-[12px]"
-                      rotate={openPersonSelect ? "rotate-180" : "rotate-0"}
-                      onClick={handlePersonSelect}
-                      label="Personen"
-                    />
-                    {openPersonSelect && (
-                      <div className="absolute top-[107%] left-0 w-[350px] z-10 bg-white">
-                        <CustomAutoComplete
-                          options={
-                            searchPerson
-                              ? userAndAnonUsers
-                              : [
-                                  {
-                                    label: AuthState.userData?.email,
-                                    value: AuthState.userData?._id,
-                                    userDetails: {
-                                      nachname: AuthState.userData?.nachname,
-                                      vorname: AuthState.userData?.vorname,
-                                      logo: AuthState.userData?.logo,
-                                    },
-                                  },
-                                ]
-                          }
-                          onChange={(e, value: any) => {
-                            setSearchQueryPerson(value?.label);
-                            const deletedPrevioiusData = filterOptions.filter(
-                              (item) => !userAndAnonUsers?.some((d: { label: string }) => d.label === item)
-                            );
-                            setFilterOptions([...deletedPrevioiusData, value?.label]);
-                            setOpenPersonSelect(false);
-                            setSearchPerson("");
-                          }}
-                          onInputChange={(e, value: any) => {
-                            setSearchPerson(value);
-                          }}
-                          searchData={setSearchPerson}
-                        />
-                      </div>
-                    )}
-                  </OutsideClickHandler>
-                </div>
-              </div>
-              
-              <div className="w-full md:w-fit">
-                <div className="h-[48px]">
-                  <DateRangePicker
-                    paddingTop="pt-[12px]"
-                    styleData={{
-                      backgroundColor: "rgba(217, 26, 50, 0.1)",
-                      textColor: themeColors.colorD91A32,
-                    }}
-                    label="Datumsbereich"
-                    name="Suche"
-                    onDateChange={handleDateChange}
-                    value={searchByDate}
-                    offsetY={-20}
-                    containerHeight={"0"}
-                  />
-                </div>
-              </div>
-      <div className="w-full md:w-fit">
-     <div className="h-fit md:max-w-[89px]">
-    
-      <CustomDropdown
-                      paddingTop="pt-[12px]"
-                      rotate={showOptions ? "rotate-180" : "rotate-0"}
-                      isJustifyBetween
-                      onClick={toggleOptions}
-                      label="Dauer"
-                    />
-                          {showOptions && (
-        <div ref={Radioref}>
-          <RadioButtonGroup
-            label=""
-            options={durationRanges}
-            value={duration}
-            onChange={handleDurationChange}
-            errorMessage={""} 
-          />
-          {duration === "custom" && (
-            <TextInput
-              label="Bis zu"
-              type="number"
-              variant="outlined"
-              onChange={handleCustomDurationChange}
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  width: '100px',
-                  "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-                    border: `2px solid ${themeColors.FilledInputBorderBottomColor}`,
-                  },
-                },
-              }}
-            />
-          )}
-        </div>
-      )}
-      </div>
-    </div>
-            </div>
-
-            {filterOptions.length ? (
-              <div className="flex mt-4 flex-wrap gap-4">
-                {filterOptions?.map((d, i) => (
-                  <Chip key={i} label={d} onDelete={() => handleDeleteFilterOptions(d)} />
-                ))}
-              </div>
-            ) : null}
-          </div>
-          <button className="flex space-x-3 w-full md:w-fit items-center" onClick={handleDownload}>
-            <span>
-              <DownloadIconWithoutSideBorder width="32" height="32" color={themeColors.colorD91A32}/>
-            </span>
-            <h3 className="font-medium text-colorD91A32">Zeitauswertung exportieren</h3>
-          </button>
-        </div>
-      </AdminLayout>
-    </PrivateRoute>
+    <TimeEvaluationRender
+      ids={ids}
+      ticketProperties={ticketProperties}
+      categories={categories}
+      userAndAnonUsers={userAndAnonUsers}
+      searchByDate={searchByDate}
+      filterOptions={filterOptions}
+      duration={duration}
+      showOptions={showOptions}
+      openPersonSelect={openPersonSelect}
+      handleCategorySelect={handleCategorySelect}
+      handleDeleteFilterOptions={handleDeleteFilterOptions}
+      handleDateChange={handleDateChange}
+      toggleOptions={toggleOptions}
+      exportTickets={exportTickets}
+      handleDurationChange={handleDurationChange}
+      handleCustomDurationChange={handleCustomDurationChange}
+      handlePersonSelect={handlePersonSelect}
+      handleOutsideClick={handleOutsideClick}
+      setSearchQueryPerson={setSearchQueryPerson}
+      setFilterOptions={setFilterOptions}
+      setSearchPerson={setSearchPerson}
+      searchPerson={searchPerson}
+      Radioref={Radioref}
+      AuthState={AuthState}
+      durationRanges={durationRanges}
+      handleClickOutsideDauer={handleClickOutsideDauer}
+      setOpenPersonSelect={setOpenPersonSelect}
+    />
   );
 };
-
 export default TimeEvaluation;

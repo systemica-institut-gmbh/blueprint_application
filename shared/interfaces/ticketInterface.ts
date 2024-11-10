@@ -1,5 +1,5 @@
 import { TicketStatusEnum } from "@blueprint/shared/interfaces/ticketInterface";
-import { Dispatch, SetStateAction, MutableRefObject } from "react";
+import { Dispatch, SetStateAction, MutableRefObject, RefObject } from "react";
 
 export interface ITicket {
   _id: string;
@@ -72,8 +72,73 @@ export interface IMessage {
     nachname: string;
     logo: string;
   };
+  attachments?: [{ fileName: string; size: string; url: string; _id: string }];
 }
 
+export type FilterOptions = Record<string, string[]>;
+
+export interface TimeEvaluationRenderProps {
+  ids: any[];
+  ticketProperties: any[];
+  categories: { label: string; value: string }[];
+  userAndAnonUsers: { label: string; value: string }[];
+  searchByDate: string[];
+  filterOptions: FilterOptions;
+  duration: string[];
+  showOptions: boolean;
+  openPersonSelect: boolean;
+  handleCategorySelect: (id: string, label: string) => void;
+  handleDeleteFilterOptions: (key: string, value: string) => void;
+  handleDateChange: (dateRange: [string | null, string | null]) => void;
+  toggleOptions: () => void;
+  exportTickets: () => void;
+  handleDurationChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handleCustomDurationChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  handlePersonSelect: () => void;
+  handleOutsideClick: () => void;
+  handleClickOutsideDauer: () => void;
+  setSearchQueryPerson: (value: string) => void;
+  setFilterOptions: (prev: any) => void;
+  setSearchPerson: (value: string) => void;
+  searchPerson: string;
+  AuthState: any; 
+  Radioref: RefObject<HTMLDivElement>;
+  durationRanges: { label: string; value: string }[];
+  setOpenPersonSelect: Dispatch<SetStateAction<boolean>>;
+}
+
+export interface FlattenedTicketForCSV {
+  ticketId: string;
+  creatorEmail: string;
+  deviatedCreatorEmail: string;
+  ownerEmail: string;
+  idField1: string;
+  idField2: string;
+  idField3: string;
+  idField4: string;
+  idField5: string;
+  Dauer: string;
+  Date: string;
+  UserEmail: string;
+}
+
+export interface TimeKeepingForCsv {
+  Dauer: string;
+  date: string;
+  userEmail: string;
+}
+export interface TicketForCsv {
+  ticketId: string;
+  creatorEmail?: string;
+  deviatedCreatorEmail?: string;
+  ownerEmail?: string;
+  idField1?: string;
+  idField2?: string;
+  idField3?: string;
+  idField4?: string;
+  idField5?: string;
+  timeKeepings?: TimeKeepingForCsv[];
+}
 export interface INote {
   _id: string;
   noteHtml: string;
@@ -131,7 +196,7 @@ export interface TimeKeeping {
   _id: string;
   description: string;
   timeMs: string;
-  date:string;
+  date: string;
   userId: {
     _id: string;
     email: string;
@@ -142,8 +207,8 @@ export interface TimeKeeping {
   userDetails: {
     vorname: string;
     nachname: string;
-    logo:string;
-  }
+    logo: string;
+  };
 }
 
 export interface TableColumn {
@@ -160,16 +225,16 @@ export interface TableColumn {
 }
 export interface TicketListTableProps {
   getUsers: (search: string) => Promise<void>;
-  fetchData: () => void; // Adjust the type of fetchData as needed
+  fetchData: () => void;
   users: Array<{ label: string; value: string; userDetails: any }>;
-  userAndAnonUsers: Array<{ label: string; value: string; userDetails: any }>; // Adjust the type based on your data structure
-  ticketList: Array<any>; // Adjust the type based on your ticket list structure
+  userAndAnonUsers: Array<{ label: string; value: string; userDetails: any }>;
+  ticketList: Array<any>;
 }
 
 export interface TicketTablePersonProps {
   edit: any;
   setEdit: (edit: any) => void;
-  handleClick:(event: React.MouseEvent<HTMLElement>) => void;
+  handleClick: (event: React.MouseEvent<HTMLElement>) => void;
   getInitials: (name: string, surname: string) => string;
   creatorRef: MutableRefObject<HTMLDivElement | null>;
   anchor: HTMLElement | null;
@@ -220,7 +285,13 @@ export interface TicketDetailsRightSidebarProps {
   handleAssignTicketOwner: (ownerId: string) => Promise<void>;
   handleCategoryChange: (categoryId: string) => Promise<void>;
   getUsers: (search: string) => Promise<void>;
-  updateCreator: ({ value, ticketId }: { value: string | null; ticketId?: string }) => Promise<void>;
+  updateCreator: ({
+    value,
+    ticketId,
+  }: {
+    value: string | null;
+    ticketId?: string;
+  }) => Promise<void>;
   updateTicketIdName: () => Promise<void>;
   setEditOrDelete: Dispatch<
     SetStateAction<{
@@ -228,15 +299,15 @@ export interface TicketDetailsRightSidebarProps {
       timeKeepingId?: string | undefined;
       action: string;
     }>
-  >; // Replace `any` with actual type if possible
-  editOrDelete: any; // Replace `any` with actual type if possible
+  >;
+  editOrDelete: any;
   ticketId: string;
   setTicketId: Dispatch<SetStateAction<string>>;
   timeKeepingDescription: string;
   setTimeKeepingDescription: Dispatch<SetStateAction<string>>;
-  timekeepingHour: string | null,
+  timekeepingHour: string | null;
   setTimeKeepingHour: Dispatch<SetStateAction<string | null>>;
-  timekeepingDate: string | null,
+  timekeepingDate: string | null;
   setTimekeepingDate: Dispatch<SetStateAction<string | null>>;
   updateTimekeeping: () => Promise<void>;
   open: boolean;
@@ -249,6 +320,15 @@ export interface TicketDetailsRightSidebarProps {
 
 export interface TicketProperty {
   _id: string;
-  value: any; // Replace `any` with the correct type if known
-  readOnly: boolean; // Assuming this is a boolean, you can adjust the type
+  value: any;
+  readOnly: boolean;
+}
+
+export interface TicketFormValues {
+  ticketSubject: string;
+  ticketDescription: string;
+  creatorEmail: string;
+  textAsHtml: string;
+  attachments?: File[];
+  ownerId?: boolean;
 }

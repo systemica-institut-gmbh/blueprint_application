@@ -45,8 +45,16 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
     validateTimekeepingHour(value); // Validate the input as it changes
   };
   const [hasError, setHasError] = useState(false);
+  const formatDateToDMY = (dateString: string | null): string => {
+    if (!dateString) return ""; // Handle null date
+    const date = new Date(dateString); // Convert the string to a Date object
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are 0-indexed
+    const year = date.getFullYear();
+    return `${day}-${month}-${year}`;
+  };
   const validateTimekeepingHour = (value: string) => {
-    const timeFormat = /^(?:[01]\d|2[0-3]):[0-5]\d$/; // Regex for hh:mm format
+    const timeFormat = /^(?:[0-1]?\d|2[0-3]):[0-5]\d$/; // Regex for hh:mm format
     if (!value.match(timeFormat)) {
       setHasError(true); // Set error state if format is invalid
     } else {
@@ -75,7 +83,7 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
             onChange={(e) => setTimeKeepingDescription && setTimeKeepingDescription(e.target.value)}
           />
                 <SingleDatePicker
-         value={timekeepingDate} 
+         value={ timekeepingDate && formatDateToDMY(timekeepingDate)} 
          onDateChange={(value: string | null) => setTimekeepingDate && setTimekeepingDate(value)}
          reservedDates={[]}
          error={false}
