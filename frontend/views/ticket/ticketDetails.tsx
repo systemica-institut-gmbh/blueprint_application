@@ -160,7 +160,7 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                       />
                     </div>
                   )}
-                <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[7ch] text-color707070" 
+                <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070" 
                     onClick={() => {
                       setCreatorSearchValue("");
                       setEditOrDelete!({ from: "creator", action: "edit" });

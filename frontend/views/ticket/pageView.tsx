@@ -16,8 +16,6 @@ export default function TicketPageView({
   return (
     <section>
       <div className="max-w-2xl mx-auto pb-32">
-        <H1 text="Ticket erstellen" className="mb-10" />
-        <p className="interFonts text-color3C3C3C font-bold text-xl mb-8 leading-[26px]">Ticketdetails</p>
         <TicketForm creatorData={creatorData} ownerData={ownerData} owner={owner} userData={userData} />
       </div>
     </section>
