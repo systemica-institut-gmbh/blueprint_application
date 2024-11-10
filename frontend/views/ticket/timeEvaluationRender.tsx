@@ -213,10 +213,10 @@ export const TimeEvaluationRender: React.FC<TimeEvaluationRenderProps> = ({
                               label="Bis zu"
                               type="number"
                               variant="outlined"
+                              className="ml-[18px]"
                               onChange={handleCustomDurationChange}
                               sx={{
                                 "& .MuiOutlinedInput-root": {
-                                  marginLeft: "18px",
                                   width: "100px",
                                   "&.Mui-focused .MuiOutlinedInput-notchedOutline":
                                     {

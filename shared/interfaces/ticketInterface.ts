@@ -137,6 +137,7 @@ export interface TicketForCsv {
   idField3?: string;
   idField4?: string;
   idField5?: string;
+  classification1Id?: string,
   timeKeepings?: TimeKeepingForCsv[];
 }
 export interface INote {
