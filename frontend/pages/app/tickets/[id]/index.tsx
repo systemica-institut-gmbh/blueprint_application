@@ -4,7 +4,7 @@ import {
   MergeIcon,
   PencilIcon,
 } from "@blueprint/frontend/components/icons/icons";
-import TextInput from "@blueprint/frontend/components/textInput/textInput";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import ToogleMenu from "@blueprint/frontend/components/toogleMenu/toogleMenu";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
@@ -486,13 +486,14 @@ function Ticket() {
         <div className="flex flex-wrap gap-4 justify-between items-center xs:mb-4 sm:mb-7">
           {editOrDelete.from === "title" && editOrDelete.action === "edit" ? (
             <div className="w-[20%]" ref={ticketTitleRef}>
-              <TextInput
-                type="text"
-                className="w-full"
-                label="Ticket Title"
-                value={ticketTitle}
-                onChange={(e) => setTicketTitle(e.target.value)}
-              />
+                    <TextArea
+                    rows={1}
+                    value={ticketTitle}
+                    autoFocus={true}
+                    placeholder="Ticket Title"
+                    className="!text-3xl !font-extrabold !leading-[44px] !w-full py-1 bodyText text-lg font-normal leading-[30px] text-4xl font-extrabold leading-[44px] text-color0E0E0E xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4"
+                    onChange={(e:any) => setTicketTitle(e.target.value)}
+                  />
             </div>
           ) : (
             <p
@@ -510,11 +511,11 @@ function Ticket() {
               </span>
               {titleHover && (
                 <span>
-                  <PencilIcon
-                    color={themeColors.colorD91A32}
-                    className="w-6 h-6"
-                    cursor="pointer"
-                  />
+                  <div className="flex items-center">
+                    <div className="mr-2 edit-svg">
+                      <PencilIcon color={themeColors?.colorD91A32} />
+                    </div>
+                  </div>
                 </span>
               )}
             </p>
