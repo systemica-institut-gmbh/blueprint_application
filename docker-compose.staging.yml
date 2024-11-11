@@ -1,0 +1,103 @@
+version: "3.8"
+
+services:
+  frontend:
+    container_name: blueprint-application-staging-container-frontend
+    platform: "linux/arm64"
+    build:
+      context: .
+      dockerfile: ./docker/staging/Dockerfile.frontend.staging
+    ports:
+      - 3000:3000
+    depends_on:
+      - backend
+    networks:
+      - blueprint-application
+    volumes:
+      - ./frontend/public:/usr/src/app/frontend/public
+      - /usr/src/app/frontend/node_modules  
+    environment:
+      - WATCHPACK_POLLING=true
+
+  backend:
+    container_name: blueprint-application-staging-container-backend
+    platform: "linux/arm64"
+    build:
+      context: .
+      dockerfile: ./docker/staging/Dockerfile.backend.staging
+    ports:
+      - 4000:4000
+    depends_on:
+      vault:
+        condition: service_healthy # Only start backend when Vault is healthy
+      mongodb:
+        condition: service_started
+      redis:
+        condition: service_started
+    environment:
+      - VAULT_ADDR=http://vault:8200
+      - REDIS_HOST=redis
+      - DB_URL_DEVELOPMENT=mongodb://mongodb:27017/blueprint
+      - NODE_ENV=staging
+    networks:
+      - blueprint-application
+    volumes:
+      - /usr/src/app/backend/node_modules
+      - /usr/src/app/shared/node_modules
+      - /usr/src/app/blueprint/node_modules
+      - /usr/src/app/blueprint/backend/node_modules
+      - /usr/src/app/blueprint/shared/node_modules
+      - /usr/src/app/blueprint/tasks/node_modules
+    restart: on-failure
+
+  mongodb:
+    container_name: blueprint-application-staging-container-mongodb
+    platform: "linux/arm64"
+    image: mongo:7.0.0
+    ports:
+      - 27017:27017
+    networks:
+      - blueprint-application
+    volumes:
+      - ./data:/data/db
+
+  redis:
+    container_name: blueprint-application-staging-container-redis
+    platform: "linux/arm64"
+    image: redis:7.2.5-alpine
+    restart: always
+    ports:
+      - 6379:6379
+    networks:
+      - blueprint-application
+
+  vault:
+    container_name: blueprint-application-staging-container-vault
+    build:
+      context: .
+      dockerfile: ./docker/staging/Dockerfile.vault.staging
+    volumes:
+      - ./backend/.env.staging:/blueprint/dist/shared/.env.staging
+      - ./shared/config/vault/secrets:/blueprint/dist/shared/config/vault/secrets/
+      - ./shared/config/vault/vault.hcl:/vault/config/vault.hcl
+      - ./shared/config/vault/db:/vault/file
+      - /blueprint/shared/node_modules
+    environment:
+      - VAULT_ADDR=http://localhost:8200
+      - NODE_ENV=staging
+    ports:
+      - "8200:8200"
+      - "8201:8201"
+    cap_add:
+      - IPC_LOCK
+    networks:
+      - blueprint-application
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8200/v1/sys/health?standbyok=true&sealed=false"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  blueprint-application:
+    driver: bridge

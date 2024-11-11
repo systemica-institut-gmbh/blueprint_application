@@ -1,0 +1,54 @@
+# Use node:20.8.1-alpine as the base image
+FROM arm64v8/node:20.8.1-alpine AS base
+
+# Stage to install dependencies only when needed
+FROM base AS deps
+
+# Install libc6-compat for compatibility with certain libraries
+RUN apk add --no-cache libc6-compat git
+
+# Set the working directory to /usr/src/app
+WORKDIR /usr/src/app
+
+# Copy the entire project to the working directory
+COPY ../../ .
+
+# Initialize and update submodules
+RUN git submodule update --init --recursive
+
+# Install dependencies for blueprint shared
+RUN cd blueprint/shared && npm install
+
+# Install dependencies for shared
+RUN cd shared && npm install
+
+# Install dependencies for blueprint frontend
+RUN cd blueprint/frontend && npm install
+
+# Install dependencies for frontend
+RUN cd frontend && npm install
+
+# Change to the frontend directory and build the project
+WORKDIR /usr/src/app/frontend
+RUN npm run build
+
+# Production image, copy all the files and set up the application
+FROM base AS runner
+
+# Set the working directory to /usr/src/app/frontend
+WORKDIR /usr/src/app/frontend
+
+# Copy built frontend files and necessary files from the deps stage
+COPY --from=deps /usr/src/app/shared /usr/src/app/shared
+COPY --from=deps /usr/src/app/blueprint /usr/src/app/blueprint
+COPY --from=deps /usr/src/app/frontend /usr/src/app/frontend
+COPY --from=deps /usr/src/app/tsconfig.base.json /usr/src/app/tsconfig.base.json
+COPY --from=deps /usr/src/app/.gitmodules /usr/src/app/.gitmodules
+# Install dependencies
+RUN npm install
+
+# Expose port 3000
+EXPOSE 3000
+
+# Command to start the application
+CMD ["npm", "start"]

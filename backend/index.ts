@@ -3,7 +3,6 @@ import { loadConfig } from "@blueprint/shared/utils";
 // Load .env files in the desired order
 loadConfig(__dirname); // Load backend/.env last
 loadConfig(__dirname, "..", "shared"); // Load shared/.env second
-loadConfig(__dirname, "..", "blueprint", "shared"); // Load blueprint/shared/.env first
 
 import express from "express";
 import path from "path";
@@ -13,10 +12,33 @@ import { connectToDatabase } from "@blueprint/shared/config";
 import { apiLimiter, loggingMiddleware, authMiddleware } from "@blueprint/shared/middleware";
 import { initBullMQInstance } from "@blueprint/backend/api/config/bullMQConfig";
 import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
-import { seedInitialData } from "api/config/seedInitialDataConfig";
+import { seedInitialData } from "./api/config/seedInitialDataConfig";
+import { initVault } from "@blueprint/backend/api/config/vaultConfig";
 import cookieParser from "cookie-parser";
+import { exec } from "child_process";
 
 const app = express();
+
+// Handle SIGUSR1 signal
+process.on('SIGUSR1', () => {
+ 
+  exec("lsof -ti:4000 | xargs kill -9", (err) => {
+    if (err) {
+      console.error(`Error killing existing process: ${err}`);
+      return;
+    }
+    
+    // Now restart the application
+    exec('npm restart', (err) => {
+      if (err) {
+        console.error(`Error restarting backend process: ${err}`);
+        return;
+      }
+      console.log('Backend process restarted successfully.');
+      process.exit(0);
+    });
+  });
+});
 
 // Middleware to parse JSON bodies
 app.use(bodyParser.json());
@@ -77,7 +99,7 @@ app.use(
     "/api/cookie/delete-all",
     "/api/cookie/set-necessary",
     "/api/ticket/createNewTicket",
-      "/api/fileSanitation/getSanitationToken",
+    "/api/fileSanitation/getSanitationToken",
     "/api/cookie/set",
     "/api/contact/create",
   ])
@@ -88,6 +110,9 @@ initBullMQInstance();
 if (process.env.NODE_ENV === "production") {
   listenEmailBoxProcessor();
 }
+
+// Initializating vault
+initVault();
 
 // Connect to the database
 connectToDatabase(seedInitialData)

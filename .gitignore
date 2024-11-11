@@ -1,1 +1,10 @@
+# os based file
+.DS_Store
+
+# ide based folder
+/.idea
+
+# docker volume
 /data
+
+scripts/node_modules
