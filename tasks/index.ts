@@ -5,8 +5,8 @@ loadConfig(__dirname);
 
 import "tsconfig-paths/register";
 import express from "express";;
-import { router } from "@blueprint/tasks/api/routes/index";
-import { webhookRoutes } from "@blueprint/tasks/api/routes/webhookRoutes";
+import { router } from "./api/routes/index";
+import { router as webhookRoutes } from "./api/routes/webhookRoutes";
 import { authMiddleware, loggingMiddleware, apiLimiter } from "@blueprint/shared/middleware";
 import { initBullMQ } from "@blueprint/shared/config";
 
