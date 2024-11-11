@@ -2,7 +2,8 @@ import chalk from "chalk";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { createInterface } from "readline";
 import { join, dirname } from "path";
-import {fileURLToPath} from 'url';
+import { fileURLToPath } from 'url';
+import { generateKeyPairSync } from 'crypto';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -15,9 +16,9 @@ const rl = createInterface({
 // Check if --default flag is provided
 const isDefaultFlagSet = process.argv.includes("--default");
 
-const promptUser = (key, defaultValue) => {
+const promptUser = (key, defaultValue, flag = true) => {
   return new Promise((resolve) => {
-    if (isDefaultFlagSet) {
+    if (flag && isDefaultFlagSet) {
       // If --default flag is set, use the default value without prompting
       console.log(`${chalk.blueBright.bold(key)} set to default value: ${chalk.gray(defaultValue)}`);
       resolve(defaultValue);
@@ -59,9 +60,73 @@ const createEnvFile = async (envType, scope) => {
     .join("\n");
 
   writeFileSync(envFilePath, envContent);
-  console.log(chalk.green(`Created ${envFilePath} successfully!`));
+  console.log(chalk.greenBright(`Created ${envFilePath} successfully!`));
 
 };
+
+// Helper function to update or add keys to the .env file
+const updateEnvFile = (filePath, keyValue, keyType) => {
+  let envContent = readFileSync(filePath, 'utf-8');
+
+  // Format the key entry, allowing for multi-line values by wrapping the entire value in double quotes
+  const keyEntry = `S2S_${keyType}_KEY="${keyValue.replace(/\n/g, '\\n')}"`;
+
+  // Regex pattern to match lines that start with S2S_PUBLIC_KEY or S2S_PRIVATE_KEY, 
+  // including multi-line values
+  const regex = new RegExp(`^S2S_${keyType}_KEY="([\\s\\S]*?)"`, 'm');
+
+
+  if (regex.test(envContent)) {
+    // Replace the existing key if it already exists
+    envContent = envContent.replace(regex, keyEntry);
+  } else {
+    // Append the new key entry if it doesn't exist
+    envContent += `\n${keyEntry}\n`;
+  }
+
+  writeFileSync(filePath, envContent);
+  console.log(chalk.blue(`Updated ${keyType} key in ${filePath}`));
+};
+
+const keygen = async (envType) => {
+
+  const envFilePathForBackend = join(__dirname, "..", `backend/.env.${envType}`);
+  const envFilePathForTasks = join(__dirname, "..", `tasks/.env.${envType}`);
+
+  const envBackendContent = readFileSync(envFilePathForBackend, "utf-8");
+  const envTasksContent = readFileSync(envFilePathForTasks, "utf-8");
+
+  const regexPrivate = new RegExp(`^S2S_PRIVATE_KEY="([\\s\\S]*?)"`, 'm');
+  const regexPublic = new RegExp(`^S2S_PUBLIC_KEY="([\\s\\S]*?)"`, 'm');
+
+  // prompt if env already exist to prevent overriding
+  if (regexPrivate.test(envBackendContent) && regexPublic.test(envTasksContent)) {
+    const shouldContinue = await promptUser(`generating new pair of keys (y/n)`, "n", false);
+    if (shouldContinue.trim() == "n") {
+      return;
+    }
+  }
+  console.log('\n');
+
+  // Generate a key pair
+  const { publicKey, privateKey } = generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: {
+      type: 'spki', // Recommended for RSA public keys
+      format: 'pem',
+    },
+    privateKeyEncoding: {
+      type: 'pkcs8', // Recommended for RSA private keys
+      format: 'pem',
+    },
+  });
+
+  // Update the environment files
+  updateEnvFile(envFilePathForBackend, privateKey, 'PRIVATE');
+  updateEnvFile(envFilePathForTasks, publicKey, 'PUBLIC');
+
+  console.log(chalk.greenBright("Generated new RSA key pair and updated .env files successfully."));
+}
 
 const main = async () => {
   const envType = process.argv[3];
@@ -75,15 +140,16 @@ const main = async () => {
     console.error(chalk.red.bold('Error: ') + chalk.yellow('Please specify environment either ') + chalk.green('"development"') + chalk.yellow(' or ') + chalk.green('"staging"') + chalk.yellow(' as an argument.'));
     process.exit(1);
   }
-  
-  
   if (scope == "both") {
     await createEnvFile(envType, "backend");
     console.log("\n");
     await createEnvFile(envType, "shared");
   } else {
     await createEnvFile(envType, scope);
+    console.log("\n");
   }
+
+  await keygen(envType);
   rl.close();
 };
 
