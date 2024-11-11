@@ -13,7 +13,7 @@ const ClassificationItem = ({
 }) => {
   return (
     <div className="flex items-center space-x-2">
-      <span className="text-color707070">{classificationTitle || "N/A"}</span>
+      <span className="text-color707070" onClick={handleEdit}>{classificationTitle || "N/A"}</span>
       <span className="cursor-pointer">
         <PencilIcon
           color={themeColors.colorD91A32}

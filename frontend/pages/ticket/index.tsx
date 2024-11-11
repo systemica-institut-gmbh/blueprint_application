@@ -9,7 +9,7 @@ export default function Ticket() {
   };
   return (
     <Layout>
-      <TicketPageView userData={AuthState?.userData as { email: string; _id: string; nachname: string; vorname: string; logo:string}} />
+      <TicketPageView userData={AuthState?.userData as { email: string; _id: string; nachname: string; vorname: string; logo:string}} owner={false}/>
     </Layout>
   );
 }

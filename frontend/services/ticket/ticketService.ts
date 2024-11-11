@@ -225,3 +225,30 @@ export const getAllIdPropertyValues = async (): Promise<any> => {
     `/ticket/getAllIdPropertyValues`
   );
 };
+
+interface TimeEvaluationParams {
+  propertyIds?: { index: number; value?: string }[];
+  category?: string | string[];
+  searchPersons?: string[];
+  duration?: string;
+  searchByDate?: string; 
+}
+
+
+export const getAllTimeEvaluation = async (params: TimeEvaluationParams) => {
+  try {
+    const response = await axiosInstance.get("/ticket/getAllTimeEvaluation", {
+      params: {
+        propertyIds: JSON.stringify(params.propertyIds),
+        category: params.category,
+        searchPersons: JSON.stringify(params.searchPersons),
+        duration: params.duration,
+        searchByDate: params.searchByDate,
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching time evaluation data:", error);
+    throw error;
+  }
+};
