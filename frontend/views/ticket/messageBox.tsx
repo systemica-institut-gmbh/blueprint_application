@@ -1,6 +1,5 @@
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
-import { EyeIcon } from "@blueprint/frontend/components/icons/icons";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { IMessage, ITicket } from "@shared/interfaces/ticketInterface";
@@ -162,6 +161,21 @@ export default function MessageBox({
               {ticket?.attachments?.length ? (
                 <div className="grid grid-cols-3 gap-4 mt-5">
                   {ticket?.attachments?.map((t) => (
+                    <span
+                      key={t._id}
+                      onClick={() => handleDownload(t.url)}
+                      onMouseLeave={() => setHoverAttachment("")}
+                      onMouseEnter={() => setHoverAttachment(t._id)}>
+                      <FileCard downloadIcon={hoverAttachment === t._id} size={t.size} fileName={t.fileName} fileType={t.url} />
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+            <div>
+              {message?.attachments?.length ? (
+                <div className="grid grid-cols-3 gap-4 mt-5">
+                  {message?.attachments?.map((t) => (
                     <span
                       key={t._id}
                       onClick={() => handleDownload(t.url)}

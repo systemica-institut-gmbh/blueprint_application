@@ -28,6 +28,14 @@ export default function TimeKeepingForm({
     formState: { errors, isLoading },
   } = useForm<{ description: string; time: string; date:string }>();
   const [timekeepingDate, setTimekeepingDate] = useState("");
+  const formatDateToDMY = (dateString: string | null): string => {
+    if (!dateString) return ""; // Handle null date
+    const date = new Date(dateString); // Convert the string to a Date object
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are 0-indexed
+    const year = date.getFullYear();
+    return `${day}-${month}-${year}`;
+  };
   const handleDateChange = (value: string | null) => {
     const formattedDate = value || ""; // Ensure the value is always a string
     setTimekeepingDate(formattedDate);
@@ -82,7 +90,7 @@ export default function TimeKeepingForm({
           register={register("time", {
             required: themeMessages.RequiredField,
             pattern: {
-              value: /^(?:[01]\d|2[0-3]):[0-5]\d$/, // Regex for hh:mm format
+              value: /^(?:[0-1]?\d|2[0-3]):[0-5]\d$/, // Regex for hh:mm format
               message: "Time must be in hh:mm format", // Error message if format is invalid
             },
           })}
@@ -91,6 +99,7 @@ export default function TimeKeepingForm({
         <SingleDatePicker
           value={timekeepingDate}
           onDateChange={handleDateChange}
+          customFormat={true}
           reservedDates={[]}
           error={false}
           errorMessage=""
