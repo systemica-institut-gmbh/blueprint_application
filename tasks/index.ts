@@ -14,7 +14,7 @@ const app = express();
 
 app.use(express.json());
 
-app.use(authMiddleware(["/webhooks/payment/events"]));
+app.use(authMiddleware(["/webhooks/payment/events","/api/testing"]));
 
 app.use(loggingMiddleware);
 
