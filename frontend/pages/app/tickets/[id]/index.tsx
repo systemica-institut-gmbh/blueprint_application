@@ -491,7 +491,7 @@ function Ticket() {
                     value={ticketTitle}
                     autoFocus={true}
                     placeholder="Ticket Title"
-                    className="!text-3xl !font-extrabold !leading-[44px] !w-full py-1 bodyText text-lg font-normal leading-[30px] text-4xl font-extrabold leading-[44px] text-color0E0E0E xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4"
+                    className="!text-3xl !font-extrabold !leading-[44px] !w-full py-1 bodyText text-color0E0E0E xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4"
                     onChange={(e:any) => setTicketTitle(e.target.value)}
                   />
             </div>
