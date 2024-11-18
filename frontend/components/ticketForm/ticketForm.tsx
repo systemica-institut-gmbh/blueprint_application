@@ -5,8 +5,7 @@ import { themeColors } from "../../../blueprint/frontend/constants/colorCodes";
 import { SubmitHandler, useForm } from "react-hook-form";
 import ButtonSecondary from "../../../blueprint/frontend/components/button/buttonSecondary";
 import { useEffect, useRef, useState } from "react";
-import toast from "react-hot-toast";
-import Toast from "../../../blueprint/frontend/components/toast/toast";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import markdownit from "markdown-it";
 import FileUpload from "../../../blueprint/frontend/components/dragDropFileUpload/dragzoneFileUpload";
 import CircularProgress from "../../../blueprint/frontend/components/circularProgress/circularProgress";
@@ -261,7 +260,7 @@ const TicketForm = ({
               fontSize: "2.25rem",
               fontWeight: 800,
               lineHeight: "44px",
-              color: "#0E0E0E",
+              color: themeColors?.color0E0E0E,
             }}
           />}
           {owner &&
