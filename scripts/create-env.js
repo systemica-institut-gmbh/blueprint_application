@@ -46,18 +46,39 @@ const createEnvFile = async (envType, scope) => {
 
   const envExamplePath = join(__dirname, "..", `${scope}/.env.example`);
   const envExampleContent = readFileSync(envExamplePath, "utf-8");
-  const envVariables = envExampleContent.split("\n").filter((line) => line && !line.startsWith("#"));
 
+  const lines = envExampleContent.split("\n");
   const envValues = {};
-  for (const variable of envVariables) {
-    const [key, defaultValue] = variable.split("=");
-    const userValue = await promptUser(chalk.blueBright.bold(key.trim()), defaultValue.trim());
-    envValues[key.trim()] = userValue;
-  }
+  
+  const processedLines = await Promise.all(
+    lines.map(async (line) => {
+      if (!line || line.startsWith("#")) {
+        // Retain empty lines and comments
+        return line;
+      }
 
-  const envContent = Object.entries(envValues)
-    .map(([key, value]) => `${key}=${value}`)
-    .join("\n");
+      const [key, defaultValue] = line.split("=");
+      const userValue = await promptUser(chalk.blueBright.bold(key.trim()), (defaultValue || "").trim());
+      envValues[key.trim()] = userValue;
+
+      return `${key.trim()}=${userValue}`;
+    })
+  );
+
+  // const envContent = processedLines.join("\n");
+  // const envVariables = envExampleContent.split("\n").filter((line) => line && !line.startsWith("#"));
+
+  // const envValues = {};
+  // for (const variable of envVariables) {
+  //   const [key, defaultValue] = variable.split("=");
+  //   const userValue = await promptUser(chalk.blueBright.bold(key.trim()), defaultValue.trim());
+  //   envValues[key.trim()] = userValue;
+  // }
+
+  // const envContent = Object.entries(envValues)
+  //   .map(([key, value]) => `${key}=${value}`)
+  //   .join("\n");
+  const envContent = processedLines.join("\n");
 
   writeFileSync(envFilePath, envContent);
   console.log(chalk.greenBright(`Created ${envFilePath} successfully!`));
@@ -81,6 +102,8 @@ const updateEnvFile = (filePath, keyValue, keyType) => {
     envContent = envContent.replace(regex, keyEntry);
   } else {
     // Append the new key entry if it doesn't exist
+
+    envContent += `\n#-----------JWT ${keyType} KEY-----------------#`;
     envContent += `\n${keyEntry}\n`;
   }
 
@@ -92,6 +115,14 @@ const keygen = async (envType) => {
 
   const envFilePathForBackend = join(__dirname, "..", `backend/.env.${envType}`);
   const envFilePathForTasks = join(__dirname, "..", `shared/.env.${envType}`);
+
+    // Ensure environment files exist
+    if (!existsSync(envFilePathForBackend)) {
+      writeFileSync(envFilePathForBackend, '');
+    }
+    if (!existsSync(envFilePathForTasks)) {
+      writeFileSync(envFilePathForTasks, '');
+    }
 
   const envTasksContent = readFileSync(envFilePathForTasks, "utf-8");
   
@@ -127,7 +158,7 @@ const keygen = async (envType) => {
   updateEnvFile(envFilePathForBackend, privateKey, 'PRIVATE');
   updateEnvFile(envFilePathForTasks, publicKey, 'PUBLIC');
 
-  console.log(chalk.greenBright("Generated new RSA key pair and updated .env files successfully."));
+  console.log(chalk.greenBright(`Generated new RSA key pair and updated .env.${envType} files successfully.`));
 }
 
 const main = async () => {
@@ -151,8 +182,7 @@ const main = async () => {
     console.log("\n");
   }
 
-  await keygen('development');
-  await keygen('staging');
+  await keygen(envType);
 
   rl.close();
 };
