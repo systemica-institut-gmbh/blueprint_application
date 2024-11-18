@@ -1,5 +1,4 @@
-import H1 from "@blueprint/frontend/components/h1/h1";
-import TicketForm from "@blueprint/frontend/components/ticketForm/ticketForm";
+import TicketForm from "components/ticketForm/ticketForm";
 import { IOwnerUserDropDown } from "@shared/interfaces/ticketInterface";
 
 export default function TicketPageView({
