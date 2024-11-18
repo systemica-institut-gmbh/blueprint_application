@@ -1,6 +1,6 @@
 import { themeMessages } from "@shared/constants";
-import CmsKit from "api/models/cmskitModel";
-import Cms from "api/models/cmsModel";
+import CmsKit from "../../models/cmskitModel";
+import Cms from "../../models/cmsModel";
 import fs from "fs/promises";
 import { createSiteMap } from "@blueprint/backend/api/utils/createSitemap";
 import { createRobotsTxt } from "@blueprint/backend/api/utils/createRobotsTxt";
@@ -432,7 +432,7 @@ export const deleteByIdService = async (id: string): Promise<Object> => {
  */
 export const getPageByIdService = async (id: string): Promise<Object> => {
   // Find the CMS page by ID
-  const data: CmsData | null = await Cms.findOne({ _id: id, isDeleted: 0 }).select("-__v -createdAt -isDeleted").lean();
+  const data: any = await Cms.findOne({ _id: id, isDeleted: 0 }).select("-__v -createdAt -isDeleted").lean();
 
   if (data !== null) {
     // Find associated kits for the CMS page
@@ -458,7 +458,7 @@ export const getPageByIdService = async (id: string): Promise<Object> => {
  */
 export const getPageByUrlTxtService = async (urlTxt: string): Promise<Object> => {
   // Find the CMS page by URL text
-  const data: CmsData | null = await Cms.findOne({
+  const data: any = await Cms.findOne({
     urlTxt: urlTxt,
     isDeleted: 0,
   })

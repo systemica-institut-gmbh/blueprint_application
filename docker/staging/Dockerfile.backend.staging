@@ -64,8 +64,8 @@ RUN npm run build
 # Copy environment variables to the build output directory
 COPY ../../shared/.env.staging /usr/src/app/backend/dist/shared/.env.staging
 COPY ../../backend/.env.staging /usr/src/app/backend/dist/backend/.env.staging
-COPY ../../blueprint/backend/.env.staging /usr/src/app/backend/dist/blueprint/backend/.env.staging
-COPY ../../blueprint/shared/.env.staging /usr/src/app/backend/dist/blueprint/shared/.env.staging
+COPY ../../backend/.env.staging /usr/src/app/backend/dist/blueprint/backend/.env.staging
+COPY ../../shared/.env.staging /usr/src/app/backend/dist/blueprint/shared/.env.staging
 
 # Expose port 4000 for the application
 EXPOSE 4000

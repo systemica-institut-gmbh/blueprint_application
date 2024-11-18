@@ -91,11 +91,11 @@ const updateEnvFile = (filePath, keyValue, keyType) => {
 const keygen = async (envType) => {
 
   const envFilePathForBackend = join(__dirname, "..", `backend/.env.${envType}`);
-  const envFilePathForTasks = join(__dirname, "..", `tasks/.env.${envType}`);
+  const envFilePathForTasks = join(__dirname, "..", `shared/.env.${envType}`);
 
-  const envBackendContent = readFileSync(envFilePathForBackend, "utf-8");
   const envTasksContent = readFileSync(envFilePathForTasks, "utf-8");
-
+  
+  const envBackendContent = readFileSync(envFilePathForBackend, "utf-8");
   const regexPrivate = new RegExp(`^S2S_PRIVATE_KEY="([\\s\\S]*?)"`, 'm');
   const regexPublic = new RegExp(`^S2S_PUBLIC_KEY="([\\s\\S]*?)"`, 'm');
 
@@ -120,6 +120,8 @@ const keygen = async (envType) => {
       format: 'pem',
     },
   });
+  console.log(chalk.bold(`For ${envType}:\n`));
+  console.log(publicKey,privateKey);
 
   // Update the environment files
   updateEnvFile(envFilePathForBackend, privateKey, 'PRIVATE');
@@ -149,7 +151,9 @@ const main = async () => {
     console.log("\n");
   }
 
-  await keygen(envType);
+  await keygen('development');
+  await keygen('staging');
+
   rl.close();
 };
 
