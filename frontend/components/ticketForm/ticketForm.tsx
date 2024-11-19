@@ -11,7 +11,7 @@ import FileUpload from "../../../blueprint/frontend/components/dragDropFileUploa
 import CircularProgress from "../../../blueprint/frontend/components/circularProgress/circularProgress";
 import { createTicketService } from "../../../blueprint/frontend/services/ticket/ticketService";
 import { PencilIcon } from "../../../blueprint/frontend/components/icons/icons";
-import TextAreaUncontrolled from "../../../blueprint/frontend/components/textArea/textAreaUncontrolled";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { errorResponseApiHandler } from "../../../blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
 import {
@@ -251,17 +251,11 @@ const TicketForm = ({
       <fieldset className="space-y-4" disabled={isLoading}>
         <div className="flex items-center justify-between w-full editicon">
         {!owner && <H1 text="Ticket erstellen" className="mb-6" />}
-          {owner && <TextAreaUncontrolled
+          {owner && <TextArea
             rows={1}
             register={register("ticketSubject")}
             placeholder={placeholderTitle}
-            className="py-1 text-4xl font-extrabold leading-[44px] text-color0E0E0E w-full"
-            sx={{
-              fontSize: "2.25rem",
-              fontWeight: 800,
-              lineHeight: "44px",
-              color: themeColors?.color0E0E0E,
-            }}
+            className="py-1 text-4xl font-[800] leading-[44px] text-color0E0E0E w-full resize-none custom-placeholder"
           />}
           {owner &&
           <div className="flex items-center">
