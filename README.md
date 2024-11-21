@@ -4,6 +4,11 @@
 
 We recommend creating projects by **forking `blueprint_application`** rather than using the "Use this template" feature. Forking enables easy updates from the upstream repository to bring in the latest changes.
 
+What should be your motivation?
+
+> “Blaauw and I believe that consistency underlies all principles. A good architecture is consistent in the sense that, given a partial knowledge of the system, one can predict the remainder.”  
+> – Frederick P. Brooks, Jr., _The Design of Design: Essays from a Computer Scientist_, 2010
+
 ---
 
 ## **Setup Instructions**
