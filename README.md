@@ -50,7 +50,8 @@ You can manage `.env` files manually or via scripts. There are four types of `.e
 Run the script to generate `.env` files:
 
 ```bash
-node scripts/create-env.js <backend|shared|both> <development|staging>
+cd scripts
+node create-env.js <backend|shared|both> <development|staging>
 ```
 
 **Optional Flags**:
@@ -58,8 +59,16 @@ node scripts/create-env.js <backend|shared|both> <development|staging>
 - Add `--default` to use all default values from `.env.example`:
 
   ```bash
-  node scripts/create-env.js <backend|shared|both> <development|staging> --default
+  cd scripts
+  node create-env.js <backend|shared|both> <development|staging> --default
   ```
+
+**Ideal Usage for Development**:
+
+```bash
+cd scripts
+node create-env.js both development --default
+```
 
 ### **Running the Application**
 
@@ -78,12 +87,30 @@ cd scripts
 node docker-sync-watcher.js
 ```
 
+To stop the container:
+
+```bash
+docker-compose -f docker-compose.dev.yml down
+```
+
 #### **For Staging**
 
 Run the staging container (ARM64-compatible) to test changes in the staging environment:
 
 ```bash
 docker-compose -f docker-compose.staging.yml up --build
+```
+
+If you face any UnixHTTPConnectionPool Read Timeout error, then run with (higher value is accepted too):
+
+```bash
+COMPOSE_HTTP_TIMEOUT=300 docker-compose -f docker-compose.staging.yml up --build
+```
+
+To stop the container:
+
+```bash
+docker-compose -f docker-compose.staging.yml down
 ```
 
 ### **Miscellaneous**
