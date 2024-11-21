@@ -4,9 +4,9 @@
   "main": "dist/backend/index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "ts-node ./dist/backend/index.js",
+    "start": "ts-node dist/backend/index.js",
     "build": "tsc --project tsconfig.json && tsc-alias -p tsconfig.json",
-    "dev": "nodemon --watch . --watch ../blueprint/backend --ext ts,json --exec ts-node ./index.ts"
+    "dev": "nodemon --legacy-watch --watch . --legacy-watch --watch ../blueprint/backend --ext ts,json --exec ts-node ./index.ts"
   },
   "keywords": [
     "cms",

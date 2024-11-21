@@ -7,6 +7,10 @@ import { registerService } from "@blueprint/frontend/services/auth/authService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AuthLayout } from "components/layout/layout";
 import { AuthContext } from "context/auth.context";
+<<<<<<< HEAD
+=======
+import { OAuthSuccess } from "@shared/interfaces/generalInterface";
+>>>>>>> main
 
 /**
  * RegisterPage component handles user registration and integrates with the Register component.
@@ -75,6 +79,31 @@ const RegisterPage = () => {
     return router.push("/app/dashboard");
   };
 
+<<<<<<< HEAD
+=======
+  const handleRegisterSuccess = async (response: OAuthSuccess) => {
+    try {
+      const registerRes = await registerService({
+        googleCode: response.credential,
+      });
+      if (registerRes.status === 200) {
+        let responseData = registerRes?.data?.data;
+        setAuthandRedirects(responseData);
+        return true;
+      } else {
+        return false;
+      }
+    } catch (error: unknown) {
+      errorResponseApiHandler(error as AxiosError, router);
+      return false;
+    }
+  };
+
+  const handleRegisterFailure = () => {
+    console.error("Login failed");
+  };
+
+>>>>>>> main
   return (
     <AuthLayout>
       <div className="flex items-center justify-center transition-opacity duration-500 opacity-1 animate-fade-in">
@@ -89,6 +118,13 @@ const RegisterPage = () => {
                 router.push("/login");
               },
             }}
+<<<<<<< HEAD
+=======
+            registerWithGoogle={{
+              onRegisterSuccess: handleRegisterSuccess,
+              onRegisterFailure: handleRegisterFailure,
+            }}
+>>>>>>> main
           />
         </div>
       </div>

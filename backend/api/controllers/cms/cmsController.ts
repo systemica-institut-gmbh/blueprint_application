@@ -18,7 +18,7 @@ import {
   saveFileService,
   updateKitService,
   updateSettingsService,
-} from "../../../api/services/cms/cmsService";
+} from "api/services/cms/cmsService";
 
 /**
  * Handles retrieving all pages by page type.

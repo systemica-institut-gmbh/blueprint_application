@@ -4,6 +4,8 @@ import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { useRouter } from "next/router";
 import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
 import { themeInputSizes } from "constants/inputSizes";
+import { useContext } from "react";
+import { AuthContext } from "context/auth.context";
 
 /**
  * `UserSettings` component provides a user interface for managing user settings.
@@ -16,24 +18,29 @@ import { themeInputSizes } from "constants/inputSizes";
 const UserSettings = () => {
   const router = useRouter();
 
+  const { state: AuthState } = useContext(AuthContext) || { state: { userData: null } };
+
   const settings = [
     {
       link: "/app/user-settings/kontakdaten",
       file: "/kontakdaten.svg",
       title: "Kontakdaten",
       bodyTxt: "Sind Ihre persönlichen Daten noch aktuell?",
+      registrationMethod: [1, 2, 3],
     },
     {
       link: "/app/user-settings/change-login",
       file: "/lock.svg",
       title: "Log-in ändern",
       bodyTxt: "Möchten Sie Ihre E-Mail-Adresse und Ihr Passwort beim Anmelden ändern?",
+      registrationMethod: [1],
     },
     {
       link: "/app/user-settings/2fa",
       file: "/key.svg",
       title: "2-Faktor-Authentifizierung",
       bodyTxt: "Möchten Sie Ihre 2FA beim Anmelden ändern?",
+      registrationMethod: [1, 2, 3],
     },
   ];
 
@@ -51,16 +58,19 @@ const UserSettings = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {settings.map((item, index) => (
-            <div
-              key={index}
-              className={`min-h-[197px] h-auto border-[1px] bg-white border-AddMoreBtnBorder hover:border-color707070 p-4 relative cursor-pointer  ${
-                themeInputSizes.InputStyle === 2 ? "rounded-md" : ""
-              }`}
-              onClick={() => handleClick(item.link)}>
-              <LinkBoxComp data={{ file: item.file, title: item.title, bodyTxt: item.bodyTxt }} />
-            </div>
-          ))}
+          {settings.map(
+            (item, index) =>
+              item.registrationMethod.includes(AuthState?.userData?.registrationMethod) && (
+                <div
+                  key={index}
+                  className={`min-h-[197px] h-auto border-[1px] bg-white border-AddMoreBtnBorder hover:border-color707070 p-4 relative cursor-pointer  ${
+                    themeInputSizes.InputStyle === 2 ? "rounded-md" : ""
+                  }`}
+                  onClick={() => handleClick(item.link)}>
+                  <LinkBoxComp data={{ file: item.file, title: item.title, bodyTxt: item.bodyTxt }} />
+                </div>
+              )
+          )}
         </div>
       </AdminLayout>
     </PrivateRoute>

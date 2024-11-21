@@ -43,6 +43,10 @@ COPY ./shared/package.json /usr/src/app/shared/package.json
 RUN rm -rf ./blueprint/backend/node_modules/re2/build/Release/re2.node
 
 # Install dependencies for each part of the project, ensuring re2 is built from source
+<<<<<<< HEAD
+=======
+RUN cd ./blueprint/tasks && npm install && npm install tsconfig-paths
+>>>>>>> main
 RUN cd ./blueprint/shared && npm install && npm install tsconfig-paths
 
 # Install global npm packages
@@ -64,9 +68,15 @@ RUN npm run build
 # Copy environment variables to the build output directory
 COPY ../../shared/.env.staging /usr/src/app/backend/dist/shared/.env.staging
 COPY ../../backend/.env.staging /usr/src/app/backend/dist/backend/.env.staging
+<<<<<<< HEAD
 COPY ../../backend/.env.staging /usr/src/app/backend/dist/blueprint/backend/.env.staging
 COPY ../../shared/.env.staging /usr/src/app/backend/dist/blueprint/shared/.env.staging
 
+=======
+COPY ../../blueprint/backend/.env.staging /usr/src/app/backend/dist/blueprint/backend/.env.staging
+COPY ../../blueprint/shared/.env.staging /usr/src/app/backend/dist/blueprint/shared/.env.staging
+COPY ../../blueprint/tasks/.env.staging /usr/src/app/backend/dist/blueprint/tasks/.env.staging
+>>>>>>> main
 # Expose port 4000 for the application
 EXPOSE 4000
 

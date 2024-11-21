@@ -9,7 +9,7 @@ import { AuthContext } from "context/auth.context";
 import { useRouter } from "next/router";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { assignTicketOwner, updateTicketCreator, updateTicketStatus } from "services/ticket/ticketService";
-import { getGermanWord } from "utils";
+import { getGermanWord } from "utils/ticketHelpers";
 import { getExtraColumns } from "./ticketTablePersonColumns";
 const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAnonUsers, users, fetchData, getUsers }) => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
@@ -253,7 +253,6 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
             options={[
               { label: "Offen", value: "open" },
               { label: "Bearbeitet", value: "in_progress" },
-              // { label: "Wiedervorlage", value: "follow_up" },
               { label: "Archiviert", value: "archived" },
               { label: "Geschlossen", value: "closed" },
               { label: "Rückgestellt", value: "discussion" },

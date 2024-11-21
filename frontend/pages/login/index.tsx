@@ -1,4 +1,4 @@
-import Login from "@blueprint/frontend/components/login/login";
+import LoginForm from "@blueprint/frontend/components/login/login";
 import { AxiosError } from "axios";
 import { HeaderContext } from "context/header.context";
 import { useRouter } from "next/router";
@@ -14,6 +14,7 @@ import ButtonSecondary from "@blueprint/frontend/components/button/buttonSeconda
 import TotpInput from "@blueprint/frontend/components/totpInput/totpInput";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import { SubmitHandler } from "react-hook-form";
+import { OAuthSuccess } from "@shared/interfaces/generalInterface";
 
 /**
  * LoginPage component handles user login functionality.
@@ -125,7 +126,6 @@ const LoginPage = () => {
     try {
       // Extract OTP code from form data
       const otp = data?.appCode;
-      console.log("AuthState", AuthState);
       // Send the OTP for validation
       const response = await validateOtpService({
         id: AuthState?.userData?._id,
@@ -146,12 +146,47 @@ const LoginPage = () => {
     }
   };
 
+  const handleLoginSuccess = async (response: OAuthSuccess) => {
+    try {
+      const loginRes = await loginService({
+        googleCode: response.credential,
+      });
+      if (loginRes.status === 200) {
+        let loginResData = loginRes?.data?.data;
+        if (!loginResData.tfaEnabled) {
+          setTfaEnabled(false);
+          setAuthandRedirects(loginResData);
+        } else {
+          AuthDispatch({
+            type: "LOGIN",
+            payload: {
+              isLoggedin: true,
+              userData: loginResData,
+              roleData: loginResData?.roleId,
+            },
+          });
+          setTfaEnabled(true);
+        }
+        return true;
+      } else {
+        return false;
+      }
+    } catch (error: unknown) {
+      errorResponseApiHandler(error as AxiosError, router);
+      return false;
+    }
+  };
+
+  const handleLoginFailure = () => {
+    console.error("Login failed");
+  };
+
   return (
     <AuthLayout>
       <div className="flex items-center justify-center transition-opacity duration-500 opacity-1 animate-fade-in">
         <div className="w-full sm:w-[365px] px-[15px] sm:px-0">
           {!tfaEnabled && (
-            <Login
+            <LoginForm
               onSubmit={handleLogin}
               passwordResetOption={{
                 text: "Sie haben Ihr Passwort vergessen?",
@@ -164,6 +199,10 @@ const LoginPage = () => {
                 onRegister: () => {
                   router.push("/register");
                 },
+              }}
+              loginWithGoogle={{
+                onLoginSuccess: handleLoginSuccess,
+                onLoginFailure: handleLoginFailure,
               }}
             />
           )}

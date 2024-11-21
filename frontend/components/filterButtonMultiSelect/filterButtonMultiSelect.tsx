@@ -70,6 +70,21 @@ const FilterButtonMultiSelect: FC<Props> = ({
               : `${themeInputSizes?.InputStyle === 1 ? "!bg-FilledInputBgColor" : "!bg-none"}`
           }`}
           labelId="demo-multiple-checkbox-label"
+          MenuProps={{
+            anchorOrigin: {
+              vertical: "bottom",
+              horizontal: "left", 
+            },
+            transformOrigin: {
+              vertical: "top",
+              horizontal: "left",
+            },
+            PaperProps: {
+              sx: {
+                borderRadius: themeInputSizes.InputStyle === 2 ? "4px" : "0px !important",
+              },
+            },
+          }}
           multiple
           displayEmpty
           input={<OutlinedInput />}
@@ -83,12 +98,14 @@ const FilterButtonMultiSelect: FC<Props> = ({
           // renderValue={(selected) => (selected as string[]).join(", ")}
           {...register}
           sx={{
+            fontFamily: "Inter Tight !important",
             color: filterDropdownMulti
               ? `${filterDropdownMultiDesignProps?.textColor} !important`
               : `${themeColors.FilledInputInputLabelColor} !important`,
             ...(!filterDropdownMulti && {
               "& .MuiSelect-select": {
                 paddingTop: "22px",
+                fontFamily: "Inter Tight !important",
                 paddingBottom: themeInputSizes.InputStyle === 1 ? "2px" : "11px",
                 borderBottom:
                   themeInputSizes.InputStyle === 1 &&
@@ -153,7 +170,9 @@ const FilterButtonMultiSelect: FC<Props> = ({
                   "&.Mui-checked": { color: themeColors.colorD91A32 },
                 }}
               />
-              <ListItemText primary={option.label} />
+              <span style={{fontFamily: "Inter Tight !important"}}>
+              <ListItemText primary={option.label} primaryTypographyProps={{fontFamily: "Inter Tight !important"}}/>
+              </span>
             </MenuItem>
           ))}
         </Select>

@@ -4,7 +4,7 @@ import {
   MergeIcon,
   PencilIcon,
 } from "@blueprint/frontend/components/icons/icons";
-import TextInput from "@blueprint/frontend/components/textInput/textInput";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import ToogleMenu from "@blueprint/frontend/components/toogleMenu/toogleMenu";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
@@ -17,6 +17,7 @@ import { themeColors } from "constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 import { useRouter } from "next/router";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { statusDropDownData } from "constants/filterData";
 import {
   assignTicketOwner,
   deleteTicketTimekeeping,
@@ -52,7 +53,7 @@ function Ticket() {
     AuthContext
   ) || {
     state: { userData: { email: "" } },
-    dispatch: () => { },
+    dispatch: () => {},
   };
   const router = useRouter();
   const { id } = router.query;
@@ -70,8 +71,12 @@ function Ticket() {
     timeKeepingId?: string | undefined;
     action: string;
   }>({ from: "", action: "" });
-  const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string; userDetails: any }[]>([]);
-  const [users, setUsers] = useState<{ label: string; value: string; userDetails: any }[]>([]);
+  const [userAndAnonUsers, setUserAndAnonUsers] = useState<
+    { label: string; value: string; userDetails: any }[]
+  >([]);
+  const [users, setUsers] = useState<
+    { label: string; value: string; userDetails: any }[]
+  >([]);
   const [search, setSearch] = useState("");
   const [categories, setCategories] = useState<
     { label: string; value: string }[]
@@ -90,15 +95,9 @@ function Ticket() {
   const [isLoading, setIsLoading] = useState(false); // Track loading state
   const [hasMore, setHasMore] = useState(true);
   const [messagePage, setMessagePage] = useState({ pagenum: 1, total: 0 });
-  const statusOptions = [
-    { label: "Offen", value: "open" },
-    { label: "In Bearbeitung", value: "in_progress" },
-    { label: "Wiedervorlage", value: "follow_up" },
-    { label: "Archiviert", value: "archived" },
-    { label: "Geschlossen", value: "closed" },
-    { label: "Zur Besprechung", value: "discussion" },
-  ];
-  const selectedStatus = statusOptions.find(option => option.value === ticket?.status)?.label || "";
+  const selectedStatus =
+    statusDropDownData.find((option) => option.value === ticket?.status)
+      ?.label || "";
   const updateNewTicketTitle = async () => {
     try {
       if (ticketTitle) {
@@ -114,7 +113,6 @@ function Ticket() {
     }
   };
 
-  // Handle outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -136,15 +134,17 @@ function Ticket() {
       try {
         const response = await getAllUserAndAnonUsers();
         setUserAndAnonUsers(
-          response?.data?.data.map((item: { email: string; _id: string; userDetails: any }) => ({
-            label: item?.email,
-            value: item?._id,
-            userDetails: {
-              vorname: item.userDetails?.vorname || "",
-              nachname: item.userDetails?.nachname || "",
-              logo: item.userDetails?.logo || "",
-            },
-          })) as any[]
+          response?.data?.data.map(
+            (item: { email: string; _id: string; userDetails: any }) => ({
+              label: item?.email,
+              value: item?._id,
+              userDetails: {
+                vorname: item.userDetails?.vorname || "",
+                nachname: item.userDetails?.nachname || "",
+                logo: item.userDetails?.logo || "",
+              },
+            })
+          ) as any[]
         );
       } catch (error) {
         errorResponseApiHandler(error as AxiosError);
@@ -182,10 +182,12 @@ function Ticket() {
         );
         const responseData = response?.data?.data;
         if (response?.status === 200) {
-          const convertedTimeKeepings = responseData?.list?.map((item: any) => ({
-            ...item,
-            timeMs: msToHours(item.timeMs),  // Assuming msToHour is the function to convert timeMs to hours
-          }));
+          const convertedTimeKeepings = responseData?.list?.map(
+            (item: any) => ({
+              ...item,
+              timeMs: msToHours(item.timeMs), // Assuming msToHour is the function to convert timeMs to hours
+            })
+          );
 
           setTimeKeepings(convertedTimeKeepings);
           setPage({
@@ -273,7 +275,11 @@ function Ticket() {
       if (timeKeepingHour && timeKeepingDescription && timeKeepingDate) {
         const res = await updateTicketTimekeeping(
           editOrDelete?.timeKeepingId as string,
-          { description: timeKeepingDescription, timeMs: convertToMilliseconds(timeKeepingHour), date:timeKeepingDate }
+          {
+            description: timeKeepingDescription,
+            timeMs: convertToMilliseconds(timeKeepingHour),
+            date: timeKeepingDate,
+          }
         );
         if (res.status === 200) {
           fetchTicketTimeKeepings();
@@ -292,7 +298,6 @@ function Ticket() {
 
   const onSubmit = async (data: UserSettingValues) => {
     try {
-      // Convert logo file to base64 if it's a file object
       let base64MetaPicture: File[] | null | undefined | string =
         userData?.logo;
       if (typeof data?.logo === "object" && data?.logo !== null) {
@@ -315,22 +320,23 @@ function Ticket() {
     }
   };
 
-  // ! get users
   async function getUsers(search: string) {
     try {
       const response = await getTicketOwners(search as string);
 
       if (response?.status === 200) {
         setUsers(
-          response?.data?.data?.list?.map((item: { email: string; _id: string; userDetails: any }) => ({
-            label: item?.email,
-            value: item?._id,
-            userDetails: {
-              vorname: item.userDetails?.vorname || "",
-              nachname: item.userDetails?.nachname || "",
-              logo: item.userDetails?.logo || "",
-            },
-          })) as any[]
+          response?.data?.data?.list?.map(
+            (item: { email: string; _id: string; userDetails: any }) => ({
+              label: item?.email,
+              value: item?._id,
+              userDetails: {
+                vorname: item.userDetails?.vorname || "",
+                nachname: item.userDetails?.nachname || "",
+                logo: item.userDetails?.logo || "",
+              },
+            })
+          ) as any[]
         );
       }
     } catch (error) {
@@ -341,10 +347,11 @@ function Ticket() {
     getUsers("");
   }, []);
 
-  // ! handle assign ticket owner
   const handleAssignTicketOwner = async (ownerId: string | null) => {
     try {
-      if (ownerId === "null") { ownerId = null }
+      if (ownerId === "null") {
+        ownerId = null;
+      }
       const response = await assignTicketOwner(ticket?._id!, ownerId);
       if (response?.status === 200) {
         fetchData();
@@ -425,7 +432,11 @@ function Ticket() {
       if (!ticket?._id) return;
       try {
         setIsLoading(true);
-        const response = await getTicketMessagesById(pagenum, process.env.NEXT_PUBLIC_PAGINATION_LIMIT, ticket?._id!);
+        const response = await getTicketMessagesById(
+          pagenum,
+          process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+          ticket?._id!
+        );
 
         let responseList;
         const responseData = response?.data?.data;
@@ -438,7 +449,11 @@ function Ticket() {
             pagenum: responseData?.page,
             total: responseData?.totalCount,
           });
-          setHasMore(responseData?.totalCount > pagenum * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")); // Check if more data exists
+          setHasMore(
+            responseData?.totalCount >
+              pagenum *
+                parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
+          ); // Check if more data exists
         }
       } catch (error) {
         errorResponseApiHandler(error as AxiosError);
@@ -455,20 +470,30 @@ function Ticket() {
   }, [fetchMessageData]);
 
   return (
-    <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
+    <PrivateRoute
+      allowedRoles={
+        [1, 2, 3] /* Admin, super admin and User role can access this route */
+      }
+    >
       <AdminLayout>
-        <Breadcrumbs breadcrumbs={[{ href: "/app/tickets", text: "Tickets" }, { text: ticket?.ticketId }]} />
+        <Breadcrumbs
+          breadcrumbs={[
+            { href: "/app/tickets", text: "Tickets" },
+            { text: ticket?.ticketId },
+          ]}
+        />
         {/* Title for the ticket page */}
         <div className="flex flex-wrap gap-4 justify-between items-center xs:mb-4 sm:mb-7">
           {editOrDelete.from === "title" && editOrDelete.action === "edit" ? (
             <div className="w-[20%]" ref={ticketTitleRef}>
-              <TextInput
-                type="text"
-                className="w-full"
-                label="Ticket Title"
-                value={ticketTitle}
-                onChange={(e) => setTicketTitle(e.target.value)}
-              />
+                    <TextArea
+                    rows={1}
+                    value={ticketTitle}
+                    autoFocus={true}
+                    placeholder="Ticket Title"
+                    className="!text-3xl !font-extrabold !leading-[44px] !w-full py-1 bodyText text-color0E0E0E xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4"
+                    onChange={(e:any) => setTicketTitle(e.target.value)}
+                  />
             </div>
           ) : (
             <p
@@ -476,17 +501,21 @@ function Ticket() {
               onMouseLeave={() => setTitleHover(false)}
               className={`font-bold flex space-x-3 items-center xs:text-2xl sm:text-4xl text-color0E0E0E interFonts flex-1`}
             >
-              <span onClick={() => {
-                setEditOrDelete({ from: "title", action: "edit" });
-                setTicketTitle(ticket?.title as string);
-              }}>{ticket?.title}</span>
+              <span
+                onClick={() => {
+                  setEditOrDelete({ from: "title", action: "edit" });
+                  setTicketTitle(ticket?.title as string);
+                }}
+              >
+                {ticket?.title}
+              </span>
               {titleHover && (
                 <span>
-                  <PencilIcon
-                    color={themeColors.colorD91A32}
-                    className="w-6 h-6"
-                    cursor="pointer"
-                  />
+                  <div className="flex items-center">
+                    <div className="mr-2 edit-svg">
+                      <PencilIcon color={themeColors?.colorD91A32} />
+                    </div>
+                  </div>
                 </span>
               )}
             </p>
@@ -503,56 +532,58 @@ function Ticket() {
                   style={
                     tab === "messages"
                       ? {
-                        color: themeColors.colorD91A32,
-                        borderColor: themeColors.colorD91A32,
-                      }
+                          color: themeColors.colorD91A32,
+                          borderColor: themeColors.colorD91A32,
+                        }
                       : {}
                   }
                 >
                   Ticket
                 </li>
-                {AuthState?.roleData?.roleType !== 3 && ticket?.creatorId?._id && (
-                  <li
-                    className="p-2 border-b cursor-pointer text-color707070 font-medium text-base"
-                    onClick={() => setTab("users")}
-                    style={
-                      tab === "users"
-                        ? {
-                          color: themeColors.colorD91A32,
-                          borderColor: themeColors.colorD91A32,
-                        }
-                        : {}
-                    }
-                  >
-                    Nutzer
-                  </li>
-                )}
-                {AuthState?.roleData?.roleType !== 3 && ticket?.attachments?.length ? (
+                {AuthState?.roleData?.roleType !== 3 &&
+                  ticket?.creatorId?._id && (
+                    <li
+                      className="p-2 border-b cursor-pointer text-color707070 font-medium text-base"
+                      onClick={() => setTab("users")}
+                      style={
+                        tab === "users"
+                          ? {
+                              color: themeColors.colorD91A32,
+                              borderColor: themeColors.colorD91A32,
+                            }
+                          : {}
+                      }
+                    >
+                      Nutzer
+                    </li>
+                  )}
+                {AuthState?.roleData?.roleType !== 3 && 
+                (ticket?.attachments && ticket?.attachments?.length >0 || messages.filter((m) => m.messageHtml.includes("<img")).length > 0) ? (
                   <li
                     className="p-2 border-b cursor-pointer text-color707070 font-medium text-base"
                     onClick={() => setTab("anlagen")}
                     style={
                       tab === "anlagen"
                         ? {
-                          color: themeColors.colorD91A32,
-                          borderColor: themeColors.colorD91A32,
-                        }
+                            color: themeColors.colorD91A32,
+                            borderColor: themeColors.colorD91A32,
+                          }
                         : {}
                     }
                   >
                     Anlagen
                   </li>
                 ) : null}
-                {AuthState?.roleData?.roleType !== 3 && (
+                {AuthState?.roleData?.roleType !== 3 &&  messages.filter((m) => m.messageType === "internal_comment").length > 0 &&(
                   <li
                     className="p-2 border-b cursor-pointer text-color707070 font-medium text-base"
                     onClick={() => setTab("internal-comment")}
                     style={
                       tab === "internal-comment"
                         ? {
-                          color: themeColors.colorD91A32,
-                          borderColor: themeColors.colorD91A32,
-                        }
+                            color: themeColors.colorD91A32,
+                            borderColor: themeColors.colorD91A32,
+                          }
                         : {}
                     }
                   >
@@ -579,7 +610,7 @@ function Ticket() {
                   onChange={(e) => {
                     handleTicketStatus(ticket?._id!, e.target.value);
                   }}
-                  options={statusOptions.filter(
+                  options={statusDropDownData.filter(
                     (option) => option.value !== "follow_up"
                   )}
                 />
@@ -593,7 +624,9 @@ function Ticket() {
                           <span>
                             <DownloadIcon color={themeColors.colorD91A32} />
                           </span>
-                          <span className={"font-medium text-colorD91A32"}>Ticket exportieren</span>
+                          <span className={"font-medium text-colorD91A32 interFonts"}>
+                            Ticket exportieren
+                          </span>
                         </div>
                       ),
                       onClick: () => console.log("Profile clicked"),
@@ -604,7 +637,9 @@ function Ticket() {
                           <span>
                             <MergeIcon color={themeColors.colorD91A32} />
                           </span>
-                          <span className="font-medium text-colorD91A32">Ticket fusionieren</span>
+                          <span className="font-medium text-colorD91A32 interFonts">
+                            Ticket fusionieren
+                          </span>
                         </div>
                       ),
                       onClick: () => setShowMergeOption(true),
@@ -615,7 +650,9 @@ function Ticket() {
                       <span>
                         <MenuIcon color={themeColors.colorD91A32} />
                       </span>
-                      <span className={"font-medium text-colorD91A32"}>Optionen</span>
+                      <span className={"font-medium text-colorD91A32"}>
+                        Optionen
+                      </span>
                     </div>
                   }
                 />
@@ -711,7 +748,10 @@ function Ticket() {
           />
         </div>
         <MergeModal
-          refreshData={{ messages: fetchMessageData, timekeepings: fetchTicketTimeKeepings }}
+          refreshData={{
+            messages: fetchMessageData,
+            timekeepings: fetchTicketTimeKeepings,
+          }}
           setShowMergeOption={setShowMergeOption}
           open={showMergeOption}
           ticket={ticket}

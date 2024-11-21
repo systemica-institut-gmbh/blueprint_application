@@ -35,7 +35,9 @@ export default function TicketMessages({
    * @param {number} pagenum - The page number to fetch.
    */
 
-  const visibleMessages = messages?.filter((message) => !hiddenMessages.has(message._id));
+  const visibleMessages = messages?.filter(
+    (message) => !hiddenMessages.has(message._id)
+  );
 
   useEffect(() => {
     window.addEventListener("scroll", handleScroll);
@@ -71,10 +73,16 @@ export default function TicketMessages({
   return (
     <>
       <div
-        className={`${!isInternalComments ? "border-y" : ""} max-h-[36vh] xl:h-[36dvh] md:h-[36dvh] mb-6 ticket-messages custom-scrollbar overflow-auto ${
+        className={`${
+          !isInternalComments ? "border-y" : ""
+        } max-h-[36vh] xl:h-[36dvh] md:h-[36dvh] mb-6 ticket-messages custom-scrollbar overflow-auto ${
           themeInputSizes?.InputStyle === 2 ? "rounded-[4px]" : ""
-        }`}>
-        {!isInternalComments && (
+        }`}
+      >
+        {((!isAnlagen && !isInternalComments) ||
+          (isAnlagen &&
+            ticket?.attachments &&
+            ticket?.attachments?.length > 0)) && (
           <MessageBox
             creatorDetails={creatorDetails}
             isAnlagen={isAnlagen}
@@ -88,7 +96,23 @@ export default function TicketMessages({
           (isInternalComments
             ? visibleMessages
                 ?.filter((m: IMessage) => m?.messageType === "internal_comment")
-                .map((message: IMessage, index: number, allMessages: IMessage[]) =>
+                .map(
+                  (message: IMessage, index: number, allMessages: IMessage[]) =>
+                    !hiddenMessages.has(message._id) ? (
+                      <MessageBox
+                        key={message?._id}
+                        isMessageAvailable={visibleMessages.length > 0}
+                        messagesCount={allMessages?.length}
+                        index={index}
+                        message={message}
+                        fetchData={fetchData}
+                        replyEmail={ticket?.replyEmail}
+                        toggleVisibility={toggleMessageVisibility}
+                      />
+                    ) : null
+                )
+            : visibleMessages?.map(
+                (message: IMessage, index: number, allMessages: IMessage[]) =>
                   !hiddenMessages.has(message._id) ? (
                     <MessageBox
                       key={message?._id}
@@ -101,23 +125,32 @@ export default function TicketMessages({
                       toggleVisibility={toggleMessageVisibility}
                     />
                   ) : null
-                )
-            : visibleMessages?.map((message: IMessage, index: number, allMessages: IMessage[]) =>
-                !hiddenMessages.has(message._id) ? (
-                  <MessageBox
-                    key={message?._id}
-                    isMessageAvailable={visibleMessages.length > 0}
-                    messagesCount={allMessages?.length}
-                    index={index}
-                    message={message}
-                    fetchData={fetchData}
-                    replyEmail={ticket?.replyEmail}
-                    toggleVisibility={toggleMessageVisibility}
-                  />
-                ) : null
               ))}
+
+        <div>
+          {isAnlagen &&
+            !isInternalComments && messages.length>0 &&
+            messages?.filter((m: IMessage) =>m?.attachments && m?.attachments?.length>0)
+              .map(
+                (message: IMessage, index: number, allMessages: IMessage[]) =>
+                  !hiddenMessages.has(message._id) ? (
+                    <MessageBox
+                      key={message?._id}
+                      isMessageAvailable={visibleMessages.length > 0}
+                      messagesCount={allMessages?.length}
+                      index={index}
+                      message={message}
+                      fetchData={fetchData}
+                      replyEmail={ticket?.replyEmail}
+                      toggleVisibility={toggleMessageVisibility}
+                    />
+                  ) : null
+              )}
+        </div>
       </div>
-      {ticket?.status !== "closed" && <MessageReplyBox id={id} fetchData={fetchData} />}
+      {ticket?.status !== "closed" && (
+        <MessageReplyBox id={id} fetchData={fetchData} />
+      )}
     </>
   );
 }
