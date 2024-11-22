@@ -87,7 +87,7 @@ services:
       - ./shared/config/vault/db:/vault/file
       - /blueprint/shared/node_modules
     environment:
-      - VAULT_ADDR=http://localhost:8200
+      - VAULT_ADDR=http://vault:8200
       - NODE_ENV=staging
     ports:
       - "8200:8200"
@@ -102,7 +102,7 @@ services:
           "CMD",
           "curl",
           "-f",
-          "http://localhost:8200/v1/sys/health?standbyok=true&sealed=false",
+          "http://vault:8200/v1/sys/health?standbyok=true&sealed=false",
         ]
       interval: 10s
       timeout: 5s
