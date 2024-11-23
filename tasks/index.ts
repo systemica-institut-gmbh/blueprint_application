@@ -4,17 +4,23 @@ loadConfig(__dirname, "..", "shared");
 loadConfig(__dirname);
 
 import "tsconfig-paths/register";
-import express from "express";;
+import express from "express";
 import { router } from "./api/routes/index";
 import { router as webhookRoutes } from "./api/routes/webhookRoutes";
-import { authMiddleware, loggingMiddleware, apiLimiter } from "@blueprint/shared/middleware";
+import {
+  authMiddleware,
+  loggingMiddleware,
+  apiLimiter,
+} from "@blueprint/shared/middleware";
 import { initBullMQ } from "@blueprint/shared/config";
+import { asymmetricAuthMiddleware } from "@blueprint/shared/middleware";
 
 const app = express();
 
 app.use(express.json());
 
-app.use(authMiddleware(["/webhooks/payment/events","/api/testing"]));
+app.use(authMiddleware(["/webhooks/payment/events", "/api/testing"]));
+app.use(asymmetricAuthMiddleware([]));
 
 app.use(loggingMiddleware);
 

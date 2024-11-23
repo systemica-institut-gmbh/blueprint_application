@@ -4,7 +4,10 @@ import { Request, Response } from "express";
 import { themeMessages } from "@shared/constants";
 import { uploadFileMiddleware } from "@blueprint/shared/middleware";
 import { responseHandler } from "@blueprint/shared/utils";
-import { PageJsonItem, UpdateSettingsParams } from "@shared/interfaces/cmsInterface";
+import {
+  PageJsonItem,
+  UpdateSettingsParams,
+} from "@shared/interfaces/cmsInterface";
 import { getBaseUrl } from "@blueprint/backend/api/utils/baseUrl";
 import {
   checkPageExistService,
@@ -26,7 +29,10 @@ import {
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const getAllPagesByType = async (req: Request, res: Response): Promise<void> => {
+export const getAllPagesByType = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
   const { kit, pageType } = req.body;
 
   // Use responseHandler to handle the service response
@@ -39,7 +45,10 @@ export const getAllPagesByType = async (req: Request, res: Response): Promise<vo
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const checkPageExist = async (req: Request, res: Response): Promise<void> => {
+export const checkPageExist = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
   const { urlTxt, id } = req.body;
 
   // Use responseHandler to handle the service response
@@ -76,7 +85,10 @@ export const saveFile = async (req: Request, res: Response): Promise<void> => {
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const deleteFile = async (req: Request, res: Response): Promise<void> => {
+export const deleteFile = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
   const { filename, path: filePath } = req.body?.data;
 
   if (!filename || !filePath) {
@@ -85,7 +97,14 @@ export const deleteFile = async (req: Request, res: Response): Promise<void> => 
   }
 
   // Construct the full file path
-  const fullPath = path.join(process.cwd(), "..", "frontend", "public", filePath, filename);
+  const fullPath = path.join(
+    process.cwd(),
+    "..",
+    "frontend",
+    "public",
+    filePath,
+    filename
+  );
 
   // Use responseHandler to handle the service response
   await responseHandler(res, deleteFileService, false, fullPath);
@@ -97,7 +116,10 @@ export const deleteFile = async (req: Request, res: Response): Promise<void> => 
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const updateSettings = async (req: Request<{}, {}, UpdateSettingsParams>, res: Response): Promise<void> => {
+export const updateSettings = async (
+  req: Request<{}, {}, UpdateSettingsParams>,
+  res: Response
+): Promise<void> => {
   // Joi schema for validation
   const schema = Joi.object({
     indexPage: Joi.boolean().required(),
@@ -114,7 +136,18 @@ export const updateSettings = async (req: Request<{}, {}, UpdateSettingsParams>,
 
   const { error } = schema.validate(req.body);
 
-  const { id, urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, page, pageType } = req.body;
+  const {
+    id,
+    urlTxt,
+    picture,
+    indexPage,
+    structuredData,
+    metaTitle,
+    metaDesc,
+    metaKeywords,
+    page,
+    pageType,
+  } = req.body;
 
   // Get base URL for constructing full URLs
   const baseUrl = getBaseUrl(req);
@@ -180,7 +213,18 @@ export const save = async (req: Request, res: Response): Promise<void> => {
 
   const { error } = cmsSchema.validate(req.body);
 
-  const { urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, page, pageType, kit } = req.body;
+  const {
+    urlTxt,
+    picture,
+    indexPage,
+    structuredData,
+    metaTitle,
+    metaDesc,
+    metaKeywords,
+    page,
+    pageType,
+    kit,
+  } = req.body;
   const cmsKit = JSON.parse(kit) as PageJsonItem[];
   const baseUrl = getBaseUrl(req);
 
@@ -206,7 +250,10 @@ export const save = async (req: Request, res: Response): Promise<void> => {
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const getAllPages = async (req: Request, res: Response): Promise<void> => {
+export const getAllPages = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
   // Pagination parameters
   const page = parseInt(req.query.page as string) || null;
   const limit = parseInt(req.query.limit as string) || null;
@@ -217,7 +264,15 @@ export const getAllPages = async (req: Request, res: Response): Promise<void> =>
   const searchQuery = req.query.search as string;
 
   // Use responseHandler to handle the service response
-  await responseHandler(res, getAllPagesService, false, page, limit, typeArray, searchQuery);
+  await responseHandler(
+    res,
+    getAllPagesService,
+    false,
+    page,
+    limit,
+    typeArray,
+    searchQuery
+  );
 };
 
 /**
@@ -226,7 +281,10 @@ export const getAllPages = async (req: Request, res: Response): Promise<void> =>
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const deleteById = async (req: Request, res: Response): Promise<void> => {
+export const deleteById = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
   const { id } = req.body;
 
   // Use responseHandler to handle the service response
@@ -239,7 +297,10 @@ export const deleteById = async (req: Request, res: Response): Promise<void> => 
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const getPageById = async (req: Request, res: Response): Promise<void> => {
+export const getPageById = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
   const { id } = req.body;
 
   // Use responseHandler to handle the service response
@@ -252,7 +313,10 @@ export const getPageById = async (req: Request, res: Response): Promise<void> =>
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const getPageByUrlTxt = async (req: Request, res: Response): Promise<void> => {
+export const getPageByUrlTxt = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
   const { urlTxt } = req.body;
 
   // Use responseHandler to handle the service response
