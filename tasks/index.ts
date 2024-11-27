@@ -19,7 +19,13 @@ const app = express();
 
 app.use(express.json());
 
-app.use(authMiddleware(["/webhooks/payment/events", "/api/testing"]));
+app.use(
+  authMiddleware([
+    "/webhooks/payment/events",
+    "/api/testing",
+    "/api/email/send-email",
+  ])
+);
 app.use(asymmetricAuthMiddleware([]));
 
 app.use(loggingMiddleware);
