@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import yaml from "yaml";
+import { Project, ts, FunctionDeclaration } from "ts-morph";
 import {
   OpenApiGeneratorV3,
   OpenAPIRegistry,
@@ -22,18 +23,41 @@ export const bearerAuth = registry.registerComponent(
   }
 );
 
-const importAllDefinitions = async () => {
-  fs.readdirSync(path.join(__dirname, "definitions")).forEach(
-    async (filename) => {
-      if (filename.endsWith(".ts") && filename != path.basename(__filename)) {
-        await import(path.join(__dirname, "definitions", filename));
+const project = new Project({
+  tsConfigFilePath: path.join(__dirname, "../backend/tsconfig.json"),
+});
+
+const analyzeRoutes = async (filePath: string) => {
+  const sourceFile = project.getSourceFileOrThrow(filePath);
+
+  const routes: { method: string; route: string; handler: string }[] = [];
+
+  sourceFile.forEachDescendant((node) => {
+    if (
+      node.isKind(ts.SyntaxKind.CallExpression) &&
+      node.getText().includes("use")
+    ) {
+      // router.use("/cms", cmsRoutes);
+      // router.use(blueprintRoutes);
+      for (const argument of node.getArguments()) {
+        if (argument.isKind(ts.SyntaxKind.Identifier)) {
+          console.log(argument.getDefinitions()[0].compilerObject.fileName);
+        }
       }
     }
-  );
+  });
+
+  return routes;
 };
 
 (async () => {
-  await importAllDefinitions();
+  const routes = await analyzeRoutes(
+    path.join(__dirname, "../backend/api/routes/index.ts")
+  );
+
+  // schemas.forEach((schema) => {
+  //   console.log(schema);
+  // });
 
   const generator = new OpenApiGeneratorV3(registry.definitions);
   const docs = generator.generateDocument({
