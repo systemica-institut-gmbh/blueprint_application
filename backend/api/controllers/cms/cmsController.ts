@@ -1,5 +1,4 @@
 import path from "path";
-import Joi from "joi";
 import { Request, Response } from "express";
 import { themeMessages } from "@shared/constants";
 import { uploadFileMiddleware } from "@blueprint/shared/middleware";
@@ -19,6 +18,7 @@ import {
   updateKitService,
   updateSettingsService,
 } from "api/services/cms/cmsService";
+import { deleteFileValidation, saveValidation, updateKitValidation, updateSettingsValidation } from "api/validation/cmsValidation";
 
 /**
  * Handles retrieving all pages by page type.
@@ -77,18 +77,15 @@ export const saveFile = async (req: Request, res: Response): Promise<void> => {
  * @returns {Promise<void>}
  */
 export const deleteFile = async (req: Request, res: Response): Promise<void> => {
-  const { filename, path: filePath } = req.body?.data;
-
-  if (!filename || !filePath) {
-    res.status(400).json({ error: themeMessages.ValidationError });
-    return;
-  }
+  const { filename, filePath } = req.body;
 
   // Construct the full file path
   const fullPath = path.join(process.cwd(), "..", "frontend", "public", filePath, filename);
 
+  const error = deleteFileValidation(req);
+
   // Use responseHandler to handle the service response
-  await responseHandler(res, deleteFileService, false, fullPath);
+  await responseHandler(res, deleteFileService, error, fullPath);
 };
 
 /**
@@ -98,29 +95,15 @@ export const deleteFile = async (req: Request, res: Response): Promise<void> => 
  * @returns {Promise<void>}
  */
 export const updateSettings = async (req: Request<{}, {}, UpdateSettingsParams>, res: Response): Promise<void> => {
-  // Joi schema for validation
-  const schema = Joi.object({
-    indexPage: Joi.boolean().required(),
-    structuredData: Joi.string().allow("", null),
-    metaTitle: Joi.string().allow("", null),
-    metaDesc: Joi.string().allow("", null),
-    metaKeywords: Joi.array().allow(null),
-    urlTxt: Joi.string().required(),
-    page: Joi.string().required(),
-    picture: Joi.string().allow("", null),
-    pageType: Joi.number().required(),
-    id: Joi.string().allow(""),
-  });
-
-  const { error } = schema.validate(req.body);
-
   const { id, urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, page, pageType } = req.body;
 
   // Get base URL for constructing full URLs
   const baseUrl = getBaseUrl(req);
 
+  const error = updateSettingsValidation(req);
+
   // Use responseHandler to handle the service response
-  await responseHandler(res, updateSettingsService, !!error, {
+  await responseHandler(res, updateSettingsService, error, {
     baseUrl,
     id,
     urlTxt,
@@ -142,19 +125,13 @@ export const updateSettings = async (req: Request<{}, {}, UpdateSettingsParams>,
  * @returns {Promise<void>}
  */
 export const updateKit = async (req: Request, res: Response): Promise<void> => {
-  // Joi schema for validation
-  const cms = Joi.object({
-    kit: Joi.string().required(),
-    id: Joi.string().allow(""),
-  });
-
-  const { error } = cms.validate(req.body);
-
   const { id, kit } = req.body;
   const cmsKit = JSON.parse(kit) as PageJsonItem[];
 
+  const error = updateKitValidation(req);
+
   // Use responseHandler to handle the service response
-  await responseHandler(res, updateKitService, !!error, id, cmsKit);
+  await responseHandler(res, updateKitService, error, id, cmsKit);
 };
 
 /**
@@ -164,28 +141,14 @@ export const updateKit = async (req: Request, res: Response): Promise<void> => {
  * @returns {Promise<void>}
  */
 export const save = async (req: Request, res: Response): Promise<void> => {
-  // Joi schema for validation
-  const cmsSchema = Joi.object({
-    indexPage: Joi.boolean().required(),
-    structuredData: Joi.string().allow("", null),
-    metaTitle: Joi.string().allow("", null),
-    metaDesc: Joi.string().allow("", null),
-    metaKeywords: Joi.array().allow(null),
-    urlTxt: Joi.string().required(),
-    page: Joi.string().required(),
-    picture: Joi.string().allow("", null),
-    pageType: Joi.number().required(),
-    kit: Joi.string().required(),
-  });
-
-  const { error } = cmsSchema.validate(req.body);
-
   const { urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, page, pageType, kit } = req.body;
   const cmsKit = JSON.parse(kit) as PageJsonItem[];
   const baseUrl = getBaseUrl(req);
 
+  const error = saveValidation(req);
+
   // Use responseHandler to handle the service response
-  await responseHandler(res, saveCmsService, !!error, {
+  await responseHandler(res, saveCmsService, error, {
     baseUrl,
     urlTxt,
     picture,
