@@ -13,28 +13,4 @@ components:
       bearerFormat: JWT
   schemas: {}
   parameters: {}
-paths:
-  /auth/login:
-    post:
-      summary: Email-Pass/Google Login
-      description: Email-Pass Login, or with Google (Code Flow), successfull respond
-        with user data and token data.
-      security: []
-      tags:
-        - Authentication
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                email:
-                  type: string
-                  format: email
-                password:
-                  type: string
-                googleCode:
-                  type: string
-      responses:
-        "200":
-          description: Object with user data and token data.
+paths: {}
