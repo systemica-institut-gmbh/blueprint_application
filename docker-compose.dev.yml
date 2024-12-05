@@ -40,10 +40,10 @@ services:
       - ./shared:/usr/src/app/shared
       - ./blueprint:/usr/src/app/blueprint
       - ./:/usr/src/app
-      - /usr/src/app/backend/node_modules  # Volume for backend node_modules
+      - /usr/src/app/backend/node_modules # Volume for backend node_modules
       - /usr/src/app/shared/node_modules
-      - /usr/src/app/blueprint/backend/node_modules  # Volume for blueprint backend node_modules
-      - /usr/src/app/blueprint/shared/node_modules  # Volume for blueprint shared node_modules
+      - /usr/src/app/blueprint/backend/node_modules # Volume for blueprint backend node_modules
+      - /usr/src/app/blueprint/shared/node_modules # Volume for blueprint shared node_modules
     environment:
       - NODE_ENV=development
       - REDIS_HOST=redis
@@ -52,7 +52,7 @@ services:
 
   tasks:
     container_name: blueprint-application-dev-container-tasks
-    volumes: 
+    volumes:
       - ./tsconfig.base.json:/usr/src/app/tsconfig.base.json
       - ./blueprint/shared:/usr/src/app/blueprint/shared
       - ./blueprint/tasks:/usr/src/app/blueprint/tasks
@@ -73,6 +73,40 @@ services:
       - redis
     networks:
       - blueprint-application-dev
+
+  worker:
+    image: blueprint-application-dev-image-worker
+    deploy:
+      mode: replicated
+      replicas: 3
+    build:
+      context: .
+      dockerfile: ./docker/development/Dockerfile.worker.dev
+    depends_on:
+      vault:
+        condition: service_healthy # Only start backend when Vault is healthy
+      mongodb:
+        condition: service_started
+      redis:
+        condition: service_started
+    networks:
+      - blueprint-application-dev
+    volumes:
+      - ./tsconfig.base.json:/usr/src/app/tsconfig.base.json
+      - ./blueprint/backend:/usr/src/app/blueprint/backend
+      - ./blueprint/shared:/usr/src/app/blueprint/shared
+      - ./blueprint/worker:/usr/src/app/blueprint/worker
+      - ./backend:/usr/src/app/backend
+      - ./shared:/usr/src/app/shared
+      - ./worker:/usr/src/app/worker
+      - /usr/src/app/backend/node_modules
+      - /usr/src/app/shared/node_modules
+      - /usr/src/app/worker/node_modules
+    environment:
+      - NODE_ENV=development
+      - REDIS_HOST=redis
+      - VAULT_ADDR=http://vault:8200
+    restart: on-failure
 
   mongodb:
     container_name: blueprint-application-dev-container-mongodb
@@ -117,7 +151,13 @@ services:
     networks:
       - blueprint-application-dev
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8200/v1/sys/health?standbyok=true&sealed=false"]
+      test:
+        [
+          "CMD",
+          "curl",
+          "-f",
+          "http://localhost:8200/v1/sys/health?standbyok=true&sealed=false",
+        ]
       interval: 10s
       timeout: 5s
       retries: 5

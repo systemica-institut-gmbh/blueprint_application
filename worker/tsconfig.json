@@ -1,0 +1,49 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "es6",
+    "module": "commonjs",
+    "strict": true,
+    "esModuleInterop": true,
+    "outDir": "./dist",
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "node",
+    "types": [
+      "node",
+    ],
+    "baseUrl": "./",
+    "paths": {
+      "@shared/*": [
+        "../shared/*"
+      ],
+      "@backend/*": [
+        "../backend/*"
+      ],
+      "@blueprint/shared/*": [
+        "../blueprint/shared/*"
+      ],
+      "@blueprint/backend/*": [
+        "../blueprint/backend/*"
+      ],
+      "@blueprint/tasks/*": [
+        "../blueprint/tasks/*"
+      ],
+      "@blueprint/worker/*": [
+        "../blueprint/worker/*"
+      ],
+    }
+  },
+  "include": [
+    "**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ],
+  "ts-node": {
+    "require": [
+      "tsconfig-paths/register"
+    ]
+  }
+}
