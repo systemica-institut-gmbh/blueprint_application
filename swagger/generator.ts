@@ -51,7 +51,7 @@ const analyzeRoutes = async (route: string, filePath: string) => {
         // get handler from the next arguments
         // middleware will be called but will not be added to the routes (need to be optimized)
         if (argument.isKind(ts.SyntaxKind.Identifier)) {
-          console.log(argument.getDefinitions()[0].compilerObject.fileName);
+          // console.log(argument.getDefinitions()[0].compilerObject.fileName);
           /*
             if the fileName end with Controller, we won't do line by line analysis. 
             Rather we will go to that particular function that is defined in the argument. 
@@ -70,6 +70,7 @@ const analyzeRoutes = async (route: string, filePath: string) => {
             const controller = project.getSourceFileOrThrow(
               argument.getDefinitions()[0].compilerObject.fileName
             );
+
             controller.forEachDescendant((node) => {
               if (
                 node.isKind(ts.SyntaxKind.FunctionDeclaration) &&
@@ -84,12 +85,13 @@ const analyzeRoutes = async (route: string, filePath: string) => {
                   ) {
                     const validationFunction = node.getText().split("(")[0];
                     console.log(validationFunction);
+                    
                   }
                 });
               }
             });
           } else {
-            console.log("Calling non-controller function");
+            // console.log("Calling non-controller function");
             analyzeRoutes(
               route,
               argument.getDefinitions()[0].compilerObject.fileName
@@ -118,7 +120,7 @@ const analyzeRoutes = async (route: string, filePath: string) => {
       let method = "";
       let endpoint = "";
       let handler = "";
-      let handlerSourceFile = "";
+      let handlerSourceFilePath = "";
       let handlerIdentifier = null;
       for (const argument of node.getArguments()) {
         if (argument.isKind(ts.SyntaxKind.StringLiteral)) {
@@ -126,7 +128,7 @@ const analyzeRoutes = async (route: string, filePath: string) => {
         }
         if (argument.isKind(ts.SyntaxKind.Identifier)) {
           handler = argument.getText();
-          handlerSourceFile =
+          handlerSourceFilePath =
             argument.getDefinitions()[0].compilerObject.fileName;
           handlerIdentifier = argument;
         }
@@ -144,14 +146,26 @@ const analyzeRoutes = async (route: string, filePath: string) => {
         method = "DELETE";
       }
 
-      console.log({ method, route: `${route}/${endpoint}`, handler });
+      console.log({ method, route: `${route}${endpoint}`, handler });
+
+      const handlerSourceFile = project.getSourceFileOrThrow(handlerSourceFilePath);
+
+      let importPath = null;
+      handlerSourceFile.forEachDescendant((node) => {
+        if (node.isKind(ts.SyntaxKind.ImportDeclaration) && node.getText().includes("Validation")) {
+          importPath = node.getModuleSpecifier().getText();
+          console.log(importPath);
+        }
+      });
+
+      console.log({ method, route: `${route}${endpoint}`, handler });
 
       handlerIdentifier?.getDefinitionNodes().forEach((node) => {
         // console.log("Kind: " + node.getKindName() + "Text: " + node.getText());
         node.forEachDescendant((node) => {
-          console.log("Descendant", node.getText());
+          // console.log("Descendant", node.getText());
           if (
-            node.isKind(ts.SyntaxKind.CallExpression) &&
+            node.isKind(ts.SyntaxKind.CallExpression) && 
             node.getText().includes("Validation")
           ) {
             const validationFunction = node.getText().split("(")[0];
