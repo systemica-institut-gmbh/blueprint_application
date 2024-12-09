@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import yaml from "yaml";
-import { Project, ts, FunctionDeclaration } from "ts-morph";
+import { Project, ts, FunctionDeclaration, CallExpression } from "ts-morph";
 import {
   OpenApiGeneratorV3,
   OpenAPIRegistry,
@@ -9,10 +9,11 @@ import {
 import { z } from "zod";
 import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
 
+// Extend Zod for OpenAPI
 extendZodWithOpenApi(z);
 
-export const registry = new OpenAPIRegistry();
-
+// Initialize OpenAPI Registry
+const registry = new OpenAPIRegistry();
 export const bearerAuth = registry.registerComponent(
   "securitySchemes",
   "bearerAuth",
@@ -23,202 +24,133 @@ export const bearerAuth = registry.registerComponent(
   }
 );
 
+// Initialize ts-morph Project
 const project = new Project({
   tsConfigFilePath: path.join(__dirname, "../backend/tsconfig.json"),
 });
 
-const analyzeRoutes = async (route: string, filePath: string) => {
+// Helper function to resolve file paths
+const resolveFilePath = (currentPath: string, relativePath: string): string => {
+  const currentDir = path.dirname(currentPath);
+  return path.resolve(currentDir, `${relativePath}.ts`);
+};
+
+// Analyze routes for middleware and controllers
+const analyzeRoutes = async (routePrefix: string, filePath: string) => {
   const sourceFile = project.getSourceFileOrThrow(filePath);
 
   const routes: { method: string; route: string; handler: string }[] = [];
 
   sourceFile.forEachDescendant((node) => {
-    let filePath = null;
-    /*
-      use keyword: 
-      router.use("/cms", cmsRoutes);
-      router.use(blueprintRoutes);
-    */
-    if (
-      node.isKind(ts.SyntaxKind.CallExpression) &&
-      node.getText().includes("use")
-    ) {
-      let route = "";
-      for (const argument of node.getArguments()) {
-        // get route from the first argument
-        if (argument.isKind(ts.SyntaxKind.StringLiteral)) {
-          route = argument.getText().replace(/"/g, "");
-        }
-        // get handler from the next arguments
-        // middleware will be called but will not be added to the routes (need to be optimized)
-        if (argument.isKind(ts.SyntaxKind.Identifier)) {
-          // console.log(argument.getDefinitions()[0].compilerObject.fileName);
-          /*
-            if the fileName end with Controller, we won't do line by line analysis. 
-            Rather we will go to that particular function that is defined in the argument. 
-            After going to that function, we will analyze the function and get the validation function from there.
-          */
-          if (
-            argument
-              .getDefinitions()[0]
-              .compilerObject.fileName.includes("Controller")
-          ) {
-            console.log(
-              "Controller",
-              argument.getDefinitions()[0].compilerObject.fileName
-            );
+    if (node.isKind(ts.SyntaxKind.CallExpression)) {
+      const callExpression = node.asKindOrThrow(ts.SyntaxKind.CallExpression) as CallExpression;
 
-            filePath = argument.getDefinitions()[0].compilerObject.fileName;
-
-            const controller = project.getSourceFileOrThrow(
-              argument.getDefinitions()[0].compilerObject.fileName
-            );
-
-            controller.forEachDescendant((node) => {
-              if (
-                node.isKind(ts.SyntaxKind.FunctionDeclaration) &&
-                node.getName() === argument.getText()
-              ) {
-                const functionNode = node as FunctionDeclaration;
-
-                functionNode.forEachDescendant((node) => {
-                  if (
-                    node.isKind(ts.SyntaxKind.CallExpression) &&
-                    node.getText().includes("validation")
-                  ) {
-                    const validationFunction = node.getText().split("(")[0];
-                    console.log(validationFunction);
-                    
-                  }
-                });
-              }
-            });
-          } else {
-            // console.log("Calling non-controller function");
-            analyzeRoutes(
-              route,
-              argument.getDefinitions()[0].compilerObject.fileName
-            );
-          }
-        }
+      if (callExpression.getText().includes("use")) {
+        handleUseExpression(callExpression, routePrefix);
+      } else if (callExpression.getText().includes("router.")) {
+        const routeDetails = analyzeRouterCall(callExpression, routePrefix);
+        if (routeDetails) routes.push(routeDetails);
       }
-    }
-
-    /*
-      verb keyword: 
-      router.post("/getById", getById);
-      router.post("/updateUserDetails", updateUserDetails);
-      router.patch("/updateUserNote", updateUserNote);
-      router.post("/updateUserEmailPass", updateUserEmailPass);
-      router.post("/bank", createUserBank);
-      router.post("/discount", setDiscount);
-      router.get("/get-users-and-anonusers", getAllUserAndAnnonUsers);
-
-      router is a variable name, so it can be anything, we need to determine the router variable with Express Router Type and then find the route from there.
-    */
-    if (
-      node.isKind(ts.SyntaxKind.CallExpression) &&
-      node.getText().includes("router.")
-    ) {
-      let method = "";
-      let endpoint = "";
-      let handler = "";
-      let handlerSourceFilePath = "";
-      let handlerIdentifier = null;
-      for (const argument of node.getArguments()) {
-        if (argument.isKind(ts.SyntaxKind.StringLiteral)) {
-          endpoint = argument.getText().replace(/"/g, "");
-        }
-        if (argument.isKind(ts.SyntaxKind.Identifier)) {
-          handler = argument.getText();
-          handlerSourceFilePath =
-            argument.getDefinitions()[0].compilerObject.fileName;
-          handlerIdentifier = argument;
-        }
-      }
-
-      if (node.getFirstChild()?.getText().includes("post")) {
-        method = "POST";
-      } else if (node.getFirstChild()?.getText().includes("get")) {
-        method = "GET";
-      } else if (node.getFirstChild()?.getText().includes("put")) {
-        method = "PUT";
-      } else if (node.getFirstChild()?.getText().includes("patch")) {
-        method = "PATCH";
-      } else if (node.getFirstChild()?.getText().includes("delete")) {
-        method = "DELETE";
-      }
-
-      console.log({ method, route: `${route}${endpoint}`, handler });
-      // console.log(handlerSourceFilePath);
-
-      const handlerSourceFile = project.getSourceFileOrThrow(handlerSourceFilePath);
-
-      let importPath = null;
-      handlerSourceFile.forEachDescendant((node) => {
-        if (node.isKind(ts.SyntaxKind.ImportDeclaration) && node.getText().includes("Validation")) {
-          importPath = node.getModuleSpecifier().getText().replace(/['"]/g, "");
-          console.log(importPath);
-
-          const currentFilePath = handlerSourceFile.getFilePath();
-
-          // Get the directory of the handler file
-          let currentDir = path.dirname(currentFilePath);
-
-          // Move back three directories
-          currentDir = path.resolve(currentDir, "../../../"); 
-
-          // Append the importPath and ensure it has a `.ts` extension
-          const adjustedPath = path.resolve(currentDir, `${importPath}.ts`); 
-
-          console.log(`Adjusted path: ${adjustedPath}`);
-        }
-      });
-
-      if (importPath) {
-        // console.log(__dirname);
-        // const validationFile = project.getSourceFileOrThrow(importPath)
-      }
-
-      handlerIdentifier?.getDefinitionNodes().forEach((node) => {
-        // console.log("Kind: " + node.getKindName() + "Text: " + node.getText());
-        node.forEachDescendant((node) => {
-          // console.log("Descendant", node.getText());
-
-          if (
-            node.isKind(ts.SyntaxKind.CallExpression) && 
-            node.getText().includes("Validation")
-          ) {
-            const validationFunction = node.getText().split("(")[0];
-            console.log(validationFunction);
-          }
-        });
-      });
     }
   });
 
   return routes;
 };
 
-(async () => {
-  const routes = await analyzeRoutes(
-    "/api",
-    path.join(__dirname, "../backend/api/routes/index.ts")
-  );
+// Handle `router.use` calls
+const handleUseExpression = (callExpression: CallExpression, routePrefix: string) => {
+  callExpression.getArguments().forEach((arg) => {
+    if (arg.isKind(ts.SyntaxKind.StringLiteral)) {
+      const subRoute = arg.getText().replace(/^['"]|['"]$/g, "");
+    //   console.log(`Middleware registered at: ${routePrefix}${subRoute}`);
+    } else if (arg.isKind(ts.SyntaxKind.Identifier)) {
+      const definition = arg.getDefinitions()[0];
+      const fileName = definition?.compilerObject?.fileName;
 
-  // schemas.forEach((schema) => {
-  //   console.log(schema);
-  // });
-  return;
+      if (fileName) {
+        if (fileName.includes("Controller")) {
+          analyzeController(fileName);
+        } else {
+          analyzeRoutes(routePrefix, fileName);
+        }
+      }
+    }
+  });
+};
 
+// Analyze individual controller files
+const analyzeController = async (filePath: string) => {
+  const controllerFile = project.getSourceFileOrThrow(filePath);
+
+  controllerFile.forEachDescendant((node) => {
+		// console.log(node.getText());
+    if (node.isKind(ts.SyntaxKind.CallExpression) && node.getText().includes("Validation")) {
+			const validationFn = node.getText().split("(")[0];
+			console.log(`Validation function detected: ${validationFn}`);
+  	}
+  });
+};
+
+// Analyze router method calls (e.g., `router.get`, `router.post`)
+const analyzeRouterCall = (
+  callExpression: CallExpression,
+  routePrefix: string
+): { method: string; route: string; handler: string } | null => {
+  let method = "";
+  let endpoint = "";
+  let handler = "";
+
+  const firstChild = callExpression.getFirstChild();
+  if (firstChild) {
+    if (firstChild.getText().includes("post")) method = "POST";
+    else if (firstChild.getText().includes("get")) method = "GET";
+    else if (firstChild.getText().includes("put")) method = "PUT";
+    else if (firstChild.getText().includes("patch")) method = "PATCH";
+    else if (firstChild.getText().includes("delete")) method = "DELETE";
+  }
+
+  callExpression.getArguments().forEach((arg) => {
+    if (arg.isKind(ts.SyntaxKind.StringLiteral)) {
+      endpoint = arg.getText().replace(/"/g, "");
+    } else if (arg.isKind(ts.SyntaxKind.Identifier)) {
+      handler = arg.getText();
+      const handlerDefinition = arg.getDefinitions()[0]?.compilerObject?.fileName;
+
+      if (handlerDefinition?.includes("Validation")) {
+        analyzeValidationFile(handlerDefinition);
+      }
+    }
+  });
+
+  if (method && endpoint && handler) {
+    // console.log({ method, route: `${routePrefix}${endpoint}`, handler });
+    return { method, route: `${routePrefix}${endpoint}`, handler };
+  }
+
+  return null;
+};
+
+// Analyze validation files
+const analyzeValidationFile = (filePath: string) => {
+  const validationFile = project.getSourceFileOrThrow(filePath);
+  console.log(`Analyzing validation file: ${filePath}`);
+
+  validationFile.forEachDescendant((node) => {
+    if (node.isKind(ts.SyntaxKind.CallExpression)) {
+      console.log(`Validation function found: ${node.getText()}`);
+    }
+  });
+};
+
+// Generate OpenAPI documentation
+const generateOpenApiDocs = () => {
   const generator = new OpenApiGeneratorV3(registry.definitions);
   const docs = generator.generateDocument({
     openapi: "3.0.0",
     info: {
       version: process.env.SWAGGER_VERSION ?? "0.0.1",
       title: process.env.SWAGGER_TITLE ?? "Blueprint API",
-      description:
-        process.env.SWAGGER_DESCRIPTION ?? "API for Blueprint Application",
+      description: process.env.SWAGGER_DESCRIPTION ?? "API for Blueprint Application",
     },
     servers: [
       {
@@ -227,9 +159,16 @@ const analyzeRoutes = async (route: string, filePath: string) => {
     ],
   });
 
-  const fileContent = yaml.stringify(docs);
+  const yamlContent = yaml.stringify(docs);
+  const outputPath = path.join(__dirname, "swagger.yml");
 
-  fs.writeFileSync(`${__dirname}/swagger.yml`, fileContent, {
-    encoding: "utf-8",
-  });
+  fs.writeFileSync(outputPath, yamlContent, { encoding: "utf-8" });
+  console.log(`Swagger documentation generated at: ${outputPath}`);
+};
+
+// Main execution
+(async () => {
+  const routeFilePath = path.join(__dirname, "../backend/api/routes/index.ts");
+  await analyzeRoutes("/api", routeFilePath);
+//   generateOpenApiDocs();
 })();
