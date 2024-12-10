@@ -79,19 +79,6 @@ const handleUseExpression = (callExpression: CallExpression, routePrefix: string
   });
 };
 
-// Analyze individual controller files
-const analyzeController = async (filePath: string) => {
-  const controllerFile = project.getSourceFileOrThrow(filePath);
-
-  controllerFile.forEachDescendant((node) => {
-		// console.log(node.getText());
-    if (node.isKind(ts.SyntaxKind.CallExpression) && node.getText().includes("Validation")) {
-			const validationFn = node.getText().split("(")[0];
-			console.log(`Validation function detected: ${validationFn}`);
-  	}
-  });
-};
-
 // Analyze router method calls (e.g., `router.get`, `router.post`)
 const analyzeRouterCall = (
   callExpression: CallExpression,
@@ -116,19 +103,33 @@ const analyzeRouterCall = (
     } else if (arg.isKind(ts.SyntaxKind.Identifier)) {
       handler = arg.getText();
       const handlerDefinition = arg.getDefinitions()[0]?.compilerObject?.fileName;
+      // console.log(handlerDefinition)
 
-      if (handlerDefinition?.includes("Validation")) {
-        analyzeValidationFile(handlerDefinition);
+      if (handlerDefinition?.includes("Controller")) {
+        analyzeController(handlerDefinition);
       }
     }
   });
 
   if (method && endpoint && handler) {
-    console.log({ method, route: `${routePrefix}${endpoint}`, handler });
+    // console.log({ method, route: `${routePrefix}${endpoint}`, handler });
     return { method, route: `${routePrefix}${endpoint}`, handler };
   }
 
   return null;
+};
+
+// Analyze individual controller files
+const analyzeController = async (filePath: string) => {
+  const controllerFile = project.getSourceFileOrThrow(filePath);
+
+  controllerFile.forEachDescendant((node) => {
+		// console.log(node.getText());
+    if (node.isKind(ts.SyntaxKind.CallExpression) && node.getText().includes("Validation")) {
+			const validationFn = node.getText().split("(")[0];
+			console.log(`Validation function detected: ${validationFn}`);
+  	}
+  });
 };
 
 // Analyze validation files
