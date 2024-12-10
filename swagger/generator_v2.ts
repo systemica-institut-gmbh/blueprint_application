@@ -59,10 +59,11 @@ const analyzeRoutes = async (routePrefix: string, filePath: string) => {
 
 // Handle `router.use` calls
 const handleUseExpression = (callExpression: CallExpression, routePrefix: string) => {
+  let subRoute = "";
   callExpression.getArguments().forEach((arg) => {
     if (arg.isKind(ts.SyntaxKind.StringLiteral)) {
-      const subRoute = arg.getText().replace(/^['"]|['"]$/g, "");
-    //   console.log(`Middleware registered at: ${routePrefix}${subRoute}`);
+      subRoute = arg.getText().replace(/^['"]|['"]$/g, "");
+      // console.log(`Middleware registered at: ${routePrefix}${subRoute}`);
     } else if (arg.isKind(ts.SyntaxKind.Identifier)) {
       const definition = arg.getDefinitions()[0];
       const fileName = definition?.compilerObject?.fileName;
@@ -71,7 +72,7 @@ const handleUseExpression = (callExpression: CallExpression, routePrefix: string
         if (fileName.includes("Controller")) {
           analyzeController(fileName);
         } else {
-          analyzeRoutes(routePrefix, fileName);
+          analyzeRoutes(`${routePrefix}${subRoute}`, fileName);
         }
       }
     }
@@ -111,7 +112,7 @@ const analyzeRouterCall = (
 
   callExpression.getArguments().forEach((arg) => {
     if (arg.isKind(ts.SyntaxKind.StringLiteral)) {
-      endpoint = arg.getText().replace(/"/g, "");
+      endpoint = arg.getText().replace(/^['"]|['"]$/g, "");
     } else if (arg.isKind(ts.SyntaxKind.Identifier)) {
       handler = arg.getText();
       const handlerDefinition = arg.getDefinitions()[0]?.compilerObject?.fileName;
@@ -123,7 +124,7 @@ const analyzeRouterCall = (
   });
 
   if (method && endpoint && handler) {
-    // console.log({ method, route: `${routePrefix}${endpoint}`, handler });
+    console.log({ method, route: `${routePrefix}${endpoint}`, handler });
     return { method, route: `${routePrefix}${endpoint}`, handler };
   }
 
