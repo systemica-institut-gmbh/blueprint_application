@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import yaml from "yaml";
-import { Project, ts, FunctionDeclaration, CallExpression } from "ts-morph";
+import { Project, ts, FunctionDeclaration, CallExpression, Identifier, Node } from "ts-morph";
 import {
   OpenApiGeneratorV3,
   OpenAPIRegistry,
@@ -66,11 +66,12 @@ const handleUseExpression = (callExpression: CallExpression, routePrefix: string
       // console.log(`Middleware registered at: ${routePrefix}${subRoute}`);
     } else if (arg.isKind(ts.SyntaxKind.Identifier)) {
       const definition = arg.getDefinitions()[0];
+      // console.log(definition);
       const fileName = definition?.compilerObject?.fileName;
 
       if (fileName) {
         if (fileName.includes("Controller")) {
-          analyzeController(fileName);
+          analyzeController(arg);
         } else {
           analyzeRoutes(`${routePrefix}${subRoute}`, fileName);
         }
@@ -103,10 +104,9 @@ const analyzeRouterCall = (
     } else if (arg.isKind(ts.SyntaxKind.Identifier)) {
       handler = arg.getText();
       const handlerDefinition = arg.getDefinitions()[0]?.compilerObject?.fileName;
-      // console.log(handlerDefinition)
 
       if (handlerDefinition?.includes("Controller")) {
-        analyzeController(handlerDefinition);
+        analyzeController(arg);
       }
     }
   });
@@ -120,31 +120,17 @@ const analyzeRouterCall = (
 };
 
 // Analyze individual controller files
-const analyzeController = async (filePath: string) => {
-  const controllerFile = project.getSourceFileOrThrow(filePath);
-
-  const importDeclarations = controllerFile.getImportDeclarations();
-
-  controllerFile.forEachDescendant((node) => {
-		// console.log(node.getText());
-    if (node.isKind(ts.SyntaxKind.CallExpression) && node.getText().includes("Validation")) {
-			const validationFn = node.getText().split("(")[0];
-			console.log(`Validation function detected: ${validationFn}`);
-      const schemaName = `${validationFn.split("Validation")[0]}Schema`;
-
-      const validationImport = importDeclarations.find((imp) =>
-        imp.getModuleSpecifierValue().includes("Validation")
-      );
-    
-      if (validationImport) {
-        const validationFilePath = validationImport.getModuleSpecifierSourceFile();
-      
-        if (validationFilePath) {
-          // console.log("Validation file path:", validationFilePath.getFilePath());
-          analyzeValidationFile(validationFilePath.getFilePath(), schemaName);
-        }
+const analyzeController = async (identifier: Identifier) => {
+  identifier.getDefinitionNodes().forEach((node) => {
+    node.forEachDescendant((node) => {
+      if (node.isKind(ts.SyntaxKind.CallExpression) && node.getText().includes("Validation")) {
+        const validationFn = node.getText().split("(")[0];
+        console.log(`Validation function detected: ${validationFn}`);
+        const schemaName = `${validationFn.split("Validation")[0]}Schema`;
+        // analyzeValidationFile(, schemaName);
+        console.log(schemaName);
       }
-  	}
+    })
   });
 };
 
