@@ -112,7 +112,7 @@ const analyzeRouterCall = (
   });
 
   if (method && endpoint && handler) {
-    // console.log({ method, route: `${routePrefix}${endpoint}`, handler });
+    console.log({ method, route: `${routePrefix}${endpoint}`, handler });
     return { method, route: `${routePrefix}${endpoint}`, handler };
   }
 
@@ -123,23 +123,39 @@ const analyzeRouterCall = (
 const analyzeController = async (filePath: string) => {
   const controllerFile = project.getSourceFileOrThrow(filePath);
 
+  const importDeclarations = controllerFile.getImportDeclarations();
+
   controllerFile.forEachDescendant((node) => {
 		// console.log(node.getText());
     if (node.isKind(ts.SyntaxKind.CallExpression) && node.getText().includes("Validation")) {
 			const validationFn = node.getText().split("(")[0];
 			console.log(`Validation function detected: ${validationFn}`);
+      const schemaName = `${validationFn.split("Validation")[0]}Schema`;
+
+      const validationImport = importDeclarations.find((imp) =>
+        imp.getModuleSpecifierValue().includes("Validation")
+      );
+    
+      if (validationImport) {
+        const validationFilePath = validationImport.getModuleSpecifierSourceFile();
+      
+        if (validationFilePath) {
+          // console.log("Validation file path:", validationFilePath.getFilePath());
+          analyzeValidationFile(validationFilePath.getFilePath(), schemaName);
+        }
+      }
   	}
   });
 };
 
 // Analyze validation files
-const analyzeValidationFile = (filePath: string) => {
+const analyzeValidationFile = (filePath: string, schemaName: string) => {
   const validationFile = project.getSourceFileOrThrow(filePath);
   console.log(`Analyzing validation file: ${filePath}`);
 
   validationFile.forEachDescendant((node) => {
-    if (node.isKind(ts.SyntaxKind.CallExpression)) {
-      console.log(`Validation function found: ${node.getText()}`);
+    if (node.isKind(ts.SyntaxKind.CallExpression) && node.getText().includes(schemaName)) {
+      console.log(`Validation schema found: ${node.getText()}`);
     }
   });
 };
