@@ -1,6 +1,6 @@
 import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import { Grid } from "@mui/material";
-import { LogoutIcon, SettingsIcon } from "@blueprint/frontend/components/icons/icons";
+import { CalendarIcon, LogoutIcon, SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import { themeColors } from "constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 import { CMSContext } from "context/cms.context";
@@ -21,10 +21,10 @@ const SidebarDrawer = () => {
 
   // Contexts for CMS and authentication
   const { dispatch: CMSDispatch } = useContext(CMSContext) || {
-    dispatch: () => {},
+    dispatch: () => { },
   };
   const { dispatch: TicketDispatch, state: TicketState } = useContext(TicketContext) || {
-    dispatch: () => {},
+    dispatch: () => { },
     state: {
       totalTicketsByStatus: {
         total: 0,
@@ -161,7 +161,6 @@ const SidebarDrawer = () => {
       ),
       text: "Kontoeinstellungen",
       plusIcon: false,
-
       onClick: () => {
         router.push("/app/user-settings");
       },
@@ -171,6 +170,24 @@ const SidebarDrawer = () => {
       allowedRoles: [1, 2, 3], // Super admin, Admin and user can access
       separator: "Konto",
       path: ["/app/user-settings", "/app/user-settings/kontakdaten", "/app/user-settings/change-login", "/app/user-settings/2fa"],
+    },
+    {
+      icon: (
+        <CalendarIcon color={router.asPath.startsWith("/app/scheduling") || itemHover === "Terminplanung" ? themeColors?.activeMenuTxt : themeColors?.color0E0E0E} />
+      ),
+      text: "Terminplanung",
+      plusIcon: true,
+      iconRedirect: () => {
+        return router.push("/app/scheduling/services/add");
+      },
+      onClick: () => {
+        router.push({
+          pathname: "/app/scheduling/kalendar",
+        });
+      },
+      allowedRoles: [1, 2, 3], // Super admin, Admin & User can access
+      separator: "Terminplanung",
+      path: ["/app/scheduling/settings", "/app/scheduling/services", "/app/scheduling/services/add", "/app/scheduling/kalendar", "/app/scheduling/weeklyPlan"],
     },
     {
       icon: (
@@ -582,9 +599,8 @@ const SidebarDrawer = () => {
                   </div>
                 )}
                 <div
-                  className={`sidebar-svg flex justify-between items-center pt-2.5 pb-2.5 pl-6 cursor-pointer ${
-                    item.path?.some((path) => path === router.asPath) ? "bg-activeMenuBg" : "bg-activeMenuTxt hover:bg-activeMenuBg"
-                  }  text-color0E0E0E hover:text-activeMenuTxt ${i === 0 ? "mt-8" : ""} ${!item.separator && i > 0 ? "mt-1" : ""}`}
+                  className={`sidebar-svg flex justify-between items-center pt-2.5 pb-2.5 pl-6 cursor-pointer ${item.path?.some((path) => path === router.asPath) ? "bg-activeMenuBg" : "bg-activeMenuTxt hover:bg-activeMenuBg"
+                    }  text-color0E0E0E hover:text-activeMenuTxt ${i === 0 ? "mt-8" : ""} ${!item.separator && i > 0 ? "mt-1" : ""}`}
                   onClick={(e) => {
                     if (item.subOptions && item.subOptions.length > 0) {
                       // Ensure route change happens first
@@ -598,7 +614,7 @@ const SidebarDrawer = () => {
                     } else {
                       // If no suboptions, just navigate to the route
                       if (router.asPath !== item.path[0]) {
-                        item.onClick(e);
+                        item?.onClick && item?.onClick(e);
                       }
                     }
                   }}
@@ -607,9 +623,8 @@ const SidebarDrawer = () => {
                   <div className="flex items-center">
                     {item.icon}
                     <span
-                      className={`interFonts text-base font-medium leading-4 pl-1.5 ${
-                        item.path?.some((path) => path === router.asPath) ? "text-activeMenuTxt" : ""
-                      }`}>
+                      className={`interFonts text-base font-medium leading-4 pl-1.5 ${item.path?.some((path) => path === router.asPath) ? "text-activeMenuTxt" : ""
+                        }`}>
                       {item.text}
                     </span>
                   </div>
@@ -624,11 +639,9 @@ const SidebarDrawer = () => {
                         <svg
                           className={` ${dropdown.some((e) => e === item.path[0]) ? "rotate-180" : ""} stroke-current 
                           ${item.path[0] === router.asPath ? "text-activeMenuTxt" : ""} 
-                          ${
-                            item.path?.some((path) => router.asPath === path) || itemHover === item.text ? "text-activeMenuTxt" : "text-color0E0E0E"
-                          } group-hover:${
-                            item.path?.some((path) => router.asPath === path) || itemHover === item.text ? "text-activeMenuTxt" : "text-colorD91A32"
-                          }
+                          ${item.path?.some((path) => router.asPath === path) || itemHover === item.text ? "text-activeMenuTxt" : "text-color0E0E0E"
+                            } group-hover:${item.path?.some((path) => router.asPath === path) || itemHover === item.text ? "text-activeMenuTxt" : "text-colorD91A32"
+                            }
                           `}
                           onClick={() => handleDropDown(item.path[0])}
                           width="15"
@@ -653,11 +666,9 @@ const SidebarDrawer = () => {
                           height="13"
                           viewBox="0 0 13 13"
                           fill="none"
-                          className={`stroke-current ${
-                            item.path?.some((path) => router.asPath === path) || itemHover === item.text ? "text-activeMenuTxt" : "text-color0E0E0E"
-                          } group-hover:${
-                            item.path?.some((path) => router.asPath === path) || itemHover === item.text ? "text-activeMenuTxt" : "text-colorD91A32"
-                          }`}>
+                          className={`stroke-current ${item.path?.some((path) => router.asPath === path) || itemHover === item.text ? "text-activeMenuTxt" : "text-color0E0E0E"
+                            } group-hover:${item.path?.some((path) => router.asPath === path) || itemHover === item.text ? "text-activeMenuTxt" : "text-colorD91A32"
+                            }`}>
                           <path d="M2.03125 6.5H10.9688" strokeLinecap="round" strokeLinejoin="round" />
                           <path d="M6.5 2.03125V10.9688" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
@@ -675,9 +686,8 @@ const SidebarDrawer = () => {
                     {item?.subOptions?.map((subitem: { [key: string]: any }, j) => (
                       <li
                         key={j}
-                        className={`${
-                          router.asPath === subitem.path && "text-colorD91A32"
-                        } my-4 font-medium cursor-pointer hover:text-activeMenuBg flex items-center justify-between pr-7`}
+                        className={`${router.asPath === subitem.path && "text-colorD91A32"
+                          } my-4 font-medium cursor-pointer hover:text-activeMenuBg flex items-center justify-between pr-7`}
                         onClick={subitem.onClick}>
                         {subitem.text}
                         {subitem?.indicator && <span className="bg-colorF3F3F3 text-sm text-colorD91A32 px-2">{subitem?.indicator}</span>}
