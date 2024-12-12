@@ -1,7 +1,14 @@
 import fs from "fs";
 import path from "path";
 import yaml from "yaml";
-import { Project, ts, FunctionDeclaration, CallExpression, Identifier, Node } from "ts-morph";
+import {
+  Project,
+  ts,
+  FunctionDeclaration,
+  CallExpression,
+  Identifier,
+  Node,
+} from "ts-morph";
 import {
   OpenApiGeneratorV3,
   OpenAPIRegistry,
@@ -43,7 +50,9 @@ const analyzeRoutes = async (routePrefix: string, filePath: string) => {
 
   sourceFile.forEachDescendant((node) => {
     if (node.isKind(ts.SyntaxKind.CallExpression)) {
-      const callExpression = node.asKindOrThrow(ts.SyntaxKind.CallExpression) as CallExpression;
+      const callExpression = node.asKindOrThrow(
+        ts.SyntaxKind.CallExpression
+      ) as CallExpression;
 
       if (callExpression.getText().includes("use")) {
         handleUseExpression(callExpression, routePrefix);
@@ -58,7 +67,10 @@ const analyzeRoutes = async (routePrefix: string, filePath: string) => {
 };
 
 // Handle `router.use` calls
-const handleUseExpression = (callExpression: CallExpression, routePrefix: string) => {
+const handleUseExpression = (
+  callExpression: CallExpression,
+  routePrefix: string
+) => {
   let subRoute = "";
   callExpression.getArguments().forEach((arg) => {
     if (arg.isKind(ts.SyntaxKind.StringLiteral)) {
@@ -103,7 +115,8 @@ const analyzeRouterCall = (
       endpoint = arg.getText().replace(/^['"]|['"]$/g, "");
     } else if (arg.isKind(ts.SyntaxKind.Identifier)) {
       handler = arg.getText();
-      const handlerDefinition = arg.getDefinitions()[0]?.compilerObject?.fileName;
+      const handlerDefinition =
+        arg.getDefinitions()[0]?.compilerObject?.fileName;
 
       if (handlerDefinition?.includes("Controller")) {
         analyzeController(arg);
@@ -123,17 +136,23 @@ const analyzeRouterCall = (
 const analyzeController = async (identifier: Identifier) => {
   identifier.getDefinitionNodes().forEach((node) => {
     node.forEachDescendant((node) => {
-      if (node.isKind(ts.SyntaxKind.CallExpression) && node.getText().includes("Validation")) {
+      if (
+        node.isKind(ts.SyntaxKind.CallExpression) &&
+        node.getText().includes("Validation")
+      ) {
         const validationFn = node.getText().split("(")[0];
         console.log(`Validation function detected: ${validationFn}`);
         const schemaName = `${validationFn.split("Validation")[0]}Schema`;
-        const importDeclaration = node.getFirstAncestorByKind(ts.SyntaxKind.SourceFile)
+        const importDeclaration = node
+          .getFirstAncestorByKind(ts.SyntaxKind.SourceFile)
           ?.getImportDeclarations()
           .find((imp) => imp.getText().includes("Validation"));
 
         if (importDeclaration) {
           // Resolve the file path of the imported module
-          const validationFile = importDeclaration.getModuleSpecifierSourceFile()?.getFilePath();
+          const validationFile = importDeclaration
+            .getModuleSpecifierSourceFile()
+            ?.getFilePath();
 
           if (validationFile) {
             console.log(`Validation file path: ${validationFile}`);
@@ -142,7 +161,7 @@ const analyzeController = async (identifier: Identifier) => {
           }
         }
       }
-    })
+    });
   });
 };
 
@@ -151,25 +170,33 @@ const analyzeValidationFile = (filePath: string, schemaName: string) => {
   const validationFile = project.getSourceFileOrThrow(filePath);
   console.log(`Analyzing validation file: ${filePath}`);
 
-  // validationFile.forEachDescendant((node) => {
-  //   if (node.isKind(ts.SyntaxKind.CallExpression) && node.getText().includes(schemaName)) {
-  //     console.log(`Validation schema found: ${node.getText().split(".safeParse")[0]}`);
-  //   }
-  //   const importDeclaration = node.getFirstAncestorByKind(ts.SyntaxKind.SourceFile)
-  //         ?.getImportDeclarations()
-  //         .find((imp) => imp.getText().includes("Schema"));
+  validationFile.forEachDescendant((node) => {
+    if (
+      node.isKind(ts.SyntaxKind.CallExpression) &&
+      node.getText().includes(schemaName)
+    ) {
+      console.log(
+        `Validation schema found: ${node.getText().split(".safeParse")[0]}`
+      );
+      const importDeclaration = node
+        .getFirstAncestorByKind(ts.SyntaxKind.SourceFile)
+        ?.getImportDeclarations()
+        .find((imp) => imp.getText().includes("Schema"));
 
-  //   if (importDeclaration) {
-  //     // Resolve the file path of the imported module
-  //     const schemaFile = importDeclaration.getModuleSpecifierSourceFile()?.getFilePath();
+      if (importDeclaration) {
+        // Resolve the file path of the imported module
+        const schemaFile = importDeclaration
+          .getModuleSpecifierSourceFile()
+          ?.getFilePath();
 
-  //     if (validationFile) {
-  //       console.log(`Validation file path: ${schemaFile}`);
-  //       // Analyze the validation file (pass to another function if needed)
-  //       // getSchemaNode(schemaFile, schemaName);
-  //     }
-  //   }
-  // });
+        if (schemaFile) {
+          console.log(`Schema file path: ${schemaFile}`);
+          // Analyze the validation file (pass to another function if needed)
+          getSchemaNode(schemaFile, schemaName);
+        }
+      }
+    }
+  });
 };
 
 const getSchemaNode = (filePath: string, schemaName: string) => {
@@ -185,7 +212,8 @@ const generateOpenApiDocs = () => {
     info: {
       version: process.env.SWAGGER_VERSION ?? "0.0.1",
       title: process.env.SWAGGER_TITLE ?? "Blueprint API",
-      description: process.env.SWAGGER_DESCRIPTION ?? "API for Blueprint Application",
+      description:
+        process.env.SWAGGER_DESCRIPTION ?? "API for Blueprint Application",
     },
     servers: [
       {
@@ -205,5 +233,5 @@ const generateOpenApiDocs = () => {
 (async () => {
   const routeFilePath = path.join(__dirname, "../backend/api/routes/index.ts");
   await analyzeRoutes("/api", routeFilePath);
-//   generateOpenApiDocs();
+  //   generateOpenApiDocs();
 })();
