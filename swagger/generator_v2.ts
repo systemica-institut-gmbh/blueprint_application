@@ -127,8 +127,20 @@ const analyzeController = async (identifier: Identifier) => {
         const validationFn = node.getText().split("(")[0];
         console.log(`Validation function detected: ${validationFn}`);
         const schemaName = `${validationFn.split("Validation")[0]}Schema`;
-        // analyzeValidationFile(, schemaName);
-        console.log(schemaName);
+        const importDeclaration = node.getFirstAncestorByKind(ts.SyntaxKind.SourceFile)
+          ?.getImportDeclarations()
+          .find((imp) => imp.getText().includes("Validation"));
+
+        if (importDeclaration) {
+          // Resolve the file path of the imported module
+          const validationFile = importDeclaration.getModuleSpecifierSourceFile()?.getFilePath();
+
+          if (validationFile) {
+            console.log(`Validation file path: ${validationFile}`);
+            // Analyze the validation file (pass to another function if needed)
+            analyzeValidationFile(validationFile, schemaName);
+          }
+        }
       }
     })
   });
@@ -139,11 +151,30 @@ const analyzeValidationFile = (filePath: string, schemaName: string) => {
   const validationFile = project.getSourceFileOrThrow(filePath);
   console.log(`Analyzing validation file: ${filePath}`);
 
-  validationFile.forEachDescendant((node) => {
-    if (node.isKind(ts.SyntaxKind.CallExpression) && node.getText().includes(schemaName)) {
-      console.log(`Validation schema found: ${node.getText()}`);
-    }
-  });
+  // validationFile.forEachDescendant((node) => {
+  //   if (node.isKind(ts.SyntaxKind.CallExpression) && node.getText().includes(schemaName)) {
+  //     console.log(`Validation schema found: ${node.getText().split(".safeParse")[0]}`);
+  //   }
+  //   const importDeclaration = node.getFirstAncestorByKind(ts.SyntaxKind.SourceFile)
+  //         ?.getImportDeclarations()
+  //         .find((imp) => imp.getText().includes("Schema"));
+
+  //   if (importDeclaration) {
+  //     // Resolve the file path of the imported module
+  //     const schemaFile = importDeclaration.getModuleSpecifierSourceFile()?.getFilePath();
+
+  //     if (validationFile) {
+  //       console.log(`Validation file path: ${schemaFile}`);
+  //       // Analyze the validation file (pass to another function if needed)
+  //       // getSchemaNode(schemaFile, schemaName);
+  //     }
+  //   }
+  // });
+};
+
+const getSchemaNode = (filePath: string, schemaName: string) => {
+  const schemaFile = project.getSourceFileOrThrow(filePath);
+  console.log(`Analyzing validation file: ${filePath}`);
 };
 
 // Generate OpenAPI documentation
