@@ -1,0 +1,103 @@
+version: "3.8"
+
+services:
+  frontend:
+    container_name: blueprint-application-test-ci-container-frontend
+    build:
+      context: .
+      dockerfile: ./docker/ci/Dockerfile.frontend.test.ci
+    ports:
+      - 3000:3000
+    depends_on:
+      - backend
+    networks:
+      - blueprint-application-test-ci
+    volumes:
+      - ./:/usr/src/app
+      - /usr/src/app/frontend/node_modules
+    environment:
+      - WATCHPACK_POLLING=true
+    restart: on-failure
+
+  backend:
+    container_name: blueprint-application-test-ci-container-backend
+    build:
+      context: .
+      dockerfile: ./docker/ci/Dockerfile.backend.test.ci
+    ports:
+      - 4000:4000
+    depends_on:
+      vault:
+        condition: service_healthy # Only start backend when Vault is healthy
+      mongodb:
+        condition: service_started
+      redis:
+        condition: service_started
+    networks:
+      - blueprint-application-test-ci
+    volumes:
+      - ./backend:/usr/src/app/backend
+      - ./shared:/usr/src/app/shared
+      - ./blueprint:/usr/src/app/blueprint
+      - ./:/usr/src/app
+      - /usr/src/app/backend/node_modules  # Volume for backend node_modules
+      - /usr/src/app/shared/node_modules
+      - /usr/src/app/blueprint/backend/node_modules  # Volume for blueprint backend node_modules
+      - /usr/src/app/blueprint/shared/node_modules  # Volume for blueprint shared node_modules
+    environment:
+      - NODE_ENV=development
+      - REDIS_HOST=redis
+      - VAULT_ADDR=http://vault:8200
+    restart: on-failure
+
+  mongodb:
+    container_name: blueprint-application-test-ci-container-mongodb
+    image: mongo:7.0.0
+    ports:
+      - 27017:27017
+    networks:
+      - blueprint-application-test-ci
+    volumes:
+      - ./data/mongodb:/data/db
+
+  redis:
+    container_name: blueprint-application-test-ci-container-redis
+    image: redis:7.2.5-alpine
+    restart: always
+    ports:
+      - 6379:6379
+    networks:
+      - blueprint-application-test-ci
+    command: redis-server /usr/local/etc/redis/redis.conf
+    volumes:
+      - ./shared/config/redis.dev.conf:/usr/local/etc/redis/redis.conf
+
+  vault:
+    container_name: blueprint-application-test-ci-container-vault
+    build:
+      context: .
+      dockerfile: ./docker/ci/Dockerfile.vault.test.ci
+    volumes:
+      - ./backend/.env.development:/blueprint/dist/shared/.env.development
+      - ./shared/config/vault/secrets:/blueprint/dist/shared/config/vault/secrets/
+      - ./shared/config/vault/vault.hcl:/vault/config/vault.hcl
+      - ./shared/config/vault/db:/vault/file
+      - /blueprint/shared/node_modules
+    environment:
+      - VAULT_ADDR=http://localhost:8200
+    ports:
+      - "8200:8200"
+      - "8201:8201"
+    cap_add:
+      - IPC_LOCK
+    networks:
+      - blueprint-application-test-ci
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8200/v1/sys/health?standbyok=true&sealed=false"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+networks:
+  blueprint-application-test-ci:
+    driver: bridge

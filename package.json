@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "scripts": {
     "format": "prettier --write . '!data/**'",
-    "format:check": "prettier --check . '!data/**'"
+    "format:check": "prettier --check . '!data/**'",
+    "test:dev": "concurrently \"npm run test:dev --prefix backend\" \"npm run test:dev --prefix shared\" \"npm run test:dev --prefix blueprint/backend\" \"npm run test:dev --prefix blueprint/shared\""
   },
   "keywords": [
     "cms",
@@ -14,5 +15,8 @@
   "description": "",
   "devDependencies": {
     "prettier": "^3.3.3"
+  },
+  "dependencies": {
+    "concurrently": "^9.1.0"
   }
 }

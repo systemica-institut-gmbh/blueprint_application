@@ -17,7 +17,7 @@ import { initVault } from "@blueprint/backend/api/config/vaultConfig";
 import cookieParser from "cookie-parser";
 import { exec } from "child_process";
 
-const app = express();
+export const app = express();
 
 // Handle SIGUSR1 signal
 process.on('SIGUSR1', () => {
