@@ -61,7 +61,7 @@ RUN npm run build
 # Copy environment variables to the build output directory
 COPY ../../shared/.env.staging /usr/src/app/tasks/dist/tasks/.env.staging
 
-# Expose port 4000 for the application
+# Expose port 5000 for the application
 EXPOSE 5000
 
 # Set final working directory to backend and start the application
