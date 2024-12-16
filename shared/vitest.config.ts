@@ -5,6 +5,8 @@ export default defineConfig({
     globals: true,
     environment: 'node',
     setupFiles: [path.resolve(__dirname, '__tests__/setup.ts')],
+    reporters: ['junit'],
+    outputFile: './__tests__/results/junit.xml', 
     include: [
      './__tests__/unit/**/*.{test,spec}.{ts,tsx}',
   './__tests__/integration/**/*.{test,spec}.{ts,tsx}'
