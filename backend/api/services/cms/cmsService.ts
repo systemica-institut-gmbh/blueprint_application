@@ -490,9 +490,9 @@ export const deleteByIdService = async (id: string): Promise<Object> => {
  */
 export const getPageByIdService = async (id: string): Promise<Object> => {
   // Find the CMS page by ID
-  const data: any = await Cms.findOne({ _id: id, isDeleted: 0 })
-    .select("-__v -createdAt -isDeleted")
-    .lean();
+  const data = await Cms.findOne({ _id: id, isDeleted: 0 }).select(
+    "-__v -createdAt -isDeleted"
+  );
 
   if (data !== null) {
     // Find associated kits for the CMS page
