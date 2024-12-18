@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import { AxiosError } from "axios";
 import { useRouter } from "next/router";
 import TerminplanungMenus from "../menus";
@@ -10,6 +10,12 @@ import { Events, ServiceObject, TimeRangeData } from "@shared/interfaces/calDavI
 import CalendarScheduler from "@blueprint/frontend/components/calendarScheduler/calendarScheduler";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import H2 from "@blueprint/frontend/components/h2/h2";
+import { createAvailabilityService, getAllCalDavEventsByCreatorService } from "services/calDav/calDavService";
+import { AuthContext } from "context/auth.context";
+import { getDayFromDate } from "@blueprint/shared/utils/getDayFromDate"
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
+import { getDateFromDay } from "@blueprint/shared/utils/getDateFromDay";
+import { weekDayIndexMap } from "@blueprint/shared/utils/weekDayIndexMap";
 
 /**
  * WeeklyPlan component is responsible for displaying the scheduling calendar and handling the service selection process.
@@ -18,49 +24,64 @@ import H2 from "@blueprint/frontend/components/h2/h2";
  * @returns {JSX.Element} The rendered WeeklyPlan component.
  */
 const WeeklyPlan = () => {
-    const router = useRouter();
+    const router = useRouter(); // Initialize the router for navigation
+    const { state: AuthState, dispatch: AuthDispatch } = useContext(AuthContext) || {
+        state: { userData: null }, // Default state for authentication context
+        dispatch: () => { }, // Default dispatch function
+    };
 
     // State hooks
     const [open, setOpen] = useState(false); // Controls visibility of the service selection modal
-    const [selectedData, setSelectedData] = useState<TimeRangeData | null>(null); // Stores selected time range data
+    const [selectedServicesData, setSelectedServicesData] = useState<TimeRangeData | null>(null); // Stores selected time range data
     const [selectedServices, setSelectedServices] = useState<ServiceObject[]>([]); // Stores selected service IDs
-    const [events, setEvents] = useState<Events[]>([]);
+    const [events, setEvents] = useState<Events[]>([]); // Stores the list of events
+    const [servicesList, setServicesList] = useState<ServiceObject[]>([]) // List of available services for selection
 
-    // List of available services for selection, populated with sample data.
-    const servicesList = [
-        { _id: "1", title: "Service 1" },
-        { _id: "2", title: "Service 2" },
-        { _id: "3", title: "Service 3" }
-    ] as ServiceObject[];
+    const scheduling = AuthState?.userData?.scheduling // Retrieves scheduling settings from user data
 
     // Handles the selection of a time range in the calendar.
     const handleTimeRangeSelection = (data: TimeRangeData) => {
         if (data.startTime === data.endTime && data.startDate === data.endDate) {
-            return false
+            return false; // Prevents selection if start and end times/dates are the same
         }
         setOpen(true); // Open the modal to confirm services
-        setSelectedData(data); // Store the selected time range data
+        setSelectedServicesData(data); // Store the selected time range data
     };
 
-    // Handes the confirmation of the selected time range and services.
+    // Handles the confirmation of the selected time range and services.
     const agreeModel = async () => {
         try {
-            if (selectedData) {
-                let serviceText = selectedServices.map(item => item.title) // Extract the title from each selected service
-                    .join("<br />"); // Join the titles with a newline character
+            if (selectedServicesData) {
+                // Prepare payload with selected time range and services
+                const payload = {
+                    newAvailability: {
+                        day: selectedServicesData?.startDate && getDayFromDate(selectedServicesData?.startDate) || "",
+                        startTime: selectedServicesData.startTime || "",
+                        endTime: selectedServicesData.endTime || "",
+                        services: selectedServices.map(item => item._id)
+                    }
+                };
+                const response = await createAvailabilityService(AuthState?.userData?._id, payload); // Send request to save availability
+                if (response?.status === 200) {
+                    const responseData = response?.data?.data;
+                    // Display success message and update local storage
+                    toast.custom(<Toast message={response?.data?.message} />);
+                    localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`, JSON.stringify(responseData));
 
-                setSelectedServices([])
-                let pushData = {
-                    date: selectedData.startDate,
-                    startTime: selectedData.startTime,
-                    endTime: selectedData.endTime,
-                    color: "Primary",
-                    text: serviceText // Store the text with line breaks
-                } as Events;
+                    // Dispatch action to update authentication state
+                    AuthDispatch({
+                        type: "LOGIN", // Action type for logging in
+                        payload: {
+                            isLoggedin: true, // Set logged-in status to true
+                            userData: responseData, // Store user data
+                            roleData: responseData?.roleId, // Store role data
+                        },
+                    });
 
-                setOpen(false);
-                setSelectedData(null);
-                setEvents((prev) => [...prev, pushData]);
+                    setOpen(false); // Close the modal
+                    setSelectedServicesData(null); // Clear selected time range data
+                    setSelectedServices([]); // Clear selected services
+                }
             }
         } catch (error) {
             // Handles any errors and passes them to the error handler
@@ -70,8 +91,8 @@ const WeeklyPlan = () => {
 
     // Closes the service selection modal without taking any action.
     const closeModel = () => {
-        setSelectedServices([])
-        setSelectedData(null)
+        setSelectedServices([]); // Clear selected services
+        setSelectedServicesData(null); // Clear selected time range data
         setOpen(false); // Close the modal
     };
 
@@ -93,6 +114,62 @@ const WeeklyPlan = () => {
         });
     };
 
+    // Fetches the list of services from the server.
+    const fetchServices = useCallback(async () => {
+        try {
+            const response = await getAllCalDavEventsByCreatorService(AuthState?.userData?._id); // Get events by creator
+            if (response?.status === 200) {
+                const responseData = response?.data?.data;
+                setServicesList(responseData.list); // Populate services list with the response data
+            }
+        } catch (error) {
+            errorResponseApiHandler(error as AxiosError, router); // Handle any errors
+        }
+    }, [AuthState?.userData?._id]);
+
+    useEffect(() => {
+        if (AuthState?.userData?._id) {
+            fetchServices(); // Fetch services when user data is available
+        }
+    }, [AuthState?.userData?._id]);
+
+    // Effect hook to update events whenever availability or services list changes
+    useEffect(() => {
+        if (!AuthState?.userData?.availability?.length) return; // Skip if no availability data is present
+
+        const weekStartDate = getDateFromDay(); // Get the start date of the week
+
+        // Map through the availability slots and format them into event objects
+        const events = AuthState.userData.availability.map((slot: {
+            day: string;
+            startTime: string;
+            endTime: string;
+            services: string[];
+            _id: string;
+        }) => {
+            const dayIndex = weekDayIndexMap[slot.day]; // Get the index of the day
+            if (dayIndex === undefined) throw new Error(`Invalid day: ${slot.day}`);
+
+            const dateForDay = new Date(weekStartDate); // Create a new date object for the specific day
+            dateForDay.setDate(weekStartDate.getDate() + dayIndex); // Set the date based on the day index
+
+            const textTitle = servicesList
+                .filter((service) => slot.services.includes(service._id)) // Filter services that match the slot
+                .map((service) => service.serviceTitle) // Get the titles of the selected services
+                .join("<br />"); // Join titles with a line break
+
+            return {
+                date: dateForDay.toISOString().split("T")[0], // Format the date
+                startTime: slot.startTime, // Set the start time
+                endTime: slot.endTime, // Set the end time
+                color: "Primary", // Set the event color
+                text: textTitle, // Set the event text with the services
+                _id: slot._id // Set the event ID
+            };
+        });
+        setEvents(events as Events[]); // Update the events state with the formatted events
+    }, [AuthState?.userData?.availability, servicesList]);
+
     return (
         <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin, and User roles have access to this route */}>
             <AdminLayout>
@@ -109,9 +186,9 @@ const WeeklyPlan = () => {
                             <H2 text="Wochenplan" className="xs:!text-xl sm:!text-C28 !text-color0E0E0E" />
                         </div>
                         <CalendarScheduler
-                            daysCount={6}
-                            startTime="07:00"
-                            endTime="19:00"
+                            daysCount={scheduling?.availableOnWeekend ? 7 : 5}
+                            startTime={scheduling?.startTime || "07:00"}
+                            endTime={scheduling?.endTime || "19:00"}
                             duration={60}
                             events={events}
                             timeRangeSelector={{

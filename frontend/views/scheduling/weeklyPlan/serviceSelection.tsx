@@ -47,7 +47,7 @@ const ServiceSelection: React.FC<ServiceSelectionProps> = ({
                                 onChange={(e) => handleServiceChange(e, item)}
                             >
                                 <span className="text-color707070 interFonts text-base font-normal">
-                                    {item.title}
+                                    {item.serviceTitle}
                                 </span>
                             </CheckBox>
                         </div>

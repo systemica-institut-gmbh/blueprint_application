@@ -1,35 +1,76 @@
 import { useRouter } from "next/router";
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import dayjs from "dayjs";
+import { AuthContext } from "context/auth.context";
 import TimePickerInput from "@blueprint/frontend/components/timePicker/timePicker";
-import { themeMessages } from "@shared/constants";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import CheckBox from "@blueprint/frontend/components/checkBox/checkBox";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
+import { themeMessages } from "@shared/constants";
 
 const SettingsForm = () => {
     // Router instance for navigation
     const router = useRouter();
-    const [startTime, setStartTime] = useState(null);
-    const [endTime, setEndTime] = useState(null);
-    const [workingWeek, setWorkingWeek] = useState(false);
 
-    const {
-        register,
-        setValue,
-        formState: { errors },
-    } = useFormContext();
+    // State hooks for managing start and end times, and working week availability
+    const [startTime, setStartTime] = useState<Date | dayjs.Dayjs | null>(null); // State for start time of availability
+    const [endTime, setEndTime] = useState<Date | dayjs.Dayjs | null>(null); // State for end time of availability
+    const [workingWeek, setWorkingWeek] = useState<boolean>(false); // State to indicate if weekend availability is enabled
 
+    // Retrieve authentication state (user data) from context
+    const { state: AuthState } = useContext(AuthContext) || { state: { userData: { scheduling: null } } };
+
+    // Extract scheduling data from user data
+    const settingsData = AuthState.userData.scheduling;
+
+    // Form context for managing form values and validation
+    const { register, setValue, formState: { errors } } = useFormContext();
+
+    // Handle the change of the start time input
     const handleStartTimeChange = (newValue: any) => {
-        setStartTime(newValue);
-        setValue("startTime", newValue, { shouldValidate: true });
+        setStartTime(newValue); // Update the start time state
+        setValue("startTime", newValue, { shouldValidate: true }); // Update the form value and trigger validation
     };
 
+    // Handle the change of the end time input
     const handleEndTimeChange = (newValue: any) => {
-        setEndTime(newValue);
-        setValue("endTime", newValue, { shouldValidate: true });
+        setEndTime(newValue); // Update the end time state
+        setValue("endTime", newValue, { shouldValidate: true }); // Update the form value and trigger validation
     };
+
+    // Effect hook to initialize the form with user scheduling data when available
+    useEffect(() => {
+        if (settingsData) {
+            // Convert the start time and end time strings to Day.js objects
+            const startTimeObj = dayjs().hour(parseInt(settingsData.startTime.split(":")[0], 10))
+                .minute(parseInt(settingsData.startTime.split(":")[1], 10))
+                .second(0)
+                .millisecond(0);
+
+            const endTimeObj = dayjs().hour(parseInt(settingsData.endTime.split(":")[0], 10))
+                .minute(parseInt(settingsData.endTime.split(":")[1], 10))
+                .second(0)
+                .millisecond(0);
+
+            setStartTime(startTimeObj) // Set the start time state
+            setEndTime(endTimeObj) // Set the end time state
+            setValue("startTime", startTimeObj, { shouldValidate: true }) // Set form value for start time
+            setValue("endTime", endTimeObj, { shouldValidate: true }) // Set form value for end time
+
+            setWorkingWeek(settingsData.availableOnWeekend); // Set working week state (whether available on weekends)
+            setValue("availableOnWeekend", settingsData.availableOnWeekend, { shouldValidate: true }); // Set form value for weekend availability
+
+            // Set additional form values from the user's settings
+            setValue("personalInfo", settingsData.personalInfo, { shouldValidate: true });
+            setValue("address", settingsData.address, { shouldValidate: true });
+            setValue("contactDetails", settingsData.contactDetails, { shouldValidate: true });
+            setValue("cancellation", settingsData.cancellation, { shouldValidate: true });
+            setValue("dataProtection", settingsData.dataProtection, { shouldValidate: true });
+            setValue("performance", settingsData.performance, { shouldValidate: true });
+        }
+    }, [settingsData, setValue]); // Dependency array to trigger effect when settingsData or setValue change
 
     return (
         <>
@@ -77,13 +118,13 @@ const SettingsForm = () => {
             <div className="grid grid-cols-1 gap-4 mt-4">
                 <div className="col col-12">
                     <CheckBox
-                        {...register("terms_condition")}
+                        {...register("availableOnWeekend")}
                         checked={workingWeek}
-                        errorMessage={errors?.terms_condition?.message as string}
+                        errorMessage={errors?.availableOnWeekend?.message as string}
                         onChange={(e) => {
                             const isChecked = e?.target?.checked;
                             setWorkingWeek(isChecked);
-                            setValue("terms_condition", isChecked, { shouldValidate: true });
+                            setValue("availableOnWeekend", isChecked, { shouldValidate: true });
                         }}>
                         <span className="text-color707070">
                             Ich möchte im Kalendar auch Samstag und Sonntag anzeigen.
@@ -115,6 +156,9 @@ const SettingsForm = () => {
                                 shouldValidate: true,
                             })
                         }
+                        InputLabelProps={{
+                            shrink: settingsData?.personalInfo ? true : undefined,
+                        }}
                     />
                 </div>
                 <div className="md:col-span-1">
@@ -131,16 +175,19 @@ const SettingsForm = () => {
                         fullWidth
                         multiline
                         minRows={4}
-                        register={register("Adresse", {
+                        register={register("address", {
                             required: themeMessages.RequiredField,
                         })}
-                        error={!!errors.Adresse}
-                        errorMessage={errors?.Adresse?.message as string}
+                        error={!!errors.address}
+                        errorMessage={errors?.address?.message as string}
                         onChange={(e) =>
-                            setValue("Adresse", e?.target?.value, {
+                            setValue("address", e?.target?.value, {
                                 shouldValidate: true,
                             })
                         }
+                        InputLabelProps={{
+                            shrink: settingsData?.address ? true : undefined,
+                        }}
                     />
                 </div>
                 <div className="md:col-span-1">
@@ -157,16 +204,19 @@ const SettingsForm = () => {
                         fullWidth
                         multiline
                         minRows={4}
-                        register={register("Kontaktdaten", {
+                        register={register("contactDetails", {
                             required: themeMessages.RequiredField,
                         })}
-                        error={!!errors.Kontaktdaten}
-                        errorMessage={errors?.Kontaktdaten?.message as string}
+                        error={!!errors.contactDetails}
+                        errorMessage={errors?.contactDetails?.message as string}
                         onChange={(e) =>
-                            setValue("Kontaktdaten", e?.target?.value, {
+                            setValue("contactDetails", e?.target?.value, {
                                 shouldValidate: true,
                             })
                         }
+                        InputLabelProps={{
+                            shrink: settingsData?.contactDetails ? true : undefined,
+                        }}
                     />
                 </div>
                 <div className="md:col-span-1">
@@ -183,16 +233,19 @@ const SettingsForm = () => {
                         fullWidth
                         multiline
                         minRows={4}
-                        register={register("Stornierung", {
+                        register={register("cancellation", {
                             required: themeMessages.RequiredField,
                         })}
-                        error={!!errors.Stornierung}
-                        errorMessage={errors?.Stornierung?.message as string}
+                        error={!!errors.cancellation}
+                        errorMessage={errors?.cancellation?.message as string}
                         onChange={(e) =>
-                            setValue("Stornierung", e?.target?.value, {
+                            setValue("cancellation", e?.target?.value, {
                                 shouldValidate: true,
                             })
                         }
+                        InputLabelProps={{
+                            shrink: settingsData?.cancellation ? true : undefined,
+                        }}
                     />
                 </div>
                 <div className="md:col-span-1">
@@ -209,16 +262,19 @@ const SettingsForm = () => {
                         fullWidth
                         multiline
                         minRows={4}
-                        register={register("Datenschutz", {
+                        register={register("dataProtection", {
                             required: themeMessages.RequiredField,
                         })}
-                        error={!!errors.Datenschutz}
-                        errorMessage={errors?.Datenschutz?.message as string}
+                        error={!!errors.dataProtection}
+                        errorMessage={errors?.dataProtection?.message as string}
                         onChange={(e) =>
-                            setValue("Datenschutz", e?.target?.value, {
+                            setValue("dataProtection", e?.target?.value, {
                                 shouldValidate: true,
                             })
                         }
+                        InputLabelProps={{
+                            shrink: settingsData?.dataProtection ? true : undefined,
+                        }}
                     />
                 </div>
                 <div className="md:col-span-1">
@@ -235,16 +291,19 @@ const SettingsForm = () => {
                         fullWidth
                         multiline
                         minRows={4}
-                        register={register("Vorstellung", {
+                        register={register("performance", {
                             required: themeMessages.RequiredField,
                         })}
-                        error={!!errors.Vorstellung}
-                        errorMessage={errors?.Vorstellung?.message as string}
+                        error={!!errors.performance}
+                        errorMessage={errors?.performance?.message as string}
                         onChange={(e) =>
-                            setValue("Vorstellung", e?.target?.value, {
+                            setValue("performance", e?.target?.value, {
                                 shouldValidate: true,
                             })
                         }
+                        InputLabelProps={{
+                            shrink: settingsData?.performance ? true : undefined,
+                        }}
                     />
                 </div>
                 <div className="md:col-span-1">

@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { themeColors } from "constants/colorCodes";
 import { themeMessages } from "@shared/constants";
@@ -8,15 +9,50 @@ import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import H2 from "@blueprint/frontend/components/h2/h2";
+import { getCalDavEventByIdService } from "services/calDav/calDavService";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { AxiosError } from "axios";
+import { ICalDavEvent } from "@blueprint/shared/interfaces/calDavEventInterface";
 
-const ServicesAddForm = () => {
-    const router = useRouter();
+const ServicesAddForm: React.FC<{ serviceId?: string | string[] | undefined }> = ({ serviceId }) => {
+    const router = useRouter(); // Initialize the router for navigation
+    const [getData, setGetData] = useState<ICalDavEvent | null>(null); // State to store event data fetched from the server
 
+    // Destructure form functions from the useFormContext hook
     const {
-        register,
-        setValue,
-        formState: { errors },
+        register, // Registers input fields for form validation
+        setValue, // Sets values in the form
+        formState: { errors }, // Contains errors related to form validation
     } = useFormContext();
+
+    useEffect(() => {
+        const fetchData = async () => {
+            if (serviceId) { // Check if the serviceId exists
+                try {
+                    // Make an API request to fetch the event details by ID
+                    const response = await getCalDavEventByIdService(serviceId);
+                    if (response?.status === 200) {
+                        const responseData = response?.data?.data; // Extract the event data from the response
+                        setGetData(responseData); // Store the fetched event data in the state
+                        // Set the form values with the fetched event data
+                        setValue("title", responseData.serviceTitle);
+                        setValue("duration", responseData.serviceDuration);
+                        setValue("cost", responseData.serviceCost);
+                        setValue("description", responseData.serviceDescription);
+                        setValue("street", responseData.serviceStreet);
+                        setValue("place", responseData.servicePlace);
+                        setValue("pincode", responseData.servicePincode);
+                        setValue("country", responseData.serviceCountry);
+                    }
+                } catch (error) {
+                    // Handle any errors during the API request
+                    errorResponseApiHandler(error as AxiosError, router);
+                }
+            }
+        };
+
+        fetchData(); // Call the fetchData function when the component mounts or serviceId changes
+    }, [serviceId]); // Dependency array, this effect will run when `serviced` changes
 
     return (
         <>
@@ -58,6 +94,9 @@ const ServicesAddForm = () => {
                             })
                         }
                         multiline
+                        InputLabelProps={{
+                            shrink: getData?.serviceDuration ? true : undefined,
+                        }}
                     />
                 </div>
                 <div className="md:col-span-1">
@@ -74,6 +113,9 @@ const ServicesAddForm = () => {
                             })
                         }
                         multiline
+                        InputLabelProps={{
+                            shrink: getData?.serviceCost ? true : undefined,
+                        }}
                     />
                 </div>
                 <div className="md:col-span-2">
@@ -91,6 +133,9 @@ const ServicesAddForm = () => {
                         }
                         rows={4}
                         multiline
+                        InputLabelProps={{
+                            shrink: getData?.serviceDescription ? true : undefined,
+                        }}
                     />
                 </div>
             </div>
@@ -104,22 +149,28 @@ const ServicesAddForm = () => {
                     <TextInput
                         label="Strasse und Hausnummer*"
                         fullWidth
-                        register={register("strasse_und_hausnummer", { required: themeMessages.RequiredField })}
-                        error={!!errors.strasse_und_hausnummer}
-                        errorMessage={errors?.strasse_und_hausnummer?.message as string}
-                        onChange={(e) => setValue("StrasseundHausnummer", e?.target?.value, { shouldValidate: true })}
+                        register={register("street", { required: themeMessages.RequiredField })}
+                        error={!!errors.street}
+                        errorMessage={errors?.street?.message as string}
+                        onChange={(e) => setValue("street", e?.target?.value, { shouldValidate: true })}
                         multiline
+                        InputLabelProps={{
+                            shrink: getData?.serviceStreet ? true : undefined,
+                        }}
                     />
                 </div>
                 <div className="md:col-span-1">
                     <TextInput
                         label="Ort*"
                         fullWidth
-                        register={register("ort", { required: themeMessages.RequiredField })}
-                        error={!!errors.ort}
-                        errorMessage={errors?.ort?.message as string}
-                        onChange={(e) => setValue("ort", e?.target?.value, { shouldValidate: true })}
+                        register={register("place", { required: themeMessages.RequiredField })}
+                        error={!!errors.place}
+                        errorMessage={errors?.place?.message as string}
+                        onChange={(e) => setValue("place", e?.target?.value, { shouldValidate: true })}
                         multiline
+                        InputLabelProps={{
+                            shrink: getData?.servicePlace ? true : undefined,
+                        }}
                     />
                 </div>
                 <div className="md:col-span-1">
@@ -127,15 +178,18 @@ const ServicesAddForm = () => {
                         type="number"
                         label="PLZ*"
                         fullWidth
-                        register={register("plz", { required: themeMessages.RequiredField })}
-                        error={!!errors.plz}
-                        errorMessage={errors?.plz?.message as string}
+                        register={register("pincode", { required: themeMessages.RequiredField })}
+                        error={!!errors.pincode}
+                        errorMessage={errors?.pincode?.message as string}
                         onChange={(e) => {
                             const value = e.target.value;
                             setValue &&
-                                setValue("plz", parseInt(value.slice(0, 5)), {
+                                setValue("pincode", parseInt(value.slice(0, 5)), {
                                     shouldValidate: true,
                                 });
+                        }}
+                        InputLabelProps={{
+                            shrink: getData?.servicePincode ? true : undefined,
                         }}
                     />
                 </div>
@@ -144,15 +198,18 @@ const ServicesAddForm = () => {
                     <TextInput
                         label="Land*"
                         fullWidth
-                        register={register("land", { required: themeMessages.RequiredField })}
-                        error={!!errors.land}
-                        errorMessage={errors?.land?.message as string}
+                        register={register("country", { required: themeMessages.RequiredField })}
+                        error={!!errors.country}
+                        errorMessage={errors?.country?.message as string}
                         onChange={(e) =>
-                            setValue("land", e?.target?.value, {
+                            setValue("country", e?.target?.value, {
                                 shouldValidate: true,
                             })
                         }
                         multiline
+                        InputLabelProps={{
+                            shrink: getData?.serviceCountry ? true : undefined,
+                        }}
                     />
                 </div>
             </div>

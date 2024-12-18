@@ -1,92 +1,66 @@
 import { useRouter } from "next/router";
-import { useCallback, useState } from "react";
-import { AxiosError } from "axios"
+import { useState } from "react";
 import { themeColors } from "constants/colorCodes"
-import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler"
 import Table from "@blueprint/frontend/components/table/table"
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed"
-import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
 import { TableColumn } from "@shared/interfaces/generalInterface"
 
-const ServicesList = () => {
-    const router = useRouter();
-    const [page, setPage] = useState({ pagenum: 1, total: 0 });
-    const [list, setList] = useState([/* { title: "asdasd" } */]);
-    const [pencilIcon, setPencilIcon] = useState<boolean>(false);
+interface ServicesListProps {
+    list: {
+        _id: string;
+        serviceTitle: string;
+    }[];
+    setOpen: (open: boolean) => void;
+    setDeleteId: (id: string | null) => void;
+}
 
-    // Navigates to the page for adding a new CMS item.
-    const handleAddPage = () => {
-        // CMSDispatch({ type: "REMOVE_PAGE_DATA" });
-        // CMSDispatch({ type: "IS_PAGE_SET_OR_KIT", payload: { isPageSetOrKit: true } });
-        router.push("/app/scheduling/services/add");
-    };
-
-    const fetchData = useCallback(
-        async (pagenum: number = 1) => {
-            try {
-                console.log('true', true)
-            } catch (error) {
-                errorResponseApiHandler(error as AxiosError, router);
-            }
-        },
-        []
-    );
+const ServicesList: React.FC<ServicesListProps> = ({ list, setOpen, setDeleteId }) => {
+    const router = useRouter(); // Initialize the router for navigation
+    const [pencilIcon, setPencilIcon] = useState<boolean>(false); // State to control visibility of pencil icon (editing state)
 
     // Column definitions for the CMS table
     const columns: TableColumn[] = [
         {
-            header: "Terminangebot",
-            key: "title",
-            sortable: true,
-            sortOrder: "ascending",
-            tdClassName: "w-[75%]",
-            render: (item: any) => (
-                <div
-                    onClick={() => {
-                        // const url = `${item.pageType === 2 ? "/help" : item.pageType === 3 ? "/blog" : "/n"}/${item?.urlTxt}`;
-                        // if (typeof window !== "undefined") {
-                        //     window.open(url, "_blank");
-                        // }
-                    }}
-                    className="cursor-pointer text-color707070 hover:text-colorD91A32">
-                    {item.title}
+            header: "Terminangebot", // Column header text
+            key: "serviceTitle", // Key for the data to be displayed in this column
+            sortable: true, // Allows sorting on this column
+            sortOrder: "ascending", // Default sorting order
+            tdClassName: "w-[75%]", // Class for table cell width
+            render: (item: any) => ( // Render function for this column's content
+                <div className="cursor-pointer text-color707070 hover:text-colorD91A32">
+                    {item.serviceTitle} {/* Display the service title */}
                 </div>
             ),
         },
         {
-            header: "",
-            tdClassName: "w-[10%]",
+            header: "", // Empty header for the actions column
+            tdClassName: "w-[10%]", // Class for table cell width
             actionButtons: {
-                edit: {
-                    display: true,
+                edit: { // Edit action button configuration
+                    display: true, // Show the edit button
                     onClick: (item) => {
-                        // router.push(`/app/cms/edit/${item?._id}`);
+                        router.push(`/app/scheduling/services/edit/${item?._id}`); // Navigate to edit page
                     },
                 },
-                delete: {
-                    display: true,
+                delete: { // Delete action button configuration
+                    display: true, // Show the delete button
                     onClick: (item) => {
-                        // setOpen(true);
-                        //     setDeleteId(item?._id || null);
+                        setOpen(true); // Open the delete confirmation modal
+                        setDeleteId(item?._id || null); // Set the ID of the item to be deleted
                     },
                 },
             },
         },
     ];
 
+    // Navigates to the page for adding a new CMS item.
+    const handleAddPage = () => {
+        router.push("/app/scheduling/services/add"); // Navigate to the add new service page
+    };
+
+
     return (
         <>
-            {page?.total > 0 && (
-                <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
-                    <TablePagination
-                        count={page?.total || 0}
-                        page={(page?.pagenum || 1) - 1}
-                        rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
-                        onPageChange={(newPage) => fetchData(newPage)}
-                    />
-                </div>
-            )}
-
             {list?.length === 0 && <div className="h-8"></div>}
 
             {list?.length > 0 && (

@@ -5,7 +5,7 @@ export interface TimeRangeData {
     endTime?: string; // Optional end time in HH:mm format
 }
 
-export interface ServiceObject { _id: string, title: string }
+export interface ServiceObject { _id: string, serviceTitle: string }
 
 export interface Events {
     date: string;

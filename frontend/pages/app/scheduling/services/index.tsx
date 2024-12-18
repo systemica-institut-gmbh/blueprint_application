@@ -6,24 +6,114 @@ import Notice from "@blueprint/frontend/components/notice/notice"
 import TerminplanungMenus from "../menus";
 import ServicesList from "views/scheduling/services/list";
 import H2 from "@blueprint/frontend/components/h2/h2";
+import { useCallback, useContext, useEffect, useState } from "react";
+import { deleteCalDavEventService, getAllCalDavEventsByCreatorService } from "services/calDav/calDavService";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { AxiosError } from "axios";
+import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
+import Confirmation from "@blueprint/frontend/components/confirmation/confirmation";
+import { useRouter } from "next/router";
+import { AuthContext } from "context/auth.context";
 
 const TerminangeBotList = () => {
+    const router = useRouter(); // Initialize the router for navigation
+    const [page, setPage] = useState({ pagenum: 1, total: 0 }); // State to manage pagination details (current page and total items)
+    const [list, setList] = useState([]); // State to store the list of events
+    const [open, setOpen] = useState(false); // State to control the visibility of the modal
+    const [deleteId, setDeleteId] = useState<string | string[] | null>(null); // State to store the ID of the event to be deleted
+    const { state: AuthState } = useContext(AuthContext) || { state: { userData: null } }; // Get user data from authentication context
+
+    // Confirms and processes the deletion of a CMS item.
+    const agreeModel = async () => {
+        try {
+            const response = await deleteCalDavEventService(deleteId); // Call service to delete the event by ID
+            if (response?.status === 200) { // If the deletion is successful (status 200)
+                setOpen(false); // Close the modal
+                setDeleteId(null); // Clear the delete ID
+                fetchData(); // Refresh the data by fetching the updated list
+                toast.custom(<Toast message={response?.data?.message} />); // Show success message
+            }
+        } catch (error) {
+            errorResponseApiHandler(error as AxiosError, router); // Handle any errors that occur during deletion
+        }
+    };
+
+    // Closes the confirmation modal without performing any action.
+    const closeModel = () => {
+        setOpen(false); // Close the modal
+        setDeleteId(null); // Clear the delete ID
+    };
+
+    // Fetches the list of CalDAV events for the authenticated user
+    const fetchData = useCallback(
+        async (pagenum: number = 1) => {
+            try {
+                // Fetch events by creator ID and current page number
+                const response = await getAllCalDavEventsByCreatorService(
+                    AuthState?.userData?._id,
+                    pagenum,
+                    process.env.NEXT_PUBLIC_PAGINATION_LIMIT
+                );
+                if (response?.status === 200) { // If the request is successful (status 200)
+                    const responseData = response?.data?.data;
+                    setList(responseData.list); // Update the list of events
+                    setPage({
+                        pagenum: responseData?.page, // Update current page number
+                        total: responseData?.totalCount, // Update total event count
+                    });
+                }
+            } catch (error) {
+                errorResponseApiHandler(error as AxiosError, router); // Handle errors from the fetch request
+            }
+        },
+        [AuthState?.userData?._id] // Dependency on user ID to refetch data if the user changes
+    );
+
+    // Runs fetchData once the user data is available
+    useEffect(() => {
+        if (AuthState?.userData?._id) {
+            fetchData(); // Fetch the data when the component is mounted or the user ID is available
+        }
+    }, [AuthState?.userData?._id]); // Re-run effect when user data changes
+
+
     return (
         <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
             <AdminLayout>
-                <Breadcrumbs breadcrumbs={[{ href: "/app/scheduling/kalendar", text: "Terminplanung" }, { href: "", text: "Terminangebote" }]} />
+                {!open && (
+                    <>
+                        <Breadcrumbs breadcrumbs={[{ href: "/app/scheduling/kalendar", text: "Terminplanung" }, { href: "", text: "Terminangebote" }]} />
 
-                <TerminplanungMenus />
+                        <TerminplanungMenus />
 
-                <div className="flex justify-between items-center xs:mb-4 sm:mb-7 mt-4">
-                    <H2 text="Terminangebote" className="xs:!text-xl sm:!text-C28 !text-color0E0E0E" />
-                </div>
+                        <div className="flex justify-between items-center xs:mb-4 sm:mb-7 mt-4">
+                            <H2 text="Terminangebote" className="xs:!text-xl sm:!text-C28 !text-color0E0E0E" />
+                        </div>
 
-                <div className="mb-6">
-                    <Notice description="Die hier erstellten Terminangebote werden in Ihrer Terminplanung mit Zeiteinheiten ausgewiesen." />
-                </div>
+                        <div className="mb-6">
+                            <Notice description="Die hier erstellten Terminangebote werden in Ihrer Terminplanung mit Zeiteinheiten ausgewiesen." />
+                        </div>
 
-                <ServicesList />
+                        {page?.total > 0 && (
+                            <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
+                                <TablePagination
+                                    count={page?.total || 0}
+                                    page={(page?.pagenum || 1) - 1}
+                                    rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
+                                    onPageChange={(newPage) => fetchData(newPage)}
+                                />
+                            </div>
+                        )}
+
+                        <ServicesList list={list} setOpen={setOpen} setDeleteId={setDeleteId} />
+                    </>
+                )}
+
+                {open && (
+                    <Confirmation title="Aktion überprüfen" subTitle="Bitte überprüfen Sie Ihre Aktion. Die von Ihnen beabsichtigte Aktion kann nicht rückgängig gemacht werden." handleClose={closeModel}
+                        handleSubmit={agreeModel} />
+                )}
             </AdminLayout>
         </PrivateRoute>
     )

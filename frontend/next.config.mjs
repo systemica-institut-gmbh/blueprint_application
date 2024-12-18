@@ -69,6 +69,10 @@ const nextConfig = {
         destination: "/app/cms/edit/:pageId*",
       },
       {
+        source: "/app/scheduling/services/:path*",
+        destination: "/app/scheduling/services/:path*",
+      },
+      {
         source: "/app/tickets/:id",
         destination: "/app/tickets/:id",
       },
