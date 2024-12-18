@@ -11,10 +11,10 @@ const publicKeyPem = forge.pki.publicKeyToPem(publicKey);
 
 // Save keys to files
 fs.writeFileSync(
-  path.join(process.cwd(), "../backend", "private_key.pem"),
+  path.join(process.cwd(), "..", "private_key.pem"),
   privateKeyPem
 );
 fs.writeFileSync(
-  path.join(process.cwd(), "../tasks", "public_key.pem"),
+  path.join(process.cwd(), "..", "public_key.pem"),
   publicKeyPem
 );

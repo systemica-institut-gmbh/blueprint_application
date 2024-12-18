@@ -25,6 +25,7 @@ RUN npm install -g nodemon ts-node node-gyp
 # Command to run the backend service
 CMD sh -c "cd /usr/src/app/worker && npm install \
     cd /usr/src/app/blueprint/backend && npm install && \
+    npm rebuild re2 --build-from-source && \
     cd /usr/src/app/blueprint/shared && npm install && \
     cd /usr/src/app/blueprint/worker && npm install && \
     cd /usr/src/app/worker && npm run dev";
