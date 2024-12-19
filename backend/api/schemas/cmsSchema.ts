@@ -39,7 +39,7 @@ export const updateSettingsSchema = z.object({
     structuredData: z.string().nullable().optional(), // Structured data for the page, optional and nullable.
     metaTitle: z.string().nullable().optional(), // The meta title of the page, optional and nullable.
     metaDesc: z.string().nullable().optional(), // The meta description of the page, optional and nullable.
-    metaKeywords: z.array(z.string()).nullable(), // An array of meta keywords, nullable.
+    metaKeywords: z.array(z.string().min(1)).nullable(), // An array of meta keywords, nullable.
     urlTxt: z.string().min(1), // The URL text of the page, must be a non-empty string.
     page: z.string().min(1), // The page name, must be a non-empty string.
     picture: z.string().nullable().optional(), // The picture associated with the page, optional and nullable.
@@ -63,12 +63,12 @@ export const saveSchema = z.object({
     structuredData: z.string().nullable().optional(), // Structured data for the page, optional and nullable.
     metaTitle: z.string().nullable().optional(), // The meta title of the page, optional and nullable.
     metaDesc: z.string().nullable().optional(), // The meta description of the page, optional and nullable.
-    metaKeywords: z.array(z.string()).nullable(), // An array of meta keywords, nullable.
-    urlTxt: z.string(), // The URL text of the page.
-    page: z.string(), // The page name.
+    metaKeywords: z.array(z.string().min(1)).nullable(), // An array of meta keywords, nullable.
+    urlTxt: z.string().min(1), // The URL text of the page.
+    page: z.string().min(1), // The page name.
     picture: z.string().nullable().optional(), // The picture associated with the page, optional and nullable.
     pageType: z.number().min(1), // Page type, must be a number greater than or equal to 1.
-    kit: z.string(), // The kit associated with the page.
+    kit: z.string().min(1), // The kit associated with the page.
 });
 
 /**

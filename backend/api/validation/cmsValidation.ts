@@ -113,7 +113,7 @@ export const getAllPagesValidation = (req: Request): boolean => {
  * @returns {boolean} - True if validation fails, false otherwise.
  */
 export const deleteAndGetByIdValidation = (req: Request): boolean => {
-  const result = deleteAndGetByIdSchema.safeParse(req.query);
+  const result = deleteAndGetByIdSchema.safeParse(req.body);
   return !result.success;
 };
 
