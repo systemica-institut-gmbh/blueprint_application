@@ -13,6 +13,7 @@ interface ServiceSelectionProps {
     handleServiceChange: (e: React.ChangeEvent<HTMLInputElement>, item: ServiceObject) => void; // Callback to handle service selection toggle
     agreeModel: () => void; // Callback to confirm selected services
     closeModel: () => void; // Callback to close the modal without changes
+    errorMessage?: string // Error message
 }
 
 /**
@@ -29,6 +30,7 @@ const ServiceSelection: React.FC<ServiceSelectionProps> = ({
     handleServiceChange,
     agreeModel,
     closeModel,
+    errorMessage
 }) => {
     // If the modal is not open, return null to render nothing
     if (!open) return null;
@@ -38,21 +40,26 @@ const ServiceSelection: React.FC<ServiceSelectionProps> = ({
             title="Leistungen bestätigen"
             subTitle="Bitte wählen Sie die von Ihnen in diesem Zeitraum angebotenen Leistungen aus." handleClose={closeModel}
             handleSubmit={agreeModel}
-            body={<div className="grid grid-cols-1 gap-4 mt-8">
-                {servicesList?.length > 0 && servicesList?.map((item, index) => {
-                    return (
-                        <div className="col col-12" key={`check${index}`}>
-                            <CheckBox
-                                checked={selectedServices.some(service => service._id === item._id)} // Check if the service object is selected by matching _id
-                                onChange={(e) => handleServiceChange(e, item)}
-                            >
-                                <span className="text-color707070 interFonts text-base font-normal">
-                                    {item.serviceTitle}
-                                </span>
-                            </CheckBox>
-                        </div>
-                    );
-                })}</div>
+            body={
+                <div className="grid grid-cols-1 gap-4 mt-8">
+                    {servicesList?.length > 0 && servicesList?.map((item, index) => {
+                        return (
+                            <div className="col col-12" key={`check${index}`}>
+                                <CheckBox
+                                    checked={selectedServices.some(service => service._id === item._id)} // Check if the service object is selected by matching _id
+                                    onChange={(e) => handleServiceChange(e, item)}
+                                >
+                                    <span className="text-color707070 interFonts text-base font-normal">
+                                        {item.serviceTitle}
+                                    </span>
+                                </CheckBox>
+                            </div>
+                        );
+                    })}
+                    {errorMessage && (
+                        <p className="validationErr text-sm text-colorD91A32">{errorMessage}</p>
+                    )}
+                </div>
             }
         />
     );

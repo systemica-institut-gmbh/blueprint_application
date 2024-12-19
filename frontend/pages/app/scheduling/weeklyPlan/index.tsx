@@ -16,6 +16,7 @@ import { getDayFromDate } from "@blueprint/shared/utils/getDayFromDate"
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { getDateFromDay } from "@blueprint/shared/utils/getDateFromDay";
 import { weekDayIndexMap } from "@blueprint/shared/utils/weekDayIndexMap";
+import { themeMessages } from "@shared/constants";
 
 /**
  * WeeklyPlan component is responsible for displaying the scheduling calendar and handling the service selection process.
@@ -36,6 +37,7 @@ const WeeklyPlan = () => {
     const [selectedServices, setSelectedServices] = useState<ServiceObject[]>([]); // Stores selected service IDs
     const [events, setEvents] = useState<Events[]>([]); // Stores the list of events
     const [servicesList, setServicesList] = useState<ServiceObject[]>([]) // List of available services for selection
+    const [errorMessage, setErrorMessage] = useState<string>("") // error message for service list
 
     const scheduling = AuthState?.userData?.scheduling // Retrieves scheduling settings from user data
 
@@ -51,7 +53,7 @@ const WeeklyPlan = () => {
     // Handles the confirmation of the selected time range and services.
     const agreeModel = async () => {
         try {
-            if (selectedServicesData) {
+            if (selectedServicesData && selectedServices?.length > 0) {
                 // Prepare payload with selected time range and services
                 const payload = {
                     newAvailability: {
@@ -82,6 +84,8 @@ const WeeklyPlan = () => {
                     setSelectedServicesData(null); // Clear selected time range data
                     setSelectedServices([]); // Clear selected services
                 }
+            } else {
+                setErrorMessage(themeMessages.SelectOneService);
             }
         } catch (error) {
             // Handles any errors and passes them to the error handler
@@ -130,6 +134,7 @@ const WeeklyPlan = () => {
     useEffect(() => {
         if (AuthState?.userData?._id) {
             fetchServices(); // Fetch services when user data is available
+            setErrorMessage("")
         }
     }, [AuthState?.userData?._id]);
 
@@ -214,6 +219,7 @@ const WeeklyPlan = () => {
                     handleServiceChange={handleServiceChange}
                     agreeModel={agreeModel}
                     closeModel={closeModel}
+                    errorMessage={errorMessage}
                 />
             </AdminLayout>
         </PrivateRoute>
