@@ -9,7 +9,7 @@ import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponse
 import { AxiosError } from "axios";
 import { saveSchedulingSettingsService } from "services/calDav/calDavService";
 import { useRouter } from "next/router";
-import { SchedulingSettings } from "@blueprint/shared/interfaces/calDavEventInterface";
+import { SchedulingSettings } from "@blueprint/shared/interfaces/calDavInterface";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { AuthContext } from "context/auth.context";
 

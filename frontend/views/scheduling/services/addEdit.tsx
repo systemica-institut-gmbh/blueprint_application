@@ -9,14 +9,14 @@ import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import H2 from "@blueprint/frontend/components/h2/h2";
-import { getCalDavEventByIdService } from "services/calDav/calDavService";
+import { getCalDavByIdService } from "services/calDav/calDavService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
-import { ICalDavEvent } from "@blueprint/shared/interfaces/calDavEventInterface";
+import { ICalDav } from "@blueprint/shared/interfaces/calDavInterface";
 
 const ServicesAddForm: React.FC<{ serviceId?: string | string[] | undefined }> = ({ serviceId }) => {
     const router = useRouter(); // Initialize the router for navigation
-    const [getData, setGetData] = useState<ICalDavEvent | null>(null); // State to store event data fetched from the server
+    const [getData, setGetData] = useState<ICalDav | null>(null); // State to store event data fetched from the server
 
     // Destructure form functions from the useFormContext hook
     const {
@@ -30,7 +30,7 @@ const ServicesAddForm: React.FC<{ serviceId?: string | string[] | undefined }> =
             if (serviceId) { // Check if the serviceId exists
                 try {
                     // Make an API request to fetch the event details by ID
-                    const response = await getCalDavEventByIdService(serviceId);
+                    const response = await getCalDavByIdService(serviceId);
                     if (response?.status === 200) {
                         const responseData = response?.data?.data; // Extract the event data from the response
                         setGetData(responseData); // Store the fetched event data in the state

@@ -7,7 +7,7 @@ import TerminplanungMenus from "../menus";
 import ServicesList from "views/scheduling/services/list";
 import H2 from "@blueprint/frontend/components/h2/h2";
 import { useCallback, useContext, useEffect, useState } from "react";
-import { deleteCalDavEventService, getAllCalDavEventsByCreatorService } from "services/calDav/calDavService";
+import { deleteCalDavService, getAllCalDavsByCreatorService } from "services/calDav/calDavService";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
@@ -27,7 +27,7 @@ const TerminangeBotList = () => {
     // Confirms and processes the deletion of a CMS item.
     const agreeModel = async () => {
         try {
-            const response = await deleteCalDavEventService(deleteId); // Call service to delete the event by ID
+            const response = await deleteCalDavService(deleteId); // Call service to delete the event by ID
             if (response?.status === 200) { // If the deletion is successful (status 200)
                 setOpen(false); // Close the modal
                 setDeleteId(null); // Clear the delete ID
@@ -50,7 +50,7 @@ const TerminangeBotList = () => {
         async (pagenum: number = 1) => {
             try {
                 // Fetch events by creator ID and current page number
-                const response = await getAllCalDavEventsByCreatorService(
+                const response = await getAllCalDavsByCreatorService(
                     AuthState?.userData?._id,
                     pagenum,
                     process.env.NEXT_PUBLIC_PAGINATION_LIMIT

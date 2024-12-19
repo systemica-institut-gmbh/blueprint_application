@@ -10,7 +10,7 @@ import { Events, ServiceObject, TimeRangeData } from "@shared/interfaces/calDavI
 import CalendarScheduler from "@blueprint/frontend/components/calendarScheduler/calendarScheduler";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import H2 from "@blueprint/frontend/components/h2/h2";
-import { createAvailabilityService, getAllCalDavEventsByCreatorService } from "services/calDav/calDavService";
+import { createAvailabilityService, getAllCalDavsByCreatorService } from "services/calDav/calDavService";
 import { AuthContext } from "context/auth.context";
 import { getDayFromDate } from "@blueprint/shared/utils/getDayFromDate"
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
@@ -121,7 +121,7 @@ const WeeklyPlan = () => {
     // Fetches the list of services from the server.
     const fetchServices = useCallback(async () => {
         try {
-            const response = await getAllCalDavEventsByCreatorService(AuthState?.userData?._id); // Get events by creator
+            const response = await getAllCalDavsByCreatorService(AuthState?.userData?._id); // Get events by creator
             if (response?.status === 200) {
                 const responseData = response?.data?.data;
                 setServicesList(responseData.list); // Populate services list with the response data

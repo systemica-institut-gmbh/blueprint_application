@@ -7,7 +7,7 @@ import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookFo
 import ServicesAddForm from "views/scheduling/services/addEdit"
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler"
 import { createNewEventService } from "services/calDav/calDavService"
-import { IServiceDetails } from "@blueprint/shared/interfaces/calDavEventInterface"
+import { IServiceDetails } from "@blueprint/shared/interfaces/calDavInterface"
 import { useContext } from "react"
 import { AuthContext } from "context/auth.context"
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";

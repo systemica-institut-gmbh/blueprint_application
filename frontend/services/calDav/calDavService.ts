@@ -1,5 +1,5 @@
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
-import { CalDavEventPayload, SchedulingSettings } from "@blueprint/shared/interfaces/calDavEventInterface"
+import { CalDavPayload, SchedulingSettings } from "@blueprint/shared/interfaces/calDavInterface"
 
 /**
  * Saves the scheduling settings for a user.
@@ -8,17 +8,17 @@ import { CalDavEventPayload, SchedulingSettings } from "@blueprint/shared/interf
  * @returns {Promise} The axios response promise.
  */
 export const saveSchedulingSettingsService = async (payload: SchedulingSettings) => {
-    return await axiosInstance.post("/calDavEvent/saveSchedulingSettings", payload);
+    return await axiosInstance.post("/calDav/saveSchedulingSettings", payload);
 }
 
 /**
  * Creates a new calendar event.
  * 
- * @param {CalDavEventPayload} payload - The payload containing the event details to create.
+ * @param {CalDavPayload} payload - The payload containing the event details to create.
  * @returns {Promise} The axios response promise.
  */
-export const createNewEventService = async (payload: CalDavEventPayload) => {
-    return await axiosInstance.post("/calDavEvent/createNewEvent", payload);
+export const createNewEventService = async (payload: CalDavPayload) => {
+    return await axiosInstance.post("/calDav/createNewEvent", payload);
 }
 
 /**
@@ -29,39 +29,39 @@ export const createNewEventService = async (payload: CalDavEventPayload) => {
  * @param {string} [limit="10"] - The number of items per page (optional).
  * @returns {Promise} The axios response promise containing a list of events.
  */
-export const getAllCalDavEventsByCreatorService = async (creatorId: string, pagenum?: number, limit?: string | undefined) => {
-    return await axiosInstance.get(`/calDavEvent/getEvents/creator/${creatorId}?page=${pagenum ? pagenum : ""}&limit=${limit ? limit : ""}`);
+export const getAllCalDavsByCreatorService = async (creatorId: string, pagenum?: number, limit?: string | undefined) => {
+    return await axiosInstance.get(`/calDav/getEvents/creator/${creatorId}?page=${pagenum ? pagenum : ""}&limit=${limit ? limit : ""}`);
 }
 
 /**
  * Retrieves a specific calendar event by its ID.
  * 
- * @param {string | string[]} calDavEventId - The ID of the calendar event.
+ * @param {string | string[]} calDavId - The ID of the calendar event.
  * @returns {Promise} The axios response promise containing the event data.
  */
-export const getCalDavEventByIdService = async (calDavEventId: string | string[]) => {
-    return await axiosInstance.get(`/calDavEvent/getEvent/${calDavEventId}`);
+export const getCalDavByIdService = async (calDavId: string | string[]) => {
+    return await axiosInstance.get(`/calDav/getEvent/${calDavId}`);
 }
 
 /**
  * Updates an existing calendar event.
  * 
- * @param {string | string[] | undefined} calDavEventId - The ID of the event to update.
- * @param {CalDavEventPayload} payload - The new event data to update.
+ * @param {string | string[] | undefined} calDavId - The ID of the event to update.
+ * @param {CalDavPayload} payload - The new event data to update.
  * @returns {Promise} The axios response promise.
  */
-export const updateCalDavEventService = async (calDavEventId: string | string[] | undefined, payload: CalDavEventPayload) => {
-    return await axiosInstance.post(`/calDavEvent/updateEvent/${calDavEventId}`, payload);
+export const updateCalDavService = async (calDavId: string | string[] | undefined, payload: CalDavPayload) => {
+    return await axiosInstance.post(`/calDav/updateEvent/${calDavId}`, payload);
 }
 
 /**
  * Deletes a specific calendar event.
  * 
- * @param {string | string[] | null} calDavEventId - The ID of the event to delete.
+ * @param {string | string[] | null} calDavId - The ID of the event to delete.
  * @returns {Promise} The axios response promise.
  */
-export const deleteCalDavEventService = async (calDavEventId: string | string[] | null) => {
-    return await axiosInstance.delete(`/calDavEvent/deleteEvent/${calDavEventId}`);
+export const deleteCalDavService = async (calDavId: string | string[] | null) => {
+    return await axiosInstance.delete(`/calDav/deleteEvent/${calDavId}`);
 }
 
 /**
@@ -84,5 +84,5 @@ export const createAvailabilityService = async (userId: string, payload: {
         services: string[];
     }
 }) => {
-    return await axiosInstance.post(`/calDavEvent/availabilty/${userId}`, payload);
+    return await axiosInstance.post(`/calDav/availabilty/${userId}`, payload);
 }

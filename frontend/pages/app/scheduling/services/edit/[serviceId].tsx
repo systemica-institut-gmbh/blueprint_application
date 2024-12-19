@@ -6,8 +6,8 @@ import PrivateRoute from "components/privateRoute/privateRoute"
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm"
 import ServicesEditForm from "views/scheduling/services/addEdit"
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler"
-import { updateCalDavEventService } from "services/calDav/calDavService"
-import { IServiceDetails } from "@blueprint/shared/interfaces/calDavEventInterface"
+import { updateCalDavService } from "services/calDav/calDavService"
+import { IServiceDetails } from "@blueprint/shared/interfaces/calDavInterface"
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 
 const ServicesEdit = () => {
@@ -21,7 +21,7 @@ const ServicesEdit = () => {
             const payload = { serviceDetails: data };
 
             // Send the updated data to the server to update the event
-            let response = await updateCalDavEventService(serviceId, payload);
+            let response = await updateCalDavService(serviceId, payload);
 
             // If the response status is 200 (successful), show a success toast and navigate back
             if (response?.status === 200) {
