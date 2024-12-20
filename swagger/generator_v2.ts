@@ -36,17 +36,10 @@ const project = new Project({
   tsConfigFilePath: path.join(__dirname, "../backend/tsconfig.json"),
 });
 
-// Helper function to resolve file paths
-const resolveFilePath = (currentPath: string, relativePath: string): string => {
-  const currentDir = path.dirname(currentPath);
-  return path.resolve(currentDir, `${relativePath}.ts`);
-};
-
+const routes: { method: string; route: string; handler: string, schemaFilePath: string }[] = [];
 // Analyze routes for middleware and controllers
 const analyzeRoutes = async (routePrefix: string, filePath: string) => {
   const sourceFile = project.getSourceFileOrThrow(filePath);
-
-  const routes: { method: string; route: string; handler: string }[] = [];
 
   sourceFile.forEachDescendant((node) => {
     if (node.isKind(ts.SyntaxKind.CallExpression)) {
@@ -96,10 +89,11 @@ const handleUseExpression = (
 const analyzeRouterCall = (
   callExpression: CallExpression,
   routePrefix: string
-): { method: string; route: string; handler: string } | null => {
+): { method: string; route: string; handler: string, schemaFilePath: string } | null => {
   let method = "";
   let endpoint = "";
   let handler = "";
+  let schemaFilePath: string | void = "";
 
   const firstChild = callExpression.getFirstChild();
   if (firstChild) {
@@ -119,21 +113,22 @@ const analyzeRouterCall = (
         arg.getDefinitions()[0]?.compilerObject?.fileName;
 
       if (handlerDefinition?.includes("Controller")) {
-        analyzeController(arg);
+        schemaFilePath = analyzeController(arg);
       }
     }
   });
 
-  if (method && endpoint && handler) {
-    console.log({ method, route: `${routePrefix}${endpoint}`, handler });
-    return { method, route: `${routePrefix}${endpoint}`, handler };
+  if (method && endpoint && handler && schemaFilePath) {
+    console.log({ method, route: `${routePrefix}${endpoint}`, handler, schemaFilePath });
+    return { method, route: `${routePrefix}${endpoint}`, handler, schemaFilePath };
   }
 
   return null;
 };
 
 // Analyze individual controller files
-const analyzeController = async (identifier: Identifier) => {
+const analyzeController = (identifier: Identifier): string => {
+  let schemaFilePath = "";
   identifier.getDefinitionNodes().forEach((node) => {
     node.forEachDescendant((node) => {
       if (
@@ -141,7 +136,7 @@ const analyzeController = async (identifier: Identifier) => {
         node.getText().includes("Validation")
       ) {
         const validationFn = node.getText().split("(")[0];
-        console.log(`Validation function detected: ${validationFn}`);
+        // console.log(`Validation function detected: ${validationFn}`);
         const schemaName = `${validationFn.split("Validation")[0]}Schema`;
         const importDeclaration = node
           .getFirstAncestorByKind(ts.SyntaxKind.SourceFile)
@@ -155,29 +150,32 @@ const analyzeController = async (identifier: Identifier) => {
             ?.getFilePath();
 
           if (validationFile) {
-            console.log(`Validation file path: ${validationFile}`);
+            // console.log(`Validation file path: ${validationFile}`);
             // Analyze the validation file (pass to another function if needed)
-            analyzeValidationFile(validationFile, schemaName);
+            schemaFilePath = analyzeValidationFile(validationFile, schemaName) || "";
           }
         }
       }
     });
   });
+  return schemaFilePath;
 };
 
 // Analyze validation files
-const analyzeValidationFile = (filePath: string, schemaName: string) => {
+const analyzeValidationFile = (filePath: string, schemaName: string): string => {
   const validationFile = project.getSourceFileOrThrow(filePath);
-  console.log(`Analyzing validation file: ${filePath}`);
+  // console.log(`Analyzing validation file: ${filePath}`);
+
+  let schemaFilePath = "";
 
   validationFile.forEachDescendant((node) => {
     if (
       node.isKind(ts.SyntaxKind.CallExpression) &&
       node.getText().includes(schemaName)
     ) {
-      console.log(
-        `Validation schema found: ${node.getText().split(".safeParse")[0]}`
-      );
+      // console.log(
+      //   `Validation schema found: ${node.getText().split(".safeParse")[0]}`
+      // );
       const importDeclaration = node
         .getFirstAncestorByKind(ts.SyntaxKind.SourceFile)
         ?.getImportDeclarations()
@@ -185,23 +183,14 @@ const analyzeValidationFile = (filePath: string, schemaName: string) => {
 
       if (importDeclaration) {
         // Resolve the file path of the imported module
-        const schemaFile = importDeclaration
+        schemaFilePath = importDeclaration
           .getModuleSpecifierSourceFile()
-          ?.getFilePath();
-
-        if (schemaFile) {
-          console.log(`Schema file path: ${schemaFile}`);
-          // Analyze the validation file (pass to another function if needed)
-          getSchemaNode(schemaFile, schemaName);
-        }
+          ?.getFilePath() || "";
       }
     }
   });
-};
 
-const getSchemaNode = (filePath: string, schemaName: string) => {
-  const schemaFile = project.getSourceFileOrThrow(filePath);
-  console.log(`Analyzing validation file: ${filePath}`);
+  return schemaFilePath;
 };
 
 // Generate OpenAPI documentation
