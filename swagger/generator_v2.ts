@@ -38,7 +38,7 @@ const project = new Project({
 
 const routes: { method: string; route: string; handler: string, schemaFilePath: string }[] = [];
 // Analyze routes for middleware and controllers
-const analyzeRoutes = async (routePrefix: string, filePath: string) => {
+const analyzeRoutes = (routePrefix: string, filePath: string) => {
   const sourceFile = project.getSourceFileOrThrow(filePath);
 
   sourceFile.forEachDescendant((node) => {
@@ -221,6 +221,7 @@ const generateOpenApiDocs = () => {
 // Main execution
 (async () => {
   const routeFilePath = path.join(__dirname, "../backend/api/routes/index.ts");
-  await analyzeRoutes("/api", routeFilePath);
+  const routes = analyzeRoutes("/api", routeFilePath);
+  console.log(routes.length);
   //   generateOpenApiDocs();
 })();
