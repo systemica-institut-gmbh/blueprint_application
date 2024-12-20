@@ -36,7 +36,14 @@ const project = new Project({
   tsConfigFilePath: path.join(__dirname, "../backend/tsconfig.json"),
 });
 
-const routes: { method: string; route: string; handler: string, schemaFilePath: string }[] = [];
+type Route = {
+  method: string;
+  route: string;
+  handler: string;
+  schemaFilePath: string;
+};
+
+const routes: Route[] = [];
 // Analyze routes for middleware and controllers
 const analyzeRoutes = (routePrefix: string, filePath: string) => {
   const sourceFile = project.getSourceFileOrThrow(filePath);
@@ -218,10 +225,28 @@ const generateOpenApiDocs = () => {
   console.log(`Swagger documentation generated at: ${outputPath}`);
 };
 
+type GroupedRoutes = Record<string, Route[]>;
+
+function groupRoutesByEntity(routes: Route[]): GroupedRoutes {
+  return routes.reduce((acc: GroupedRoutes, { method, route, handler, schemaFilePath }: Route) => {
+    const entity = route.split('/')[2]; // Extract the entity part of the route
+    const entityKey = entity.charAt(0).toUpperCase() + entity.slice(1); // Convert to PascalCase
+    
+    if (!acc[entityKey]) {
+      acc[entityKey] = [];
+    }
+    
+    acc[entityKey].push({ method, route, handler, schemaFilePath });
+    return acc;
+  }, {});
+}
+
 // Main execution
 (async () => {
   const routeFilePath = path.join(__dirname, "../backend/api/routes/index.ts");
   const routes = analyzeRoutes("/api", routeFilePath);
   console.log(routes.length);
+  const groupedRoutes = groupRoutesByEntity(routes);
+  console.log(groupedRoutes);
   //   generateOpenApiDocs();
 })();
