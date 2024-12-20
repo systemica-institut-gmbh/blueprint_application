@@ -7,21 +7,21 @@ import TerminplanungMenus from "../menus";
 const Calendar = () => {
     const events = [
         {
-            date: "2024-12-10",
+            date: "2024-12-24",
             startTime: "08:00",
-            endTime: "11:30",
+            endTime: "09:30",
             color: "Info",
             text: "Team Meeting",
         },
         {
-            date: "2024-12-11",
+            date: "2024-12-26",
             startTime: "08:40",
             endTime: "09:50",
             color: "Primary",
             text: "Client Meeting",
         },
         {
-            date: "2024-12-12",
+            date: "2024-12-24",
             startTime: "10:00",
             endTime: "11:00",
             color: "Secondary",
