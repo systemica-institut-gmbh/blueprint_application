@@ -4,6 +4,10 @@
 # ide based folder
 /.idea
 
+# build
+/dist
+/build
+
 # docker volume
 /data
 

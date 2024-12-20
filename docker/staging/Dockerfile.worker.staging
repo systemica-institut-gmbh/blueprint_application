@@ -25,9 +25,10 @@ ENV CHROMIUM_PATH /usr/bin/chromium-browser
 ENV PYTHON /usr/bin/python3
 
 # Copy the entire project to the working directory
-COPY ../../worker ./worker
-COPY ../../blueprint ./blueprint 
+COPY ../../ . 
 
+# Initialize and update submodules
+RUN git submodule update --init --recursive
 
 # Set environment variable for Chromium path
 ENV CHROMIUM_PATH=/usr/bin/chromium-browser
@@ -47,9 +48,11 @@ RUN rm -rf ./blueprint/worker/node_modules/re2/build/Release/re2.node
 # Install dependencies for each part of the project, ensuring re2 is built from source
 RUN cd ./blueprint/shared && npm install
 RUN cd ./blueprint/worker && npm install
+RUN cd ./blueprint/backend && npm install --build-from-source=re2 
 
 RUN cd ./shared && npm install
-RUN cd ./worker && npm install --build-from-source=re2 
+RUN cd ./worker && npm install
+RUN cd ./backend && npm install --build-from-source=re2 
 
 # Copy global TypeScript configuration file
 ADD ../../tsconfig.base.json .

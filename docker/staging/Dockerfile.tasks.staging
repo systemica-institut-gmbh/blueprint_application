@@ -25,9 +25,10 @@ ENV CHROMIUM_PATH /usr/bin/chromium-browser
 ENV PYTHON /usr/bin/python3
 
 # Copy the entire project to the working directory
-COPY ../../tasks ./tasks
-COPY ../../blueprint ./blueprint 
+COPY ../../ . 
 
+# Initialize and update submodules
+RUN git submodule update --init --recursive
 
 # Set environment variable for Chromium path
 ENV CHROMIUM_PATH=/usr/bin/chromium-browser
