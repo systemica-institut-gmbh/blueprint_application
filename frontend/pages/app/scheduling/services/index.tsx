@@ -22,17 +22,30 @@ const TerminangeBotList = () => {
     const [list, setList] = useState([]); // State to store the list of events
     const [open, setOpen] = useState(false); // State to control the visibility of the modal
     const [deleteId, setDeleteId] = useState<string | string[] | null>(null); // State to store the ID of the event to be deleted
-    const { state: AuthState } = useContext(AuthContext) || { state: { userData: null } }; // Get user data from authentication context
+    const { state: AuthState, dispatch: AuthDispatch } = useContext(AuthContext) || { state: { userData: null }, dispatch: () => { }, }; // Get user data from authentication context
 
     // Confirms and processes the deletion of a CMS item.
     const agreeModel = async () => {
         try {
             const response = await deleteCalDavService(deleteId); // Call service to delete the event by ID
             if (response?.status === 200) { // If the deletion is successful (status 200)
+                let responseData = response?.data?.data;
                 setOpen(false); // Close the modal
                 setDeleteId(null); // Clear the delete ID
                 fetchData(); // Refresh the data by fetching the updated list
                 toast.custom(<Toast message={response?.data?.message} />); // Show success message
+                // Save user data to local storage
+                localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`, JSON.stringify(responseData));
+
+                // Dispatch action to update the authentication state in the global context
+                AuthDispatch({
+                    type: "LOGIN", // Action type for logging in
+                    payload: {
+                        isLoggedin: true, // Set logged-in status to true
+                        userData: responseData, // Store user data
+                        roleData: responseData?.roleId, // Store role data
+                    },
+                });
             }
         } catch (error) {
             errorResponseApiHandler(error as AxiosError, router); // Handle any errors that occur during deletion
