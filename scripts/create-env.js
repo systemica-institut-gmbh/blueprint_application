@@ -2,7 +2,7 @@ import chalk from "chalk";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import { createInterface } from "readline";
 import { join, dirname } from "path";
-import {fileURLToPath} from 'url';
+import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -50,6 +50,13 @@ const createEnvFile = async (envType, scope) => {
   const envValues = {};
   for (const variable of envVariables) {
     const [key, defaultValue] = variable.split("=");
+
+    // Skip if key or defaultValue is missing
+    if (!key || defaultValue === undefined) {
+      console.error(chalk.red(`Invalid line in .env.example: ${variable}`));
+      continue;
+    }
+
     const userValue = await promptUser(chalk.blueBright.bold(key.trim()), defaultValue.trim());
     envValues[key.trim()] = userValue;
   }
@@ -75,8 +82,8 @@ const main = async () => {
     console.error(chalk.red.bold('Error: ') + chalk.yellow('Please specify environment either ') + chalk.green('"development"') + chalk.yellow(' or ') + chalk.green('"staging"') + chalk.yellow(' as an argument.'));
     process.exit(1);
   }
-  
-  
+
+
   if (scope == "both") {
     await createEnvFile(envType, "backend");
     console.log("\n");
