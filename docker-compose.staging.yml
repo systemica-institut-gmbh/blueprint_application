@@ -98,11 +98,7 @@ services:
       - ./blueprint/backend:/usr/src/app/blueprint/backend
       - ./blueprint/shared:/usr/src/app/blueprint/shared
       - ./blueprint/worker:/usr/src/app/blueprint/worker
-      - ./backend:/usr/src/app/backend
-      - ./shared:/usr/src/app/shared
       - ./worker:/usr/src/app/worker
-      - /usr/src/app/backend/node_modules
-      - /usr/src/app/shared/node_modules
       - /usr/src/app/worker/node_modules
     environment:
       - NODE_ENV=staging
