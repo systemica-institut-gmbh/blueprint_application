@@ -15,6 +15,7 @@ services:
     volumes:
       - ./:/usr/src/app
       - /usr/src/app/frontend/node_modules
+      - ./frontend/public:/usr/src/app/frontend/public
     environment:
       - WATCHPACK_POLLING=true
     restart: on-failure
@@ -36,6 +37,7 @@ services:
     networks:
       - blueprint-application-dev
     volumes:
+      - ./frontend/public:/usr/src/app/frontend/public
       - ./backend:/usr/src/app/backend
       - ./shared:/usr/src/app/shared
       - ./blueprint:/usr/src/app/blueprint
