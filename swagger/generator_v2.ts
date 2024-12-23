@@ -41,6 +41,7 @@ type Route = {
   route: string;
   handler: string;
   schemaFilePath: string;
+  schemaFileName: string;
 };
 
 const routes: Route[] = [];
@@ -96,11 +97,11 @@ const handleUseExpression = (
 const analyzeRouterCall = (
   callExpression: CallExpression,
   routePrefix: string
-): { method: string; route: string; handler: string, schemaFilePath: string } | null => {
+): Route | null => {
   let method = "";
   let endpoint = "";
   let handler = "";
-  let schemaFilePath: string | void = "";
+  let schemaFile = { schemaFilePath: "", schemaFileName: "" };
 
   const firstChild = callExpression.getFirstChild();
   if (firstChild) {
@@ -120,22 +121,23 @@ const analyzeRouterCall = (
         arg.getDefinitions()[0]?.compilerObject?.fileName;
 
       if (handlerDefinition?.includes("Controller")) {
-        schemaFilePath = analyzeController(arg);
+        schemaFile = analyzeController(arg);
       }
     }
   });
 
-  if (method && endpoint && handler && schemaFilePath) {
-    console.log({ method, route: `${routePrefix}${endpoint}`, handler, schemaFilePath });
-    return { method, route: `${routePrefix}${endpoint}`, handler, schemaFilePath };
+  if (method && endpoint && handler && schemaFile) {
+    const { schemaFilePath, schemaFileName } = schemaFile;
+    console.log({ method, route: `${routePrefix}${endpoint}`, handler, schemaFilePath, schemaFileName });
+    return { method, route: `${routePrefix}${endpoint}`, handler, schemaFilePath, schemaFileName };
   }
 
   return null;
 };
 
 // Analyze individual controller files
-const analyzeController = (identifier: Identifier): string => {
-  let schemaFilePath = "";
+const analyzeController = (identifier: Identifier): { schemaFilePath: string, schemaFileName: string } => {
+  let schemaFile = { schemaFilePath: "", schemaFileName: "" };
   identifier.getDefinitionNodes().forEach((node) => {
     node.forEachDescendant((node) => {
       if (
@@ -159,17 +161,18 @@ const analyzeController = (identifier: Identifier): string => {
           if (validationFile) {
             // console.log(`Validation file path: ${validationFile}`);
             // Analyze the validation file (pass to another function if needed)
-            schemaFilePath = analyzeValidationFile(validationFile, schemaName) || "";
+            schemaFile = analyzeValidationFile(validationFile, schemaName) || { schemaFilePath: "", schemaFileName: "" };
           }
         }
       }
     });
   });
-  return schemaFilePath;
+  const { schemaFilePath, schemaFileName } = schemaFile;
+  return {schemaFilePath, schemaFileName};
 };
 
 // Analyze validation files
-const analyzeValidationFile = (filePath: string, schemaName: string): string => {
+const analyzeValidationFile = (filePath: string, schemaName: string): { schemaFilePath: string, schemaFileName: string } => {
   const validationFile = project.getSourceFileOrThrow(filePath);
   // console.log(`Analyzing validation file: ${filePath}`);
 
@@ -197,7 +200,7 @@ const analyzeValidationFile = (filePath: string, schemaName: string): string => 
     }
   });
 
-  return schemaFilePath;
+  return {schemaFilePath, schemaFileName: schemaName};
 };
 
 // Generate OpenAPI documentation
@@ -228,7 +231,7 @@ const generateOpenApiDocs = () => {
 type GroupedRoutes = Record<string, Route[]>;
 
 function groupRoutesByEntity(routes: Route[]): GroupedRoutes {
-  return routes.reduce((acc: GroupedRoutes, { method, route, handler, schemaFilePath }: Route) => {
+  return routes.reduce((acc: GroupedRoutes, { method, route, handler, schemaFilePath, schemaFileName }: Route) => {
     const entity = route.split('/')[2]; // Extract the entity part of the route
     const entityKey = entity.charAt(0).toUpperCase() + entity.slice(1); // Convert to PascalCase
     
@@ -236,7 +239,7 @@ function groupRoutesByEntity(routes: Route[]): GroupedRoutes {
       acc[entityKey] = [];
     }
     
-    acc[entityKey].push({ method, route, handler, schemaFilePath });
+    acc[entityKey].push({ method, route, handler, schemaFilePath, schemaFileName });
     return acc;
   }, {});
 }
