@@ -41,7 +41,7 @@ type Route = {
   route: string;
   handler: string;
   schemaFilePath: string;
-  schemaFileName: string;
+  schemaImportName: string;
 };
 
 const routes: Route[] = [];
@@ -128,15 +128,29 @@ const analyzeRouterCall = (
 
   if (method && endpoint && handler && schemaFile) {
     const { schemaFilePath, schemaFileName } = schemaFile;
-    console.log({ method, route: `${routePrefix}${endpoint}`, handler, schemaFilePath, schemaFileName });
-    return { method, route: `${routePrefix}${endpoint}`, handler, schemaFilePath, schemaFileName };
+    console.log({
+      method,
+      route: `${routePrefix}${endpoint}`,
+      handler,
+      schemaFilePath,
+      schemaFileName,
+    });
+    return {
+      method,
+      route: `${routePrefix}${endpoint}`,
+      handler,
+      schemaFilePath,
+      schemaImportName: schemaFileName,
+    };
   }
 
   return null;
 };
 
 // Analyze individual controller files
-const analyzeController = (identifier: Identifier): { schemaFilePath: string, schemaFileName: string } => {
+const analyzeController = (
+  identifier: Identifier
+): { schemaFilePath: string; schemaFileName: string } => {
   let schemaFile = { schemaFilePath: "", schemaFileName: "" };
   identifier.getDefinitionNodes().forEach((node) => {
     node.forEachDescendant((node) => {
@@ -161,18 +175,24 @@ const analyzeController = (identifier: Identifier): { schemaFilePath: string, sc
           if (validationFile) {
             // console.log(`Validation file path: ${validationFile}`);
             // Analyze the validation file (pass to another function if needed)
-            schemaFile = analyzeValidationFile(validationFile, schemaName) || { schemaFilePath: "", schemaFileName: "" };
+            schemaFile = analyzeValidationFile(validationFile, schemaName) || {
+              schemaFilePath: "",
+              schemaFileName: "",
+            };
           }
         }
       }
     });
   });
   const { schemaFilePath, schemaFileName } = schemaFile;
-  return {schemaFilePath, schemaFileName};
+  return { schemaFilePath, schemaFileName };
 };
 
 // Analyze validation files
-const analyzeValidationFile = (filePath: string, schemaName: string): { schemaFilePath: string, schemaFileName: string } => {
+const analyzeValidationFile = (
+  filePath: string,
+  schemaFileName: string
+): { schemaFilePath: string; schemaFileName: string } => {
   const validationFile = project.getSourceFileOrThrow(filePath);
   // console.log(`Analyzing validation file: ${filePath}`);
 
@@ -181,7 +201,7 @@ const analyzeValidationFile = (filePath: string, schemaName: string): { schemaFi
   validationFile.forEachDescendant((node) => {
     if (
       node.isKind(ts.SyntaxKind.CallExpression) &&
-      node.getText().includes(schemaName)
+      node.getText().includes(schemaFileName)
     ) {
       // console.log(
       //   `Validation schema found: ${node.getText().split(".safeParse")[0]}`
@@ -193,14 +213,13 @@ const analyzeValidationFile = (filePath: string, schemaName: string): { schemaFi
 
       if (importDeclaration) {
         // Resolve the file path of the imported module
-        schemaFilePath = importDeclaration
-          .getModuleSpecifierSourceFile()
-          ?.getFilePath() || "";
+        schemaFilePath =
+          importDeclaration.getModuleSpecifierSourceFile()?.getFilePath() || "";
       }
     }
   });
 
-  return {schemaFilePath, schemaFileName: schemaName};
+  return { schemaFilePath, schemaFileName };
 };
 
 // Generate OpenAPI documentation
@@ -231,18 +250,131 @@ const generateOpenApiDocs = () => {
 type GroupedRoutes = Record<string, Route[]>;
 
 function groupRoutesByEntity(routes: Route[]): GroupedRoutes {
-  return routes.reduce((acc: GroupedRoutes, { method, route, handler, schemaFilePath, schemaFileName }: Route) => {
-    const entity = route.split('/')[2]; // Extract the entity part of the route
-    const entityKey = entity.charAt(0).toUpperCase() + entity.slice(1); // Convert to PascalCase
-    
-    if (!acc[entityKey]) {
-      acc[entityKey] = [];
-    }
-    
-    acc[entityKey].push({ method, route, handler, schemaFilePath, schemaFileName });
-    return acc;
-  }, {});
+  return routes.reduce(
+    (
+      acc: GroupedRoutes,
+      { method, route, handler, schemaFilePath, schemaImportName }: Route
+    ) => {
+      const entity = route.split("/")[2]; // Extract the entity part of the route
+      const entityKey = entity.charAt(0).toUpperCase() + entity.slice(1); // Convert to PascalCase
+
+      if (!acc[entityKey]) {
+        acc[entityKey] = [];
+      }
+
+      acc[entityKey].push({
+        method,
+        route,
+        handler,
+        schemaFilePath,
+        schemaImportName,
+      });
+      return acc;
+    },
+    {}
+  );
 }
+
+const generateEntityDefinitions = (
+  entityName: string,
+  routes: {
+    method: string;
+    route: string;
+    handler: string;
+    schemaFilePath: string;
+    schemaImportName: string;
+  }[]
+) => {
+  const definitionsDir = path.join(__dirname, "definitions");
+  const entityDefinitionFile = path.join(
+    definitionsDir,
+    `${entityName.toLowerCase()}.definition.ts`
+  );
+
+  let content = `
+import { z } from 'zod';
+import { registry, bearerAuth } from '../generator';\n`;
+
+  routes.forEach((route) => {
+    let importPath = path
+      .relative(definitionsDir, route.schemaFilePath)
+      .replace(/\.ts$/, "");
+
+    // replace blueprint path with @blueprint alias
+    if (importPath.includes("blueprint")) {
+      importPath = importPath.replace(/^.*blueprint/, "@blueprint");
+    }
+
+    content += `import { ${route.schemaImportName} } from '${importPath}';\n`;
+  });
+
+  routes.forEach((route) => {
+    content += `
+    registry.registerPath({
+      method: "${route.method.toLowerCase()}",
+      path: "${route.route}",
+      summary: "[${route.method.toUpperCase()}] ${route.route}",
+      security: [{ [bearerAuth.name]: [] }],
+      tags: ["${entityName.toUpperCase()}"],
+      request: {
+        body: {
+          content: {
+            "application/json": { schema: ${route.schemaImportName} },
+          },
+        },
+      },
+      responses: {
+        200: {
+          description: "Successful.",
+        },
+      },
+    });
+    `;
+  });
+
+  // const content = `
+  // import { z } from 'zod';
+  // import { registry } from '../registry';
+  // ${routes.map((route) => `import { ${route.schemaImportName} } from '${path.relative(definitionsDir, route.schemaFilePath).replace(/\.ts$/, "")}';`).join("\n")}
+
+  // ${routes
+  //   .map(
+  //     (route) => `
+  // registry.registerPath({
+  //   method: '${route.method.toLowerCase()}',
+  //   path: '${route.route}',
+  //   request: {
+  //     body: {
+  //       content: {
+  //         'application/json': {
+  //           schema: ${route.schemaImportName}.openapi(),
+  //         },
+  //       },
+  //     },
+  //   },
+  //   responses: {
+  //     200: {
+  //       description: 'Successful response',
+  //       content: {
+  //         'application/json': {
+  //           schema: z.object({
+  //             // Define your response schema here
+  //           }).openapi(),
+  //         },
+  //       },
+  //     },
+  //   },
+  // });
+  // `
+  //   )
+  //   .join("\n")}
+  // `;
+
+  fs.writeFileSync(entityDefinitionFile, content, { encoding: "utf-8" });
+  console.log(
+    `Generated definitions for ${entityName} at ${entityDefinitionFile}`
+  );
+};
 
 // Main execution
 (async () => {
@@ -251,5 +383,10 @@ function groupRoutesByEntity(routes: Route[]): GroupedRoutes {
   console.log(routes.length);
   const groupedRoutes = groupRoutesByEntity(routes);
   console.log(groupedRoutes);
+  for (const entity in groupedRoutes) {
+    const entityRoutes = groupedRoutes[entity][0].schemaFilePath;
+    console.log(entityRoutes);
+    generateEntityDefinitions(entity, groupedRoutes[entity]);
+  }
   //   generateOpenApiDocs();
 })();
