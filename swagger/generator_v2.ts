@@ -47,7 +47,7 @@ type Route = {
 
 const routes: Route[] = [];
 // Analyze routes for middleware and controllers
-const analyzeRoutes = (routePrefix: string, filePath: string) => {
+export const analyzeRoutes = (routePrefix: string, filePath: string) => {
   const sourceFile = project.getSourceFileOrThrow(filePath);
 
   sourceFile.forEachDescendant((node) => {
@@ -276,7 +276,7 @@ function groupRoutesByEntity(routes: Route[]): GroupedRoutes {
   );
 }
 
-const generateEntityDefinitions = async (
+export const generateEntityDefinitions = async (
   entityName: string,
   routes: {
     method: string;
