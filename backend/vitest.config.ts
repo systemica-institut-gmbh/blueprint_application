@@ -1,13 +1,7 @@
 import { defineConfig } from 'vite';
 import path from 'path';
-import tsconfigPaths from 'vite-tsconfig-paths';
 
 export default defineConfig(async () => {
-
-    // console.log(path.resolve(__dirname, '../blueprint/shared'));
-    // console.log(path.resolve("blueprint/shared"));
-    // console.log(process.cwd);
-
     return {
         resolve: {
             alias: {
@@ -18,7 +12,6 @@ export default defineConfig(async () => {
                 '@backend': path.resolve(__dirname, './')
             },
         },
-        plugins: [tsconfigPaths({ root: "./" })],
         test: {
             globals: true,
             environment: 'node',
