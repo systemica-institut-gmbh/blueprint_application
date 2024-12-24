@@ -1,48 +1,140 @@
-import inquirer from 'inquirer';
-import { generateEntityDefinitions, analyzeRoutes } from './generator_v2';
+import { select, input, checkbox } from "@inquirer/prompts";
+import {
+  generateEntityDefinitions,
+  analyzeRoutes,
+  groupRoutesByEntity,
+} from "./generator_v2";
+import * as fs from "fs";
+import * as path from "path";
 
-const main = async () => {
-  const choices = [
-    { name: 'Append new schema found', value: 'append' },
-    { name: 'Rerun creation of definitions', value: 'rerun' },
-    { name: 'Delete new schema found', value: 'delete' },
-  ];
+const scanAndGenerateDefinitions = async () => {
+  const shouldSkipDefinitionIfExists = await select({
+    message: "Skip if definition file exists:",
+    choices: [
+      {
+        name: "Yes",
+        value: true,
+      },
+      {
+        name: "No",
+        value: false,
+      },
+    ],
+  });
 
-  const { action } = await inquirer.prompt([
-    {
-      type: 'list',
-      name: 'action',
-      message: 'Choose an action:',
-      choices,
-    },
-  ]);
+  const generateWithoutAsking = await select({
+    message: "Generate without asking if definition file does not exist:",
+    choices: [
+      {
+        name: "Yes",
+        value: true,
+      },
+      {
+        name: "No",
+        value: false,
+      },
+    ],
+  });
 
-  switch (action) {
-    case 'append':
-      // Logic to append new schema
-      console.log('Appending new schema...');
-      // Call the appropriate function from generator_v3.ts
-      break;
+  const routes = analyzeRoutes(
+    "/api",
+    path.join("..", "backend/api/routes/index.ts")
+  );
+  const groupedRoutes = groupRoutesByEntity(routes);
 
-    case 'rerun':
-      // Logic to rerun creation of definitions
-      console.log('Rerunning creation of definitions...');
-      const routeFilePath = './backend/api/routes/index.ts'; // Adjust path as necessary
-      const routes = analyzeRoutes('/api', routeFilePath);
-      // Further processing...
-      break;
+  for (const entity in groupedRoutes) {
+    const definitionsDir = path.join(process.cwd(), "definitions");
+    const entityDefinitionFile = path.join(
+      definitionsDir,
+      `${entity.toLowerCase()}.definition.ts`
+    );
 
-    case 'delete':
-      // Logic to delete new schema
-      console.log('Deleting new schema...');
-      // Call the appropriate function from generator_v3.ts
-      break;
+    if (!fs.existsSync(definitionsDir)) {
+      fs.mkdirSync(definitionsDir);
+    }
 
-    default:
-      console.log('Invalid action selected.');
+    // Check if definition file already exists
+    // If it does, ask user if they want to overwrite or skip
+    if (fs.existsSync(entityDefinitionFile)) {
+      if (shouldSkipDefinitionIfExists) {
+        continue;
+      }
+
+      const overwriteOption = await select({
+        choices: [
+          { name: "Overwrite", value: "overwrite" },
+          { name: "Skip", value: "skip" },
+        ],
+        message: `Definition file for ${entity} already exists. Overwrite or Skip?`,
+      });
+
+      if (overwriteOption === "skip") {
+        continue;
+      }
+    }
+
+    const generateDefinition = async () => {
+      await generateEntityDefinitions(
+        entity,
+        groupedRoutes[entity],
+        definitionsDir,
+        entityDefinitionFile
+      );
+    };
+
+    if (generateWithoutAsking) {
+      await generateDefinition();
+    } else {
+      const shouldGenerate = await select({
+        choices: [
+          { name: "Generate", value: "generate" },
+          { name: "Skip", value: "skip" },
+        ],
+        message: `Generate definition for ${entity}?`,
+      });
+
+      if (shouldGenerate === "generate") {
+        await generateDefinition();
+      }
+    }
   }
 };
 
+const main = async () => {
+  const answer = await select({
+    message: "Select operation:",
+    choices: [
+      {
+        name: "Scan Routes & Generate Definitions",
+        value: "routes_generate_definitions",
+        description: "Scan all routes and generate definitions",
+      },
+      {
+        name: "Delete all Definitions",
+        value: "delete_definitions",
+        description: "Delete all definitions from /swagger/definitions",
+      },
+    ],
+  });
+
+  switch (answer) {
+    case "routes_generate_definitions":
+      await scanAndGenerateDefinitions();
+      break;
+
+    case "delete_definitions":
+      console.log("Deleting all definitions");
+      // Delete all definitions, delete all files in /swagger/definitions
+      fs.rmdirSync(path.join(process.cwd(), "definitions"), {
+        recursive: true,
+      });
+      break;
+  }
+  console.log(answer);
+
+  const inputAnswer = await input({ message: "Enter your name" });
+};
+
 main().catch((error) => {
-  console.error('Error:', error);
+  console.error("Error:", error);
 });

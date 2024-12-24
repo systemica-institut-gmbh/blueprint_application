@@ -77,10 +77,8 @@ const handleUseExpression = (
   callExpression.getArguments().forEach((arg) => {
     if (arg.isKind(ts.SyntaxKind.StringLiteral)) {
       subRoute = arg.getText().replace(/^['"]|['"]$/g, "");
-      // console.log(`Middleware registered at: ${routePrefix}${subRoute}`);
     } else if (arg.isKind(ts.SyntaxKind.Identifier)) {
       const definition = arg.getDefinitions()[0];
-      // console.log(definition);
       const fileName = definition?.compilerObject?.fileName;
 
       if (fileName) {
@@ -129,13 +127,6 @@ const analyzeRouterCall = (
 
   if (method && endpoint && handler && schemaFile) {
     const { schemaFilePath, schemaFileName } = schemaFile;
-    console.log({
-      method,
-      route: `${routePrefix}${endpoint}`,
-      handler,
-      schemaFilePath,
-      schemaFileName,
-    });
     return {
       method,
       route: `${routePrefix}${endpoint}`,
@@ -160,7 +151,6 @@ const analyzeController = (
         node.getText().includes("Validation")
       ) {
         const validationFn = node.getText().split("(")[0];
-        // console.log(`Validation function detected: ${validationFn}`);
         const schemaName = `${validationFn.split("Validation")[0]}Schema`;
         const importDeclaration = node
           .getFirstAncestorByKind(ts.SyntaxKind.SourceFile)
@@ -174,7 +164,6 @@ const analyzeController = (
             ?.getFilePath();
 
           if (validationFile) {
-            // console.log(`Validation file path: ${validationFile}`);
             // Analyze the validation file (pass to another function if needed)
             schemaFile = analyzeValidationFile(validationFile, schemaName) || {
               schemaFilePath: "",
@@ -195,8 +184,6 @@ const analyzeValidationFile = (
   schemaFileName: string
 ): { schemaFilePath: string; schemaFileName: string } => {
   const validationFile = project.getSourceFileOrThrow(filePath);
-  // console.log(`Analyzing validation file: ${filePath}`);
-
   let schemaFilePath = "";
 
   validationFile.forEachDescendant((node) => {
@@ -204,9 +191,6 @@ const analyzeValidationFile = (
       node.isKind(ts.SyntaxKind.CallExpression) &&
       node.getText().includes(schemaFileName)
     ) {
-      // console.log(
-      //   `Validation schema found: ${node.getText().split(".safeParse")[0]}`
-      // );
       const importDeclaration = node
         .getFirstAncestorByKind(ts.SyntaxKind.SourceFile)
         ?.getImportDeclarations()
@@ -223,34 +207,9 @@ const analyzeValidationFile = (
   return { schemaFilePath, schemaFileName };
 };
 
-// Generate OpenAPI documentation
-const generateOpenApiDocs = () => {
-  const generator = new OpenApiGeneratorV3(registry.definitions);
-  const docs = generator.generateDocument({
-    openapi: "3.0.0",
-    info: {
-      version: process.env.SWAGGER_VERSION ?? "0.0.1",
-      title: process.env.SWAGGER_TITLE ?? "Blueprint API",
-      description:
-        process.env.SWAGGER_DESCRIPTION ?? "API for Blueprint Application",
-    },
-    servers: [
-      {
-        url: `${process.env.SWAGGER_SERVICE_HOST ?? ""}/api/`,
-      },
-    ],
-  });
-
-  const yamlContent = yaml.stringify(docs);
-  const outputPath = path.join(__dirname, "swagger.yml");
-
-  fs.writeFileSync(outputPath, yamlContent, { encoding: "utf-8" });
-  console.log(`Swagger documentation generated at: ${outputPath}`);
-};
-
 type GroupedRoutes = Record<string, Route[]>;
 
-function groupRoutesByEntity(routes: Route[]): GroupedRoutes {
+export const groupRoutesByEntity = (routes: Route[]): GroupedRoutes => {
   return routes.reduce(
     (
       acc: GroupedRoutes,
@@ -274,7 +233,7 @@ function groupRoutesByEntity(routes: Route[]): GroupedRoutes {
     },
     {}
   );
-}
+};
 
 export const generateEntityDefinitions = async (
   entityName: string,
@@ -284,14 +243,10 @@ export const generateEntityDefinitions = async (
     handler: string;
     schemaFilePath: string;
     schemaImportName: string;
-  }[]
+  }[],
+  definitionsDir: string,
+  entityDefinitionFile: string
 ) => {
-  const definitionsDir = path.join(__dirname, "definitions");
-  const entityDefinitionFile = path.join(
-    definitionsDir,
-    `${entityName.toLowerCase()}.definition.ts`
-  );
-
   let content = `
     import { registry, bearerAuth } from '../generator';\n
   `;
@@ -362,15 +317,15 @@ export const generateEntityDefinitions = async (
 
 // Main execution
 (async () => {
-  const routeFilePath = path.join(__dirname, "../backend/api/routes/index.ts");
-  const routes = analyzeRoutes("/api", routeFilePath);
-  console.log(routes.length);
-  const groupedRoutes = groupRoutesByEntity(routes);
-  console.log(groupedRoutes);
-  for (const entity in groupedRoutes) {
-    const entityRoutes = groupedRoutes[entity][0].schemaFilePath;
-    console.log(entityRoutes);
-    await generateEntityDefinitions(entity, groupedRoutes[entity]);
-  }
+  // const routeFilePath = path.join(__dirname, "../backend/api/routes/index.ts");
+  // const routes = analyzeRoutes("/api", routeFilePath);
+  // console.log(routes.length);
+  // const groupedRoutes = groupRoutesByEntity(routes);
+  // console.log(groupedRoutes);
+  // for (const entity in groupedRoutes) {
+  //   const entityRoutes = groupedRoutes[entity][0].schemaFilePath;
+  //   console.log(entityRoutes);
+  //   await generateEntityDefinitions(entity, groupedRoutes[entity]);
+  // }
   //   generateOpenApiDocs();
 })();

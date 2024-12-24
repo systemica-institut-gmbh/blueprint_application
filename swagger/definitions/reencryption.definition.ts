@@ -1,0 +1,23 @@
+import { registry, bearerAuth } from "../generator";
+
+import { reEncryptionSchema } from "@blueprint/backend/api/schemas/reEncryptionSchema";
+
+registry.registerPath({
+  method: "post",
+  path: "/api/reEncryption/",
+  summary: "[POST] /api/reEncryption/",
+  security: [{ [bearerAuth.name]: [] }],
+  tags: ["REENCRYPTION"],
+  request: {
+    body: {
+      content: {
+        "application/json": { schema: reEncryptionSchema },
+      },
+    },
+  },
+  responses: {
+    200: {
+      description: "Successful.",
+    },
+  },
+});

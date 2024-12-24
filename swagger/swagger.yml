@@ -14,6 +14,697 @@ components:
   schemas: {}
   parameters: {}
 paths:
+  /api/auth/register:
+    post:
+      summary: "[POST] /api/auth/register"
+      security:
+        - bearerAuth: []
+      tags:
+        - AUTH
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                googleCode:
+                  type: string
+      responses:
+        "200":
+          description: Successful.
+  /api/auth/login:
+    post:
+      summary: "[POST] /api/auth/login"
+      security:
+        - bearerAuth: []
+      tags:
+        - AUTH
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                googleCode:
+                  type: string
+      responses:
+        "200":
+          description: Successful.
+  /api/cms/save:
+    post:
+      summary: "[POST] /api/cms/save"
+      security:
+        - bearerAuth: []
+      tags:
+        - CMS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                indexPage:
+                  type: boolean
+                structuredData:
+                  type: string
+                  nullable: true
+                metaTitle:
+                  type: string
+                  nullable: true
+                metaDesc:
+                  type: string
+                  nullable: true
+                metaKeywords:
+                  type: array
+                  nullable: true
+                  items:
+                    type: string
+                    minLength: 1
+                urlTxt:
+                  type: string
+                  minLength: 1
+                page:
+                  type: string
+                  minLength: 1
+                picture:
+                  type: string
+                  nullable: true
+                pageType:
+                  type: number
+                  minimum: 1
+                kit:
+                  type: string
+                  minLength: 1
+              required:
+                - indexPage
+                - metaKeywords
+                - urlTxt
+                - page
+                - pageType
+                - kit
+      responses:
+        "200":
+          description: Successful.
+  /api/cms/getAll:
+    get:
+      summary: "[GET] /api/cms/getAll"
+      security:
+        - bearerAuth: []
+      tags:
+        - CMS
+      parameters:
+        - schema:
+            type: string
+          required: false
+          name: page
+          in: query
+        - schema:
+            type: string
+          required: false
+          name: limit
+          in: query
+        - schema:
+            type: string
+          required: false
+          name: type
+          in: query
+        - schema:
+            type: string
+          required: false
+          name: search
+          in: query
+      responses:
+        "200":
+          description: Successful.
+  /api/cms/getAllByPageType:
+    post:
+      summary: "[POST] /api/cms/getAllByPageType"
+      security:
+        - bearerAuth: []
+      tags:
+        - CMS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kit:
+                  type: boolean
+                pageType:
+                  type: number
+                  minimum: 1
+              required:
+                - pageType
+      responses:
+        "200":
+          description: Successful.
+  /api/cms/getByUrlTxt:
+    post:
+      summary: "[POST] /api/cms/getByUrlTxt"
+      security:
+        - bearerAuth: []
+      tags:
+        - CMS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                urlTxt:
+                  type: string
+                  minLength: 1
+              required:
+                - urlTxt
+      responses:
+        "200":
+          description: Successful.
+  /api/cms/getById:
+    post:
+      summary: "[POST] /api/cms/getById"
+      security:
+        - bearerAuth: []
+      tags:
+        - CMS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+              required:
+                - id
+      responses:
+        "200":
+          description: Successful.
+  /api/cms/checkPageExist:
+    post:
+      summary: "[POST] /api/cms/checkPageExist"
+      security:
+        - bearerAuth: []
+      tags:
+        - CMS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                urlTxt:
+                  type: string
+                  minLength: 1
+                id:
+                  type: string
+              required:
+                - urlTxt
+      responses:
+        "200":
+          description: Successful.
+  /api/cms/updateSettings:
+    post:
+      summary: "[POST] /api/cms/updateSettings"
+      security:
+        - bearerAuth: []
+      tags:
+        - CMS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                indexPage:
+                  type: boolean
+                structuredData:
+                  type: string
+                  nullable: true
+                metaTitle:
+                  type: string
+                  nullable: true
+                metaDesc:
+                  type: string
+                  nullable: true
+                metaKeywords:
+                  type: array
+                  nullable: true
+                  items:
+                    type: string
+                    minLength: 1
+                urlTxt:
+                  type: string
+                  minLength: 1
+                page:
+                  type: string
+                  minLength: 1
+                picture:
+                  type: string
+                  nullable: true
+                pageType:
+                  type: number
+                  minimum: 1
+                id:
+                  type: string
+              required:
+                - indexPage
+                - metaKeywords
+                - urlTxt
+                - page
+                - pageType
+      responses:
+        "200":
+          description: Successful.
+  /api/cms/updateKit:
+    post:
+      summary: "[POST] /api/cms/updateKit"
+      security:
+        - bearerAuth: []
+      tags:
+        - CMS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kit:
+                  type: string
+                  minLength: 1
+                id:
+                  type: string
+              required:
+                - kit
+      responses:
+        "200":
+          description: Successful.
+  /api/cms/deleteById:
+    delete:
+      summary: "[DELETE] /api/cms/deleteById"
+      security:
+        - bearerAuth: []
+      tags:
+        - CMS
+      parameters:
+        - schema:
+            type: string
+            minLength: 1
+          required: true
+          name: id
+          in: query
+      responses:
+        "200":
+          description: Successful.
+  /api/cms/saveFile:
+    post:
+      summary: "[POST] /api/cms/saveFile"
+      security:
+        - bearerAuth: []
+      tags:
+        - CMS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                filename:
+                  type: string
+                  minLength: 1
+              required:
+                - filename
+      responses:
+        "200":
+          description: Successful.
+  /api/cms/deleteFile:
+    delete:
+      summary: "[DELETE] /api/cms/deleteFile"
+      security:
+        - bearerAuth: []
+      tags:
+        - CMS
+      parameters:
+        - schema:
+            type: string
+            minLength: 1
+          required: true
+          name: filename
+          in: query
+        - schema:
+            type: string
+            minLength: 1
+          required: true
+          name: filePath
+          in: query
+      responses:
+        "200":
+          description: Successful.
+  /api/contact/create:
+    post:
+      summary: "[POST] /api/contact/create"
+      security:
+        - bearerAuth: []
+      tags:
+        - CONTACT
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                abrede:
+                  type: string
+                  minLength: 1
+                titel:
+                  type: string
+                  nullable: true
+                vorname:
+                  type: string
+                  minLength: 1
+                nachname:
+                  type: string
+                  minLength: 1
+                email:
+                  type: string
+                  minLength: 1
+                  format: email
+                nachricht:
+                  type: string
+                  minLength: 1
+                toEmail:
+                  type: string
+                  minLength: 1
+                  format: email
+                anlage:
+                  type: array
+                  nullable: true
+                  items:
+                    type: string
+                path:
+                  type: string
+                  nullable: true
+                filename:
+                  type: string
+                  nullable: true
+              required:
+                - abrede
+                - vorname
+                - nachname
+                - email
+                - nachricht
+                - toEmail
+      responses:
+        "200":
+          description: Successful.
+  /api/cookie/set-necessary:
+    post:
+      summary: "[POST] /api/cookie/set-necessary"
+      security:
+        - bearerAuth: []
+      tags:
+        - COOKIE
+      responses:
+        "200":
+          description: Successful.
+  /api/cookie/delete-all:
+    delete:
+      summary: "[DELETE] /api/cookie/delete-all"
+      security:
+        - bearerAuth: []
+      tags:
+        - COOKIE
+      responses:
+        "200":
+          description: Successful.
+  /api/cookie/set:
+    post:
+      summary: "[POST] /api/cookie/set"
+      security:
+        - bearerAuth: []
+      tags:
+        - COOKIE
+      responses:
+        "200":
+          description: Successful.
+  /api/cookie/delete:
+    delete:
+      summary: "[DELETE] /api/cookie/delete"
+      security:
+        - bearerAuth: []
+      tags:
+        - COOKIE
+      responses:
+        "200":
+          description: Successful.
+  /api/fileSanitation/getSanitationToken:
+    post:
+      summary: "[POST] /api/fileSanitation/getSanitationToken"
+      security:
+        - bearerAuth: []
+      tags:
+        - FILESANITATION
+      responses:
+        "200":
+          description: Successful.
+  /api/fileSanitation/processFile:
+    post:
+      summary: "[POST] /api/fileSanitation/processFile"
+      security:
+        - bearerAuth: []
+      tags:
+        - FILESANITATION
+      responses:
+        "200":
+          description: Successful.
+  /api/keyRotation/:
+    post:
+      summary: "[POST] /api/keyRotation/"
+      security:
+        - bearerAuth: []
+      tags:
+        - KEYROTATION
+      responses:
+        "200":
+          description: Successful.
+  /api/password/forgotPassword:
+    post:
+      summary: "[POST] /api/password/forgotPassword"
+      security:
+        - bearerAuth: []
+      tags:
+        - PASSWORD
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  minLength: 1
+                  format: email
+              required:
+                - email
+      responses:
+        "200":
+          description: Successful.
+  /api/password/resetPassword:
+    put:
+      summary: "[PUT] /api/password/resetPassword"
+      security:
+        - bearerAuth: []
+      tags:
+        - PASSWORD
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                newPassword:
+                  type: string
+                  minLength: 8
+              required:
+                - id
+                - newPassword
+      responses:
+        "200":
+          description: Successful.
+  /api/password/forgot-password:
+    post:
+      summary: "[POST] /api/password/forgot-password"
+      security:
+        - bearerAuth: []
+      tags:
+        - PASSWORD
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+              required:
+                - email
+      responses:
+        "200":
+          description: Successful.
+  /api/password/reset-password:
+    post:
+      summary: "[POST] /api/password/reset-password"
+      security:
+        - bearerAuth: []
+      tags:
+        - PASSWORD
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                newPassword:
+                  type: string
+                  minLength: 8
+              required:
+                - newPassword
+      responses:
+        "200":
+          description: Successful.
+  /api/payment/ad-hoc:
+    post:
+      summary: "[POST] /api/payment/ad-hoc"
+      security:
+        - bearerAuth: []
+      tags:
+        - PAYMENT
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                  minLength: 1
+              required:
+                - userId
+      responses:
+        "200":
+          description: Successful.
+  /api/payment/subscription:
+    post:
+      summary: "[POST] /api/payment/subscription"
+      security:
+        - bearerAuth: []
+      tags:
+        - PAYMENT
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                  minLength: 1
+              required:
+                - userId
+      responses:
+        "200":
+          description: Successful.
+  /api/payment/cancel-subscription:
+    post:
+      summary: "[POST] /api/payment/cancel-subscription"
+      security:
+        - bearerAuth: []
+      tags:
+        - PAYMENT
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                subscriptionId:
+                  type: string
+                  minLength: 1
+              required:
+                - subscriptionId
+      responses:
+        "200":
+          description: Successful.
+  /api/reEncryption/:
+    post:
+      summary: "[POST] /api/reEncryption/"
+      security:
+        - bearerAuth: []
+      tags:
+        - REENCRYPTION
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                keyVersion:
+                  type: number
+      responses:
+        "200":
+          description: Successful.
+  /api/schedule/cycle:
+    post:
+      summary: "[POST] /api/schedule/cycle"
+      security:
+        - bearerAuth: []
+      tags:
+        - SCHEDULE
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                data:
+                  type: object
+                  properties:
+                    queueName:
+                      type: string
+                      minLength: 1
+                    jobName:
+                      type: string
+                      minLength: 1
+                    jobId:
+                      type: string
+                      minLength: 1
+                    repeatEvery:
+                      type: number
+                  required:
+                    - queueName
+                    - jobName
+                    - jobId
+                    - repeatEvery
+              required:
+                - data
+      responses:
+        "200":
+          description: Successful.
   /api/ticket/createNewTicket:
     post:
       summary: "[POST] /api/ticket/createNewTicket"
@@ -1008,6 +1699,269 @@ paths:
           required: true
           name: propertyId
           in: query
+      responses:
+        "200":
+          description: Successful.
+  /api/totp/disable2FA:
+    post:
+      summary: "[POST] /api/totp/disable2FA"
+      security:
+        - bearerAuth: []
+      tags:
+        - TOTP
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                status:
+                  type: boolean
+                otp:
+                  type: string
+                  minLength: 1
+              required:
+                - id
+                - status
+                - otp
+      responses:
+        "200":
+          description: Successful.
+  /api/totp/validateOtp:
+    post:
+      summary: "[POST] /api/totp/validateOtp"
+      security:
+        - bearerAuth: []
+      tags:
+        - TOTP
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                otp:
+                  type: string
+                  minLength: 1
+                isLogin:
+                  type: boolean
+              required:
+                - id
+                - otp
+      responses:
+        "200":
+          description: Successful.
+  /api/totp/updateOtp:
+    post:
+      summary: "[POST] /api/totp/updateOtp"
+      security:
+        - bearerAuth: []
+      tags:
+        - TOTP
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                otp:
+                  type: string
+                  minLength: 1
+              required:
+                - id
+                - otp
+      responses:
+        "200":
+          description: Successful.
+  /api/user/getById:
+    post:
+      summary: "[POST] /api/user/getById"
+      security:
+        - bearerAuth: []
+      tags:
+        - USER
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+              required:
+                - id
+      responses:
+        "200":
+          description: Successful.
+  /api/user/updateUserDetails:
+    post:
+      summary: "[POST] /api/user/updateUserDetails"
+      security:
+        - bearerAuth: []
+      tags:
+        - USER
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                _id:
+                  type: string
+                  minLength: 1
+                  format: uuid
+                titel:
+                  type: string
+                  nullable: true
+                vorname:
+                  type: string
+                  minLength: 1
+                nachname:
+                  type: string
+                  minLength: 1
+                telefonnummer:
+                  type: string
+                  minLength: 1
+                website:
+                  type: string
+                  nullable: true
+                berufsbezeichnung:
+                  type: string
+                  minLength: 1
+                praxistitel:
+                  type: string
+                  nullable: true
+                praxisbezeichnung:
+                  type: string
+                  nullable: true
+                logo:
+                  type: string
+                  nullable: true
+                primärfarbe:
+                  type: string
+                  nullable: true
+                strasse_und_hausnummer:
+                  type: string
+                  minLength: 1
+                plz:
+                  type: string
+                  minLength: 1
+                ort:
+                  type: string
+                  minLength: 1
+                land:
+                  type: string
+                  minLength: 1
+                zahlungsmethode:
+                  type: string
+                  minLength: 1
+              required:
+                - _id
+                - titel
+                - vorname
+                - nachname
+                - telefonnummer
+                - website
+                - berufsbezeichnung
+                - praxistitel
+                - praxisbezeichnung
+                - logo
+                - primärfarbe
+                - strasse_und_hausnummer
+                - plz
+                - ort
+                - land
+                - zahlungsmethode
+      responses:
+        "200":
+          description: Successful.
+  /api/user/updateUserNote:
+    patch:
+      summary: "[PATCH] /api/user/updateUserNote"
+      security:
+        - bearerAuth: []
+      tags:
+        - USER
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  minLength: 1
+                  format: uuid
+                note:
+                  type: string
+              required:
+                - id
+                - note
+      responses:
+        "200":
+          description: Successful.
+  /api/user/updateUserEmailPass:
+    post:
+      summary: "[POST] /api/user/updateUserEmailPass"
+      security:
+        - bearerAuth: []
+      tags:
+        - USER
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                _id:
+                  type: string
+                  minLength: 1
+                  format: uuid
+                email:
+                  type: string
+                  minLength: 1
+                  format: email
+                password:
+                  type: string
+                  nullable: true
+                newPassword:
+                  type: string
+                  nullable: true
+              required:
+                - _id
+                - email
+                - password
+                - newPassword
+      responses:
+        "200":
+          description: Successful.
+  /api/user/bank:
+    post:
+      summary: "[POST] /api/user/bank"
+      security:
+        - bearerAuth: []
+      tags:
+        - USER
+      responses:
+        "200":
+          description: Successful.
+  /api/user/discount:
+    post:
+      summary: "[POST] /api/user/discount"
+      security:
+        - bearerAuth: []
+      tags:
+        - USER
       responses:
         "200":
           description: Successful.
