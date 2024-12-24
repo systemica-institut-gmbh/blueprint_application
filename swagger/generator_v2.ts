@@ -260,13 +260,11 @@ export const generateEntityDefinitions = async (
       .relative(definitionsDir, routes[i].schemaFilePath)
       .replace(/\.ts$/, "");
 
-    console.log("importPath: ", importPath);
-    console.log("definitionsDir: ", definitionsDir);
-    console.log("Schemafilepath: ", routes[i].schemaFilePath);
-
     // replace blueprint path with @blueprint alias
-    if (importPath.includes("blueprint")) {
+    if (importPath.includes("blueprint/")) {
       importPath = importPath.replace(/^.*blueprint/, "@blueprint");
+    } else {
+      importPath = importPath.replace(/^.*backend/, "@backend");
     }
 
     if (!importMap[importPath]) {
