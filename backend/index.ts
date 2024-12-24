@@ -21,13 +21,13 @@ const app = express();
 
 // Handle SIGUSR1 signal
 process.on('SIGUSR1', () => {
- 
+
   exec("lsof -ti:4000 | xargs kill -9", (err) => {
     if (err) {
       console.error(`Error killing existing process: ${err}`);
       return;
     }
-    
+
     // Now restart the application
     exec('npm restart', (err) => {
       if (err) {
@@ -85,25 +85,28 @@ app.use("*", (req, res, next) => {
   next();
 });
 
-// Use middleware to validate token and pass routes in params which you want to exclude
-app.use(
-  authMiddleware([
-    "/api/auth/register",
-    "/api/auth/login",
-    "/api/password/forgotPassword",
-    "/api/password/resetPassword",
-    "/api/totp/validateOtp",
-    "/api/cms/getAllByPageType",
-    "/api/cms/getByUrlTxt",
-    "/api/cms/getHomePage",
-    "/api/cookie/delete-all",
-    "/api/cookie/set-necessary",
-    "/api/ticket/createNewTicket",
-    "/api/fileSanitation/getSanitationToken",
-    "/api/cookie/set",
-    "/api/contact/create",
-  ])
-);
+// routes params which you want to exclude
+const excludedRoutes = [
+  "/api/auth/register",
+  "/api/auth/login",
+  "/api/password/forgotPassword",
+  "/api/password/resetPassword",
+  "/api/totp/validateOtp",
+  "/api/cms/getAllByPageType",
+  "/api/cms/getByUrlTxt",
+  "/api/cms/getHomePage",
+  "/api/cookie/delete-all",
+  "/api/cookie/set-necessary",
+  "/api/ticket/createNewTicket",
+  "/api/fileSanitation/getSanitationToken",
+  "/api/cookie/set",
+  "/api/contact/create",
+  "/api/user/getById",
+  "/api/calDav/getEvents/creator/:creatorId"
+]
+
+// Use middleware to validate token and pass
+app.use(authMiddleware(excludedRoutes));
 
 initBullMQInstance();
 // Listen to Mailbox using IMAP for Ticket System
