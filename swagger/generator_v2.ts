@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import yaml from "yaml";
+import * as prettier from "prettier";
 import {
   Project,
   ts,
@@ -275,7 +276,7 @@ function groupRoutesByEntity(routes: Route[]): GroupedRoutes {
   );
 }
 
-const generateEntityDefinitions = (
+const generateEntityDefinitions = async (
   entityName: string,
   routes: {
     method: string;
@@ -292,12 +293,15 @@ const generateEntityDefinitions = (
   );
 
   let content = `
-import { z } from 'zod';
-import { registry, bearerAuth } from '../generator';\n`;
+    import { registry, bearerAuth } from '../generator';\n
+  `;
 
-  routes.forEach((route) => {
+  const importMap: { [key: string]: Set<string> } = {};
+
+  for (let i = 0; i < routes.length; i++) {
+    if (!routes[i].schemaFilePath) continue;
     let importPath = path
-      .relative(definitionsDir, route.schemaFilePath)
+      .relative(definitionsDir, routes[i].schemaFilePath)
       .replace(/\.ts$/, "");
 
     // replace blueprint path with @blueprint alias
@@ -305,24 +309,41 @@ import { registry, bearerAuth } from '../generator';\n`;
       importPath = importPath.replace(/^.*blueprint/, "@blueprint");
     }
 
-    content += `import { ${route.schemaImportName} } from '${importPath}';\n`;
-  });
+    if (!importMap[importPath]) {
+      importMap[importPath] = new Set();
+    }
+    importMap[importPath].add(routes[i].schemaImportName);
+  }
 
-  routes.forEach((route) => {
+  for (const [importPath, importNames] of Object.entries(importMap)) {
+    content += `import { ${Array.from(importNames).join(", ")} } from '${importPath}';\n`;
+  }
+
+  for (let i = 0; i < routes.length; i++) {
+    const body =
+      routes[i].schemaFilePath === ""
+        ? "{}"
+        : routes[i].method.toLowerCase() === "get" ||
+            routes[i].method.toLowerCase() === "delete"
+          ? `{
+            query: ${routes[i].schemaImportName}
+          }`
+          : `{
+            body: {
+              content: {
+                "application/json": { schema: ${routes[i].schemaImportName} },
+              }
+            } 
+          }`;
+
     content += `
     registry.registerPath({
-      method: "${route.method.toLowerCase()}",
-      path: "${route.route}",
-      summary: "[${route.method.toUpperCase()}] ${route.route}",
+      method: "${routes[i].method.toLowerCase()}",
+      path: "${routes[i].route}",
+      summary: "[${routes[i].method.toUpperCase()}] ${routes[i].route}",
       security: [{ [bearerAuth.name]: [] }],
       tags: ["${entityName.toUpperCase()}"],
-      request: {
-        body: {
-          content: {
-            "application/json": { schema: ${route.schemaImportName} },
-          },
-        },
-      },
+      request: ${body},
       responses: {
         200: {
           description: "Successful.",
@@ -330,46 +351,9 @@ import { registry, bearerAuth } from '../generator';\n`;
       },
     });
     `;
-  });
+  }
 
-  // const content = `
-  // import { z } from 'zod';
-  // import { registry } from '../registry';
-  // ${routes.map((route) => `import { ${route.schemaImportName} } from '${path.relative(definitionsDir, route.schemaFilePath).replace(/\.ts$/, "")}';`).join("\n")}
-
-  // ${routes
-  //   .map(
-  //     (route) => `
-  // registry.registerPath({
-  //   method: '${route.method.toLowerCase()}',
-  //   path: '${route.route}',
-  //   request: {
-  //     body: {
-  //       content: {
-  //         'application/json': {
-  //           schema: ${route.schemaImportName}.openapi(),
-  //         },
-  //       },
-  //     },
-  //   },
-  //   responses: {
-  //     200: {
-  //       description: 'Successful response',
-  //       content: {
-  //         'application/json': {
-  //           schema: z.object({
-  //             // Define your response schema here
-  //           }).openapi(),
-  //         },
-  //       },
-  //     },
-  //   },
-  // });
-  // `
-  //   )
-  //   .join("\n")}
-  // `;
-
+  content = await prettier.format(content, { parser: "typescript" });
   fs.writeFileSync(entityDefinitionFile, content, { encoding: "utf-8" });
   console.log(
     `Generated definitions for ${entityName} at ${entityDefinitionFile}`
@@ -386,7 +370,7 @@ import { registry, bearerAuth } from '../generator';\n`;
   for (const entity in groupedRoutes) {
     const entityRoutes = groupedRoutes[entity][0].schemaFilePath;
     console.log(entityRoutes);
-    generateEntityDefinitions(entity, groupedRoutes[entity]);
+    await generateEntityDefinitions(entity, groupedRoutes[entity]);
   }
   //   generateOpenApiDocs();
 })();
