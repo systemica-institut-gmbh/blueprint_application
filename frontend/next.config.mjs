@@ -73,6 +73,10 @@ const nextConfig = {
         destination: "/app/scheduling/services/:path*",
       },
       {
+        source: "/scheduling/:path*",
+        destination: "/scheduling/:path*",
+      },
+      {
         source: "/app/tickets/:id",
         destination: "/app/tickets/:id",
       },

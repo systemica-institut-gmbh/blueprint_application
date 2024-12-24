@@ -1,0 +1,118 @@
+import { useCallback, useEffect, useState } from "react"
+import { useRouter } from "next/router"
+import { AxiosError } from "axios"
+import { SchedulingLayout } from "components/layout/layout"
+import { getByIdService } from "services/user/userService"
+import H1 from "@blueprint/frontend/components/h1/h1"
+import H3 from "@blueprint/frontend/components/h3/h3"
+import SchedulingCard from "@blueprint/frontend/components/schedulingCard/schedulingCard"
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary"
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary"
+import UserProfileInfo from "@blueprint/frontend/components/userProfileInfo/userProfileInfo"
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler"
+import { UserAll } from "@blueprint/shared/interfaces/userInterface"
+import { getAllCalDavsByCreatorService } from "services/calDav/calDavService"
+import { ICalDav } from "@blueprint/shared/interfaces/calDavInterface"
+
+/**
+ * Scheduling component for managing user services and displaying scheduling options.
+ *
+ * @returns {JSX.Element} The rendered Scheduling page component.
+ */
+const Scheduling = () => {
+    const router = useRouter();
+    const { userId } = router.query;
+
+    const [userData, setUserData] = useState<UserAll | null>(null) // State to hold user data
+    const [servicesList, setServicesList] = useState<{
+        title?: string;
+        description?: string;
+        duration?: string;
+        cost?: string;
+        address?: string;
+        date?: string;
+        time?: string;
+    }[]>([]) // State to hold available services list
+
+    // Render button component with "Cancel" and "Confirm" buttons.
+    const renderButton = () => (
+        <div className="flex gap-4">
+            <ButtonPrimary
+                type="button"
+                text="Abbrechen"
+                classes='w-full'
+                aria-label="Abbrechen"
+            />
+            <ButtonSecondary
+                type="button"
+                text="Bestätigen"
+                classes='w-full'
+                aria-label="Bestätigen"
+            />
+        </div>
+    );
+
+    // Fetches the user data by ID and updates the state.
+    const getUserData = useCallback(async () => {
+        try {
+            const response = await getByIdService({ id: userId }); // Fetch user data from service
+            if (response?.status === 200) {
+                setUserData(response?.data?.data); // Update state with user data
+            }
+        } catch (error) {
+            errorResponseApiHandler(error as AxiosError, router); // Handle any errors
+        }
+    }, [userId]);
+
+    // Fetches all the services associated with the user and updates the service list.
+    const fetchServices = useCallback(async () => {
+        if (userId) {
+            try {
+                const response = await getAllCalDavsByCreatorService(userId as string); // Fetch services by creator
+                if (response?.status === 200) {
+                    const responseData = response?.data?.data;
+                    const sevices = responseData?.list.map((service: ICalDav) => ({
+                        title: service.serviceTitle,
+                        description: service.serviceDescription,
+                        duration: `${service.serviceDuration} Minuten`,
+                        cost: `${service.serviceCost} EUR`,
+                        address: `${service.serviceStreet}, ${service.servicePincode} ${service.servicePlace}`,
+                    }));
+                    setServicesList(sevices); // Update state with services list
+                }
+            } catch (error) {
+                errorResponseApiHandler(error as AxiosError, router); // Handle any errors
+            }
+        }
+    }, [userId]);
+
+    // Effect hook that triggers fetching user data and services when the user ID is available.
+    useEffect(() => {
+        if (userId) {
+            fetchServices(); // Fetch services when userId is available
+            getUserData(); // Fetch user data when userId is available
+        }
+    }, [userId]);
+
+    return (
+        <SchedulingLayout>
+            <H1 text="Terminplanung" className="!text-[32px] !leading-[38px] !font-semibold" />
+            <H3 text="Falls wir Sie in der Testphase nicht überzeugen können, wird Ihr Nutzerkonto automatisch gelöscht. Keine Abofalle." className="md:w-1/3 !text-color0E0E0E !font-medium pt-6" />
+            {servicesList?.length > 0 &&
+                <div className="pt-12">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <SchedulingCard cardsData={servicesList} renderButton={renderButton} />
+                    </div>
+                </div>
+            }
+            {userData &&
+                <div className="pt-12">
+                    <H1 text="Wichtige Informationen" className="!text-[32px] !leading-[38px] !font-semibold !pb-4" />
+                    <UserProfileInfo userData={userData} />
+                </div>
+            }
+        </SchedulingLayout>
+    )
+}
+
+export default Scheduling;
