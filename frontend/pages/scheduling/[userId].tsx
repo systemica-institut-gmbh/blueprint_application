@@ -37,17 +37,11 @@ const Scheduling = () => {
     // Render button component with "Cancel" and "Confirm" buttons.
     const renderButton = () => (
         <div className="flex gap-4">
-            <ButtonPrimary
-                type="button"
-                text="Abbrechen"
-                classes='w-full'
-                aria-label="Abbrechen"
-            />
             <ButtonSecondary
                 type="button"
-                text="Bestätigen"
+                text="Auswählen"
                 classes='w-full'
-                aria-label="Bestätigen"
+                aria-label="Auswählen"
             />
         </div>
     );
