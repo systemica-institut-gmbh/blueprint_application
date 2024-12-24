@@ -1,5 +1,10 @@
 import Image from "next/image"
 
+/**
+ * SchedulingFooter component renders the footer section with an image.
+ * 
+ * @returns {JSX.Element} The rendered footer with an image at the bottom of the page.
+ */
 const SchedulingFooter = () => {
     return (
         <footer className="auth-footer pt-8 interFonts overflow-hidden !border-0">
@@ -12,4 +17,4 @@ const SchedulingFooter = () => {
     )
 }
 
-export default SchedulingFooter
+export default SchedulingFooter;
