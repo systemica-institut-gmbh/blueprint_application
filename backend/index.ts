@@ -122,13 +122,15 @@ if (process.env.NODE_ENV === "production") {
 initVault();
 
 // Connect to the database
-connectToDatabase(seedInitialData)
+connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => {})
   .then(() => {
     // Use the routes with the "/api" prefix
     app.use("/api", router);
 
     // Start the server
-    app.listen(4000, () => console.log(`Listening on port 4000`));
+    if (process.env.NODE_ENV !== "test") {
+      app.listen(4000, () => console.log(`Listening on port 4000`));
+    }
   })
   .catch((error) => {
     console.error("Failed to connect to the database:", error);
