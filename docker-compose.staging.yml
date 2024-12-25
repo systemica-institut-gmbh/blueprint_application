@@ -49,6 +49,7 @@ services:
       - /usr/src/app/blueprint/backend/node_modules
       - /usr/src/app/blueprint/shared/node_modules
       - /usr/src/app/blueprint/tasks/node_modules
+      - ./frontend/public:/usr/src/app/frontend/public
     restart: on-failure
 
   mongodb:

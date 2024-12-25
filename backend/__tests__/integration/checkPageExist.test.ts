@@ -1,24 +1,42 @@
-import { login } from "__tests__/common/login";
-import app from "index";
 import request from "supertest";
 import { describe, it, expect } from "vitest";
+import  app  from "index"
+import { login } from "__tests__/utils/login";
 
-describe("Demo Integration Test for /checkPageExist", () => {
-  it("should return a status code", async () => {
-    // console.log(app);
+describe("checkPageExist Controller", () => {
+  it("should check if a page exists and return the appropriate status", async () => {
 
-    const response = await login(request);
+    const loginResponse=await login(request);
 
-    const token = response.body?.data?.token;
+    const token=loginResponse.body?.data?.token;
 
-    const response2 = await request(app)
-      .post("/api/checkPageExist")
-      .set("x-access-token", token)
-      .send({ urlTxt: "Impressum-und-Datenschutz" });
+    const response = await request(app)
 
-    console.log(response2.body);
+      .post("/api/cms/checkPageExist")
+      .set("x-access-token",token)
+      .send({urlTxt:"Kontakt"});
 
-    // expect(response.status).toBeGreaterThanOrEqual(200);
-    // expect(response.status).toBeLessThan(500);
+    expect(response.status).toBe(409);
   });
 });
+
+
+// const payload={ email: "superadmin@blueprint.com", password: "Blueprint@2024" }
+
+// describe('checkPageExist Controller', () => {
+//   it('should pass a simple truthy test' ,async() => {
+//     // i want to wait for 3 seconds
+//     await new Promise((resolve) => setTimeout(resolve, 10000));
+//     const response = await  request(app)
+//       .post("/api/auth/login")
+//       .set('Content-Type', 'application/json')
+//       .send(payload)
+//       console.log("MONGOOSE",mongoose.connection.readyState);
+
+//       // console.log(getEndpoints(app));
+//       expect(response.status).toBe(200);
+//       console.log(response.body);
+//       console.log(payload);
+//   }, 60000);
+// });
+
