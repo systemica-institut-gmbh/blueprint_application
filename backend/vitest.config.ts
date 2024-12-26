@@ -19,7 +19,7 @@ export default defineConfig({
     include: [
       // "./__tests__/unit/**/*.{test,spec}.{ts,tsx}",
       // "./__tests__/integration/**/*.{test,spec}.{ts,tsx}",
-      "./__tests__/integration/save.test.ts",
+      "./__tests__/integration/cms/save.test.ts",
     ],
     exclude: ["node_modules", "dist", ".idea", ".git", ".cache"],
   },

@@ -11,7 +11,7 @@ describe("API Integration test for /save endpoint", () => {
       .post("/api/cms/save")
       .set("x-access-token", token)
       .send({
-        urlTxt: "test4-url", //This field should be unique(update this string to a unique value if the test fails)
+        urlTxt: "test5-url", //This field should be unique(update this string to a unique value if the test fails)
         picture: "picture-link",
         indexPage: true,
         structuredData: "{}",

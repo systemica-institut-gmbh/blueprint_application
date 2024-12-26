@@ -2,7 +2,7 @@ import request from "supertest";
 import { describe, it, expect, beforeAll } from "vitest";
 import app from "index";
 import { login } from "__tests__/utils/login";
-import Cms from "../../api/models/cmsModel";
+import Cms from "../../../api/models/cmsModel";
 
 describe("getPageById Controller", () => {
     let token: string;
