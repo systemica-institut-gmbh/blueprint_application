@@ -11,7 +11,7 @@ import {
   updateKitSchema,
   saveFileSchema,
   deleteFileSchema,
-} from "../../backend/api/schemas/cmsSchema";
+} from "@backend/api/schemas/cmsSchema";
 
 registry.registerPath({
   method: "post",

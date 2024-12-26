@@ -100,8 +100,22 @@ const scanAndGenerateDefinitions = async () => {
   }
 };
 
+// Delete all definitions, delete all files in /swagger/definitions
+const deleteAllDefinitions = async () => {
+  console.log("Deleting all definitions");
+
+  if (!fs.existsSync(path.join(process.cwd(), "definitions"))) {
+    console.log("Definitions folder does not exist");
+    return;
+  }
+
+  fs.rmSync(path.join(process.cwd(), "definitions"), {
+    recursive: true,
+  });
+};
+
 const main = async () => {
-  const answer = await select({
+  const selectedOperation = await select({
     message: "Select operation:",
     choices: [
       {
@@ -117,22 +131,16 @@ const main = async () => {
     ],
   });
 
-  switch (answer) {
+  switch (selectedOperation) {
     case "routes_generate_definitions":
       await scanAndGenerateDefinitions();
       break;
 
     case "delete_definitions":
-      console.log("Deleting all definitions");
-      // Delete all definitions, delete all files in /swagger/definitions
-      fs.rmdirSync(path.join(process.cwd(), "definitions"), {
-        recursive: true,
-      });
+      await deleteAllDefinitions();
       break;
   }
-  console.log(answer);
-
-  const inputAnswer = await input({ message: "Enter your name" });
+  console.log(selectedOperation);
 };
 
 main().catch((error) => {
