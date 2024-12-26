@@ -69,7 +69,7 @@ export const deleteFileValidation = (req: Request): boolean => {
  * @returns {boolean} - True if validation fails, false otherwise.
  */
 export const updateSettingsValidation = (req: Request): boolean => {
-  const result = updateSettingsSchema.safeParse(req.body);
+  const result = updateSettingsSchema.partial().safeParse(req.body);
   return !result.success;
 };
 
@@ -80,7 +80,7 @@ export const updateSettingsValidation = (req: Request): boolean => {
  * @returns {boolean} - True if validation fails, false otherwise.
  */
 export const updateKitValidation = (req: Request): boolean => {
-  const result = updateKitSchema.safeParse(req.body);
+  const result = updateKitSchema.partial().safeParse(req.body);
   return !result.success;
 };
 
