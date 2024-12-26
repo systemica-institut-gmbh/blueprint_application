@@ -16,16 +16,16 @@ import express from "express";
 const router = express.Router();
 
 /* CMS Routes */
-router.post("/save", save);//l
+router.post("/save", save);
 router.get("/getAll", getAllPages);
 router.post("/getAllByPageType", getAllPagesByType);
 router.post("/getByUrlTxt", getPageByUrlTxt);
 router.post("/getById", getPageById);
 router.post("/checkPageExist", checkPageExist);
-router.post("/updateSettings", updateSettings);//l
-router.post("/updateKit", updateKit);//l
+router.post("/updateSettings", updateSettings);
+router.post("/updateKit", updateKit);
 router.delete("/deleteById", deleteById);
-router.post("/saveFile", saveFile);//l
-router.delete("/deleteFile", deleteFile);//l
+router.post("/saveFile", saveFile);
+router.delete("/deleteFile", deleteFile);
 
 export default router;
