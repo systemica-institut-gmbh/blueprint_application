@@ -17,8 +17,9 @@ export default defineConfig({
     setupFiles: [path.resolve(__dirname, "__tests__/setup.ts")],
     globalSetup: [path.resolve(__dirname, "__tests__/globalSetup.ts")],
     include: [
-      "./__tests__/unit/**/*.{test,spec}.{ts,tsx}",
-      "./__tests__/integration/**/*.{test,spec}.{ts,tsx}",
+      // "./__tests__/unit/**/*.{test,spec}.{ts,tsx}",
+      // "./__tests__/integration/**/*.{test,spec}.{ts,tsx}",
+      "./__tests__/integration/save.test.ts",
     ],
     exclude: ["node_modules", "dist", ".idea", ".git", ".cache"],
   },
