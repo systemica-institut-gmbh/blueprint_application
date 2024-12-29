@@ -16,6 +16,8 @@ import { seedInitialData } from "./api/config/seedInitialDataConfig";
 import { initVault } from "@blueprint/backend/api/config/vaultConfig";
 import cookieParser from "cookie-parser";
 import { exec } from "child_process";
+import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
+import morgan from "morgan";
 
 const app = express();
 
@@ -42,6 +44,11 @@ process.on('SIGUSR1', () => {
 
 // Middleware to parse JSON bodies
 app.use(bodyParser.json());
+
+// Middleware to use the logger stream
+if (process.env.NODE_ENV === "development") {
+  app.use(morgan("combined", { stream: new LoggerStream() }));
+}
 
 // Middleware to parse URL-encoded bodies
 app.use(bodyParser.urlencoded({ extended: true }));
@@ -108,9 +115,9 @@ app.use(
 initBullMQInstance();
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
-  listenEmailBoxProcessor();
+  
 }
-
+listenEmailBoxProcessor();
 // Initializating vault
 initVault();
 
