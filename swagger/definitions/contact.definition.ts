@@ -7,7 +7,7 @@ registry.registerPath({
   path: "/api/contact/create",
   summary: "[POST] /api/contact/create",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["CONTACT"],
+  tags: ["Contact"],
   request: {
     body: {
       content: {

@@ -12,7 +12,7 @@ registry.registerPath({
   path: "/api/user/getById",
   summary: "[POST] /api/user/getById",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["USER"],
+  tags: ["User"],
   request: {
     body: {
       content: {
@@ -32,7 +32,7 @@ registry.registerPath({
   path: "/api/user/updateUserDetails",
   summary: "[POST] /api/user/updateUserDetails",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["USER"],
+  tags: ["User"],
   request: {
     body: {
       content: {
@@ -52,7 +52,7 @@ registry.registerPath({
   path: "/api/user/updateUserNote",
   summary: "[PATCH] /api/user/updateUserNote",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["USER"],
+  tags: ["User"],
   request: {
     body: {
       content: {
@@ -72,7 +72,7 @@ registry.registerPath({
   path: "/api/user/updateUserEmailPass",
   summary: "[POST] /api/user/updateUserEmailPass",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["USER"],
+  tags: ["User"],
   request: {
     body: {
       content: {
@@ -92,7 +92,7 @@ registry.registerPath({
   path: "/api/user/bank",
   summary: "[POST] /api/user/bank",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["USER"],
+  tags: ["User"],
   request: {},
   responses: {
     200: {
@@ -106,7 +106,7 @@ registry.registerPath({
   path: "/api/user/discount",
   summary: "[POST] /api/user/discount",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["USER"],
+  tags: ["User"],
   request: {},
   responses: {
     200: {

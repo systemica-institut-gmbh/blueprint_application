@@ -11,7 +11,7 @@ registry.registerPath({
   path: "/api/payment/ad-hoc",
   summary: "[POST] /api/payment/ad-hoc",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["PAYMENT"],
+  tags: ["Payment"],
   request: {
     body: {
       content: {
@@ -31,7 +31,7 @@ registry.registerPath({
   path: "/api/payment/subscription",
   summary: "[POST] /api/payment/subscription",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["PAYMENT"],
+  tags: ["Payment"],
   request: {
     body: {
       content: {
@@ -51,7 +51,7 @@ registry.registerPath({
   path: "/api/payment/cancel-subscription",
   summary: "[POST] /api/payment/cancel-subscription",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["PAYMENT"],
+  tags: ["Payment"],
   request: {
     body: {
       content: {

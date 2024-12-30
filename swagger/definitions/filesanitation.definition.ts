@@ -5,7 +5,7 @@ registry.registerPath({
   path: "/api/fileSanitation/getSanitationToken",
   summary: "[POST] /api/fileSanitation/getSanitationToken",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["FILESANITATION"],
+  tags: ["FileSanitation"],
   request: {},
   responses: {
     200: {
@@ -19,7 +19,7 @@ registry.registerPath({
   path: "/api/fileSanitation/processFile",
   summary: "[POST] /api/fileSanitation/processFile",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["FILESANITATION"],
+  tags: ["FileSanitation"],
   request: {},
   responses: {
     200: {

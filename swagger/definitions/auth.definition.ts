@@ -7,7 +7,7 @@ registry.registerPath({
   path: "/api/auth/register",
   summary: "[POST] /api/auth/register",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["AUTH"],
+  tags: ["Auth"],
   request: {
     body: {
       content: {
@@ -27,7 +27,7 @@ registry.registerPath({
   path: "/api/auth/login",
   summary: "[POST] /api/auth/login",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["AUTH"],
+  tags: ["Auth"],
   request: {
     body: {
       content: {

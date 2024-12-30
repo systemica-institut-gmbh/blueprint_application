@@ -7,7 +7,7 @@ registry.registerPath({
   path: "/api/reEncryption/",
   summary: "[POST] /api/reEncryption/",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["REENCRYPTION"],
+  tags: ["ReEncryption"],
   request: {
     body: {
       content: {

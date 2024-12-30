@@ -7,7 +7,7 @@ registry.registerPath({
   path: "/api/schedule/cycle",
   summary: "[POST] /api/schedule/cycle",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["SCHEDULE"],
+  tags: ["Schedule"],
   request: {
     body: {
       content: {

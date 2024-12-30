@@ -14,7 +14,7 @@ registry.registerPath({
   path: "/api/password/forgotPassword",
   summary: "[POST] /api/password/forgotPassword",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["PASSWORD"],
+  tags: ["Password"],
   request: {
     body: {
       content: {
@@ -34,7 +34,7 @@ registry.registerPath({
   path: "/api/password/resetPassword",
   summary: "[PUT] /api/password/resetPassword",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["PASSWORD"],
+  tags: ["Password"],
   request: {
     body: {
       content: {
@@ -54,7 +54,7 @@ registry.registerPath({
   path: "/api/password/forgot-password",
   summary: "[POST] /api/password/forgot-password",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["PASSWORD"],
+  tags: ["Password"],
   request: {
     body: {
       content: {
@@ -74,7 +74,7 @@ registry.registerPath({
   path: "/api/password/reset-password",
   summary: "[POST] /api/password/reset-password",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["PASSWORD"],
+  tags: ["Password"],
   request: {
     body: {
       content: {

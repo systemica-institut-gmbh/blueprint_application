@@ -5,7 +5,7 @@ registry.registerPath({
   path: "/api/keyRotation/",
   summary: "[POST] /api/keyRotation/",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["KEYROTATION"],
+  tags: ["KeyRotation"],
   request: {},
   responses: {
     200: {
