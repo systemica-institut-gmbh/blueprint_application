@@ -86,3 +86,16 @@ export const createAvailabilityService = async (userId: string, payload: {
 }) => {
     return await axiosInstance.post(`/calDav/availabilty/${userId}`, payload);
 }
+
+/**
+ * Retrieves the cipher based on user details.
+ * 
+ * @param {Object} payload - The payload containing user details.
+ * @param {string} payload.firstName - The first name of the user.
+ * @param {string} payload.lastName - The last name of the user.
+ * @param {string} payload.dob - The date of birth of the user in YYYY-MM-DD format.
+ * @returns {Promise} The axios response promise containing the cipher.
+ */
+export const getCipherService = async (payload: { firstName: string, lastName: string, dob: string }) => {
+    return await axiosInstance.post(`/calDav/getCipher`, payload);
+}

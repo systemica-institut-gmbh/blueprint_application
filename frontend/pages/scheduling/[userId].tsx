@@ -7,12 +7,11 @@ import H1 from "@blueprint/frontend/components/h1/h1"
 import H3 from "@blueprint/frontend/components/h3/h3"
 import SchedulingCard from "@blueprint/frontend/components/schedulingCard/schedulingCard"
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary"
-import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary"
 import UserProfileInfo from "@blueprint/frontend/components/userProfileInfo/userProfileInfo"
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler"
 import { UserAll } from "@blueprint/shared/interfaces/userInterface"
 import { getAllCalDavsByCreatorService } from "services/calDav/calDavService"
-import { ICalDav } from "@blueprint/shared/interfaces/calDavInterface"
+import { CardData, ICalDav } from "@blueprint/shared/interfaces/calDavInterface"
 
 /**
  * Scheduling component for managing user services and displaying scheduling options.
@@ -35,13 +34,14 @@ const Scheduling = () => {
     }[]>([]) // State to hold available services list
 
     // Render button component with "Cancel" and "Confirm" buttons.
-    const renderButton = () => (
+    const renderButton = (card: CardData) => (
         <div className="flex gap-4">
             <ButtonSecondary
                 type="button"
                 text="Auswählen"
-                classes='w-full'
+                classes="w-full"
                 aria-label="Auswählen"
+                onClick={() => router.push(`/scheduling/service/${userId}/${card.id}`)}
             />
         </div>
     );
@@ -66,6 +66,7 @@ const Scheduling = () => {
                 if (response?.status === 200) {
                     const responseData = response?.data?.data;
                     const sevices = responseData?.list.map((service: ICalDav) => ({
+                        id: service._id,
                         title: service.serviceTitle,
                         description: service.serviceDescription,
                         duration: `${service.serviceDuration} Minuten`,
