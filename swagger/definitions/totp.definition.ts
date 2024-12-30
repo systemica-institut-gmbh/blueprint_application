@@ -1,4 +1,4 @@
-import { registry, bearerAuth } from "../generator";
+import { registry, bearerAuth } from "@blueprint/shared/utils/swagger";
 
 import {
   disable2FASchema,
@@ -11,7 +11,7 @@ registry.registerPath({
   path: "/api/totp/disable2FA",
   summary: "[POST] /api/totp/disable2FA",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["TOTP"],
+  tags: ["Totp"],
   request: {
     body: {
       content: {
@@ -31,7 +31,7 @@ registry.registerPath({
   path: "/api/totp/validateOtp",
   summary: "[POST] /api/totp/validateOtp",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["TOTP"],
+  tags: ["Totp"],
   request: {
     body: {
       content: {
@@ -51,7 +51,7 @@ registry.registerPath({
   path: "/api/totp/updateOtp",
   summary: "[POST] /api/totp/updateOtp",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["TOTP"],
+  tags: ["Totp"],
   request: {
     body: {
       content: {

@@ -1,4 +1,4 @@
-import { registry, bearerAuth } from "../generator";
+import { registry, bearerAuth } from "@blueprint/shared/utils/swagger";
 
 registry.registerPath({
   method: "post",
