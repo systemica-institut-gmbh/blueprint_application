@@ -3,9 +3,14 @@ import {
   generateEntityDefinitions,
   analyzeRoutes,
   groupRoutesByEntity,
-} from "./generator_v2";
+  createProject,
+} from "@blueprint/shared/utils/swagger";
 import * as fs from "fs";
 import * as path from "path";
+
+const generateSwaggerDocumentation = async () => {
+  await import("./generator");
+};
 
 const scanAndGenerateDefinitions = async () => {
   const shouldSkipDefinitionIfExists = await select({
@@ -36,6 +41,7 @@ const scanAndGenerateDefinitions = async () => {
     ],
   });
 
+  await createProject(path.join("..", "backend/tsconfig.json"));
   const routes = analyzeRoutes(
     "/api",
     path.join("..", "backend/api/routes/index.ts")
@@ -119,6 +125,12 @@ const main = async () => {
     message: "Select operation:",
     choices: [
       {
+        name: "Generate Swagger Documentation",
+        value: "generate_swagger_documentation",
+        description:
+          "Generate Swagger documentation, from /swagger/definitions to /swagger/output/swagger.yml",
+      },
+      {
         name: "Scan Routes & Generate Definitions",
         value: "routes_generate_definitions",
         description: "Scan all routes and generate definitions",
@@ -139,8 +151,12 @@ const main = async () => {
     case "delete_definitions":
       await deleteAllDefinitions();
       break;
+
+    case "generate_swagger_documentation":
+      await generateSwaggerDocumentation();
+      break;
   }
-  console.log(selectedOperation);
+  console.log("\nOperation done. Selection was: " + selectedOperation);
 };
 
 main().catch((error) => {

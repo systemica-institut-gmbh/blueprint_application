@@ -3,9 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "generate": "ts-node ./generator.ts",
-    "generate-v2": "ts-node ./generator_v2.ts",
-    "cli": "ts-node ./cli.ts"
+    "start": "ts-node ./cli.ts"
   },
   "author": "RRFOORG",
   "license": "ISC",
