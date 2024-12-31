@@ -7,7 +7,7 @@ import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import ServiceSelection from "views/scheduling/weeklyPlan/serviceSelection";
 import { Events, ServiceObject, TimeRangeData } from "@shared/interfaces/calDavInterface";
-import CalendarScheduler from "@blueprint/frontend/components/calendarScheduler/calendarScheduler";
+import CalendarWeeklyScheduler from "@blueprint/frontend/components/calendar/calendarWeeklyScheduler";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import H2 from "@blueprint/frontend/components/h2/h2";
 import { createAvailabilityService, getAllCalDavsByCreatorService } from "services/calDav/calDavService";
@@ -190,7 +190,7 @@ const WeeklyPlan = () => {
                         <div className="flex justify-between items-center xs:mb-4 sm:mb-7 mt-4">
                             <H2 text="Wochenplan" className="xs:!text-xl sm:!text-C28 !text-color0E0E0E" />
                         </div>
-                        <CalendarScheduler
+                        <CalendarWeeklyScheduler
                             daysCount={scheduling?.availableOnWeekend ? 7 : 5}
                             startTime={scheduling?.startTime || "07:00"}
                             endTime={scheduling?.endTime || "19:00"}

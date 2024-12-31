@@ -1,4 +1,4 @@
-import CalendarScheduler from "@blueprint/frontend/components/calendarScheduler/calendarScheduler";
+import CalendarWeeklyScheduler from "@blueprint/frontend/components/calendar/calendarWeeklyScheduler";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
@@ -42,7 +42,7 @@ const Calendar = () => {
 
                 <TerminplanungMenus />
 
-                <CalendarScheduler
+                <CalendarWeeklyScheduler
                     daysCount={6}
                     startTime="07:00"
                     endTime="19:00"
