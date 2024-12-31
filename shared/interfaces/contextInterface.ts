@@ -73,8 +73,9 @@ export interface HeaderProviderProps {
 }
 
 export interface SchedulingState {
-  service?: {};
+  service?: null;
   user?: UserAll | null;
+  appointment?: { cipher: string } | null
 }
 export interface SchedulingAction {
   type: string;

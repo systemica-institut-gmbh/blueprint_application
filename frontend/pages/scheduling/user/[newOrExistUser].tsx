@@ -26,8 +26,9 @@ const NewOrExistUser = () => {
     const { newOrExistUser } = router.query;
 
     // Extracting the user state from the scheduling context
-    const { state: SchedulingState } = useContext(SchedulingContext) || {
-        state: { user: { _id: "" } },
+    const { state: SchedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
+        state: { user: { _id: "" }, service: { _id: "" } },
+        dispatch: () => { },
     };
 
     // Handles the registration of a new user or manages an existing user depending on the 'newOrExistUser' value.
@@ -37,7 +38,11 @@ const NewOrExistUser = () => {
             if (SchedulingState?.user?._id) {
                 // Handle the case where the user is an existing client (newOrExistUser = "1")
                 if (newOrExistUser === "1") {
-                    console.log('data', data); // Log data for existing client (no registration action)
+                    SchedulingDispatch({
+                        type: "SCHEDULING_APPOINTMENT",
+                        payload: { appointment: { cipher: data.cipher } },
+                    });
+                    router.push(`/scheduling/appointment/${SchedulingState?.service?._id}`)
                 }
                 // Handle the case where the user is a new client (newOrExistUser = "2")
                 else if (newOrExistUser === "2") {

@@ -65,7 +65,7 @@ const SchedulingService = () => {
                 // Dispatch user data to global scheduling context
                 SchedulingDispatch({
                     type: "SCHEDULING_USER",
-                    payload: { ...SchedulingState, user: responseData },
+                    payload: { user: responseData },
                 });
             }
         } catch (error) {
@@ -84,8 +84,8 @@ const SchedulingService = () => {
                     setServiceData(responseData); // Set fetched service data to local state
                     // Dispatch service data to global scheduling context
                     SchedulingDispatch({
-                        type: "SCHEDULING_USER",
-                        payload: { ...SchedulingState, service: responseData },
+                        type: "SCHEDULING_SERVICE",
+                        payload: { service: responseData },
                     });
                     // If user data is not available, fetch user data by creatorId
                     if (!SchedulingState?.user?._id) {

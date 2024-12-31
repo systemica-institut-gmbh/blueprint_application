@@ -74,10 +74,9 @@ const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined
         // Checks if the provided cipher exists for the user on blur.
         const checkCipherExist = async (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
             try {
+                const value = e.target.value;
                 // If the user is existing, check if the cipher exists
-                if (newOrExistUser === "1") {
-                    const value = e.target.value;
-
+                if (newOrExistUser === "1" && value) {
                     // Ensure the user ID is available in the scheduling state
                     if (!SchedulingState?.user?._id) {
                         throw new Error("User ID is missing");
@@ -264,7 +263,7 @@ const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined
                         />
                     </div>
                     <div className="col-span-6 text-right">
-                        <ButtonPrimary type="submit" text="Bestätigen" classes="w-28" />
+                        <ButtonPrimary type="submit" text="Bestätigen" classes="w-28" disabled={newOrExistUser === "1" && errors?.cipher ? true : false} />
                     </div>
                 </div>
             </>
