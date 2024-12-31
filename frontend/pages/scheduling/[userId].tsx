@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useContext, useEffect, useState } from "react"
 import { useRouter } from "next/router"
 import { AxiosError } from "axios"
 import { SchedulingLayout } from "components/layout/layout"
@@ -12,6 +12,7 @@ import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponse
 import { UserAll } from "@blueprint/shared/interfaces/userInterface"
 import { getAllCalDavsByCreatorService } from "services/calDav/calDavService"
 import { CardData, ICalDav } from "@blueprint/shared/interfaces/calDavInterface"
+import { SchedulingContext } from "context/scheduling.context"
 
 /**
  * Scheduling component for managing user services and displaying scheduling options.
@@ -33,6 +34,10 @@ const Scheduling = () => {
         time?: string;
     }[]>([]) // State to hold available services list
 
+    const { dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
+        dispatch: () => { },
+    };
+
     // Render button component with "Cancel" and "Confirm" buttons.
     const renderButton = (card: CardData) => (
         <div className="flex gap-4">
@@ -41,7 +46,7 @@ const Scheduling = () => {
                 text="Auswählen"
                 classes="w-full"
                 aria-label="Auswählen"
-                onClick={() => router.push(`/scheduling/service/${userId}/${card.id}`)}
+                onClick={() => router.push(`/scheduling/service/${card.id}`)}
             />
         </div>
     );
@@ -52,6 +57,10 @@ const Scheduling = () => {
             const response = await getByIdService({ id: userId }); // Fetch user data from service
             if (response?.status === 200) {
                 setUserData(response?.data?.data); // Update state with user data
+                SchedulingDispatch({
+                    type: "SCHEDULING_USER",
+                    payload: { user: response?.data?.data },
+                });
             }
         } catch (error) {
             errorResponseApiHandler(error as AxiosError, router); // Handle any errors

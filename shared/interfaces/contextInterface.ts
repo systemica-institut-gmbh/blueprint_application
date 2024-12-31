@@ -1,6 +1,7 @@
 import React, { ReactNode } from "react";
 import { headerListProps, PageJsonItem, PageSettingValues } from "./cmsInterface";
 import { SubMenuContent } from "./headerInterface";
+import { UserAll } from "@blueprint/shared/interfaces/userInterface";
 
 export interface AuthState {
   isLoggedin: boolean;
@@ -68,5 +69,22 @@ export interface HeaderContextType {
 }
 
 export interface HeaderProviderProps {
+  children: ReactNode;
+}
+
+export interface SchedulingState {
+  service?: {};
+  user?: UserAll | null;
+}
+export interface SchedulingAction {
+  type: string;
+  payload?: SchedulingState;
+}
+export interface SchedulingContextType {
+  state: SchedulingState;
+  dispatch: React.Dispatch<SchedulingAction>;
+}
+
+export interface SchedulingProviderProps {
   children: ReactNode;
 }

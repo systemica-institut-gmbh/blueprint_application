@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { useRouter } from "next/router";
 import { AxiosError } from "axios";
-import { getCipherService } from "services/calDav/calDavService";
+import { getCipherService, getDataByCipherService } from "services/externalUser/externalUserService";
+import { SchedulingContext } from "context/scheduling.context";
 import { themeMessages } from "@shared/constants";
 import SingleDatePicker from "@blueprint/frontend/components/datePicker/singleDatePicker";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
@@ -21,11 +22,16 @@ import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponse
  * 
  * @throws {Error} If the component is not wrapped in a `HookFormProvider`.
  */
-const ExternalUserForm: React.FC = () => {
-    const router = useRouter();
-    const { creatorId } = router.query;
-
+const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined }> = ({ newOrExistUser }) => {
     try {
+        const router = useRouter();
+
+        // Accessing scheduling context state and dispatch
+        const { state: SchedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
+            state: {},
+            dispatch: () => { },
+        };
+
         const [dob, setDOB] = useState<string | null>(null);
 
         // Access form methods and state from HookFormProvider
@@ -33,14 +39,12 @@ const ExternalUserForm: React.FC = () => {
             register,
             setValue,
             getValues,
+            setError,
+            clearErrors,
             formState: { errors },
         } = useFormContext();
 
-        /**
-         * Handles changes to the date of birth field.
-         * 
-         * @param {string | null} value - The selected date value.
-         */
+        // Handles changes to the date of birth field.
         const handleDateChange = (value: string | null) => {
             const formattedDate = value || ""; // Ensure the value is always a string
             setDOB(formattedDate); // Update state only when a date is picked
@@ -48,163 +52,208 @@ const ExternalUserForm: React.FC = () => {
             handleBlur("dob", formattedDate); // Call handleBlur with the field name and value
         };
 
-        /**
-         * Handles the blur event for form fields, validating and fetching the cipher if all required fields are filled.
-         * 
-         * @param {string} name - The name of the field that triggered the blur event.
-         * @param {string} value - The value of the field that triggered the blur event.
-         */
+        // Handles the blur event for form fields, validating and fetching the cipher if all required fields are filled.
         const handleBlur = async (name: string, value: string) => {
             try {
+                // Retrieve form values based on the field that triggered the blur event
                 const firstName = name === "firstName" ? value : getValues("firstName");
                 const lastName = name === "lastName" ? value : getValues("lastName");
                 const dobV = name === "dob" ? value : getValues("dob");
 
+                // If required fields are filled, attempt to fetch the cipher
                 if (firstName && lastName && dobV) {
-                    const data = { firstName, lastName, dob: dobV, userId: creatorId };
+                    const data = { firstName, lastName, dob: dobV, userId: SchedulingState?.user?._id };
                     const response = await getCipherService(data);
-                    setValue("cipher", response?.data?.data, { shouldValidate: true });
+                    setValue("cipher", response?.data?.data, { shouldValidate: true }); // Set the cipher value in the form
                 }
             } catch (error) {
-                errorResponseApiHandler(error as AxiosError);
+                errorResponseApiHandler(error as AxiosError); // Handle any errors
+            }
+        };
+
+        // Checks if the provided cipher exists for the user on blur.
+        const checkCipherExist = async (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+            try {
+                // If the user is existing, check if the cipher exists
+                if (newOrExistUser === "1") {
+                    const value = e.target.value;
+
+                    // Ensure the user ID is available in the scheduling state
+                    if (!SchedulingState?.user?._id) {
+                        throw new Error("User ID is missing");
+                    }
+
+                    const payload = {
+                        userId: SchedulingState.user._id.toString(), // Convert ObjectId to string
+                        cipher: value,
+                    };
+
+                    // Call the API to check for the cipher's existence
+                    const response = await getDataByCipherService(payload);
+                    if (response?.status === 200) {
+                        const responseData = response.data.data;
+                        if (!responseData?._id) {
+                            setError("cipher", { type: "custom", message: themeMessages?.CipherNotExistCreateNew });
+                        } else {
+                            clearErrors("cipher"); // Clear error if the cipher exists
+                        }
+                    }
+                }
+            } catch (error) {
+                errorResponseApiHandler(error as AxiosError); // Handle any errors
             }
         };
 
         return (
             <>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Cipher input field */}
                     <div className="col-span-1">
                         <TextInput
                             label="Chiffre"
                             fullWidth
                             register={register("cipher")}
-                            InputProps={{ readOnly: true }}
+                            error={!!errors.cipher}
+                            errorMessage={typeof errors.cipher?.message === "string" ? errors.cipher.message : undefined}
+                            InputProps={{ readOnly: newOrExistUser === "2" ? true : false }}
                             InputLabelProps={{
                                 shrink: getValues("cipher") ? true : undefined,
                             }}
+                            onBlur={checkCipherExist} // Check cipher on blur
                         />
                     </div>
 
-                    {/* TextInput for "Vorname" */}
-                    <div className="col-span-1">
-                        <TextInput
-                            label="Vorname"
-                            fullWidth
-                            register={register("firstName", {
-                                required: themeMessages.RequiredField,
-                            })}
-                            error={!!errors.firstName}
-                            errorMessage={errors?.firstName?.message as string}
-                            onBlur={(e) => handleBlur("firstName", e.target.value)}
-                        />
-                    </div>
+                    {newOrExistUser === "2" && (
+                        <>
+                            {/* First name input */}
+                            <div className="col-span-1">
+                                <TextInput
+                                    label="Vorname"
+                                    fullWidth
+                                    register={register("firstName", {
+                                        required: themeMessages.RequiredField,
+                                    })}
+                                    error={!!errors.firstName}
+                                    errorMessage={errors?.firstName?.message as string}
+                                    onBlur={(e) => handleBlur("firstName", e.target.value)}
+                                />
+                            </div>
 
-                    {/* TextInput for "Nachname" */}
-                    <div className="col-span-1">
-                        <TextInput
-                            label="Nachname"
-                            fullWidth
-                            register={register("lastName", {
-                                required: themeMessages.RequiredField,
-                            })}
-                            error={!!errors.lastName}
-                            errorMessage={errors?.lastName?.message as string}
-                            onBlur={(e) => handleBlur("lastName", e.target.value)}
-                        />
-                    </div>
+                            {/* Last name input */}
+                            <div className="col-span-1">
+                                <TextInput
+                                    label="Nachname"
+                                    fullWidth
+                                    register={register("lastName", {
+                                        required: themeMessages.RequiredField,
+                                    })}
+                                    error={!!errors.lastName}
+                                    errorMessage={errors?.lastName?.message as string}
+                                    onBlur={(e) => handleBlur("lastName", e.target.value)}
+                                />
+                            </div>
 
-                    <div className="col-span-1">
-                        <SingleDatePicker
-                            value={dob}
-                            onDateChange={handleDateChange}
-                            customFormat={true}
-                            reservedDates={[]}
-                            error={!!errors.dob}
-                            errorMessage={errors?.dob?.message as string}
-                            label="Geburtsdatum"
-                            tableEdit={false}
-                            register={register("dob", {
-                                required: themeMessages.RequiredField,
-                            })}
-                        />
-                    </div>
+                            {/* Date of birth picker */}
+                            <div className="col-span-1">
+                                <SingleDatePicker
+                                    value={dob}
+                                    onDateChange={handleDateChange}
+                                    customFormat={true}
+                                    reservedDates={[]}
+                                    error={!!errors.dob}
+                                    errorMessage={errors?.dob?.message as string}
+                                    label="Geburtsdatum"
+                                    tableEdit={false}
+                                    register={register("dob", {
+                                        required: themeMessages.RequiredField,
+                                    })}
+                                />
+                            </div>
 
-                    <div className="col-span-1">
-                        <TextInput
-                            label="Telefonnummer*"
-                            fullWidth
-                            register={register("telefonnummer", {
-                                required: themeMessages.RequiredField,
-                                pattern: {
-                                    value: /^(\+\d{1,3}[- ]?)?[\d ]*$/,
-                                    message: themeMessages.InvalidTelefon,
-                                },
-                            })}
-                            error={!!errors?.telefonnummer}
-                            errorMessage={errors?.telefonnummer?.message as string}
-                            multiline
-                        />
-                    </div>
+                            {/* Phone number input */}
+                            <div className="col-span-1">
+                                <TextInput
+                                    label="Telefonnummer*"
+                                    fullWidth
+                                    register={register("tel", {
+                                        required: themeMessages.RequiredField,
+                                        pattern: {
+                                            value: /^(\+\d{1,3}[- ]?)?[\d ]*$/,
+                                            message: themeMessages.InvalidTelefon,
+                                        },
+                                    })}
+                                    error={!!errors?.tel}
+                                    errorMessage={errors?.tel?.message as string}
+                                    multiline
+                                />
+                            </div>
 
-                    <div className="col-span-1">
-                        {/* TextInput for street address with validation */}
-                        <TextInput
-                            label="Strasse und Hausnummer*"
-                            fullWidth
-                            register={register("strasse_und_hausnummer", {
-                                required: themeMessages.RequiredField,
-                            })}
-                            error={!!errors.strasse_und_hausnummer}
-                            errorMessage={errors?.strasse_und_hausnummer?.message as string}
-                            multiline
-                        />
-                    </div>
-                    <div className="col-span-1">
-                        {/* TextInput for postal code with validation */}
-                        <TextInput
-                            type="number"
-                            label="PLZ*"
-                            fullWidth
-                            register={register("plz", {
-                                required: themeMessages.RequiredField,
-                            })}
-                            error={!!errors.plz}
-                            errorMessage={errors?.plz?.message as string}
-                            onChange={(e) => {
-                                const value = e.target.value;
-                                setValue("plz", parseInt(value.slice(0, 5)), {
-                                    shouldValidate: true,
-                                });
-                            }}
-                        />
-                    </div>
-                    <div className="col-span-1">
-                        {/* TextInput for city with validation */}
-                        <TextInput
-                            label="Ort*"
-                            fullWidth
-                            register={register("ort", {
-                                required: themeMessages.RequiredField,
-                            })}
-                            error={!!errors.ort}
-                            errorMessage={errors?.ort?.message as string}
-                            multiline
-                        />
-                    </div>
-                    <div className="col-span-1">
-                        {/* TextInput for country with validation */}
-                        <TextInput
-                            label="Land*"
-                            fullWidth
-                            register={register("land", {
-                                required: themeMessages.RequiredField,
-                            })}
-                            error={!!errors.land}
-                            errorMessage={errors?.land?.message as string}
-                            multiline
-                        />
-                    </div>
+                            {/* Street address input */}
+                            <div className="col-span-1">
+                                <TextInput
+                                    label="Strasse und Hausnummer*"
+                                    fullWidth
+                                    register={register("streetHouseAddress", {
+                                        required: themeMessages.RequiredField,
+                                    })}
+                                    error={!!errors.streetHouseAddress}
+                                    errorMessage={errors?.streetHouseAddress?.message as string}
+                                    multiline
+                                />
+                            </div>
+
+                            {/* Postal code input */}
+                            <div className="col-span-1">
+                                <TextInput
+                                    type="number"
+                                    label="PLZ*"
+                                    fullWidth
+                                    register={register("postalCode", {
+                                        required: themeMessages.RequiredField,
+                                    })}
+                                    error={!!errors.postalCode}
+                                    errorMessage={errors?.postalCode?.message as string}
+                                    onChange={(e) => {
+                                        const value = e.target.value;
+                                        setValue("postalCode", parseInt(value.slice(0, 5)), {
+                                            shouldValidate: true,
+                                        });
+                                    }}
+                                />
+                            </div>
+
+                            {/* City input */}
+                            <div className="col-span-1">
+                                <TextInput
+                                    label="Ort*"
+                                    fullWidth
+                                    register={register("place", {
+                                        required: themeMessages.RequiredField,
+                                    })}
+                                    error={!!errors.place}
+                                    errorMessage={errors?.place?.message as string}
+                                    multiline
+                                />
+                            </div>
+
+                            {/* Country input */}
+                            <div className="col-span-1">
+                                <TextInput
+                                    label="Land*"
+                                    fullWidth
+                                    register={register("country", {
+                                        required: themeMessages.RequiredField,
+                                    })}
+                                    error={!!errors.country}
+                                    errorMessage={errors?.country?.message as string}
+                                    multiline
+                                />
+                            </div>
+                        </>
+                    )}
                 </div>
+
+                {/* Button grid */}
                 <div className="pt-8 grid grid-cols-12">
                     <div className="col-span-6 text-left">
                         <ButtonSecondary

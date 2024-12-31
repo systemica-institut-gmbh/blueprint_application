@@ -1,16 +1,16 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useContext, useEffect, useState } from "react"
 import { useRouter } from "next/router"
 import { AxiosError } from "axios"
-import { SchedulingLayout } from "components/layout/layout"
 import { getByIdService } from "services/user/userService"
+import { getCalDavByIdService } from "services/calDav/calDavService"
+import { SchedulingContext } from "context/scheduling.context"
+import { SchedulingLayout } from "components/layout/layout"
 import H1 from "@blueprint/frontend/components/h1/h1"
 import H3 from "@blueprint/frontend/components/h3/h3"
 import SchedulingCard from "@blueprint/frontend/components/schedulingCard/schedulingCard"
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary"
 import UserProfileInfo from "@blueprint/frontend/components/userProfileInfo/userProfileInfo"
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler"
-import { UserAll } from "@blueprint/shared/interfaces/userInterface"
-import { getCalDavByIdService } from "services/calDav/calDavService"
 import { CardData, ICalDav } from "@blueprint/shared/interfaces/calDavInterface"
 
 /**
@@ -20,12 +20,16 @@ import { CardData, ICalDav } from "@blueprint/shared/interfaces/calDavInterface"
  */
 const SchedulingService = () => {
     const router = useRouter();
-    const { creatorId, serviceId } = router.query;
+    const { serviceId } = router.query;
 
-    const [userData, setUserData] = useState<UserAll | null>(null) // State to hold user data
     const [serviceData, setServiceData] = useState<ICalDav | null>(null)
 
-    // Render button component with "Cancel" and "Confirm" buttons.
+    const { state: SchedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
+        state: {},
+        dispatch: () => { },
+    };
+
+    // Renders a button component with "Auswählen" (Select) text.
     const renderButton = (card: CardData) => (
         <div className="flex gap-4">
             <ButtonSecondary
@@ -33,11 +37,12 @@ const SchedulingService = () => {
                 text="Auswählen"
                 classes="w-full"
                 aria-label="Auswählen"
-                onClick={() => router.push(`/scheduling/user/${creatorId}/${card.id}`)}
+                onClick={() => router.push(`/scheduling/user/${card.id}`)}
             />
         </div>
     );
 
+    // Predefined list of service options
     const serviceList = [
         {
             id: "1",
@@ -48,44 +53,58 @@ const SchedulingService = () => {
             id: "2",
             title: "Neuklient:in",
             description: "Sie interessieren sich für ein Erstgespräch."
-        }]
+        }
+    ]
 
-    // Fetches the user data by ID and updates the state.
-    const getUserData = useCallback(async () => {
+    // Fetches the user data by the creator's ID and updates the global scheduling state.
+    const getUserData = async (creatorId: string) => {
         try {
-            const response = await getByIdService({ id: creatorId }); // Fetch user data from service
+            const response = await getByIdService({ id: creatorId }); // Fetch user data by ID
             if (response?.status === 200) {
-                setUserData(response?.data?.data); // Update state with user data
+                const responseData = response?.data?.data;
+                // Dispatch user data to global scheduling context
+                SchedulingDispatch({
+                    type: "SCHEDULING_USER",
+                    payload: { ...SchedulingState, user: responseData },
+                });
             }
         } catch (error) {
-            errorResponseApiHandler(error as AxiosError, router); // Handle any errors
+            // Handle API error responses
+            errorResponseApiHandler(error as AxiosError, router);
         }
-    }, [creatorId]);
+    };
 
-    // Fetches the service associated with the user and updates the service list.
+    // Fetches the service details based on the serviceId and updates the scheduling context.
     const fetchService = useCallback(async () => {
-        if (creatorId) {
+        if (serviceId) {
             try {
-                const response = await getCalDavByIdService(serviceId as string); // Fetch services by creator
+                const response = await getCalDavByIdService(serviceId as string); // Fetch service details by serviceId
                 if (response?.status === 200) {
                     const responseData = response?.data?.data;
-                    setServiceData(responseData)
+                    setServiceData(responseData); // Set fetched service data to local state
+                    // Dispatch service data to global scheduling context
+                    SchedulingDispatch({
+                        type: "SCHEDULING_USER",
+                        payload: { ...SchedulingState, service: responseData },
+                    });
+                    // If user data is not available, fetch user data by creatorId
+                    if (!SchedulingState?.user?._id) {
+                        getUserData(responseData?.creatorId); // Fetch user data associated with the service
+                    }
                 }
             } catch (error) {
-                errorResponseApiHandler(error as AxiosError, router); // Handle any errors
+                // Handle API error responses
+                errorResponseApiHandler(error as AxiosError, router);
             }
         }
-    }, [serviceId]);
+    }, [serviceId, SchedulingState, SchedulingDispatch]);
 
-    // Effect hook that triggers fetching user data and services when the user ID is available.
+    // Effect hook to fetch service details and user data when serviceId changes.
     useEffect(() => {
-        if (creatorId) {
-            getUserData(); // Fetch user data when creatorId is available
-        }
         if (serviceId) {
-            fetchService(); // Fetch services when creatorId is available
+            fetchService(); // Fetch service details if serviceId is available
         }
-    }, [creatorId, serviceId]);
+    }, [serviceId]);
 
     return (
         <SchedulingLayout>
@@ -98,10 +117,10 @@ const SchedulingService = () => {
                     </div>
                 </div>
             }
-            {userData &&
+            {SchedulingState?.user &&
                 <div className="pt-12">
                     <H1 text="Wichtige Informationen" className="!text-[32px] !leading-[38px] !font-semibold !pb-4" />
-                    <UserProfileInfo userData={userData} />
+                    <UserProfileInfo userData={SchedulingState?.user} />
                 </div>
             }
         </SchedulingLayout>
