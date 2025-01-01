@@ -134,3 +134,6 @@ raft.db
 vault.db
 /data
 vault-unseal-keys.json
+
+# Ignore test result files
+__tests__/result/

@@ -130,3 +130,6 @@ dist
 .pnp.*
 
 public/pdfs
+
+# Ignore test result files
+__tests__/result/
