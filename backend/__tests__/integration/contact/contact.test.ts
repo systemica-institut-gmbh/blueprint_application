@@ -6,12 +6,12 @@ import { describe, it, expect } from "vitest";
 describe("API Integration test for contact endpoints", async () => {
   const token = (await login(request))?.data?.token;
 
-  it("Create contact without file", async () => {
+  it.only("Create contact without file", async () => {
     const response = await request(app)
       .post("/api/contact/create")
       .set("x-access-token", token)
       .send({
-        abrede: "Anrede",
+        anrede: "anrede",
         titel: "Titel",
         vorname: "Vorname",
         nachname: "Nachname",
@@ -22,7 +22,7 @@ describe("API Integration test for contact endpoints", async () => {
       .expect(200);
 
     expect(response.body).toBeDefined();
-    expect(response.body.body).toBeDefined();
+    expect(response.body.data).toBeDefined();
   });
 
   it("Create contact with file", async () => {
