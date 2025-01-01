@@ -118,6 +118,44 @@ To stop the container:
 docker-compose -f docker-compose.staging.yml down
 ```
 
+**If you want to use docker compose v2, just remove the hyphen in between `docker-compose`.**
+
+### **Swagger**
+
+#### **Brief**
+
+We use Swagger for API documentation. We generate swagger from definition files, those can be found in the following folders:
+
+- `/backend/api/definitions`: Contains the definition files of `blueprint_application`'s backend.
+- `/tasks/api/definitions`: Contains the definition files of task application's backend (`blueprint_application`'s).
+- `/blueprint/backend/api/definitions`: Contains the definition files of `blueprint_function`'s backend.
+- `/blueprint/tasks/api/definitions`: Contains the definition files of task application's backend (`blueprint_function`'s).
+- `/swagger/definitions`: Contains the definition files, that has no schema. Generally for manual updation.
+
+The main benefit of our Swagger setup is that it generates the definition files automatically from the backend routes. We directly reference zod schemas for swagger's schema. This way, the documentation is always up-to-date with the backend. We can also generate the definition files manually.
+
+In case if any route is missing schema, CLI shows warning and generates the definition file with empty schema in `/swagger/definitions` folder, besides generating them in the actual definition file. We can manually update the schema in the corresponding definition file.
+
+#### **CLI**
+
+```bash
+cd swagger
+npm run start
+```
+
+**Option 1: Generate Swagger Documentation:**
+Generate Swagger documentation from the definition files found in the mentioned folders.
+
+**Option 2: Scan Routes & Generate Definitions:**
+Scan the routes of the backend, starting from `/backend/api/routes/index.ts` and generate the definition files.
+
+**Option 3: Delete all Definitions:**
+Delete all the generated definition files.
+
+#### **Running Swagger**
+
+SwaggerUI is automatically run in the development container. You can access it at: `http://localhost:4444`. It is intentionally disabled in the staging and prod container.
+
 ### **Miscellaneous**
 
 #### **Adding the Submodule Manually**
