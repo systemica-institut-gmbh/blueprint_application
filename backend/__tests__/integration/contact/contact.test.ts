@@ -1,4 +1,4 @@
-import { login } from "__tests__/utils/login";
+import { login } from "__tests__/common/login";
 import app from "index";
 import request from "supertest";
 import { describe, it, expect } from "vitest";
@@ -25,7 +25,7 @@ describe("API Integration test for contact endpoints", async () => {
     expect(response.body.body).toBeDefined();
   });
 
-  it.only("Create contact with file", async () => {
+  it("Create contact with file", async () => {
     const buffer = Buffer.from("Hello, World!");
     const response = await request(app)
       .post("/api/contact/create")

@@ -3,11 +3,12 @@ import request from "supertest";
 import { describe, it, expect } from "vitest";
 
 describe("API Integration test for register endpoints", () => {
+  const email = `test${Math.floor(Math.random() * 100)}@blueprint.com`;
   it("Using valid register credentials", async () => {
     const response = await request(app)
       .post("/api/auth/register")
       .send({
-        email: "test@blueprint.com",
+        email,
         password: "123456",
       })
       .expect(200);
