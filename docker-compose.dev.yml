@@ -42,10 +42,10 @@ services:
       - ./shared:/usr/src/app/shared
       - ./blueprint:/usr/src/app/blueprint
       - ./:/usr/src/app
-      - /usr/src/app/backend/node_modules  # Volume for backend node_modules
+      - /usr/src/app/backend/node_modules # Volume for backend node_modules
       - /usr/src/app/shared/node_modules
-      - /usr/src/app/blueprint/backend/node_modules  # Volume for blueprint backend node_modules
-      - /usr/src/app/blueprint/shared/node_modules  # Volume for blueprint shared node_modules
+      - /usr/src/app/blueprint/backend/node_modules # Volume for blueprint backend node_modules
+      - /usr/src/app/blueprint/shared/node_modules # Volume for blueprint shared node_modules
     environment:
       - NODE_ENV=development
       - REDIS_HOST=redis
@@ -95,10 +95,29 @@ services:
     networks:
       - blueprint-application-dev
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8200/v1/sys/health?standbyok=true&sealed=false"]
+      test:
+        [
+          "CMD",
+          "curl",
+          "-f",
+          "http://localhost:8200/v1/sys/health?standbyok=true&sealed=false",
+        ]
       interval: 10s
       timeout: 5s
       retries: 5
+
+  swagger:
+    container_name: blueprint-application-dev-container-swagger
+    image: swaggerapi/swagger-ui
+    ports:
+      - 4444:8080
+    networks:
+      - blueprint-application-dev
+    environment:
+      - SWAGGER_JSON=/usr/src/app/swagger.yml
+      - SWAGGER_SERVICE_HOST=127.0.0.1:4000
+    volumes:
+      - ./swagger/output/swagger.yml:/usr/src/app/swagger.yml
 
 networks:
   blueprint-application-dev:
