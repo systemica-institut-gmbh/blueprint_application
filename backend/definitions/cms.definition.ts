@@ -11,12 +11,12 @@ import {
   updateKitSchema,
   saveFileSchema,
   deleteFileSchema,
-} from "@backend/api/schemas/cmsSchema";
+} from "../api/schemas/cmsSchema";
 
 registry.registerPath({
   method: "post",
   path: "/api/cms/save",
-  summary: "[POST] /api/cms/save",
+  summary: "[APPLICATION_BACKEND] [POST] /api/cms/save",
   security: [{ [bearerAuth.name]: [] }],
   tags: ["Cms"],
   request: {
@@ -36,7 +36,7 @@ registry.registerPath({
 registry.registerPath({
   method: "get",
   path: "/api/cms/getAll",
-  summary: "[GET] /api/cms/getAll",
+  summary: "[APPLICATION_BACKEND] [GET] /api/cms/getAll",
   security: [{ [bearerAuth.name]: [] }],
   tags: ["Cms"],
   request: {
@@ -52,7 +52,7 @@ registry.registerPath({
 registry.registerPath({
   method: "post",
   path: "/api/cms/getAllByPageType",
-  summary: "[POST] /api/cms/getAllByPageType",
+  summary: "[APPLICATION_BACKEND] [POST] /api/cms/getAllByPageType",
   security: [{ [bearerAuth.name]: [] }],
   tags: ["Cms"],
   request: {
@@ -72,7 +72,7 @@ registry.registerPath({
 registry.registerPath({
   method: "post",
   path: "/api/cms/getByUrlTxt",
-  summary: "[POST] /api/cms/getByUrlTxt",
+  summary: "[APPLICATION_BACKEND] [POST] /api/cms/getByUrlTxt",
   security: [{ [bearerAuth.name]: [] }],
   tags: ["Cms"],
   request: {
@@ -92,7 +92,7 @@ registry.registerPath({
 registry.registerPath({
   method: "post",
   path: "/api/cms/getById",
-  summary: "[POST] /api/cms/getById",
+  summary: "[APPLICATION_BACKEND] [POST] /api/cms/getById",
   security: [{ [bearerAuth.name]: [] }],
   tags: ["Cms"],
   request: {
@@ -112,7 +112,7 @@ registry.registerPath({
 registry.registerPath({
   method: "post",
   path: "/api/cms/checkPageExist",
-  summary: "[POST] /api/cms/checkPageExist",
+  summary: "[APPLICATION_BACKEND] [POST] /api/cms/checkPageExist",
   security: [{ [bearerAuth.name]: [] }],
   tags: ["Cms"],
   request: {
@@ -132,7 +132,7 @@ registry.registerPath({
 registry.registerPath({
   method: "post",
   path: "/api/cms/updateSettings",
-  summary: "[POST] /api/cms/updateSettings",
+  summary: "[APPLICATION_BACKEND] [POST] /api/cms/updateSettings",
   security: [{ [bearerAuth.name]: [] }],
   tags: ["Cms"],
   request: {
@@ -152,7 +152,7 @@ registry.registerPath({
 registry.registerPath({
   method: "post",
   path: "/api/cms/updateKit",
-  summary: "[POST] /api/cms/updateKit",
+  summary: "[APPLICATION_BACKEND] [POST] /api/cms/updateKit",
   security: [{ [bearerAuth.name]: [] }],
   tags: ["Cms"],
   request: {
@@ -172,7 +172,7 @@ registry.registerPath({
 registry.registerPath({
   method: "delete",
   path: "/api/cms/deleteById",
-  summary: "[DELETE] /api/cms/deleteById",
+  summary: "[APPLICATION_BACKEND] [DELETE] /api/cms/deleteById",
   security: [{ [bearerAuth.name]: [] }],
   tags: ["Cms"],
   request: {
@@ -188,7 +188,7 @@ registry.registerPath({
 registry.registerPath({
   method: "post",
   path: "/api/cms/saveFile",
-  summary: "[POST] /api/cms/saveFile",
+  summary: "[APPLICATION_BACKEND] [POST] /api/cms/saveFile",
   security: [{ [bearerAuth.name]: [] }],
   tags: ["Cms"],
   request: {
@@ -208,7 +208,7 @@ registry.registerPath({
 registry.registerPath({
   method: "delete",
   path: "/api/cms/deleteFile",
-  summary: "[DELETE] /api/cms/deleteFile",
+  summary: "[APPLICATION_BACKEND] [DELETE] /api/cms/deleteFile",
   security: [{ [bearerAuth.name]: [] }],
   tags: ["Cms"],
   request: {

@@ -4,9 +4,31 @@ import {
   analyzeRoutes,
   groupRoutesByEntity,
   createProject,
+  Route,
 } from "@blueprint/shared/utils/swagger";
 import * as fs from "fs";
 import * as path from "path";
+import chalk from "chalk";
+
+const definitionsDirMap = {
+  UNSPECIFIED: path.join(process.cwd(), "definitions"),
+  BLUEPRINT_BACKEND: path.join(
+    process.cwd(),
+    "..",
+    "blueprint",
+    "backend",
+    "definitions"
+  ),
+  BLUEPRINT_TASKS: path.join(
+    process.cwd(),
+    "..",
+    "blueprint",
+    "tasks",
+    "definitions"
+  ),
+  APPLICATION_BACKEND: path.join(process.cwd(), "..", "backend", "definitions"),
+  APPLICATION_TASKS: path.join(process.cwd(), "..", "tasks", "definitions"),
+};
 
 const generateSwaggerDocumentation = async () => {
   await import("./generator");
@@ -48,59 +70,137 @@ const scanAndGenerateDefinitions = async () => {
   );
   const groupedRoutes = groupRoutesByEntity(routes);
 
-  for (const entity in groupedRoutes) {
-    const definitionsDir = path.join(process.cwd(), "definitions");
-    const entityDefinitionFile = path.join(
-      definitionsDir,
-      `${entity.toLowerCase()}.definition.ts`
-    );
-
-    if (!fs.existsSync(definitionsDir)) {
-      fs.mkdirSync(definitionsDir);
-    }
-
-    // Check if definition file already exists
-    // If it does, ask user if they want to overwrite or skip
-    if (fs.existsSync(entityDefinitionFile)) {
-      if (shouldSkipDefinitionIfExists) {
-        continue;
-      }
-
-      const overwriteOption = await select({
-        choices: [
-          { name: "Overwrite", value: "overwrite" },
-          { name: "Skip", value: "skip" },
-        ],
-        message: `Definition file for ${entity} already exists. Overwrite or Skip?`,
-      });
-
-      if (overwriteOption === "skip") {
-        continue;
-      }
-    }
-
-    const generateDefinition = async () => {
-      await generateEntityDefinitions(
-        entity,
-        groupedRoutes[entity],
-        definitionsDir,
-        entityDefinitionFile
-      );
+  const routesByScope: {
+    [key: string]: {
+      [key: string]: { routes: Route[]; definitionsDir: string };
     };
+  } = {
+    UNSPECIFIED: {},
+    BLUEPRINT_BACKEND: {},
+    BLUEPRINT_TASKS: {},
+    APPLICATION_BACKEND: {},
+    APPLICATION_TASKS: {},
+  };
 
-    if (generateWithoutAsking) {
-      await generateDefinition();
-    } else {
-      const shouldGenerate = await select({
-        choices: [
-          { name: "Generate", value: "generate" },
-          { name: "Skip", value: "skip" },
-        ],
-        message: `Generate definition for ${entity}?`,
-      });
+  for (const entity in groupedRoutes) {
+    const entityRoutes = groupedRoutes[entity];
 
-      if (shouldGenerate === "generate") {
+    for (let i = 0; i < entityRoutes.length; i++) {
+      if (!entityRoutes[i].schemaFilePath) {
+        console.log(
+          chalk.bgRedBright("No schema file path for route"),
+          entityRoutes[i]
+        );
+        if (!routesByScope["UNSPECIFIED"][entity]) {
+          routesByScope["UNSPECIFIED"][entity] = {
+            routes: [routes[i]],
+            definitionsDir: definitionsDirMap["UNSPECIFIED"],
+          };
+        } else {
+          routesByScope["UNSPECIFIED"][entity].routes.push(routes[i]);
+        }
+        continue;
+      }
+
+      if (
+        entityRoutes[i].schemaFilePath.includes("blueprint/backend/api/schemas")
+      ) {
+        if (!routesByScope["BLUEPRINT_BACKEND"][entity]) {
+          routesByScope["BLUEPRINT_BACKEND"][entity] = {
+            routes: [routes[i]],
+            definitionsDir: definitionsDirMap["BLUEPRINT_BACKEND"],
+          };
+        } else {
+          routesByScope["BLUEPRINT_BACKEND"][entity].routes.push(routes[i]);
+        }
+      } else if (
+        entityRoutes[i].schemaFilePath.includes("blueprint/tasks/api/schemas")
+      ) {
+        if (!routesByScope["BLUEPRINT_TASKS"][entity]) {
+          routesByScope["BLUEPRINT_TASKS"][entity] = {
+            routes: [routes[i]],
+            definitionsDir: definitionsDirMap["BLUEPRINT_TASKS"],
+          };
+        } else {
+          routesByScope["BLUEPRINT_TASKS"][entity].routes.push(routes[i]);
+        }
+      } else if (
+        entityRoutes[i].schemaFilePath.includes("backend/api/schemas")
+      ) {
+        if (!routesByScope["APPLICATION_BACKEND"][entity]) {
+          routesByScope["APPLICATION_BACKEND"][entity] = {
+            routes: [routes[i]],
+            definitionsDir: definitionsDirMap["APPLICATION_BACKEND"],
+          };
+        } else {
+          routesByScope["APPLICATION_BACKEND"][entity].routes.push(routes[i]);
+        }
+      } else if (entityRoutes[i].schemaFilePath.includes("tasks/api/schemas")) {
+        if (!routesByScope["APPLICATION_TASKS"][entity]) {
+          routesByScope["APPLICATION_TASKS"][entity] = {
+            routes: [routes[i]],
+            definitionsDir: definitionsDirMap["APPLICATION_TASKS"],
+          };
+        } else {
+          routesByScope["APPLICATION_TASKS"][entity].routes.push(routes[i]);
+        }
+      }
+    }
+  }
+
+  for (const scope in routesByScope) {
+    for (const entity in routesByScope[scope]) {
+      const entityRoutes = routesByScope[scope][entity];
+
+      const definitionFilePath = path.join(
+        entityRoutes.definitionsDir,
+        `${entity.toLowerCase()}.definition.ts`
+      );
+
+      // Check if definition file already exists
+      // If it does, ask user if they want to overwrite or skip
+      if (fs.existsSync(definitionFilePath)) {
+        if (shouldSkipDefinitionIfExists) {
+          continue;
+        }
+
+        const overwriteOption = await select({
+          choices: [
+            { name: "Overwrite", value: "overwrite" },
+            { name: "Skip", value: "skip" },
+          ],
+          message: `Definition file for ${entity} already exists. Overwrite or Skip?`,
+        });
+
+        if (overwriteOption === "skip") {
+          continue;
+        }
+      }
+
+      const generateDefinition = async () => {
+        await generateEntityDefinitions(
+          scope,
+          entity,
+          groupedRoutes[entity],
+          entityRoutes.definitionsDir,
+          definitionFilePath
+        );
+      };
+
+      if (generateWithoutAsking) {
         await generateDefinition();
+      } else {
+        const shouldGenerate = await select({
+          choices: [
+            { name: "Generate", value: "generate" },
+            { name: "Skip", value: "skip" },
+          ],
+          message: `Generate definition for ${entity}?`,
+        });
+
+        if (shouldGenerate === "generate") {
+          await generateDefinition();
+        }
       }
     }
   }

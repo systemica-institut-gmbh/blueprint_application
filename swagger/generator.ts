@@ -13,7 +13,9 @@ extendZodWithOpenApi(z);
   await generateSwaggerDocumentation(
     [
       path.join(process.cwd(), "..", "backend", "definitions"),
+      path.join(process.cwd(), "..", "tasks", "definitions"),
       path.join(process.cwd(), "..", "blueprint", "backend", "definitions"),
+      path.join(process.cwd(), "..", "blueprint", "tasks", "definitions"),
     ],
     registry,
     path.join(__dirname, "output")

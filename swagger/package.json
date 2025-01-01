@@ -11,10 +11,12 @@
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^7.2.0",
     "@inquirer/prompts": "^7.2.1",
+    "chalk": "4.1.2",
     "ts-morph": "^24.0.0",
     "zod": "^3.24.1"
   },
   "devDependencies": {
+    "@types/chalk": "^0.4.31",
     "@types/node": "^22.10.1",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
