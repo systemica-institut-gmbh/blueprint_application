@@ -143,12 +143,12 @@ cd swagger
 npm run start
 ```
 
-- Option 1: Generate Swagger Documentation:
+- Option 1 (Generate Swagger Documentation):
   Generate Swagger documentation from the definition files found in the mentioned folders.
 
-- Option 2: Scan Routes & Generate Definitions: Scan the routes of the backend, starting from `/backend/api/routes/index.ts` and generate the definition files.
+- Option 2 (Scan Routes & Generate Definitions): Scan the routes of the backend, starting from `/backend/api/routes/index.ts` and generate the definition files.
 
-- Option 3: Delete all Definitions: Delete all the generated definition files.
+- Option 3 (Delete all Definitions): Delete all the generated definition files.
 
 #### **Running SwaggerUI**
 
