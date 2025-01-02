@@ -1,7 +1,7 @@
 import request from "supertest";
 import { describe, it, expect } from "vitest";
 import app from "index";
-import { login } from "__tests__/utils/login";
+import { login } from "__tests__/common/login";
 
 describe("getAllPages Controller", () => {
   it("should retrieve all CMS pages with pagination, type filtering, and search query", async () => {

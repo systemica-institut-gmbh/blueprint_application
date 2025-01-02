@@ -1,4 +1,4 @@
-import { login } from "__tests__/utils/login";
+import { login } from "__tests__/common/login";
 import app from "index";
 import request from "supertest";
 import { describe, it, expect } from "vitest";
