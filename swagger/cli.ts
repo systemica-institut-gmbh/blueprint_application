@@ -10,7 +10,9 @@ import * as fs from "fs";
 import * as path from "path";
 import chalk from "chalk";
 
-const definitionsDirMap = {
+const definitionsDirMap: {
+  [key: string]: string;
+} = {
   UNSPECIFIED: path.join(process.cwd(), "definitions"),
   BLUEPRINT_BACKEND: path.join(
     process.cwd(),
@@ -210,14 +212,15 @@ const scanAndGenerateDefinitions = async () => {
 const deleteAllDefinitions = async () => {
   console.log("Deleting all definitions");
 
-  if (!fs.existsSync(path.join(process.cwd(), "definitions"))) {
-    console.log("Definitions folder does not exist");
-    return;
+  for (const dir in definitionsDirMap) {
+    if (!fs.existsSync(definitionsDirMap[dir])) {
+      console.log(`Definitions folder for ${dir} does not exist`);
+      continue;
+    }
+    fs.rmSync(definitionsDirMap[dir], {
+      recursive: true,
+    });
   }
-
-  fs.rmSync(path.join(process.cwd(), "definitions"), {
-    recursive: true,
-  });
 };
 
 const main = async () => {
