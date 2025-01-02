@@ -22,9 +22,6 @@ describe("getAllPagesByType Controller", () => {
         expect(getAllByPageTypeResponse.body).toHaveProperty("message", "Daten erfolgreich abgerufen");
         expect(getAllByPageTypeResponse.body).toHaveProperty("data");
 
-        // const { data } = getAllByPageTypeResponse.body;
-        // expect(Array.isArray(data)).toBe(true);
-
     });
 });
 
