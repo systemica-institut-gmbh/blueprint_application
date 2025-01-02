@@ -1,6 +1,36 @@
 version: "3.8"
 
 services:
+  backend:
+    container_name: blueprint-application-test-container-backend
+    build:
+      context: .
+      dockerfile: ./docker/testing/Dockerfile.backend.test.dev
+    depends_on:
+      vault:
+        condition: service_healthy # Only start backend when Vault is healthy
+      mongodb:
+        condition: service_started
+      redis:
+        condition: service_started
+    networks:
+      - blueprint-application-test-dev
+    volumes:
+      - ./frontend/public:/usr/src/app/frontend/public
+      - ./backend:/usr/src/app/backend
+      - ./shared:/usr/src/app/shared
+      - ./blueprint:/usr/src/app/blueprint
+      - ./:/usr/src/app
+      - /usr/src/app/backend/node_modules  # Volume for backend node_modules
+      - /usr/src/app/shared/node_modules
+      - /usr/src/app/blueprint/backend/node_modules  # Volume for blueprint backend node_modules
+      - /usr/src/app/blueprint/shared/node_modules  # Volume for blueprint shared node_modules
+    environment:
+      - NODE_ENV=development
+      - REDIS_HOST=redis
+      - VAULT_ADDR=http://vault:8200
+    restart: on-failure
+
   mongodb:
     container_name: blueprint-application-test-dev-container-mongodb
     image: mongo:7.0.0

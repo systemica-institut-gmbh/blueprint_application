@@ -37,13 +37,17 @@ services:
       - blueprint-application-test-ci
     volumes:
       - ./backend:/usr/src/app/backend
+      - /usr/src/app/backend/__tests__/result # Volume for backend test results
       - ./shared:/usr/src/app/shared
+      - /usr/src/app/shared/__tests__/result # Volume for shared test results
       - ./blueprint:/usr/src/app/blueprint
       - ./:/usr/src/app
       - /usr/src/app/backend/node_modules  # Volume for backend node_modules
       - /usr/src/app/shared/node_modules
       - /usr/src/app/blueprint/backend/node_modules  # Volume for blueprint backend node_modules
+      - /usr/src/app/blueprint/backend/__tests__/result # Volume for blueprint backend test results
       - /usr/src/app/blueprint/shared/node_modules  # Volume for blueprint shared node_modules
+      - /usr/src/app/blueprint/shared/__tests__/result # Volume for blueprint shared test results
     environment:
       - NODE_ENV=development
       - REDIS_HOST=redis

@@ -33,4 +33,4 @@ CMD sh -c "cd /usr/src/app/backend && npm install && \
     npm rebuild re2 --build-from-source && \
     cd /usr/src/app/shared && npm install && \
     cd /usr/src/app/backend && npm install --build-from-source=re2 && \
-    npm run dev"
+    cd /usr/src/app && npm run test:dev"

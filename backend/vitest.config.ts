@@ -15,8 +15,8 @@ export default defineConfig({
     globals: true,
     environment: "node",
     reporters: [
-      'default',
-      ['junit', { outputFile: './__tests__/result/junit-report.xml' }],
+      "default",
+      ["junit", { outputFile: "./__tests__/result/junit-report.xml" }],
     ],
     setupFiles: [path.resolve(__dirname, "__tests__/setup.ts")],
     globalSetup: [path.resolve(__dirname, "__tests__/globalSetup.ts")],
