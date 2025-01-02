@@ -136,6 +136,10 @@ git submodule update --remote ./blueprint
 
 API testing in our ecosystem involves two phases to ensure thorough validation and maintain consistency across environments. We use **Vitest** and **Supertest** for API testing.
 
+#### Prerequisite: Set `NODE_ENV` to `test`
+
+Before running API tests, ensure that the `NODE_ENV` environment variable is set to `test`. This ensures that the correct configurations and test databases are loaded.
+
 ### Phase 1: Local Testing with Required Dependency Services
 
 1. **Services Setup**:  
