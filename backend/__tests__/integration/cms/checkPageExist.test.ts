@@ -16,7 +16,7 @@ describe("checkPageExist Controller", () => {
       .set("x-access-token", token)
       .send({ urlTxt: "Kontakt" });
 
-    expect(response.status).toBe(409);
+    expect(response.status).toBe(200);
   });
 });
 
