@@ -57,7 +57,7 @@ app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 // Use the request logger middleware globally
-app.use(loggingMiddleware);
+// app.use(loggingMiddleware);
 
 // Apply rate limiter to all /api/ routes
 app.use("/api/", apiLimiter);
@@ -131,5 +131,5 @@ connectToDatabase(seedInitialData)
     app.listen(4000, () => console.log(`Listening on port 4000`));
   })
   .catch((error) => {
-    console.error("Failed to connect to the database:", error);
+    logger.error("Failed to connect to the database:", error);
   });
