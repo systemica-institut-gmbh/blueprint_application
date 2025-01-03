@@ -26,7 +26,7 @@ const NewOrExistUser = () => {
     const { newOrExistUser } = router.query;
 
     // Extracting the user state from the scheduling context
-    const { state: SchedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
+    const { state: schedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
         state: { user: { _id: "" }, service: { _id: "" } },
         dispatch: () => { },
     };
@@ -35,20 +35,20 @@ const NewOrExistUser = () => {
     const handleRegister = async (data: IExternalUser): Promise<boolean | undefined> => {
         try {
             // Check if a user exists in the scheduling state
-            if (SchedulingState?.user?._id) {
+            if (schedulingState?.user?._id) {
                 // Handle the case where the user is an existing client (newOrExistUser = "1")
                 if (newOrExistUser === "1") {
                     SchedulingDispatch({
                         type: "SCHEDULING_APPOINTMENT",
                         payload: { appointment: { cipher: data.cipher } },
                     });
-                    router.push(`/scheduling/appointment/${SchedulingState?.service?._id}`)
+                    router.push(`/scheduling/appointment/${schedulingState?.service?._id}`)
                 }
                 // Handle the case where the user is a new client (newOrExistUser = "2")
                 else if (newOrExistUser === "2") {
                     const response = await createNewUserService({
                         ...data,
-                        userId: SchedulingState.user._id as unknown as Types.ObjectId,
+                        userId: schedulingState.user._id as unknown as Types.ObjectId,
                     });
                     // Show a toast message if registration is successful
                     if (response?.status === 200) {

@@ -27,7 +27,7 @@ const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined
         const router = useRouter();
 
         // Accessing scheduling context state and dispatch
-        const { state: SchedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
+        const { state: schedulingState } = useContext(SchedulingContext) || {
             state: {},
             dispatch: () => { },
         };
@@ -62,7 +62,7 @@ const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined
 
                 // If required fields are filled, attempt to fetch the cipher
                 if (firstName && lastName && dobV) {
-                    const data = { firstName, lastName, dob: dobV, userId: SchedulingState?.user?._id };
+                    const data = { firstName, lastName, dob: dobV, userId: schedulingState?.user?._id };
                     const response = await getCipherService(data);
                     setValue("cipher", response?.data?.data, { shouldValidate: true }); // Set the cipher value in the form
                 }
@@ -78,12 +78,12 @@ const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined
                 // If the user is existing, check if the cipher exists
                 if (newOrExistUser === "1" && value) {
                     // Ensure the user ID is available in the scheduling state
-                    if (!SchedulingState?.user?._id) {
+                    if (!schedulingState?.user?._id) {
                         throw new Error("User ID is missing");
                     }
 
                     const payload = {
-                        userId: SchedulingState.user._id.toString(), // Convert ObjectId to string
+                        userId: schedulingState.user._id.toString(), // Convert ObjectId to string
                         cipher: value,
                     };
 

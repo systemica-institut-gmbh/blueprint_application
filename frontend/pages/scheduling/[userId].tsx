@@ -34,9 +34,11 @@ const Scheduling = () => {
         time?: string;
     }[]>([]) // State to hold available services list
 
-    const { dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
+    const { state: SchedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
+        state: {},
         dispatch: () => { },
     };
+    console.log('SchedulingState', SchedulingState)
 
     // Render button component with "Cancel" and "Confirm" buttons.
     const renderButton = (card: CardData) => (
@@ -100,20 +102,27 @@ const Scheduling = () => {
 
     return (
         <SchedulingLayout>
-            <H1 text="Terminplanung" className="!text-[32px] !leading-[38px] !font-semibold" />
-            <H3 text="Falls wir Sie in der Testphase nicht überzeugen können, wird Ihr Nutzerkonto automatisch gelöscht. Keine Abofalle." className="md:w-1/3 !text-color0E0E0E !font-medium pt-6" />
-            {servicesList?.length > 0 &&
-                <div className="pt-12">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <SchedulingCard cardsData={servicesList} renderButton={renderButton} />
-                    </div>
-                </div>
+            {SchedulingState?.user?.availability && SchedulingState?.user?.availability?.length > 0 &&
+                <>
+                    <H1 text="Terminplanung" className="!text-[32px] !leading-[38px] !font-semibold" />
+                    <H3 text="Falls wir Sie in der Testphase nicht überzeugen können, wird Ihr Nutzerkonto automatisch gelöscht. Keine Abofalle." className="md:w-1/3 !text-color0E0E0E !font-medium pt-6" />
+                    {servicesList?.length > 0 &&
+                        <div className="pt-12">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <SchedulingCard cardsData={servicesList} renderButton={renderButton} />
+                            </div>
+                        </div>
+                    }
+                    {userData &&
+                        <div className="pt-12">
+                            <H1 text="Wichtige Informationen" className="!text-[32px] !leading-[38px] !font-semibold !pb-4" />
+                            <UserProfileInfo userData={userData} />
+                        </div>
+                    }
+                </>
             }
-            {userData &&
-                <div className="pt-12">
-                    <H1 text="Wichtige Informationen" className="!text-[32px] !leading-[38px] !font-semibold !pb-4" />
-                    <UserProfileInfo userData={userData} />
-                </div>
+            {SchedulingState?.user?.availability && SchedulingState?.user?.availability?.length === 0 &&
+                <H3 text="Der Benutzer hat seine Verfügbarkeit nicht festgelegt. Um mit der Planung eines Dienstes fortzufahren, warten Sie bitte, bis der Benutzer seine Verfügbarkeit festlegt." className="md:w-1/2 !text-color0E0E0E !font-medium pt-6" />
             }
         </SchedulingLayout>
     )

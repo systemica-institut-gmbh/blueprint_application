@@ -24,7 +24,7 @@ const SchedulingService = () => {
 
     const [serviceData, setServiceData] = useState<ICalDav | null>(null)
 
-    const { state: SchedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
+    const { state: schedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
         state: {},
         dispatch: () => { },
     };
@@ -88,7 +88,7 @@ const SchedulingService = () => {
                         payload: { service: responseData },
                     });
                     // If user data is not available, fetch user data by creatorId
-                    if (!SchedulingState?.user?._id) {
+                    if (!schedulingState?.user?._id) {
                         getUserData(responseData?.creatorId); // Fetch user data associated with the service
                     }
                 }
@@ -97,7 +97,7 @@ const SchedulingService = () => {
                 errorResponseApiHandler(error as AxiosError, router);
             }
         }
-    }, [serviceId, SchedulingState, SchedulingDispatch]);
+    }, [serviceId, schedulingState, SchedulingDispatch]);
 
     // Effect hook to fetch service details and user data when serviceId changes.
     useEffect(() => {
@@ -117,10 +117,10 @@ const SchedulingService = () => {
                     </div>
                 </div>
             }
-            {SchedulingState?.user &&
+            {schedulingState?.user &&
                 <div className="pt-12">
                     <H1 text="Wichtige Informationen" className="!text-[32px] !leading-[38px] !font-semibold !pb-4" />
-                    <UserProfileInfo userData={SchedulingState?.user} />
+                    <UserProfileInfo userData={schedulingState?.user} />
                 </div>
             }
         </SchedulingLayout>
