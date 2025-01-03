@@ -120,9 +120,9 @@ docker-compose -f docker-compose.staging.yml down
 
 **If you want to use docker compose v2, just remove the hyphen in between `docker-compose`.**
 
-### **Swagger**
+### **API Documentations**
 
-#### **Brief**
+#### **Swagger**
 
 We use Swagger for API documentation. We generate swagger from definition files, those can be found in the following folders:
 
@@ -136,23 +136,21 @@ The main benefit of our Swagger setup is that it generates the definition files 
 
 In case if any route is missing schema, CLI shows warning and generates the definition file with empty schema in `/swagger/definitions` folder, besides generating them in the actual definition file. We can manually update the schema in the corresponding definition file.
 
-#### **CLI**
+#### **Swagger CLI**
 
 ```bash
 cd swagger
 npm run start
 ```
 
-**Option 1: Generate Swagger Documentation:**
-Generate Swagger documentation from the definition files found in the mentioned folders.
+- Option 1 (Generate Swagger Documentation):
+  Generate Swagger documentation from the definition files found in the mentioned folders.
 
-**Option 2: Scan Routes & Generate Definitions:**
-Scan the routes of the backend, starting from `/backend/api/routes/index.ts` and generate the definition files.
+- Option 2 (Scan Routes & Generate Definitions): Scan the routes of the backend, starting from `/backend/api/routes/index.ts` and generate the definition files.
 
-**Option 3: Delete all Definitions:**
-Delete all the generated definition files.
+- Option 3 (Delete all Definitions): Delete all the generated definition files.
 
-#### **Running Swagger**
+#### **Running SwaggerUI**
 
 SwaggerUI is automatically run in the development container. You can access it at: `http://localhost:4444`. It is intentionally disabled in the staging and prod container.
 

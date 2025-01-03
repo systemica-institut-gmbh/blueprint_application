@@ -62,10 +62,6 @@ ADD ../../tsconfig.base.json .
 WORKDIR /usr/src/app/backend
 RUN npm run build
 
-# Copy environment variables to the build output directory
-COPY ../../shared/.env.staging /usr/src/app/backend/dist/shared/.env.staging
-COPY ../../backend/.env.staging /usr/src/app/backend/dist/backend/.env.staging
-
 # Expose port 4000 for the application
 EXPOSE 4000
 
