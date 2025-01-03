@@ -16,9 +16,9 @@ import {
 registry.registerPath({
   method: "post",
   path: "/api/cms/save",
-  summary: "[APPLICATION_BACKEND] [POST] /api/cms/save",
+  summary: "[APPLICATION_BACKEND]",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["Cms"],
+  tags: ["CMS"],
   request: {
     body: {
       content: {
@@ -30,15 +30,36 @@ registry.registerPath({
     200: {
       description: "Successful.",
     },
+    201: {
+      description: "Created.",
+    },
+    204: {
+      description: "No Content.",
+    },
+    400: {
+      description: "Bad Request.",
+    },
+    401: {
+      description: "Unauthorized.",
+    },
+    403: {
+      description: "Forbidden.",
+    },
+    404: {
+      description: "Not Found.",
+    },
+    500: {
+      description: "Internal Server Error.",
+    },
   },
 });
 
 registry.registerPath({
   method: "get",
   path: "/api/cms/getAll",
-  summary: "[APPLICATION_BACKEND] [GET] /api/cms/getAll",
+  summary: "[APPLICATION_BACKEND]",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["Cms"],
+  tags: ["CMS"],
   request: {
     query: getAllPagesSchema,
   },
@@ -46,15 +67,36 @@ registry.registerPath({
     200: {
       description: "Successful.",
     },
+    201: {
+      description: "Created.",
+    },
+    204: {
+      description: "No Content.",
+    },
+    400: {
+      description: "Bad Request.",
+    },
+    401: {
+      description: "Unauthorized.",
+    },
+    403: {
+      description: "Forbidden.",
+    },
+    404: {
+      description: "Not Found.",
+    },
+    500: {
+      description: "Internal Server Error.",
+    },
   },
 });
 
 registry.registerPath({
   method: "post",
   path: "/api/cms/getAllByPageType",
-  summary: "[APPLICATION_BACKEND] [POST] /api/cms/getAllByPageType",
+  summary: "[APPLICATION_BACKEND]",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["Cms"],
+  tags: ["CMS"],
   request: {
     body: {
       content: {
@@ -66,15 +108,36 @@ registry.registerPath({
     200: {
       description: "Successful.",
     },
+    201: {
+      description: "Created.",
+    },
+    204: {
+      description: "No Content.",
+    },
+    400: {
+      description: "Bad Request.",
+    },
+    401: {
+      description: "Unauthorized.",
+    },
+    403: {
+      description: "Forbidden.",
+    },
+    404: {
+      description: "Not Found.",
+    },
+    500: {
+      description: "Internal Server Error.",
+    },
   },
 });
 
 registry.registerPath({
   method: "post",
   path: "/api/cms/getByUrlTxt",
-  summary: "[APPLICATION_BACKEND] [POST] /api/cms/getByUrlTxt",
+  summary: "[APPLICATION_BACKEND]",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["Cms"],
+  tags: ["CMS"],
   request: {
     body: {
       content: {
@@ -86,15 +149,36 @@ registry.registerPath({
     200: {
       description: "Successful.",
     },
+    201: {
+      description: "Created.",
+    },
+    204: {
+      description: "No Content.",
+    },
+    400: {
+      description: "Bad Request.",
+    },
+    401: {
+      description: "Unauthorized.",
+    },
+    403: {
+      description: "Forbidden.",
+    },
+    404: {
+      description: "Not Found.",
+    },
+    500: {
+      description: "Internal Server Error.",
+    },
   },
 });
 
 registry.registerPath({
   method: "post",
   path: "/api/cms/getById",
-  summary: "[APPLICATION_BACKEND] [POST] /api/cms/getById",
+  summary: "[APPLICATION_BACKEND]",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["Cms"],
+  tags: ["CMS"],
   request: {
     body: {
       content: {
@@ -106,15 +190,36 @@ registry.registerPath({
     200: {
       description: "Successful.",
     },
+    201: {
+      description: "Created.",
+    },
+    204: {
+      description: "No Content.",
+    },
+    400: {
+      description: "Bad Request.",
+    },
+    401: {
+      description: "Unauthorized.",
+    },
+    403: {
+      description: "Forbidden.",
+    },
+    404: {
+      description: "Not Found.",
+    },
+    500: {
+      description: "Internal Server Error.",
+    },
   },
 });
 
 registry.registerPath({
   method: "post",
   path: "/api/cms/checkPageExist",
-  summary: "[APPLICATION_BACKEND] [POST] /api/cms/checkPageExist",
+  summary: "[APPLICATION_BACKEND]",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["Cms"],
+  tags: ["CMS"],
   request: {
     body: {
       content: {
@@ -126,15 +231,36 @@ registry.registerPath({
     200: {
       description: "Successful.",
     },
+    201: {
+      description: "Created.",
+    },
+    204: {
+      description: "No Content.",
+    },
+    400: {
+      description: "Bad Request.",
+    },
+    401: {
+      description: "Unauthorized.",
+    },
+    403: {
+      description: "Forbidden.",
+    },
+    404: {
+      description: "Not Found.",
+    },
+    500: {
+      description: "Internal Server Error.",
+    },
   },
 });
 
 registry.registerPath({
   method: "post",
   path: "/api/cms/updateSettings",
-  summary: "[APPLICATION_BACKEND] [POST] /api/cms/updateSettings",
+  summary: "[APPLICATION_BACKEND]",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["Cms"],
+  tags: ["CMS"],
   request: {
     body: {
       content: {
@@ -146,15 +272,36 @@ registry.registerPath({
     200: {
       description: "Successful.",
     },
+    201: {
+      description: "Created.",
+    },
+    204: {
+      description: "No Content.",
+    },
+    400: {
+      description: "Bad Request.",
+    },
+    401: {
+      description: "Unauthorized.",
+    },
+    403: {
+      description: "Forbidden.",
+    },
+    404: {
+      description: "Not Found.",
+    },
+    500: {
+      description: "Internal Server Error.",
+    },
   },
 });
 
 registry.registerPath({
   method: "post",
   path: "/api/cms/updateKit",
-  summary: "[APPLICATION_BACKEND] [POST] /api/cms/updateKit",
+  summary: "[APPLICATION_BACKEND]",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["Cms"],
+  tags: ["CMS"],
   request: {
     body: {
       content: {
@@ -166,15 +313,36 @@ registry.registerPath({
     200: {
       description: "Successful.",
     },
+    201: {
+      description: "Created.",
+    },
+    204: {
+      description: "No Content.",
+    },
+    400: {
+      description: "Bad Request.",
+    },
+    401: {
+      description: "Unauthorized.",
+    },
+    403: {
+      description: "Forbidden.",
+    },
+    404: {
+      description: "Not Found.",
+    },
+    500: {
+      description: "Internal Server Error.",
+    },
   },
 });
 
 registry.registerPath({
   method: "delete",
   path: "/api/cms/deleteById",
-  summary: "[APPLICATION_BACKEND] [DELETE] /api/cms/deleteById",
+  summary: "[APPLICATION_BACKEND]",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["Cms"],
+  tags: ["CMS"],
   request: {
     query: deleteAndGetByIdSchema,
   },
@@ -182,15 +350,36 @@ registry.registerPath({
     200: {
       description: "Successful.",
     },
+    201: {
+      description: "Created.",
+    },
+    204: {
+      description: "No Content.",
+    },
+    400: {
+      description: "Bad Request.",
+    },
+    401: {
+      description: "Unauthorized.",
+    },
+    403: {
+      description: "Forbidden.",
+    },
+    404: {
+      description: "Not Found.",
+    },
+    500: {
+      description: "Internal Server Error.",
+    },
   },
 });
 
 registry.registerPath({
   method: "post",
   path: "/api/cms/saveFile",
-  summary: "[APPLICATION_BACKEND] [POST] /api/cms/saveFile",
+  summary: "[APPLICATION_BACKEND]",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["Cms"],
+  tags: ["CMS"],
   request: {
     body: {
       content: {
@@ -202,21 +391,63 @@ registry.registerPath({
     200: {
       description: "Successful.",
     },
+    201: {
+      description: "Created.",
+    },
+    204: {
+      description: "No Content.",
+    },
+    400: {
+      description: "Bad Request.",
+    },
+    401: {
+      description: "Unauthorized.",
+    },
+    403: {
+      description: "Forbidden.",
+    },
+    404: {
+      description: "Not Found.",
+    },
+    500: {
+      description: "Internal Server Error.",
+    },
   },
 });
 
 registry.registerPath({
   method: "delete",
   path: "/api/cms/deleteFile",
-  summary: "[APPLICATION_BACKEND] [DELETE] /api/cms/deleteFile",
+  summary: "[APPLICATION_BACKEND]",
   security: [{ [bearerAuth.name]: [] }],
-  tags: ["Cms"],
+  tags: ["CMS"],
   request: {
     query: deleteFileSchema,
   },
   responses: {
     200: {
       description: "Successful.",
+    },
+    201: {
+      description: "Created.",
+    },
+    204: {
+      description: "No Content.",
+    },
+    400: {
+      description: "Bad Request.",
+    },
+    401: {
+      description: "Unauthorized.",
+    },
+    403: {
+      description: "Forbidden.",
+    },
+    404: {
+      description: "Not Found.",
+    },
+    500: {
+      description: "Internal Server Error.",
     },
   },
 });
