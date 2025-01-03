@@ -1,7 +1,7 @@
 {
   "name": "worker",
   "version": "1.0.0",
-  "main": "dist/workers/index.js",
+  "main": "dist/worker/index.js",
   "scripts": {
     "dev": "nodemon --watch . --watch ../blueprint --exec ts-node ./index.ts",
     "build": "tsc --project tsconfig.json && tsc-alias -p tsconfig.json",
@@ -12,10 +12,8 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "blueprint": "file:../blueprint/backend",
     "bullmq": "^5.30.1",
     "cd": "^0.3.3",
-    "shared": "file:../blueprint/shared",
     "tsconfig-paths": "^4.2.0"
   },
   "devDependencies": {

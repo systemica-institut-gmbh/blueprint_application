@@ -53,27 +53,31 @@ services:
   tasks:
     container_name: blueprint-application-staging-container-tasks
     platform: "linux/arm64"
-    volumes:
-      - ./tsconfig.base.json:/usr/src/app/tsconfig.base.json
-      - ./blueprint/shared:/usr/src/app/blueprint/shared
-      - ./blueprint/tasks:/usr/src/app/blueprint/tasks
-      - ./shared:/usr/src/app/shared
-      - ./tasks:/usr/src/app/tasks
-      - /usr/src/app/tasks/node_modules
-      - /usr/src/app/shared/node_modules
     build:
       context: .
       dockerfile: ./docker/staging/Dockerfile.tasks.staging
     ports:
       - "5000:5000"
+    depends_on:
+      vault:
+        condition: service_healthy # Only start backend when Vault is healthy
+      mongodb:
+        condition: service_started
+      redis:
+        condition: service_started
     environment:
       - PORT=5000
       - REDIS_HOST=redis
       - NODE_ENV=staging
-    depends_on:
-      - redis
     networks:
       - blueprint-application
+    volumes:
+      - /usr/src/app/tasks/node_modules
+      - /usr/src/app/shared/node_modules
+      - /usr/src/app/blueprint/node_modules
+      - /usr/src/app/blueprint/shared/node_modules
+      - /usr/src/app/blueprint/tasks/node_modules
+    restart: on-failure
 
   worker:
     image: blueprint-application-staging-image-worker
@@ -94,12 +98,13 @@ services:
     networks:
       - blueprint-application
     volumes:
-      - ./tsconfig.base.json:/usr/src/app/tsconfig.base.json
-      - ./blueprint/backend:/usr/src/app/blueprint/backend
-      - ./blueprint/shared:/usr/src/app/blueprint/shared
-      - ./blueprint/worker:/usr/src/app/blueprint/worker
-      - ./worker:/usr/src/app/worker
+      - /usr/src/app/backend/node_modules
+      - /usr/src/app/shared/node_modules
       - /usr/src/app/worker/node_modules
+      - /usr/src/app/blueprint/node_modules
+      - /usr/src/app/blueprint/backend/node_modules
+      - /usr/src/app/blueprint/shared/node_modules
+      - /usr/src/app/blueprint/worker/node_modules
     environment:
       - NODE_ENV=staging
       - REDIS_HOST=redis
@@ -109,23 +114,26 @@ services:
   mongodb:
     container_name: blueprint-application-staging-container-mongodb
     platform: "linux/arm64"
-    image: mongo:7.0.0
+    image: arm64v8/mongo:7.0.0
     ports:
       - 27017:27017
     networks:
       - blueprint-application
     volumes:
-      - ./data:/data/db
+      - ./data/mongodb:/data/db
 
   redis:
     container_name: blueprint-application-staging-container-redis
     platform: "linux/arm64"
-    image: redis:7.2.5-alpine
+    image: arm64v8/redis:7.2.5-alpine
     restart: always
     ports:
       - 6379:6379
     networks:
       - blueprint-application
+    command: redis-server /usr/local/etc/redis/redis.conf
+    volumes:
+      - ./shared/config/redis.staging.conf:/usr/local/etc/redis/redis.conf
 
   vault:
     container_name: blueprint-application-staging-container-vault

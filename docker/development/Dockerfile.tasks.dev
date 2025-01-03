@@ -23,7 +23,7 @@ RUN apk update && \
 RUN npm install -g nodemon ts-node node-gyp
 
 # Expose the port for the backend service
-EXPOSE 4000
+EXPOSE 5000
 
 # Command to run the backend service
 CMD sh -c "cd /usr/src/app/tasks && npm install \

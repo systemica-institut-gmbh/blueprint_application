@@ -19,52 +19,44 @@ RUN apk add --no-cache \
     libc6-compat
 
 # Set environment variable for Chromium path
-ENV CHROMIUM_PATH /usr/bin/chromium-browser
+ENV CHROMIUM_PATH=/usr/bin/chromium-browser
 
 # Ensure Python is available in PATH
-ENV PYTHON /usr/bin/python3
+ENV PYTHON=/usr/bin/python3
 
-# Copy the entire project to the working directory
-COPY ../../ . 
+# Copy the tasks & shared directories to the working directory
+COPY ../../tasks ./tasks
+COPY ../../shared ./shared
+COPY ../../blueprint/tasks ./blueprint/tasks
+COPY ../../blueprint/shared ./blueprint/shared
 
-# Initialize and update submodules
-RUN git submodule update --init --recursive
-
-# Set environment variable for Chromium path
-ENV CHROMIUM_PATH=/usr/bin/chromium-browser
+# Copy environment variables to the build output directory
+COPY ../../tasks/.env.staging /usr/src/app/tasks/dist/tasks/.env.staging
+COPY ../../shared/.env.staging /usr/src/app/tasks/dist/shared/.env.staging
+COPY ../../blueprint/tasks/.env.staging /usr/src/app/tasks/dist/blueprint/tasks/.env.staging
+COPY ../../blueprint/shared/.env.staging /usr/src/app/tasks/dist/blueprint/shared/.env.staging
 
 # Remove existing node_modules to avoid issues
 RUN rm -rf node_modules
 
-# Install global npm packages
-RUN npm install -g nodemon ts-node node-gyp
-
-COPY ./tasks/package.json /usr/src/app/tasks/package.json
-COPY ./shared/package.json /usr/src/app/shared/package.json
-
-# Clean any existing re2 binaries to avoid architecture conflicts
-RUN rm -rf ./blueprint/tasks/node_modules/re2/build/Release/re2.node
-
-# Install dependencies for each part of the project, ensuring re2 is built from source
-RUN cd ./blueprint/shared && npm install
-RUN cd ./blueprint/tasks && npm install
-
+# Install dependencies
+RUN cd ./blueprint/tasks && npm install && npm install tsconfig-paths
+RUN cd ./blueprint/shared && npm install && npm install tsconfig-paths
+RUN cd ./tasks && npm install && npm install tsconfig-paths
 RUN cd ./shared && npm install
-RUN cd ./tasks && npm install --build-from-source=re2 
+
+# Install global npm packages
+RUN npm install -g nodemon ts-node node-gyp tsconfig-paths
 
 # Copy global TypeScript configuration file
 ADD ../../tsconfig.base.json .
 
-# Set work directory to backend and build the backend application
+# Set work directory to tasks and build the tasks application
 WORKDIR /usr/src/app/tasks
 RUN npm run build
-
-# Copy environment variables to the build output directory
-COPY ../../shared/.env.staging /usr/src/app/tasks/dist/tasks/.env.staging
 
 # Expose port 5000 for the application
 EXPOSE 5000
 
-# Set final working directory to backend and start the application
-WORKDIR /usr/src/app/tasks
+# Start the tasks application
 CMD ["npm", "start"]
