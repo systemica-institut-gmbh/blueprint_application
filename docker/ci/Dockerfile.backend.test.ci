@@ -1,0 +1,36 @@
+FROM node:20-alpine
+
+# Set the working directory
+WORKDIR /usr/src/app/backend
+
+# Install build dependencies and global packages
+RUN apk update && \
+    apk add --no-cache \
+    ttf-freefont \
+    chromium \
+    git \
+    build-base \
+    python3 \
+    py3-pip \
+    automake \
+    autoconf \
+    libtool \
+    linux-headers \
+    libstdc++ \
+    libc6-compat
+
+# Install global npm packages
+RUN npm install -g nodemon ts-node node-gyp
+
+# Expose the port for the backend service
+EXPOSE 4000
+
+# Command to run the backend service
+CMD sh -c "cd /usr/src/app/backend && npm install && \
+    cd /usr/src/app/blueprint/tasks && npm install && \
+    cd /usr/src/app/blueprint/shared && npm install && \
+    cd /usr/src/app/blueprint/backend && npm install && \
+    npm rebuild re2 --build-from-source && \
+    cd /usr/src/app/shared && npm install && \
+    cd /usr/src/app/backend && npm install --build-from-source=re2 && \
+    cd /usr/src/app && npm run test:dev"
