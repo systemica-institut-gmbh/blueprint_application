@@ -11,7 +11,8 @@ interface ICms extends Document {
   page: string;
   picture: string;
   pageType: number;
-  isDeleted: number;
+  isDeleted: 0 | 1 | 2; // 0 = Not Deleted, 1 = Soft Deleted, 2 = Permanently Deleted
+  expireAt: Date | null; // timestamp indicating when the data should be deleted
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date;
@@ -55,7 +56,12 @@ const cmsSchema = new Schema<ICms>({
   },
   isDeleted: {
     type: Number,
+    enum: [0, 1, 2], // 0 = Not Deleted, 1 = Soft Deleted, 2 = Permanently Deleted
     default: 0,
+  },
+  expireAt: {
+    type: Date, // timestamp for when the document should be deleted
+    default: null,
   },
   createdAt: {
     type: Date,
