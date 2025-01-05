@@ -9,7 +9,7 @@ interface ICmsKit extends Document {
   componentObj: string;
   position: number;
   isDeleted: 0 | 1 | 2; // 0 = Not Deleted, 1 = Soft Deleted, 2 = Permanently Deleted
-  expireAt: number | null; // Timestamp indicating when the data should be deleted
+  expireAt: Date | null; // Timestamp indicating when the data should be deleted
   createdAt: Date;
   updatedAt: Date;
   deletedAt: Date;
@@ -42,7 +42,7 @@ const cmsKitSchema = new Schema<ICmsKit>({
     default: 0,
   },
   expireAt: {
-    type: Number, // timestamp for when the document should be deleted
+    type: Date, // timestamp for when the document should be deleted
     default: null,
   },
   createdAt: {
