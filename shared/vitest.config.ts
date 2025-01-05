@@ -1,0 +1,28 @@
+import { defineConfig } from "vite";
+import path from "path";
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      "@blueprint": path.resolve(__dirname, "../blueprint"),
+      "@blueprint/shared": path.resolve(__dirname, "../blueprint/shared"),
+      "@blueprint/backend": path.resolve(__dirname, "../blueprint/backend"),
+      "@shared": path.resolve(__dirname, "../shared"),
+      "@backend": path.resolve(__dirname, "./"),
+    },
+  },
+  test: {
+    globals: true,
+    environment: "node",
+    reporters: [
+      'default',
+      ['junit', { outputFile: './__tests__/result/junit-report.xml' }],
+    ],
+    setupFiles: [path.resolve(__dirname, "__tests__/setup.ts")],
+    // globalSetup: [path.resolve(__dirname, "__tests__/globalSetup.ts")],
+    include: [
+      "./__tests__/unit/**/*.{test,spec}.{ts,tsx}",
+    ],
+    exclude: ["node_modules", "dist", ".idea", ".git", ".cache"],
+  },
+});
