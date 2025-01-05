@@ -4,6 +4,11 @@
 
 We recommend creating projects by **forking `blueprint_application`** rather than using the "Use this template" feature. Forking enables easy updates from the upstream repository to bring in the latest changes.
 
+What should be your motivation?
+
+> “Blaauw and I believe that consistency underlies all principles. A good architecture is consistent in the sense that, given a partial knowledge of the system, one can predict the remainder.”  
+> – Frederick P. Brooks, Jr., _The Design of Design: Essays from a Computer Scientist_, 2010
+
 ---
 
 ## **Setup Instructions**
@@ -50,7 +55,8 @@ You can manage `.env` files manually or via scripts. There are four types of `.e
 Run the script to generate `.env` files:
 
 ```bash
-node scripts/create-env.js <backend|shared|both> <development|staging>
+cd scripts
+node create-env.js <backend|shared|both> <development|staging>
 ```
 
 **Optional Flags**:
@@ -58,8 +64,16 @@ node scripts/create-env.js <backend|shared|both> <development|staging>
 - Add `--default` to use all default values from `.env.example`:
 
   ```bash
-  node scripts/create-env.js <backend|shared|both> <development|staging> --default
+  cd scripts
+  node create-env.js <backend|shared|both> <development|staging> --default
   ```
+
+**Ideal Usage for Development**:
+
+```bash
+cd scripts
+node create-env.js both development --default
+```
 
 ### **Running the Application**
 
@@ -78,12 +92,30 @@ cd scripts
 node docker-sync-watcher.js
 ```
 
+To stop the container:
+
+```bash
+docker-compose -f docker-compose.dev.yml down
+```
+
 #### **For Staging**
 
 Run the staging container (ARM64-compatible) to test changes in the staging environment:
 
 ```bash
 docker-compose -f docker-compose.staging.yml up --build
+```
+
+If you face any UnixHTTPConnectionPool Read Timeout error, then run with (higher value is accepted too):
+
+```bash
+COMPOSE_HTTP_TIMEOUT=300 docker-compose -f docker-compose.staging.yml up --build
+```
+
+To stop the container:
+
+```bash
+docker-compose -f docker-compose.staging.yml down
 ```
 
 ### **Miscellaneous**
@@ -99,3 +131,79 @@ git submodule add https://github.com/RRFOORG/blueprint_function.git ./blueprint
 ```bash
 git submodule update --remote ./blueprint
 ```
+
+## API Testing
+
+API testing in our ecosystem involves two phases to ensure thorough validation and maintain consistency across environments. We use **Vitest** and **Supertest** for API testing.
+
+#### Prerequisite: Set `NODE_ENV` to `test`
+
+Before running API tests, ensure that the `NODE_ENV` environment variable is set to `test`. This ensures that the correct configurations and test databases are loaded.
+
+### Phase 1: Local Testing with Required Dependency Services
+
+1. **Services Setup**:  
+   All required services, such as **MongoDB**, **Redis**, and **Vault**, are dockerized. However, the tests themselves run locally.
+
+2. **Running Tests**:  
+   In our monorepo structure, we have configured testing for the following directories:
+
+* **blueprint_application**
+   - `backend`  
+   - `shared` 
+
+* **blueprint_function**
+   - `backend`  
+   - `shared`   
+
+#### To run tests for individual directory,navigate to the directory and use the test command
+```
+cd backend
+npm run test:dev
+```
+This will run the test for backend directory
+
+#### If you wish to run tests across all directories concurrently from the `blueprint_application` root, use the following command
+
+```
+npm run test:dev
+```
+This will run the test for all the directories
+
+3. **Visualizing Test Results**:
+To visualize test results for individual directory, navigate to the directory and use the visualization command
+```
+cd backend
+npm run test:ui
+```
+This will visualize tests for backend directory
+
+#### If you wish to visualize tests across all directories concurrently from the `blueprint_application` root, use the following command
+
+```
+cd backend
+npm run test:ui
+```
+This will visualize tests for all directories
+
+4. **Writing API Tests**:  
+   If you wish to write API tests, follow these steps:
+
+   - Ensure the services required for the API are up and running via Docker Compose.
+   - Write your test cases using **Vitest** and **Supertest**.
+   - Test cases should validate the API's behavior thoroughly, including edge cases.
+   - Refer to existing test cases for structure and consistency.
+
+
+   This will execute the tests locally and validate the functionality.
+
+### Phase 2: Fully Dockerized Testing for CI Pipeline and JUnit output
+
+1. **CI Pipeline Integration**:  
+   All services, including the application and dependent systems, are completely dockerized in this phase. This ensures a consistent testing environment, especially for the Jenkins CI pipeline.
+
+2. **Docker Isolation Testing**:  
+   Tests run in complete Docker isolation to mimic the production environment closely.
+
+3. **JUnit Output**:  
+   Test results are saved as JUnit-compatible output for further processing and reporting in Jenkins.

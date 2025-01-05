@@ -1,13 +1,9 @@
 import path from "path";
-import Joi from "joi";
 import { Request, Response } from "express";
+import { PageJsonItem, UpdateSettingsParams } from "@shared/interfaces/cmsInterface";
 import { themeMessages } from "@shared/constants";
 import { uploadFileMiddleware } from "@blueprint/shared/middleware";
 import { responseHandler } from "@blueprint/shared/utils";
-import {
-  PageJsonItem,
-  UpdateSettingsParams,
-} from "@shared/interfaces/cmsInterface";
 import { getBaseUrl } from "@blueprint/backend/api/utils/baseUrl";
 import {
   checkPageExistService,
@@ -22,6 +18,7 @@ import {
   updateKitService,
   updateSettingsService,
 } from "api/services/cms/cmsService";
+import { checkPageExistValidation, deleteAndGetByIdValidation, deleteFileValidation, getAllPagesByTypeValidation, getAllPagesValidation, getPageByUrlTxtValidation, saveFileValidation, saveValidation, updateKitValidation, updateSettingsValidation } from "api/validation/cmsValidation";
 
 /**
  * Handles retrieving all pages by page type.
@@ -35,8 +32,10 @@ export const getAllPagesByType = async (
 ): Promise<void> => {
   const { kit, pageType } = req.body;
 
+  const error = getAllPagesByTypeValidation(req);
+
   // Use responseHandler to handle the service response
-  await responseHandler(res, getAllPagesByTypeService, false, kit, pageType);
+  await responseHandler(res, getAllPagesByTypeService, error, kit, pageType);
 };
 
 /**
@@ -51,8 +50,10 @@ export const checkPageExist = async (
 ): Promise<void> => {
   const { urlTxt, id } = req.body;
 
+  const error = checkPageExistValidation(req);
+
   // Use responseHandler to handle the service response
-  await responseHandler(res, checkPageExistService, false, urlTxt, id);
+  await responseHandler(res, checkPageExistService, error, urlTxt, id);
 };
 
 /**
@@ -67,6 +68,7 @@ export const saveFile = async (req: Request, res: Response): Promise<void> => {
     if (err) {
       return res.status(500).json({ error: themeMessages.FileUploadErr });
     }
+    const error = saveFileValidation(req);
 
     if (!req.file) {
       return res.status(400).json({ error: themeMessages.FileNotProvided });
@@ -75,7 +77,7 @@ export const saveFile = async (req: Request, res: Response): Promise<void> => {
     const { filename } = req.file;
 
     // Use responseHandler to handle the service response
-    await responseHandler(res, saveFileService, false, filename);
+    await responseHandler(res, saveFileService, error, filename);
   });
 };
 
@@ -85,29 +87,16 @@ export const saveFile = async (req: Request, res: Response): Promise<void> => {
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const deleteFile = async (
-  req: Request,
-  res: Response
-): Promise<void> => {
-  const { filename, path: filePath } = req.body?.data;
-
-  if (!filename || !filePath) {
-    res.status(400).json({ error: themeMessages.ValidationError });
-    return;
-  }
+export const deleteFile = async (req: Request, res: Response): Promise<void> => {
+  const { filename, filePath } = req.body;
 
   // Construct the full file path
-  const fullPath = path.join(
-    process.cwd(),
-    "..",
-    "frontend",
-    "public",
-    filePath,
-    filename
-  );
+  const fullPath = path.join(process.cwd(), "..", "frontend", "public", filePath, filename);
+
+  const error = deleteFileValidation(req);
 
   // Use responseHandler to handle the service response
-  await responseHandler(res, deleteFileService, false, fullPath);
+  await responseHandler(res, deleteFileService, error, fullPath);
 };
 
 /**
@@ -116,44 +105,16 @@ export const deleteFile = async (
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const updateSettings = async (
-  req: Request<{}, {}, UpdateSettingsParams>,
-  res: Response
-): Promise<void> => {
-  // Joi schema for validation
-  const schema = Joi.object({
-    indexPage: Joi.boolean().required(),
-    structuredData: Joi.string().allow("", null),
-    metaTitle: Joi.string().allow("", null),
-    metaDesc: Joi.string().allow("", null),
-    metaKeywords: Joi.array().allow(null),
-    urlTxt: Joi.string().required(),
-    page: Joi.string().required(),
-    picture: Joi.string().allow("", null),
-    pageType: Joi.number().required(),
-    id: Joi.string().allow(""),
-  });
-
-  const { error } = schema.validate(req.body);
-
-  const {
-    id,
-    urlTxt,
-    picture,
-    indexPage,
-    structuredData,
-    metaTitle,
-    metaDesc,
-    metaKeywords,
-    page,
-    pageType,
-  } = req.body;
+export const updateSettings = async (req: Request<{}, {}, UpdateSettingsParams>, res: Response): Promise<void> => {
+  const { id, urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, page, pageType } = req.body;
 
   // Get base URL for constructing full URLs
   const baseUrl = getBaseUrl(req);
 
+  const error = updateSettingsValidation(req);
+
   // Use responseHandler to handle the service response
-  await responseHandler(res, updateSettingsService, !!error, {
+  await responseHandler(res, updateSettingsService, error, {
     baseUrl,
     id,
     urlTxt,
@@ -175,19 +136,13 @@ export const updateSettings = async (
  * @returns {Promise<void>}
  */
 export const updateKit = async (req: Request, res: Response): Promise<void> => {
-  // Joi schema for validation
-  const cms = Joi.object({
-    kit: Joi.string().required(),
-    id: Joi.string().allow(""),
-  });
-
-  const { error } = cms.validate(req.body);
-
   const { id, kit } = req.body;
   const cmsKit = JSON.parse(kit) as PageJsonItem[];
 
+  const error = updateKitValidation(req);
+
   // Use responseHandler to handle the service response
-  await responseHandler(res, updateKitService, !!error, id, cmsKit);
+  await responseHandler(res, updateKitService, error, id, cmsKit);
 };
 
 /**
@@ -197,39 +152,14 @@ export const updateKit = async (req: Request, res: Response): Promise<void> => {
  * @returns {Promise<void>}
  */
 export const save = async (req: Request, res: Response): Promise<void> => {
-  // Joi schema for validation
-  const cmsSchema = Joi.object({
-    indexPage: Joi.boolean().required(),
-    structuredData: Joi.string().allow("", null),
-    metaTitle: Joi.string().allow("", null),
-    metaDesc: Joi.string().allow("", null),
-    metaKeywords: Joi.array().allow(null),
-    urlTxt: Joi.string().required(),
-    page: Joi.string().required(),
-    picture: Joi.string().allow("", null),
-    pageType: Joi.number().required(),
-    kit: Joi.string().required(),
-  });
-
-  const { error } = cmsSchema.validate(req.body);
-
-  const {
-    urlTxt,
-    picture,
-    indexPage,
-    structuredData,
-    metaTitle,
-    metaDesc,
-    metaKeywords,
-    page,
-    pageType,
-    kit,
-  } = req.body;
+  const { urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, page, pageType, kit } = req.body;
   const cmsKit = JSON.parse(kit) as PageJsonItem[];
   const baseUrl = getBaseUrl(req);
 
+  const error = saveValidation(req);
+
   // Use responseHandler to handle the service response
-  await responseHandler(res, saveCmsService, !!error, {
+  await responseHandler(res, saveCmsService, error, {
     baseUrl,
     urlTxt,
     picture,
@@ -260,19 +190,13 @@ export const getAllPages = async (
   const type = (req.query.type as string) || null;
   const typeArray = type?.split(",").map(Number);
 
+  const error = getAllPagesValidation(req);
+
   // Search query
   const searchQuery = req.query.search as string;
 
   // Use responseHandler to handle the service response
-  await responseHandler(
-    res,
-    getAllPagesService,
-    false,
-    page,
-    limit,
-    typeArray,
-    searchQuery
-  );
+  await responseHandler(res, getAllPagesService, error, page, limit, typeArray, searchQuery);
 };
 
 /**
@@ -286,9 +210,10 @@ export const deleteById = async (
   res: Response
 ): Promise<void> => {
   const { id } = req.body;
+  const error = deleteAndGetByIdValidation(req);
 
   // Use responseHandler to handle the service response
-  await responseHandler(res, deleteByIdService, false, id);
+  await responseHandler(res, deleteByIdService, error, id);
 };
 
 /**
@@ -303,8 +228,10 @@ export const getPageById = async (
 ): Promise<void> => {
   const { id } = req.body;
 
+  const error = deleteAndGetByIdValidation(req);
+
   // Use responseHandler to handle the service response
-  await responseHandler(res, getPageByIdService, false, id);
+  await responseHandler(res, getPageByIdService, error, id);
 };
 
 /**
@@ -319,6 +246,8 @@ export const getPageByUrlTxt = async (
 ): Promise<void> => {
   const { urlTxt } = req.body;
 
+  const error = getPageByUrlTxtValidation(req);
+
   // Use responseHandler to handle the service response
-  await responseHandler(res, getPageByUrlTxtService, false, urlTxt);
+  await responseHandler(res, getPageByUrlTxtService, error, urlTxt);
 };

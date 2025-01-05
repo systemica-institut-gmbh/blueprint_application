@@ -15,9 +15,10 @@ services:
       - blueprint-application
     volumes:
       - ./frontend/public:/usr/src/app/frontend/public
-      - /usr/src/app/frontend/node_modules  
+      - /usr/src/app/frontend/node_modules
     environment:
       - WATCHPACK_POLLING=true
+    restart: on-failure
 
   backend:
     container_name: blueprint-application-staging-container-backend
@@ -37,7 +38,9 @@ services:
     environment:
       - VAULT_ADDR=http://vault:8200
       - REDIS_HOST=redis
-      - DB_URL_DEVELOPMENT=mongodb://mongodb:27017/blueprint
+      - REDIS_PORT=6379
+      - DB_URL_DEVELOPMENT=mongodb://mongodb:27017/blueprint_dev
+      - DB_URL=mongodb://mongodb:27017/blueprint
       - NODE_ENV=staging
     networks:
       - blueprint-application
@@ -48,6 +51,9 @@ services:
       - /usr/src/app/blueprint/backend/node_modules
       - /usr/src/app/blueprint/shared/node_modules
       - /usr/src/app/blueprint/tasks/node_modules
+      - ./frontend/public:/usr/src/app/frontend/public
+      - ./backend/.env.staging:/usr/src/app/backend/dist/backend/.env.staging
+      - ./shared/.env.staging:/usr/src/app/backend/dist/shared/.env.staging
     restart: on-failure
 
   tasks:
@@ -128,7 +134,7 @@ services:
     image: arm64v8/redis:7.2.5-alpine
     restart: always
     ports:
-      - 6379:6379
+      - 6380:6379
     networks:
       - blueprint-application
     command: redis-server /usr/local/etc/redis/redis.conf
@@ -147,7 +153,7 @@ services:
       - ./shared/config/vault/db:/vault/file
       - /blueprint/shared/node_modules
     environment:
-      - VAULT_ADDR=http://localhost:8200
+      - VAULT_ADDR=http://vault:8200
       - NODE_ENV=staging
     ports:
       - "8200:8200"
@@ -157,7 +163,13 @@ services:
     networks:
       - blueprint-application
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8200/v1/sys/health?standbyok=true&sealed=false"]
+      test:
+        [
+          "CMD",
+          "curl",
+          "-f",
+          "http://vault:8200/v1/sys/health?standbyok=true&sealed=false",
+        ]
       interval: 10s
       timeout: 5s
       retries: 5
