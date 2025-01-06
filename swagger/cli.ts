@@ -10,6 +10,10 @@ import * as fs from "fs";
 import * as path from "path";
 import chalk from "chalk";
 
+/**
+ * A map of definition directories.
+ * @type {Object.<string, string>}
+ */
 const definitionsDirMap: {
   [key: string]: string;
 } = {
@@ -32,10 +36,35 @@ const definitionsDirMap: {
   APPLICATION_TASKS: path.join(process.cwd(), "..", "tasks", "definitions"),
 };
 
+/**
+ * Asynchronously generates Swagger documentation by importing the generator module.
+ *
+ * This function dynamically imports the `generator` module located in the same directory
+ * and executes it to generate the Swagger documentation for the application.
+ *
+ * @returns {Promise<void>} A promise that resolves when the Swagger documentation generation is complete.
+ */
 const generateSwaggerDocumentation = async () => {
   await import("./generator");
 };
 
+/**
+ * Scans the routes and generates entity definitions based on the provided schema file paths.
+ *
+ * This function performs the following steps:
+ * 1. Prompts the user to decide whether to skip generating a definition if it already exists.
+ * 2. Prompts the user to decide whether to generate definitions without asking if they do not exist.
+ * 3. Creates a ts-morph project using the specified TypeScript configuration file.
+ * 4. Analyzes the routes in the specified API directory.
+ * 5. Groups the routes by entity.
+ * 6. Categorizes the routes by scope (e.g., UNSPECIFIED, BLUEPRINT_BACKEND, etc.).
+ * 7. For each entity within each scope, checks if the definition file already exists and prompts the user to overwrite or skip.
+ * 8. Generates the entity definitions based on user input.
+ *
+ * @async
+ * @function scanAndGenerateDefinitions
+ * @returns {Promise<void>} A promise that resolves when the definitions have been generated.
+ */
 const scanAndGenerateDefinitions = async () => {
   const shouldSkipDefinitionIfExists = await select({
     message: "Skip if definition file exists:",
@@ -87,6 +116,7 @@ const scanAndGenerateDefinitions = async () => {
   for (const entity in groupedRoutes) {
     const entityRoutes = groupedRoutes[entity];
 
+    // categorize routes by scope
     for (let i = 0; i < entityRoutes.length; i++) {
       if (!entityRoutes[i].schemaFilePath) {
         console.log(
@@ -150,6 +180,7 @@ const scanAndGenerateDefinitions = async () => {
     }
   }
 
+  // Generate definitions for each entity
   for (const scope in routesByScope) {
     for (const entity in routesByScope[scope]) {
       const entityRoutes = routesByScope[scope][entity];
@@ -208,7 +239,14 @@ const scanAndGenerateDefinitions = async () => {
   }
 };
 
-// Delete all definitions, delete all files in /swagger/definitions
+/**
+ * Asynchronously deletes all definition directories specified in the `definitionsDirMap`.
+ *
+ * This function iterates over each directory in the `definitionsDirMap` and checks if it exists.
+ * If a directory exists, it is removed recursively. If a directory does not exist, a message is logged.
+ *
+ * @returns {Promise<void>} A promise that resolves when all directories have been processed.
+ */
 const deleteAllDefinitions = async () => {
   console.log("Deleting all definitions");
 
@@ -223,6 +261,15 @@ const deleteAllDefinitions = async () => {
   }
 };
 
+/**
+ * The main function that is executed when the script is run.
+ *
+ * This function prompts the user to select an operation and executes the corresponding function.
+ *
+ * @async
+ * @function main
+ * @returns {Promise<void>} A promise that resolves when the operation is complete.
+ */
 const main = async () => {
   const selectedOperation = await select({
     message: "Select operation:",

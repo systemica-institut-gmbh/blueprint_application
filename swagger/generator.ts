@@ -1,5 +1,4 @@
 import path from "path";
-import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
 import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
 import {
@@ -10,14 +9,16 @@ import {
 extendZodWithOpenApi(z);
 
 (async () => {
+  // Generate Swagger documentation for the application.
   await generateSwaggerDocumentation(
+    // Directories to scan for definitions.
     [
       path.join(process.cwd(), "..", "backend", "definitions"),
       path.join(process.cwd(), "..", "tasks", "definitions"),
       path.join(process.cwd(), "..", "blueprint", "backend", "definitions"),
       path.join(process.cwd(), "..", "blueprint", "tasks", "definitions"),
     ],
-    registry,
-    path.join(__dirname, "output")
+    registry, // Registry of all definitions.
+    path.join(__dirname, "output") // Output directory for the generated Swagger documentation.
   );
 })();
