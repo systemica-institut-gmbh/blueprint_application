@@ -14,10 +14,12 @@ const directories = [
   "/shared",
   "/tasks",
   "/scripts",
+  "/worker",
   "/blueprint/backend",
   "/blueprint/frontend",
   "/blueprint/shared",
   "/blueprint/tasks",
+  "/blueprint/worker",
 ];
 
 // Base path (relative to the script location)

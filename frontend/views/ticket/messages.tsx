@@ -92,7 +92,6 @@ export default function TicketMessages({
             toggleVisibility={toggleMessageVisibility}
           />
         )}
-
         {!isAnlagen &&
           (isInternalComments
             ? visibleMessages
