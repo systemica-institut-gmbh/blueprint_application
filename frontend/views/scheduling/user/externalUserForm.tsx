@@ -76,12 +76,7 @@ const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined
             try {
                 const value = e.target.value;
                 // If the user is existing, check if the cipher exists
-                if (newOrExistUser === "1" && value) {
-                    // Ensure the user ID is available in the scheduling state
-                    if (!schedulingState?.user?._id) {
-                        throw new Error("User ID is missing");
-                    }
-
+                if (newOrExistUser === "1" && value && schedulingState?.user?._id) {
                     const payload = {
                         userId: schedulingState.user._id.toString(), // Convert ObjectId to string
                         cipher: value,

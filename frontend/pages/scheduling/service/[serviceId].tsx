@@ -12,6 +12,7 @@ import ButtonSecondary from "@blueprint/frontend/components/button/buttonSeconda
 import UserProfileInfo from "@blueprint/frontend/components/userProfileInfo/userProfileInfo"
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler"
 import { CardData, ICalDav } from "@blueprint/shared/interfaces/calDavInterface"
+import { UserAll } from "@blueprint/shared/interfaces/userInterface"
 
 /**
  * SchedulingService component for managing user services and displaying scheduling options.
@@ -22,6 +23,7 @@ const SchedulingService = () => {
     const router = useRouter();
     const { serviceId } = router.query;
 
+    const [userData, setUserData] = useState<UserAll | null>(null); // State to hold user data
     const [serviceData, setServiceData] = useState<ICalDav | null>(null)
 
     const { state: schedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
@@ -67,6 +69,7 @@ const SchedulingService = () => {
                     type: "SCHEDULING_USER",
                     payload: { user: responseData },
                 });
+                setUserData(responseData)
             }
         } catch (error) {
             // Handle API error responses
@@ -90,6 +93,8 @@ const SchedulingService = () => {
                     // If user data is not available, fetch user data by creatorId
                     if (!schedulingState?.user?._id) {
                         getUserData(responseData?.creatorId); // Fetch user data associated with the service
+                    } else if (schedulingState?.user) {
+                        setUserData(schedulingState.user)
                     }
                 }
             } catch (error) {
@@ -106,24 +111,38 @@ const SchedulingService = () => {
         }
     }, [serviceId]);
 
+    const availability = userData?.availability;
+    const hasAvailability = availability && availability?.length > 0;
+
     return (
-        <SchedulingLayout>
-            <H1 text={serviceData?.serviceTitle || ""} className="!text-[32px] !leading-[38px] !font-semibold" />
-            <H3 text={serviceData?.serviceDescription || ""} className="md:w-1/3 !text-color0E0E0E !font-medium pt-6" />
-            {serviceList?.length > 0 &&
-                <div className="pt-12">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <SchedulingCard cardsData={serviceList} renderButton={renderButton} />
-                    </div>
-                </div>
+        <>
+            {userData &&
+                <SchedulingLayout>
+                    {hasAvailability ? (
+                        <>
+                            <H1 text={serviceData?.serviceTitle || ""} className="!text-[32px] !leading-[38px] !font-semibold" />
+                            <H3 text={serviceData?.serviceDescription || ""} className="md:w-1/3 !text-color0E0E0E !font-medium pt-6" />
+                            {serviceList?.length > 0 &&
+                                <div className="pt-12">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <SchedulingCard cardsData={serviceList} renderButton={renderButton} />
+                                    </div>
+                                </div>
+                            }
+                            <div className="pt-12">
+                                <H1 text="Wichtige Informationen" className="!text-[32px] !leading-[38px] !font-semibold !pb-4" />
+                                <UserProfileInfo userData={userData} />
+                            </div>
+                        </>
+                    ) : (
+                        <H3
+                            text="Der Benutzer hat seine Verfügbarkeit nicht festgelegt. Um mit der Planung eines Dienstes fortzufahren, warten Sie bitte, bis der Benutzer seine Verfügbarkeit festlegt."
+                            className="md:w-1/2 !text-color0E0E0E !font-medium pt-6"
+                        />
+                    )}
+                </SchedulingLayout>
             }
-            {schedulingState?.user &&
-                <div className="pt-12">
-                    <H1 text="Wichtige Informationen" className="!text-[32px] !leading-[38px] !font-semibold !pb-4" />
-                    <UserProfileInfo userData={schedulingState?.user} />
-                </div>
-            }
-        </SchedulingLayout>
+        </>
     )
 }
 
