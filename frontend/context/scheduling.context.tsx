@@ -4,7 +4,7 @@ import React, { createContext, useReducer } from "react";
 /**
  * Creates a context for scheduling-related state management.
  */
-const SchedulingContext = createContext<SchedulingContextType | undefined>(undefined);
+const SchedulingContext = createContext<SchedulingContextType>({} as SchedulingContextType);
 const { Provider } = SchedulingContext;
 
 /**
