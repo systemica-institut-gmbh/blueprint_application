@@ -9,19 +9,39 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "moduleResolution": "node",
-    "types": ["node", "express"],
+    "types": [
+      "node",
+      "express"
+    ],
     "baseUrl": "./",
     "paths": {
-      "@shared/*": ["../shared/*"],
-      "@tasks/*": ["../blueprint/tasks/*"],
-      "@blueprint/shared/*": ["../blueprint/shared/*"],
-      "@blueprint/backend/*": ["../blueprint/backend/*"],
-      "@blueprint/tasks/*": ["../blueprint/tasks/*"]
+      "@shared/*": [
+        "../shared/*"
+      ],
+      "@tasks/*": [
+        "../blueprint/tasks/*"
+      ],
+      "@blueprint/shared/*": [
+        "../blueprint/shared/*"
+      ],
+      "@blueprint/backend/*": [
+        "../blueprint/backend/*"
+      ],
+      "@blueprint/tasks/*": [
+        "../blueprint/tasks/*"
+      ]
     }
   },
-  "include": ["**/*.ts"],
-  "exclude": ["node_modules", "dist"],
+  "include": [
+    "**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ],
   "ts-node": {
-    "require": ["tsconfig-paths/register"]
+    "require": [
+      "tsconfig-paths/register"
+    ]
   }
 }

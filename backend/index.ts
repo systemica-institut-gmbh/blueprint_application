@@ -9,32 +9,36 @@ import path from "path";
 import cors from "cors";
 import bodyParser from "body-parser";
 import { connectToDatabase } from "@blueprint/shared/config";
-import { apiLimiter, loggingMiddleware, authMiddleware } from "@blueprint/shared/middleware";
+import {
+  apiLimiter,
+  loggingMiddleware,
+  authMiddleware,
+} from "@blueprint/shared/middleware";
 import { initBullMQInstance } from "@blueprint/backend/api/config/bullMQConfig";
 import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
 import { seedInitialData } from "./api/config/seedInitialDataConfig";
 import { initVault } from "@blueprint/backend/api/config/vaultConfig";
 import cookieParser from "cookie-parser";
 import { exec } from "child_process";
+import { router } from "api/routes";
 
 const app = express();
 
 // Handle SIGUSR1 signal
-process.on('SIGUSR1', () => {
- 
+process.on("SIGUSR1", () => {
   exec("lsof -ti:4000 | xargs kill -9", (err) => {
     if (err) {
       console.error(`Error killing existing process: ${err}`);
       return;
     }
-    
+
     // Now restart the application
-    exec('npm restart', (err) => {
+    exec("npm restart", (err) => {
       if (err) {
         console.error(`Error restarting backend process: ${err}`);
         return;
       }
-      console.log('Backend process restarted successfully.');
+      console.log("Backend process restarted successfully.");
       process.exit(0);
     });
   });
@@ -60,7 +64,10 @@ const allowUrls = process.env.ALLOW_ORIGINS || "[]"; // Ensure allowUrls is alwa
 const allowedOrigins: string[] = JSON.parse(allowUrls);
 
 const corsOptions = {
-  origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+  origin: (
+    origin: string | undefined,
+    callback: (err: Error | null, allow?: boolean) => void
+  ) => {
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true); // Allow the request
     } else {
@@ -115,14 +122,18 @@ listenEmailBoxProcessor();
 initVault();
 
 // Connect to the database
-connectToDatabase(seedInitialData)
+connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => {})
   .then(() => {
     // Use the routes with the "/api" prefix
-    app.use("/api", require("./api/routes").router);
+    app.use("/api", router);
 
     // Start the server
-    app.listen(4000, () => console.log(`Listening on port 4000`));
+    if (process.env.NODE_ENV !== "test") {
+      app.listen(4000, () => console.log(`Listening on port 4000`));
+    }
   })
   .catch((error) => {
     console.error("Failed to connect to the database:", error);
   });
+
+export default app;
