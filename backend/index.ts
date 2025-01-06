@@ -20,12 +20,10 @@ import { seedInitialData } from "./api/config/seedInitialDataConfig";
 import { initVault } from "@blueprint/backend/api/config/vaultConfig";
 import cookieParser from "cookie-parser";
 import { exec } from "child_process";
-<<<<<<< HEAD
 import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
 import morgan from "morgan";
-=======
 import { router } from "api/routes";
->>>>>>> 9f06eee81ad7e4563aaefff8bdf7289794130804
+import { notFoundHandler, globalErrorHandler } from "@blueprint/shared/middleware/error.middleware";
 
 const app = express();
 
@@ -52,17 +50,16 @@ process.on("SIGUSR1", () => {
 // Middleware to parse JSON bodies
 app.use(bodyParser.json());
 
-// Middleware to use the logger stream
-if (process.env.NODE_ENV === "development") {
-  app.use(morgan("combined", { stream: new LoggerStream() }));
-}
-
 // Middleware to parse URL-encoded bodies
 app.use(bodyParser.urlencoded({ extended: true }));
 
 // Middleware to parse cookies
 app.use(cookieParser());
 
+// Middleware to use the logger stream
+if (process.env.NODE_ENV === "development") {
+  app.use(morgan("combined", { stream: new LoggerStream() }));
+}
 // Use the request logger middleware globally
 // app.use(loggingMiddleware);
 
@@ -136,6 +133,9 @@ connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => {})
   .then(() => {
     // Use the routes with the "/api" prefix
     app.use("/api", router);
+
+    // app.use(notFoundHandler);
+    app.use(globalErrorHandler);
 
     // Start the server
     if (process.env.NODE_ENV !== "test") {

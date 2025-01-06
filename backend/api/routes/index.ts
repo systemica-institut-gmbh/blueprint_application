@@ -14,7 +14,7 @@ const router = express.Router();
 router.use(blueprintRoutes);
 router.use(taskSchedulerRoutes);
 
-router.use("/cms", cmsRoutes);
+// router.use("/cms", cmsRoutes);
 
 // Export the router configured with merged routes
 export { router };
