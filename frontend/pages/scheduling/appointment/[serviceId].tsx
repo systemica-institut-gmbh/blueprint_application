@@ -22,13 +22,14 @@ import { UserAll } from "@blueprint/shared/interfaces/userInterface";
 const SchedulingAppointment = () => {
     const router = useRouter();
     const { serviceId } = router.query;
+    const today = dayjs()
 
     // State to hold user data
     const [userData, setUserData] = useState<UserAll | null>(null);
     // State to hold service data
     const [serviceData, setServiceData] = useState<ICalDav | null>(null);
     // State to hold the selected date
-    const [date, setDate] = useState<Dayjs | null>(dayjs("2025-01-01"));
+    const [date, setDate] = useState<Dayjs | null>(today);
 
     // Context for scheduling state and dispatch
     const { state: schedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
@@ -145,11 +146,12 @@ const SchedulingAppointment = () => {
                                         <CalenderBasic
                                             value={date}
                                             onChange={handleDateChange}
-                                            minDate={dayjs("2025-01-01")}
+                                            minDate={today}
                                             maxDate={dayjs("2025-02-15")}
                                             disabledDaysOfWeek={[5, 6]}
                                             disableHighlightToday
                                         />
+
                                     </div>
                                     <div className="w-full overflow-hidden">
                                         <H3 text={"Donnerstag, 01.01.2025"} className="!text-color3C3C3C !text-lg !font-semibold pt-6 mb-4 px-6" />
