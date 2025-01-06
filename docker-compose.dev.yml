@@ -153,10 +153,29 @@ services:
     networks:
       - blueprint-application-dev
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://vault:8200/v1/sys/health?standbyok=true&sealed=false"]
+      test:
+        [
+          "CMD",
+          "curl",
+          "-f",
+          "http://localhost:8200/v1/sys/health?standbyok=true&sealed=false",
+        ]
       interval: 10s
       timeout: 5s
       retries: 5
+
+  swagger:
+    container_name: blueprint-application-dev-container-swagger
+    image: swaggerapi/swagger-ui
+    ports:
+      - 4444:8080
+    networks:
+      - blueprint-application-dev
+    environment:
+      - SWAGGER_JSON=/usr/src/app/swagger.yml
+      - SWAGGER_SERVICE_HOST=127.0.0.1:4000
+    volumes:
+      - ./swagger/output/swagger.yml:/usr/src/app/swagger.yml
 
 networks:
   blueprint-application-dev:
