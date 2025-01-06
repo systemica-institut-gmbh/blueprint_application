@@ -56,6 +56,67 @@ services:
       - ./shared/.env.staging:/usr/src/app/backend/dist/shared/.env.staging
     restart: on-failure
 
+  tasks:
+    container_name: blueprint-application-staging-container-tasks
+    platform: "linux/arm64"
+    build:
+      context: .
+      dockerfile: ./docker/staging/Dockerfile.tasks.staging
+    ports:
+      - "5000:5000"
+    depends_on:
+      vault:
+        condition: service_healthy # Only start backend when Vault is healthy
+      mongodb:
+        condition: service_started
+      redis:
+        condition: service_started
+    environment:
+      - PORT=5000
+      - REDIS_HOST=redis
+      - NODE_ENV=staging
+    networks:
+      - blueprint-application
+    volumes:
+      - /usr/src/app/tasks/node_modules
+      - /usr/src/app/shared/node_modules
+      - /usr/src/app/blueprint/node_modules
+      - /usr/src/app/blueprint/shared/node_modules
+      - /usr/src/app/blueprint/tasks/node_modules
+    restart: on-failure
+
+  worker:
+    image: blueprint-application-staging-image-worker
+    platform: "linux/arm64"
+    deploy:
+      mode: replicated
+      replicas: 3
+    build:
+      context: .
+      dockerfile: ./docker/staging/Dockerfile.worker.staging
+    depends_on:
+      vault:
+        condition: service_healthy # Only start backend when Vault is healthy
+      mongodb:
+        condition: service_started
+      redis:
+        condition: service_started
+    networks:
+      - blueprint-application
+    volumes:
+      - /usr/src/app/backend/node_modules
+      - /usr/src/app/shared/node_modules
+      - /usr/src/app/worker/node_modules
+      - /usr/src/app/blueprint/node_modules
+      - /usr/src/app/blueprint/backend/node_modules
+      - /usr/src/app/blueprint/shared/node_modules
+      - /usr/src/app/blueprint/worker/node_modules
+    environment:
+      - NODE_ENV=staging
+      - REDIS_HOST=redis
+      - VAULT_ADDR=http://vault:8200
+    restart: on-failure
+
   mongodb:
     container_name: blueprint-application-staging-container-mongodb
     platform: "linux/arm64"

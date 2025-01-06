@@ -1,25 +1,70 @@
 {
   "files": [],
   "references": [
-    { "path": "./blueprint/shared" },
-    { "path": "./blueprint/backend" },
-    { "path": "./blueprint/frontend" },
-    { "path": "./blueprint/tasks" },
-    { "path": "./backend" },
-    { "path": "./frontend" },
-    { "path": "./shared" }
+    {
+      "path": "./blueprint/shared"
+    },
+    {
+      "path": "./blueprint/backend"
+    },
+    {
+      "path": "./blueprint/frontend"
+    },
+    {
+      "path": "./blueprint/tasks"
+    },
+    {
+      "path": "./blueprint/worker"
+    },
+    {
+      "path": "./backend"
+    },
+    {
+      "path": "./frontend"
+    },
+    {
+      "path": "./shared"
+    },
+    {
+      "path": "./tasks"
+    },
+    {
+      "path": "./worker"
+    }
   ],
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@shared/*": ["shared/*"],
-      "@backend/*": ["blueprint/backend/*"],
-      "@tasks/*": ["blueprint/tasks/*"],
-      "@frontend/*": ["blueprint/frontend/*"],
-      "@blueprint/shared/*": ["blueprint/shared/*"],
-      "@blueprint/backend/*": ["blueprint/backend/*"],
-      "@blueprint/tasks/*": ["blueprint/tasks/*"],
-      "@blueprint/frontend/*": ["blueprint/frontend/*"]
+      "@shared/*": [
+        "shared/*"
+      ],
+      "@backend/*": [
+        "blueprint/backend/*"
+      ],
+      "@tasks/*": [
+        "blueprint/tasks/*"
+      ],
+      "@frontend/*": [
+        "blueprint/frontend/*"
+      ],
+      "@worker/*": [
+        "blueprint/worker/*"
+      ],
+      "@blueprint/shared/*": [
+        "blueprint/shared/*"
+      ],
+      "@blueprint/backend/*": [
+        "blueprint/backend/*"
+      ],
+      "@blueprint/tasks/*": [
+        "blueprint/tasks/*"
+      ],
+      "@blueprint/frontend/*": [
+        "blueprint/frontend/*"
+      ],
+      "@blueprint/worker/*": [
+        "blueprint/worker/*"
+      ],
     }
   }
 }
