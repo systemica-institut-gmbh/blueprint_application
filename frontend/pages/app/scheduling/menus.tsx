@@ -4,7 +4,7 @@ import { AddressBookIcon, BrowsersIcon, CalendarIcon, IdentificationBadgeIcon, I
 import { themeColors } from "constants/colorCodes"
 import { useRouter } from "next/router"
 
-const TerminplanungMenus = () => {
+const SchedulingMenus = () => {
     const router = useRouter()
     return (
         <div className="mb-10">
@@ -12,7 +12,7 @@ const TerminplanungMenus = () => {
                 <H1 text="Terminplanung" />
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-4 mt-10">
-                <ButtonPrimary classes="!px-0" onClick={() => router.push("/app/scheduling/kalendar")}>
+                <ButtonPrimary classes="!px-0" onClick={() => router.push("/app/scheduling/calendar")}>
                     <CalendarIcon color={themeColors?.PrimaryBtnTxtColor} width="22" height="22" />
                     <span className="text-sm font-medium outline-none interFonts text-PrimaryBtnTxtColor">Kalender</span>
                 </ButtonPrimary>
@@ -37,4 +37,4 @@ const TerminplanungMenus = () => {
     )
 }
 
-export default TerminplanungMenus
+export default SchedulingMenus

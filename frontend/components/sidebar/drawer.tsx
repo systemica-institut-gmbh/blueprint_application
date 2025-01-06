@@ -182,12 +182,12 @@ const SidebarDrawer = () => {
       },
       onClick: () => {
         router.push({
-          pathname: "/app/scheduling/kalendar",
+          pathname: "/app/scheduling/calendar",
         });
       },
       allowedRoles: [1, 2, 3], // Super admin, Admin & User can access
       separator: "Terminplanung",
-      path: ["/app/scheduling/settings", "/app/scheduling/services", "/app/scheduling/services/add", "/app/scheduling/kalendar", "/app/scheduling/weeklyPlan"],
+      path: ["/app/scheduling/settings", "/app/scheduling/services", "/app/scheduling/services/add", "/app/scheduling/calendar", "/app/scheduling/weeklyPlan"],
     },
     {
       icon: (

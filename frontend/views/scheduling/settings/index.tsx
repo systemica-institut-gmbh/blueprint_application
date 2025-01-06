@@ -107,7 +107,7 @@ const SettingsForm = () => {
                 </div>
                 <div className="md:col-span-1">
                     <p className="interFonts font-medium text-sm text-color707070 leading-[16.94px]">Hinweis</p>
-                    <p className="interFonts font-normal text-sm text-color707070 leading-[16.94px]">Durch die Angabe Ihrer Arbeitszeit aktualisiert sich Ihr Kalendar und Stundenplan.</p>
+                    <p className="interFonts font-normal text-sm text-color707070 leading-[16.94px]">Durch die Angabe Ihrer Arbeitszeit aktualisiert sich Ihr calendar und Stundenplan.</p>
                 </div>
             </div>
             <div className="flex justify-between items-center xs:mb-4 sm:mb-7 mt-8">
@@ -127,7 +127,7 @@ const SettingsForm = () => {
                             setValue("availableOnWeekend", isChecked, { shouldValidate: true });
                         }}>
                         <span className="text-color707070">
-                            Ich möchte im Kalendar auch Samstag und Sonntag anzeigen.
+                            Ich möchte im calendar auch Samstag und Sonntag anzeigen.
                         </span>
                     </CheckBox>
                 </div>

@@ -1,13 +1,13 @@
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
-import { CalDavPayload, SchedulingSettings } from "@blueprint/shared/interfaces/calDavInterface"
+import { CalDavPayload, SchedulingSetting } from "@blueprint/shared/interfaces/calDavInterface"
 
 /**
  * Saves the scheduling settings for a user.
  * 
- * @param {SchedulingSettings} payload - The scheduling settings to save.
+ * @param {SchedulingSetting} payload - The scheduling settings to save.
  * @returns {Promise} The axios response promise.
  */
-export const saveSchedulingSettingsService = async (payload: SchedulingSettings) => {
+export const saveSchedulingSettingsService = async (payload: SchedulingSetting) => {
     return await axiosInstance.post("/calDav/saveSchedulingSettings", payload);
 }
 

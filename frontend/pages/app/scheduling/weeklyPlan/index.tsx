@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import { AxiosError } from "axios";
 import { useRouter } from "next/router";
-import TerminplanungMenus from "../menus";
+import SchedulingMenus from "../menus";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
@@ -182,11 +182,11 @@ const WeeklyPlan = () => {
                     <>
                         <Breadcrumbs
                             breadcrumbs={[
-                                { href: "/app/scheduling/kalendar", text: "Terminplanung" },
+                                { href: "/app/scheduling/calendar", text: "Terminplanung" },
                                 { href: "", text: "Terminangebote" }
                             ]}
                         />
-                        <TerminplanungMenus />
+                        <SchedulingMenus />
                         <div className="flex justify-between items-center xs:mb-4 sm:mb-7 mt-4">
                             <H2 text="Wochenplan" className="xs:!text-xl sm:!text-C28 !text-color0E0E0E" />
                         </div>

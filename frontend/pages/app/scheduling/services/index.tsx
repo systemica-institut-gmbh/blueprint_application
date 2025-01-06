@@ -3,7 +3,7 @@ import Breadcrumbs from "components/breadCrumbs/breadCrumbs"
 import { AdminLayout } from "components/layout/layout"
 import PrivateRoute from "components/privateRoute/privateRoute"
 import Notice from "@blueprint/frontend/components/notice/notice"
-import TerminplanungMenus from "../menus";
+import SchedulingMenus from "../menus";
 import ServicesList from "views/scheduling/services/list";
 import H2 from "@blueprint/frontend/components/h2/h2";
 import { useCallback, useContext, useEffect, useState } from "react";
@@ -16,7 +16,7 @@ import Confirmation from "@blueprint/frontend/components/confirmation/confirmati
 import { useRouter } from "next/router";
 import { AuthContext } from "context/auth.context";
 
-const TerminangeBotList = () => {
+const SchedulingServiceList = () => {
     const router = useRouter(); // Initialize the router for navigation
     const [page, setPage] = useState({ pagenum: 1, total: 0 }); // State to manage pagination details (current page and total items)
     const [list, setList] = useState([]); // State to store the list of events
@@ -96,9 +96,9 @@ const TerminangeBotList = () => {
             <AdminLayout>
                 {!open && (
                     <>
-                        <Breadcrumbs breadcrumbs={[{ href: "/app/scheduling/kalendar", text: "Terminplanung" }, { href: "", text: "Terminangebote" }]} />
+                        <Breadcrumbs breadcrumbs={[{ href: "/app/scheduling/calendar", text: "Terminplanung" }, { href: "", text: "Terminangebote" }]} />
 
-                        <TerminplanungMenus />
+                        <SchedulingMenus />
 
                         <div className="flex justify-between items-center xs:mb-4 sm:mb-7 mt-4">
                             <H2 text="Terminangebote" className="xs:!text-xl sm:!text-C28 !text-color0E0E0E" />
@@ -132,4 +132,4 @@ const TerminangeBotList = () => {
     )
 }
 
-export default TerminangeBotList
+export default SchedulingServiceList

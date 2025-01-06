@@ -37,7 +37,7 @@ const ServicesEdit = () => {
     return (
         <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
             <AdminLayout>
-                <Breadcrumbs breadcrumbs={[{ href: "/app/scheduling/kalendar", text: "Terminplanung" }, { href: "", text: "Terminangebote" }]} />
+                <Breadcrumbs breadcrumbs={[{ href: "/app/scheduling/calendar", text: "Terminplanung" }, { href: "", text: "Terminangebote" }]} />
 
                 <HookFormProvider onSubmit={handleSubmit}>
                     <ServicesEditForm serviceId={serviceId} />
