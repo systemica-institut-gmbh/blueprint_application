@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "@blueprint/shared/config/zodConfig";
 
 /**
  * Schema for validating the request body of the getAllPagesByType API.
