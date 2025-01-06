@@ -1,0 +1,62 @@
+# Use node:20-alpine as the base image for arm64 architecture
+FROM arm64v8/node:20-alpine As base
+
+# Set the working directory to /usr/src/app
+WORKDIR /usr/src/app
+
+# Install OS dependencies including build tools and libraries needed to build `re2` from source
+RUN apk add --no-cache \
+    ttf-freefont \
+    chromium \
+    git \
+    build-base \
+    python3 \
+    automake \
+    autoconf \
+    libtool \
+    linux-headers \
+    libstdc++ \
+    libc6-compat
+
+# Set environment variable for Chromium path
+ENV CHROMIUM_PATH=/usr/bin/chromium-browser
+
+# Ensure Python is available in PATH
+ENV PYTHON=/usr/bin/python3
+
+# Copy the tasks & shared directories to the working directory
+COPY ../../tasks ./tasks
+COPY ../../shared ./shared
+COPY ../../blueprint/tasks ./blueprint/tasks
+COPY ../../blueprint/shared ./blueprint/shared
+
+# Copy environment variables to the build output directory
+COPY ../../tasks/.env.staging /usr/src/app/tasks/dist/tasks/.env.staging
+COPY ../../shared/.env.staging /usr/src/app/tasks/dist/shared/.env.staging
+COPY ../../blueprint/tasks/.env.staging /usr/src/app/tasks/dist/blueprint/tasks/.env.staging
+COPY ../../blueprint/shared/.env.staging /usr/src/app/tasks/dist/blueprint/shared/.env.staging
+
+# Remove existing node_modules to avoid issues
+RUN rm -rf node_modules
+
+# Install dependencies
+RUN cd ./blueprint/tasks && npm install && npm install tsconfig-paths
+RUN cd ./blueprint/shared && npm install && npm install tsconfig-paths
+RUN cd ./tasks && npm install && npm install tsconfig-paths
+RUN cd ./shared && npm install
+
+# Install global npm packages
+RUN npm install -g nodemon ts-node node-gyp tsconfig-paths
+
+# Copy global TypeScript configuration file
+ADD ../../tsconfig.base.json .
+
+# Set work directory to tasks and build the tasks application
+WORKDIR /usr/src/app/tasks
+RUN npm run build
+
+# Expose port 5000 for the application
+EXPOSE 5000
+
+# Start the tasks application
+CMD ["npm", "start"]
