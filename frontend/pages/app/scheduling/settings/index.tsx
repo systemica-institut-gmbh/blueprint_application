@@ -1,40 +1,33 @@
 import { useContext } from "react";
+import { AxiosError } from "axios";
+import { useRouter } from "next/router";
+import { AuthContext } from "context/auth.context";
+import SchedulingMenus from "../menus";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
-import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
-import TerminplanungMenus from "../menus";
-import SettingsForm from "views/scheduling/settings";
-import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { AxiosError } from "axios";
 import { saveSchedulingSettingsService } from "services/calDav/calDavService";
-import { useRouter } from "next/router";
-import { SchedulingSettings } from "@blueprint/shared/interfaces/calDavInterface";
+import SettingsForm from "views/scheduling/settings";
+import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { SchedulingSetting } from "@blueprint/shared/interfaces/calDavInterface";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { AuthContext } from "context/auth.context";
+import { formatTimeToHHMM } from '@blueprint/shared/utils/formatTimeToHHMM'
 
 /**
  * Terminplanung settings component for rendering the main Terminplanung settings view.
  *
  * @returns {JSX.Element} The rendered Terminplanung settings component with a protected route.
  */
-const TerminplanungSettings = () => {
+const SchedulingSettingsMain = () => {
     const router = useRouter(); // Initialize the router for navigation
 
     const { dispatch: AuthDispatch } = useContext(AuthContext) || {
         dispatch: () => { }, // Default dispatch function
     };
 
-    // Format the time from the time picker to a string with hours and minutes
-    const formatTimePickerOutput = (time: Date) => {
-        const hours = time.getHours().toString().padStart(2, "0"); // Ensure hours have two digits.
-        const minutes = time.getMinutes().toString().padStart(2, "0"); // Ensure minutes have two digits.
-
-        return `${hours}:${minutes}`; // Combine hours and minutes into the final format.
-    };
-
     // Handle form submission and save scheduling settings
-    const handleSubmit = async (data: SchedulingSettings) => {
+    const handleSubmit = async (data: SchedulingSetting) => {
         try {
             // Parse the start and end time to Date objects
             const parsedStartTime = new Date(data?.startTime as string);
@@ -42,8 +35,8 @@ const TerminplanungSettings = () => {
 
             // Prepare the payload with formatted times and other settings
             const payload = {
-                startTime: formatTimePickerOutput(parsedStartTime), // Format start time
-                endTime: formatTimePickerOutput(parsedEndTime), // Format end time
+                startTime: formatTimeToHHMM(parsedStartTime), // Format start time
+                endTime: formatTimeToHHMM(parsedEndTime), // Format end time
                 availableOnWeekend: data?.availableOnWeekend, // Weekend availability setting
                 personalInfo: data?.personalInfo, // Personal information
                 address: data?.address, // Address setting
@@ -87,7 +80,7 @@ const TerminplanungSettings = () => {
             <AdminLayout>
                 <Breadcrumbs breadcrumbs={[{ href: "", text: "Terminplanung" }]} />
 
-                <TerminplanungMenus />
+                <SchedulingMenus />
 
                 <HookFormProvider onSubmit={handleSubmit}>
                     <SettingsForm />
@@ -97,4 +90,4 @@ const TerminplanungSettings = () => {
     );
 };
 
-export default TerminplanungSettings;
+export default SchedulingSettingsMain;
