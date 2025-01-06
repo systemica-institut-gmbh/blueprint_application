@@ -29,7 +29,7 @@ export const getAllPagesByTypeService = async (
     .select("_id page urlTxt pageType")
     .lean();
 
-  let finalData: any[] = pages; // Initialize finalData with found pages
+  let finalData = pages; // Initialize finalData with found pages
 
   // If pages are found and kit is requested, fetch associated kits for each page
   if (pages?.length > 0 && kit) {
@@ -77,7 +77,11 @@ export const checkPageExistService = async (
   urlTxt: string,
   id?: string
 ): Promise<Object> => {
-  const query: { urlTxt: any; isDeleted: number; _id?: { $ne: any } } = {
+  const query: {
+    urlTxt: string;
+    isDeleted: number;
+    _id?: { $ne: string | undefined };
+  } = {
     urlTxt: urlTxt,
     isDeleted: 0,
   };
@@ -523,12 +527,10 @@ export const getPageByUrlTxtService = async (
   urlTxt: string
 ): Promise<Object> => {
   // Find the CMS page by URL text
-  const data: any = await Cms.findOne({
+  const data = await Cms.findOne({
     urlTxt: urlTxt,
     isDeleted: 0,
-  })
-    .select("-__v -createdAt -isDeleted")
-    .lean();
+  }).select("-__v -createdAt -isDeleted");
 
   if (data !== null) {
     // Find associated kits for the CMS page
