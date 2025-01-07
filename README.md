@@ -118,6 +118,42 @@ To stop the container:
 docker-compose -f docker-compose.staging.yml down
 ```
 
+**If you want to use docker compose v2, just remove the hyphen in between `docker-compose`.**
+
+### **API Documentations**
+
+#### **Swagger**
+
+We use Swagger for API documentation. We generate swagger from definition files, those can be found in the following folders:
+
+- `/backend/api/definitions`: Contains the definition files of `blueprint_application`'s backend.
+- `/tasks/api/definitions`: Contains the definition files of task application's backend (`blueprint_application`'s).
+- `/blueprint/backend/api/definitions`: Contains the definition files of `blueprint_function`'s backend.
+- `/blueprint/tasks/api/definitions`: Contains the definition files of task application's backend (`blueprint_function`'s).
+- `/swagger/definitions`: Contains the definition files, that has no schema. Generally for manual updation.
+
+The main benefit of our Swagger setup is that it generates the definition files automatically from the backend routes. We directly reference zod schemas for swagger's schema. This way, the documentation is always up-to-date with the backend. We can also generate the definition files manually.
+
+In case if any route is missing schema, CLI shows warning and generates the definition file with empty schema in `/swagger/definitions` folder, besides generating them in the actual definition file. We can manually update the schema in the corresponding definition file.
+
+#### **Swagger CLI**
+
+```bash
+cd swagger
+npm run start
+```
+
+- Option 1 (Generate Swagger Documentation):
+  Generate Swagger documentation from the definition files found in the mentioned folders.
+
+- Option 2 (Scan Routes & Generate Definitions): Scan the routes of the backend, starting from `/backend/api/routes/index.ts` and generate the definition files.
+
+- Option 3 (Delete all Definitions): Delete all the generated definition files.
+
+#### **Running SwaggerUI**
+
+SwaggerUI is automatically run in the development container. You can access it at: `http://localhost:4444`. It is intentionally disabled in the staging and prod container.
+
 ### **Miscellaneous**
 
 #### **Adding the Submodule Manually**
@@ -131,3 +167,100 @@ git submodule add https://github.com/RRFOORG/blueprint_function.git ./blueprint
 ```bash
 git submodule update --remote ./blueprint
 ```
+
+## Setting up Task Application
+
+Task application is basically use for handling heavy tasks and scheduling them in queues such as sending emails, generating pdfs, etc.
+
+To setup task application, run the following command:
+
+```bash
+cd scripts
+node generateKeys.js
+```
+
+After which, you will get two files `private_key.pem` and `public_key.pem` in `root` directory.
+
+Copy `public_key.pem` & `private_key.pem` contents and paste it in the `blueprint/shared/.env` file under `S2S_PUBLIC_KEY` & `S2S_PRIVATE_KEY` variables.
+
+## API Testing
+
+API testing in our ecosystem involves two phases to ensure thorough validation and maintain consistency across environments. We use **Vitest** and **Supertest** for API testing.
+
+#### Prerequisite: Set `NODE_ENV` to `test`
+
+Before running API tests, ensure that the `NODE_ENV` environment variable is set to `test`. This ensures that the correct configurations and test databases are loaded.
+
+### Phase 1: Local Testing with Required Dependency Services
+
+1. **Services Setup**:  
+   All required services, such as **MongoDB**, **Redis**, and **Vault**, are dockerized. However, the tests themselves run locally.
+
+2. **Running Tests**:  
+   In our monorepo structure, we have configured testing for the following directories:
+
+- **blueprint_application**
+
+  - `backend`
+  - `shared`
+
+- **blueprint_function**
+  - `backend`
+  - `shared`
+
+#### To run tests for individual directory,navigate to the directory and use the test command
+
+```
+cd backend
+npm run test:dev
+```
+
+This will run the test for backend directory
+
+#### If you wish to run tests across all directories concurrently from the `blueprint_application` root, use the following command
+
+```
+npm run test:dev
+```
+
+This will run the test for all the directories
+
+3. **Visualizing Test Results**:
+   To visualize test results for individual directory, navigate to the directory and use the visualization command
+
+```
+cd backend
+npm run test:ui
+```
+
+This will visualize tests for backend directory
+
+#### If you wish to visualize tests across all directories concurrently from the `blueprint_application` root, use the following command
+
+```
+cd backend
+npm run test:ui
+```
+
+This will visualize tests for all directories
+
+4. **Writing API Tests**:  
+   If you wish to write API tests, follow these steps:
+
+   - Ensure the services required for the API are up and running via Docker Compose.
+   - Write your test cases using **Vitest** and **Supertest**.
+   - Test cases should validate the API's behavior thoroughly, including edge cases.
+   - Refer to existing test cases for structure and consistency.
+
+   This will execute the tests locally and validate the functionality.
+
+### Phase 2: Fully Dockerized Testing for CI Pipeline and JUnit output
+
+1. **CI Pipeline Integration**:  
+   All services, including the application and dependent systems, are completely dockerized in this phase. This ensures a consistent testing environment, especially for the Jenkins CI pipeline.
+
+2. **Docker Isolation Testing**:  
+   Tests run in complete Docker isolation to mimic the production environment closely.
+
+3. **JUnit Output**:  
+   Test results are saved as JUnit-compatible output for further processing and reporting in Jenkins.

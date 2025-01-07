@@ -1,0 +1,32 @@
+FROM node:20-alpine
+
+# Set the working directory
+WORKDIR /usr/src/app/blueprint
+
+# Install build dependencies and global packages
+RUN apk update && \
+    apk add --no-cache \
+    ttf-freefont \
+    chromium \
+    git \
+    build-base \
+    python3 \
+    py3-pip \
+    automake \
+    autoconf \
+    libtool \
+    linux-headers \
+    libstdc++ \
+    libc6-compat
+
+# Install global npm packages
+RUN npm install -g nodemon ts-node node-gyp
+
+# Expose the port for the backend service
+EXPOSE 5000
+
+# Command to run the backend service
+CMD sh -c "cd /usr/src/app/tasks && npm install \
+    cd /usr/src/app/blueprint/shared && npm install && \
+    cd /usr/src/app/blueprint/tasks && npm install && \
+    cd /usr/src/app/tasks && npm run dev";

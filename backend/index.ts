@@ -115,9 +115,9 @@ app.use(
 initBullMQInstance();
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
-  listenEmailBoxProcessor();
+  
 }
-
+listenEmailBoxProcessor();
 // Initializating vault
 initVault();
 
