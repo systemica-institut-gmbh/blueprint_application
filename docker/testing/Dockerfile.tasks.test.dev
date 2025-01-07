@@ -29,4 +29,4 @@ EXPOSE 5000
 CMD sh -c "cd /usr/src/app/tasks && npm install \
     cd /usr/src/app/blueprint/shared && npm install && \
     cd /usr/src/app/blueprint/tasks && npm install && \
-    cd /usr/src/app/tasks && npm run dev";
+    cd /usr/src/app/tasks && npm run test:dev";

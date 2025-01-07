@@ -101,7 +101,7 @@ services:
     depends_on:
       - redis
     networks:
-      - blueprint-application-dev
+      - blueprint-application-test-dev
 
   worker:
     image: blueprint-application-test-dev-worker
@@ -119,7 +119,7 @@ services:
       redis:
         condition: service_started
     networks:
-      - blueprint-application-dev
+      - blueprint-application-test-dev
     volumes:
       - ./tsconfig.base.json:/usr/src/app/tsconfig.base.json
       - ./blueprint/backend:/usr/src/app/blueprint/backend

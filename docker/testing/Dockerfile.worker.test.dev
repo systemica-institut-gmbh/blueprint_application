@@ -28,4 +28,4 @@ CMD sh -c "cd /usr/src/app/worker && npm install \
     npm rebuild re2 --build-from-source && \
     cd /usr/src/app/blueprint/shared && npm install && \
     cd /usr/src/app/blueprint/worker && npm install && \
-    cd /usr/src/app/worker && npm run dev";
+    cd /usr/src/app/worker && npm run test:dev";
