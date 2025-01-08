@@ -56,10 +56,13 @@ services:
     container_name: blueprint-application-dev-container-tasks
     volumes:
       - ./tsconfig.base.json:/usr/src/app/tsconfig.base.json
+      - ./blueprint/backend:/usr/src/app/blueprint/backend
       - ./blueprint/shared:/usr/src/app/blueprint/shared
       - ./blueprint/tasks:/usr/src/app/blueprint/tasks
+      - ./backend:/usr/src/app/backend
       - ./shared:/usr/src/app/shared
       - ./tasks:/usr/src/app/tasks
+      - /usr/src/app/backend/node_modules
       - /usr/src/app/tasks/node_modules
       - /usr/src/app/shared/node_modules
     build:
