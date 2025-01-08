@@ -37,24 +37,14 @@ const NewOrExistUser = () => {
             // Check if a user exists in the scheduling state
             if (schedulingState?.user?._id) {
                 // Handle the case where the user is an existing client (newOrExistUser = "1")
-                if (newOrExistUser === "1") {
+                if (newOrExistUser === "2") {
                     SchedulingDispatch({
-                        type: "SCHEDULING_APPOINTMENT",
-                        payload: { appointment: { cipher: data.cipher } },
+                        type: "SCHEDULING_CLIENT",
+                        payload: { client: data },
                     });
-                    router.push(`/scheduling/appointment/${schedulingState?.service?._id}`)
+
                 }
-                // Handle the case where the user is a new client (newOrExistUser = "2")
-                else if (newOrExistUser === "2") {
-                    const response = await createNewUserService({
-                        ...data,
-                        userId: schedulingState.user._id as unknown as Types.ObjectId,
-                    });
-                    // Show a toast message if registration is successful
-                    if (response?.status === 200) {
-                        toast.custom(<Toast message={response?.data?.message} />);
-                    }
-                }
+                router.push(`/scheduling/appointment/${schedulingState?.service?._id}`)
             }
         } catch (error: unknown) {
             // Handle errors that occur during the API call

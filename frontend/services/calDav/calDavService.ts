@@ -1,5 +1,5 @@
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
-import { CalDavPayload, SchedulingSetting } from "@blueprint/shared/interfaces/calDavInterface"
+import { CalDavPayload, IAppointment, SchedulingSetting } from "@blueprint/shared/interfaces/calDavInterface"
 
 /**
  * Saves the scheduling settings for a user.
@@ -85,4 +85,13 @@ export const createAvailabilityService = async (userId: string, payload: {
     }
 }) => {
     return await axiosInstance.post(`/calDav/availabilty/${userId}`, payload);
+}
+
+
+export const createAppointmentBookingService = async (payload: { serviceId: string, date: Date | null }) => {
+    return await axiosInstance.post(`/calDav/createAppointmentBooking`, payload);
+}
+
+export const getAvailableSlotsByDateService = async (payload: { serviceId: string, date: Date | null }) => {
+    return await axiosInstance.post(`/calDav/getAvailableSlotsByDate`, payload);
 }

@@ -1,28 +1,36 @@
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/router";
 import { AxiosError } from "axios";
 import dayjs, { Dayjs } from "dayjs";
+import 'dayjs/locale/de';
 import { getByIdService } from "services/user/userService";
-import { getCalDavByIdService } from "services/calDav/calDavService";
+import { createAppointmentBookingService, getAvailableSlotsByDateService, getCalDavByIdService } from "services/calDav/calDavService";
 import { SchedulingContext } from "context/scheduling.context";
 import { SchedulingLayout } from "components/layout/layout";
 import H1 from "@blueprint/frontend/components/h1/h1";
 import H3 from "@blueprint/frontend/components/h3/h3";
 import UserProfileInfo from "@blueprint/frontend/components/userProfileInfo/userProfileInfo";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { ICalDav } from "@blueprint/shared/interfaces/calDavInterface";
+import { IAppointment, ICalDav } from "@blueprint/shared/interfaces/calDavInterface";
 import CalenderBasic from "@blueprint/frontend/components/calendar/calendarBasic";
 import { UserAll } from "@blueprint/shared/interfaces/userInterface";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
+import { IExternalUser } from "@blueprint/shared/interfaces/externalUserInterface";
 
 /**
  * Component for displaying the scheduling appointment page.
  * Fetches user and service data and allows the user to select a time slot for an appointment.
  * @returns JSX.Element
  */
+
+// Set the locale to German
+dayjs.locale('de');
+
 const SchedulingAppointment = () => {
     const router = useRouter();
     const { serviceId } = router.query;
-    const today = dayjs()
+    const today = useMemo(() => dayjs(), []);
 
     // State to hold user data
     const [userData, setUserData] = useState<UserAll | null>(null);
@@ -30,6 +38,10 @@ const SchedulingAppointment = () => {
     const [serviceData, setServiceData] = useState<ICalDav | null>(null);
     // State to hold the selected date
     const [date, setDate] = useState<Dayjs | null>(today);
+    // State to hold the time slots
+    const [timeSlots, setTimeSlots] = useState<string[]>([])
+    // State to hold the selected time slot
+    const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>("");
 
     // Context for scheduling state and dispatch
     const { state: schedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
@@ -101,19 +113,21 @@ const SchedulingAppointment = () => {
     useEffect(() => {
         if (serviceId) {
             // If the appointment cipher is not set in the scheduling state, redirect to the service page
-            if (!schedulingState.appointment?.cipher) {
+            if (!schedulingState.client?.cipher) {
                 router.push(`/scheduling/service/${serviceId}`);
             }
 
-            // Fetch the service data for the given service ID
-            fetchService();
+            if (!schedulingState?.service) {
+                // Fetch the service data for the given service ID
+                fetchService();
+            } else {
+                if (schedulingState?.user) {
+                    setUserData(schedulingState.user);
+                }
+                setServiceData(schedulingState?.service)
+            }
         }
     }, [serviceId]);
-
-    // List of time slots for example
-    const timeSlots = [
-        "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00",
-    ];
 
     // Splitting time slots into columns
     const columns = [];
@@ -122,14 +136,50 @@ const SchedulingAppointment = () => {
     }
 
     // Handles changes to the selected date.
-    const handleDateChange = (newValue: Dayjs | null) => {
-        console.log("newValue", newValue);
-        setDate(newValue);
+    const handleDateChange = async (newValue: Dayjs | null) => {
+        const userAvailability = userData?.availability
+        if (!newValue || !userAvailability || !serviceData?.serviceDuration) {
+            return;
+        }
+
+        try {
+            const payload = {
+                serviceId: schedulingState?.service?._id?.toString() || "",
+                date: newValue?.toDate() || null,  // Convert Dayjs to Date
+            };
+
+            const response = await getAvailableSlotsByDateService(payload);
+            if (response.status === 200) {
+                const responseData = response.data.data
+                setDate(newValue);
+                setTimeSlots(responseData)
+            }
+        } catch (error) {
+            // Handle any errors using the error response handler
+            errorResponseApiHandler(error as AxiosError, router);
+        }
     };
+
+    const handleSubmit = async () => {
+        if (selectedTimeSlot && date) {
+            SchedulingDispatch({
+                type: "SCHEDULING_DATA",
+                payload: { slot: { date: date?.toDate(), time: selectedTimeSlot } },
+            });
+            router.push(`/scheduling/appointment/confirmation/${serviceId}`)
+        }
+    }
 
     // Check if user has set availability
     const availability = userData?.availability;
     const hasAvailability = availability && availability?.length > 0;
+
+    useEffect(() => {
+        handleDateChange(today)
+    }, [today, serviceData]);
+
+    // Assuming `date` is your selected dayjs object
+    const formattedDate = date ? date.format('dddd, DD.MM.YYYY') : "";
 
     return (
         <>
@@ -147,14 +197,13 @@ const SchedulingAppointment = () => {
                                             value={date}
                                             onChange={handleDateChange}
                                             minDate={today}
-                                            maxDate={dayjs("2025-02-15")}
-                                            disabledDaysOfWeek={[5, 6]}
+                                            disabledDaysOfWeek={!userData?.scheduling?.availableOnWeekend ? [5, 6] : null}
                                             disableHighlightToday
                                         />
 
                                     </div>
                                     <div className="w-full overflow-hidden">
-                                        <H3 text={"Donnerstag, 01.01.2025"} className="!text-color3C3C3C !text-lg !font-semibold pt-6 mb-4 px-6" />
+                                        <H3 text={formattedDate} className="!text-color3C3C3C !text-lg !font-semibold pt-6 mb-4 px-6" />
 
                                         <div className="overflow-x-auto">
                                             <div className="flex px-6 pb-6 min-w-max">
@@ -163,7 +212,8 @@ const SchedulingAppointment = () => {
                                                         {column.map((slot, idx) => (
                                                             <div
                                                                 key={idx}
-                                                                className="bg-SecondaryBtnColor hover:bg-SecondaryHoverBtnColor cursor-pointer py-2 px-8 md:px-12 lg:px-20 mb-3 mr-3 text-center whitespace-nowrap"
+                                                                className={`${selectedTimeSlot === slot ? "bg-SecondaryHoverBtnColor" : "bg-SecondaryBtnColor "} hover:bg-SecondaryHoverBtnColor cursor-pointer py-2 px-8 md:px-12 lg:px-20 mb-3 mr-3 text-center whitespace-nowrap`}
+                                                                onClick={() => setSelectedTimeSlot(slot)}
                                                             >
                                                                 <span className="interFonts text-base font-medium text-color0E0E0E">{slot}</span>
                                                             </div>
@@ -173,6 +223,25 @@ const SchedulingAppointment = () => {
                                             </div>
                                         </div>
                                     </div>
+                                </div>
+                            </div>
+                            <div className="pt-8 grid grid-cols-12">
+                                <div className="col-span-6 text-left">
+                                    <ButtonSecondary
+                                        type="button"
+                                        text="Zurück"
+                                        classes="w-28"
+                                        onClick={() => { router.back() }}
+                                    />
+                                </div>
+                                <div className="col-span-6 text-right">
+                                    <ButtonPrimary
+                                        type="button"
+                                        text="Bestätigen"
+                                        classes="w-28 ml-6"
+                                        disabled={!selectedTimeSlot || !date}
+                                        onClick={handleSubmit}
+                                    />
                                 </div>
                             </div>
                             <div className="pt-12">

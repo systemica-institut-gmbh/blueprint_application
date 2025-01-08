@@ -113,7 +113,9 @@ const excludedRoutes = [
   "/api/calDav/getEvent/:calDavId",
   "/api/externalUser/getCipher",
   "/api/externalUser/getDataByCipher",
-  "/api/externalUser/createNewUser"
+  "/api/externalUser/createNewUser",
+  "/api/calDav/createAppointmentBooking",
+  "/api/calDav/getAvailableSlotsByDate"
 ]
 
 // Use middleware to validate token and pass

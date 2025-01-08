@@ -2,6 +2,8 @@ import React, { ReactNode } from "react";
 import { headerListProps, PageJsonItem, PageSettingValues } from "./cmsInterface";
 import { SubMenuContent } from "./headerInterface";
 import { UserAll } from "@blueprint/shared/interfaces/userInterface";
+import { ICalDav } from "@blueprint/shared/interfaces/calDavInterface";
+import { IExternalUser } from "@blueprint/shared/interfaces/externalUserInterface";
 
 export interface AuthState {
   isLoggedin: boolean;
@@ -73,9 +75,10 @@ export interface HeaderProviderProps {
 }
 
 export interface SchedulingState {
-  service?: null;
+  service?: ICalDav | null;
   user?: UserAll | null;
-  appointment?: { cipher: string } | null
+  client?: IExternalUser | null
+  slot?: { date: Date | null, time: string } | null
 }
 export interface SchedulingAction {
   type: string;

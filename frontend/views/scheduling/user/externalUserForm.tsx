@@ -26,8 +26,8 @@ const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined
     try {
         const router = useRouter();
 
-        // Accessing scheduling context state and dispatch
-        const { state: schedulingState } = useContext(SchedulingContext) || {
+        // Extracting the user state from the scheduling context
+        const { state: schedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
             state: {},
             dispatch: () => { },
         };
@@ -89,6 +89,10 @@ const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined
                         if (!responseData?._id) {
                             setError("cipher", { type: "custom", message: themeMessages?.CipherNotExistCreateNew });
                         } else {
+                            SchedulingDispatch({
+                                type: "SCHEDULING_CLIENT",
+                                payload: { client: responseData },
+                            });
                             clearErrors("cipher"); // Clear error if the cipher exists
                         }
                     }

@@ -13,7 +13,8 @@ const { Provider } = SchedulingContext;
 const initialState: SchedulingState = {
     service: null,
     user: null,
-    appointment: null
+    client: null,
+    slot: null
 };
 
 /**
@@ -35,10 +36,22 @@ const schedulingReducer = (state: SchedulingState, action: SchedulingAction): Sc
                 ...state,
                 user: action?.payload?.user ?? state.user,
             };
-        case "SCHEDULING_APPOINTMENT":
+        case "SCHEDULING_CLIENT":
             return {
                 ...state,
-                appointment: action?.payload?.appointment ?? state.appointment,
+                client: action?.payload?.client ?? state.client,
+            };
+        case "SCHEDULING_DATA":
+            return {
+                ...state,
+                slot: action?.payload?.slot ?? state.slot,
+            };
+        case "INITIAL_STATE":
+            return {
+                service: null,
+                user: null,
+                client: null,
+                slot: null
             };
         default:
             // Return current state if action type is not recognized
