@@ -18,9 +18,8 @@ import {
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const getAllPagesByTypeValidation = (req: Request): boolean => {
-  const result = getAllPagesByTypeSchema.safeParse(req.body);
-  return !result.success;
+export const getAllPagesByTypeValidation = (req: Request) => {
+  getAllPagesByTypeSchema.parse(req.body);
 };
 
 /**
@@ -29,9 +28,8 @@ export const getAllPagesByTypeValidation = (req: Request): boolean => {
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const checkPageExistValidation = (req: Request): boolean => {
-  const result = checkPageExistSchema.safeParse(req.body);
-  return !result.success;
+export const checkPageExistValidation = (req: Request) => {
+  checkPageExistSchema.parse(req.body);
 };
 
 /**
@@ -40,15 +38,14 @@ export const checkPageExistValidation = (req: Request): boolean => {
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const saveFileValidation = (req: Request): boolean => {
+export const saveFileValidation = (req: Request) => {
   // Check if a file is present in the request
   if (!req.file) {
     return true; // Validation fails if no file is uploaded
   }
 
   // Validate the file's metadata (filename)
-  const result = saveFileSchema.safeParse({ filename: req.file.filename });
-  return !result.success;
+  saveFileSchema.parse({ filename: req.file.filename });
 };
 
 /**
@@ -57,9 +54,8 @@ export const saveFileValidation = (req: Request): boolean => {
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const deleteFileValidation = (req: Request): boolean => {
-  const result = deleteFileSchema.safeParse(req.body);
-  return !result.success;
+export const deleteFileValidation = (req: Request) => {
+  deleteFileSchema.parse(req.body);
 };
 
 /**
@@ -68,9 +64,8 @@ export const deleteFileValidation = (req: Request): boolean => {
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const updateSettingsValidation = (req: Request): boolean => {
-  const result = updateSettingsSchema.partial().safeParse(req.body);
-  return !result.success;
+export const updateSettingsValidation = (req: Request) => {
+  updateSettingsSchema.partial().parse(req.body);
 };
 
 /**
@@ -79,9 +74,8 @@ export const updateSettingsValidation = (req: Request): boolean => {
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const updateKitValidation = (req: Request): boolean => {
-  const result = updateKitSchema.partial().safeParse(req.body);
-  return !result.success;
+export const updateKitValidation = (req: Request) => {
+  updateKitSchema.partial().parse(req.body);
 };
 
 /**
@@ -90,9 +84,8 @@ export const updateKitValidation = (req: Request): boolean => {
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const saveValidation = (req: Request): boolean => {
-  const result = saveSchema.safeParse(req.body);
-  return !result.success;
+export const saveValidation = (req: Request) => {
+  saveSchema.parse(req.body);
 };
 
 /**
@@ -101,9 +94,8 @@ export const saveValidation = (req: Request): boolean => {
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const getAllPagesValidation = (req: Request): boolean => {
-  const result = getAllPagesSchema.safeParse(req.query);
-  return !result.success;
+export const getAllPagesValidation = (req: Request) => {
+  getAllPagesSchema.parse(req.query);
 };
 
 /**
@@ -112,9 +104,8 @@ export const getAllPagesValidation = (req: Request): boolean => {
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const deleteAndGetByIdValidation = (req: Request): boolean => {
-  const result = deleteAndGetByIdSchema.safeParse(req.body);
-  return !result.success;
+export const deleteAndGetByIdValidation = (req: Request) => {
+  deleteAndGetByIdSchema.parse(req.body);
 };
 
 /**
@@ -123,7 +114,6 @@ export const deleteAndGetByIdValidation = (req: Request): boolean => {
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const getPageByUrlTxtValidation = (req: Request): boolean => {
-  const result = getPageByUrlTxtSchema.safeParse(req.body);
-  return !result.success;
+export const getPageByUrlTxtValidation = (req: Request) => {
+  getPageByUrlTxtSchema.parse(req.body);
 };
