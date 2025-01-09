@@ -116,6 +116,8 @@ services:
     command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
     ports:
       - 27017:27017
+    networks:
+      - blueprint-application-dev
     healthcheck:
       test: echo "try { rs.status() } catch (err) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongodb1:27017',priority:1},{_id:1,host:'mongodb2:27018',priority:0.5},{_id:2,host:'mongodb3:27019',priority:0.5}]}) }" | mongosh --port 27017 --quiet
       interval: 5s
@@ -133,6 +135,8 @@ services:
     command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27018"]
     ports:
       - 27018:27018
+    networks:
+      - blueprint-application-dev
     volumes:
       - ./data/mongodb2_data:/data/db
       - ./data/mongodb2_config:/data/configdb
@@ -143,6 +147,8 @@ services:
     command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27019"]
     ports:
       - 27019:27019
+    networks:
+      - blueprint-application-dev
     volumes:
       - ./data/mongodb3_data:/data/db
       - ./data/mongodb3_data:/data/configdb
