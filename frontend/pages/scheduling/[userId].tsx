@@ -7,12 +7,12 @@ import H1 from "@blueprint/frontend/components/h1/h1";
 import H3 from "@blueprint/frontend/components/h3/h3";
 import SchedulingCard from "@blueprint/frontend/components/schedulingCard/schedulingCard";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
-import UserProfileInfo from "@blueprint/frontend/components/userProfileInfo/userProfileInfo";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { UserAll } from "@blueprint/shared/interfaces/userInterface";
 import { getAllCalDavsByCreatorService } from "services/calDav/calDavService";
 import { CardData, ICalDav } from "@blueprint/shared/interfaces/calDavInterface";
 import { SchedulingContext } from "context/scheduling.context";
+import InviterInfo from "views/scheduling/user/inviterInfo";
 
 /**
  * Scheduling component for managing user services and displaying scheduling options.
@@ -110,10 +110,7 @@ const Scheduling = () => {
                                     </div>
                                 </div>
                             )}
-                            <div className="pt-12">
-                                <H1 text="Wichtige Informationen" className="!text-[32px] !leading-[38px] !font-semibold !pb-4" />
-                                <UserProfileInfo userData={userData} />
-                            </div>
+                            <InviterInfo userData={userData} />
                         </>
                     ) : (
                         <H3

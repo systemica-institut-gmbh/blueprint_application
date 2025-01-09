@@ -4,19 +4,18 @@ import { AxiosError } from "axios";
 import dayjs, { Dayjs } from "dayjs";
 import 'dayjs/locale/de';
 import { getByIdService } from "services/user/userService";
-import { createAppointmentBookingService, getAvailableSlotsByDateService, getCalDavByIdService } from "services/calDav/calDavService";
+import { getAvailableSlotsByDateService, getCalDavByIdService } from "services/calDav/calDavService";
 import { SchedulingContext } from "context/scheduling.context";
 import { SchedulingLayout } from "components/layout/layout";
 import H1 from "@blueprint/frontend/components/h1/h1";
 import H3 from "@blueprint/frontend/components/h3/h3";
-import UserProfileInfo from "@blueprint/frontend/components/userProfileInfo/userProfileInfo";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { IAppointment, ICalDav } from "@blueprint/shared/interfaces/calDavInterface";
+import { ICalDav } from "@blueprint/shared/interfaces/calDavInterface";
 import CalenderBasic from "@blueprint/frontend/components/calendar/calendarBasic";
 import { UserAll } from "@blueprint/shared/interfaces/userInterface";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
-import { IExternalUser } from "@blueprint/shared/interfaces/externalUserInterface";
+import InviterInfo from "views/scheduling/user/inviterInfo";
 
 /**
  * Component for displaying the scheduling appointment page.
@@ -247,10 +246,7 @@ const SchedulingAppointment = () => {
                                     />
                                 </div>
                             </div>
-                            <div className="pt-12">
-                                <H1 text="Wichtige Informationen" className="!text-[32px] !leading-[38px] !font-semibold !pb-4" />
-                                <UserProfileInfo userData={userData} />
-                            </div>
+                            <InviterInfo userData={userData} />
                         </>
                     ) : (
                         <H3
