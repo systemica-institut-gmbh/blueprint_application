@@ -78,7 +78,7 @@ export interface SchedulingState {
   service?: ICalDav | null;
   user?: UserAll | null;
   client?: IExternalUser | null
-  slot?: { date: Date | null, startTime: string, endTime: string } | null
+  slot?: { date: Date | null, startTime: string, endTime: string, } | null
 }
 export interface SchedulingAction {
   type: string;

@@ -45,6 +45,14 @@ const nextConfig = {
         destination: "/hilfeAktuelles",
       },
       {
+        source: '/appointment/reschedule/:token',
+        destination: '/scheduling/appointment/reschedule/:token',
+      },
+      {
+        source: "/appointment/cancel/:id",
+        destination: "/scheduling/appointment/cancel/:id",
+      },
+      {
         source: "/app/user-settings",
         destination: "/app/userSettings",
       },
