@@ -30,7 +30,7 @@ services:
     depends_on:
       vault:
         condition: service_healthy # Only start backend when Vault is healthy
-      mongodb:
+      mongodb1:
         condition: service_started
       redis:
         condition: service_started
@@ -87,7 +87,7 @@ services:
     depends_on:
       vault:
         condition: service_healthy # Only start backend when Vault is healthy
-      mongodb:
+      mongodb1:
         condition: service_started
       redis:
         condition: service_started
@@ -110,15 +110,38 @@ services:
       - VAULT_ADDR=http://vault:8200
     restart: on-failure
 
-  mongodb:
-    container_name: blueprint-application-dev-container-mongodb
+  mongodb1:
+    container_name: blueprint-application-dev-container-mongodb1
     image: mongo:7.0.0
     ports:
       - 27017:27017
     networks:
       - blueprint-application-dev
     volumes:
-      - ./data/mongodb:/data/db
+      - ./data/mongodb1:/data/db
+    command: mongod --replSet rs0 --bind_ip_all
+
+  mongodb2:
+    container_name: blueprint-application-dev-container-mongodb2
+    image: mongo:7.0.0
+    ports:
+      - 27018:27018
+    networks:
+      - blueprint-application-dev
+    volumes:
+      - ./data/mongodb2:/data/db
+    command: mongod --replSet rs0 --bind_ip_all
+
+  mongodb3:
+    container_name: blueprint-application-dev-container-mongodb3
+    image: mongo:7.0.0
+    ports:
+      - 27019:27019
+    networks:
+      - blueprint-application-dev
+    volumes:
+      - ./data/mongodb3:/data/db
+    command: mongod --replSet rs0 --bind_ip_all
 
   redis:
     container_name: blueprint-application-dev-container-redis
