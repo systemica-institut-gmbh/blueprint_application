@@ -128,6 +128,7 @@ const SchedulingConfirmation = () => {
                 const externalUserDetails: IExternalUser = {
                     userId: finalData?.user?._id,
                     cipher: finalData?.client?.cipher || "",
+                    email: finalData?.client?.email || "",
                     firstName: finalData?.client?.firstName || "",
                     lastName: finalData?.client?.lastName || "",
                     tel: finalData?.client?.tel || "",

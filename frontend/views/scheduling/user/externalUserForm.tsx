@@ -123,6 +123,21 @@ const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined
 
                     {newOrExistUser === "2" && (
                         <>
+                            {/* Email input */}
+                            <TextInput
+                                label="Email"
+                                fullWidth
+                                register={register("email", {
+                                    required: themeMessages.RequiredField,
+                                    pattern: {
+                                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                                        message: themeMessages.EmailValidation,
+                                    },
+                                })}
+                                error={!!errors.email}
+                                errorMessage={errors?.email?.message as string}
+                            />
+
                             {/* First name input */}
                             <div className="col-span-1">
                                 <TextInput
