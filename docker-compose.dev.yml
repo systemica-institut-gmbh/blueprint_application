@@ -83,7 +83,7 @@ services:
     image: blueprint-application-dev-image-worker
     deploy:
       mode: replicated
-      replicas: 3
+      replicas: 1
     build:
       context: .
       dockerfile: ./docker/development/Dockerfile.worker.dev
