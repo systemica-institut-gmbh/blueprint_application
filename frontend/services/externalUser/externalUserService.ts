@@ -1,5 +1,4 @@
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
-import { IExternalUser } from "@blueprint/shared/interfaces/externalUserInterface"
 import { Types } from "mongoose";
 
 /**
@@ -32,17 +31,4 @@ export const getCipherService = async (payload: { firstName: string, lastName: s
  */
 export const getDataByCipherService = async (payload: { userId: Types.ObjectId | string, cipher: string }) => {
     return await axiosInstance.post(`/externalUser/getDataByCipher`, payload);
-}
-
-/**
- * Creates a new user.
- * 
- * This function sends a POST request to the `/externalUser/createNewUser` endpoint
- * with the user's data to create a new user in the system.
- *
- * @param {IExternalUser} payload - The user's details.
- * @returns {Promise} The axios response promise containing the status of the new user creation.
- */
-export const createNewUserService = async (payload: IExternalUser) => {
-    return await axiosInstance.post(`/externalUser/createNewUser`, payload);
 }

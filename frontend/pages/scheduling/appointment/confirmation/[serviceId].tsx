@@ -6,6 +6,7 @@ import { getByIdService } from "services/user/userService";
 import { createAppointmentBookingService, getCalDavByIdService } from "services/calDav/calDavService";
 import { SchedulingContext } from "context/scheduling.context";
 import { SchedulingLayout } from "components/layout/layout";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import H1 from "@blueprint/frontend/components/h1/h1";
 import H3 from "@blueprint/frontend/components/h3/h3";
 import UserProfileInfo from "@blueprint/frontend/components/userProfileInfo/userProfileInfo";
@@ -39,6 +40,8 @@ const SchedulingConfirmation = () => {
         dispatch: () => { },
     };
 
+    const [finalData, setFinalData] = useState(schedulingState)
+
     // Renders a button component with "Auswählen" (Select) text.
     const renderButton = (card: CardData) => (
         <div className="flex gap-4">
@@ -58,7 +61,7 @@ const SchedulingConfirmation = () => {
             />
         </div>
     );
-    console.log('serviceData', serviceData)
+
     // Fetch user data by creator ID and update the context state.
     const getUserData = async (creatorId: string) => {
         try {
@@ -104,12 +107,12 @@ const SchedulingConfirmation = () => {
                     });
 
                     // If user data is not already in the scheduling state, fetch it using the creator ID
-                    if (!schedulingState?.user?._id) {
+                    if (!finalData?.user?._id) {
                         getUserData(responseData?.creatorId);
                     }
                     // If user data is already in the scheduling state, set it to local state
-                    else if (schedulingState?.user) {
-                        setUserData(schedulingState.user);
+                    else if (finalData?.user) {
+                        setUserData(finalData.user);
                     }
                 }
             } catch (error) {
@@ -117,23 +120,42 @@ const SchedulingConfirmation = () => {
                 errorResponseApiHandler(error as AxiosError, router);
             }
         }
-    }, [serviceId, schedulingState, SchedulingDispatch]);
+    }, [serviceId, finalData, SchedulingDispatch]);
 
     const handleConfirm = async () => {
         try {
-            const payload: IAppointment = {
-                externalUserId: schedulingState?.client?._id?.toString() || "",
-                serviceId: schedulingState?.service?._id?.toString() || "",
-                creatorId: schedulingState?.user?._id?.toString() || "",
-                date: schedulingState.slot?.date || null,  // Convert Dayjs to Date
-                slot: schedulingState.slot?.time || "",
-                externalUserDetails: !schedulingState?.client?._id ? schedulingState?.client as IExternalUser || null : null,
-            };
+            if (finalData?.user?._id) {
+                const externalUserDetails: IExternalUser = {
+                    userId: finalData?.user?._id,
+                    cipher: finalData?.client?.cipher || "",
+                    firstName: finalData?.client?.firstName || "",
+                    lastName: finalData?.client?.lastName || "",
+                    tel: finalData?.client?.tel || "",
+                    streetHouseAddress: finalData?.client?.streetHouseAddress || "",
+                    postalCode: finalData?.client?.postalCode || "",
+                    place: finalData?.client?.place || "",
+                    country: finalData?.client?.country || "",
+                    dob: finalData?.client?.dob || new Date(),
+                };
 
-            const response = await createAppointmentBookingService(payload);
-            if (response.status === 200) {
-                SchedulingDispatch({ type: "INITIAL_STATE" });
-                setConfirmed(true)
+                const payload: IAppointment = {
+                    externalUserId: finalData?.client?._id?.toString() || "",
+                    serviceId: finalData?.service?._id?.toString() || "",
+                    creatorId: finalData?.user?._id?.toString() || "",
+                    date: finalData.slot?.date || null,
+                    startTime: finalData.slot?.startTime || "",
+                    endTime: finalData.slot?.endTime || "",
+                    externalUserDetails: !finalData?.client?._id ? externalUserDetails : null,
+                };
+
+                const response = await createAppointmentBookingService(payload);
+                if (response.status === 200) {
+                    setConfirmed(true);
+                    setFinalData(schedulingState)
+                    toast.custom(<Toast message="Ihr Termin wurde erfolgreich vereinbart." />);
+                    SchedulingDispatch({ type: "INITIAL_STATE" });
+                }
+
             }
         } catch (error) {
             // Handle any errors using the error response handler
@@ -150,18 +172,18 @@ const SchedulingConfirmation = () => {
     useEffect(() => {
         if (serviceId) {
             // If the appointment cipher is not set in the scheduling state, redirect to the service page
-            if (!schedulingState.slot?.date || !schedulingState.slot?.time) {
+            if (!finalData.slot?.date || !finalData.slot?.startTime || !finalData.slot?.endTime) {
                 router.push(`/scheduling/appointment/${serviceId}`);
             }
 
-            if (!schedulingState?.service) {
+            if (!finalData?.service) {
                 // Fetch the service data for the given service ID
                 fetchService();
             } else {
-                if (schedulingState?.user) {
-                    setUserData(schedulingState.user);
+                if (finalData?.user) {
+                    setUserData(finalData.user);
                 }
-                setServiceData(schedulingState?.service)
+                setServiceData(finalData?.service)
             }
         }
     }, [serviceId]);
@@ -178,22 +200,18 @@ const SchedulingConfirmation = () => {
                         <>
                             <H1 text={"Terminbuchung bestätigen"} className="!text-[32px] !leading-[38px] !font-semibold" />
                             <H3 text={!confirmed ? `Bitte bestätigen Sie Ihre Terminbuchung.` : `Ihr Termin wurde erfolgreich vereinbart.`} className="md:w-1/3 !text-color0E0E0E !font-medium pt-6" />
-                            {schedulingState?.slot?.date && schedulingState?.slot?.time &&
+                            {finalData?.slot?.date && finalData?.slot?.startTime &&
                                 <div className="pt-12">
                                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                         <SchedulingCard cardsData={[{
-                                            id: schedulingState?.user?._id?.toString(),
+                                            id: finalData?.user?._id?.toString(),
                                             title: serviceData?.serviceTitle,
                                             description: serviceData?.serviceDescription,
-                                            duration: `${String(serviceData?.serviceDuration)} Minute`,
-                                            cost: `${String(serviceData?.serviceCost)} €`,
+                                            duration: `${String(serviceData?.serviceDuration)} Minuten`,
+                                            cost: `${String(serviceData?.serviceCost)} EUR`,
                                             address: `${serviceData?.serviceStreet}, ${serviceData?.servicePincode} ${serviceData?.servicePlace}`,
-                                            date: schedulingState.slot.date ? dayjs(schedulingState.slot.date).format("DD.MM.YYYY") : "",
-                                            time: serviceData?.serviceDuration && schedulingState.slot.time
-                                                ? `${schedulingState.slot.time} - ${dayjs(`${dayjs().subtract(1, "day").format("YYYY-MM-DD")}T${schedulingState.slot.time}`)
-                                                    .add(serviceData?.serviceDuration, "minute")
-                                                    .format("HH:mm")} Uhr`
-                                                : ""
+                                            date: finalData.slot.date ? dayjs(finalData.slot.date).format("DD.MM.YYYY") : "",
+                                            time: `${finalData.slot.startTime} - ${finalData.slot.endTime} Uhr`
                                         }]} renderButton={!confirmed ? renderButton : () => null} />
                                     </div>
                                 </div>

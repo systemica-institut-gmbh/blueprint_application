@@ -162,9 +162,12 @@ const SchedulingAppointment = () => {
 
     const handleSubmit = async () => {
         if (selectedTimeSlot && date) {
+            const serviceDuration = serviceData?.serviceDuration || 0;
+            const yesterday = dayjs().subtract(1, "day").format("YYYY-MM-DD");
+            const endTime = dayjs(`${yesterday}T${selectedTimeSlot}`).add(serviceDuration, "minute").format("HH:mm");
             SchedulingDispatch({
                 type: "SCHEDULING_DATA",
-                payload: { slot: { date: date?.toDate(), time: selectedTimeSlot } },
+                payload: { slot: { date: date?.toDate(), startTime: selectedTimeSlot, endTime: endTime } },
             });
             router.push(`/scheduling/appointment/confirmation/${serviceId}`)
         }

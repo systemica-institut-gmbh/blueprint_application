@@ -8,9 +8,7 @@ import H1 from "@blueprint/frontend/components/h1/h1";
 import H3 from "@blueprint/frontend/components/h3/h3";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
-import { createNewUserService } from "services/externalUser/externalUserService";
 import { IExternalUser } from "@blueprint/shared/interfaces/externalUserInterface";
-import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { SchedulingContext } from "context/scheduling.context";
 
 /**
