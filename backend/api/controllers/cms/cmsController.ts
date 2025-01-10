@@ -3,7 +3,7 @@ import { Request, Response, NextFunction } from "express";
 import { PageJsonItem, UpdateSettingsParams } from "@shared/interfaces/cmsInterface";
 import { themeMessages } from "@shared/constants";
 import { uploadFileMiddleware } from "@blueprint/shared/middleware";
-import { responseHandler2 as responseHandler } from "@blueprint/shared/utils";
+import {   responseHandler } from "@blueprint/shared/utils";
 import { getBaseUrl } from "@blueprint/backend/api/utils/baseUrl";
 import {
   checkPageExistService,
