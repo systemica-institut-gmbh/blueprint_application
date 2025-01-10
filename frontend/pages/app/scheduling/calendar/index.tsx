@@ -1,56 +1,120 @@
+import { useContext, useEffect, useState } from "react";
+import { useRouter } from "next/router";
+import { AuthContext } from "context/auth.context";
+import { getAllBookingsByUserService } from "services/calDav/calDavService";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { AxiosError } from "axios";
 import CalendarWeeklyScheduler from "@blueprint/frontend/components/calendar/calendarWeeklyScheduler";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import SchedulingMenus from "../menus";
 
+// Correct type definition for BookingList
+type BookingList = {
+    date: string;
+    startTime: string;
+    endTime: string;
+    color: "Primary" | "Secondary" | "Success" | "Warning" | "Error" | "Info"; // Literal types for color
+    text: React.ReactNode;
+};
+
 const Calendar = () => {
-    const events = [
-        {
-            date: "2024-12-24",
-            startTime: "08:00",
-            endTime: "09:30",
-            color: "Info",
-            text: "Team Meeting",
-        },
-        {
-            date: "2024-12-26",
-            startTime: "08:40",
-            endTime: "09:50",
-            color: "Primary",
-            text: "Client Meeting",
-        },
-        {
-            date: "2024-12-24",
-            startTime: "10:00",
-            endTime: "11:00",
-            color: "Secondary",
-            text: "Project Review",
-        },
-    ] as {
-        date: string;
-        startTime: string;
-        endTime: string;
-        color: "Primary" | "Secondary" | "Success" | "Warning" | "Error" | "Info";
-        text: string;
-    }[];
+    const router = useRouter();
+
+    // Get the user data from the authentication context
+    const { state: AuthState } = useContext(AuthContext) || { state: { userData: null } };
+
+    const [bookingList, setBookingList] = useState([]); // Define as an empty array to start
+    const [events, setEvents] = useState<BookingList[]>([]); // Define the events state with BookingList type
+    const [date, setDate] = useState<{ startDate: Date | null, endDate: Date | null }>({
+        startDate: null,
+        endDate: null,
+    });
+
+    const getAllBookings = async () => {
+        try {
+            if (date?.startDate && date?.endDate) {
+                // Convert Dates to ISO string format or YYYY-MM-DD format
+                const startDateStr = date.startDate.toISOString().split("T")[0]; // YYYY-MM-DD format
+                const endDateStr = date.endDate.toISOString().split("T")[0]; // YYYY-MM-DD format
+
+                const creatorId = AuthState.userData._id;
+                const response = await getAllBookingsByUserService(creatorId, startDateStr, endDateStr);
+
+                if (response.status === 200) {
+                    const responseData = response.data.data;
+                    setBookingList(responseData.list);
+                }
+            }
+        } catch (error) {
+            errorResponseApiHandler(error as AxiosError, router);
+        }
+    };
+
+    useEffect(() => {
+        if (AuthState.userData._id && date?.startDate && date?.endDate) {
+            getAllBookings();
+        }
+    }, [AuthState.userData._id, date]); // Trigger on change of date
+
+    useEffect(() => {
+        if (bookingList?.length > 0) {
+            const today = new Date(); // Set today's date (adjust as needed)
+
+            const transformedAppointments = bookingList.map((appointment: any) => {
+                // Extract the date in "YYYY-MM-DD" format
+                const appointmentDate = appointment.date.split("T")[0];
+                // Convert the string date to a Date object for comparison
+                const appointmentDateObj = new Date(appointmentDate);
+                // Determine the color based on the date comparison
+                let color: "Primary" | "Secondary" | "Success" | "Warning" | "Error" | "Info" = "Primary"; // Default color
+
+                if (appointmentDateObj < today) {
+                    color = "Warning"; // Past date
+                } else if (appointmentDateObj.toDateString() === today.toDateString()) {
+                    color = "Primary"; // Today's date
+                } else {
+                    color = "Success"; // Future date
+                }
+
+                // Return the transformed appointment object with the assigned color
+                return {
+                    date: appointmentDate, // Date in "YYYY-MM-DD" format
+                    startTime: appointment.startTime,
+                    endTime: appointment.endTime,
+                    color: color,  // Assigned color
+                    text: `<div>${appointment.serviceId.serviceTitle}<br/>${appointment.externalUserId.firstName} ${appointment.externalUserId.lastName}<br/>${appointment.externalUserId.cipher}</div>`,  // JSX element for text
+                };
+            });
+
+            setEvents(transformedAppointments);  // Set the transformed events
+        }
+    }, [bookingList]);
+
+    const handleWeekChangeCallback = (startDay: Date, lastDay: Date) => {
+        setDate({
+            startDate: startDay,
+            endDate: lastDay
+        });
+    };
 
     return (
-        <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
+        <PrivateRoute allowedRoles={[1, 2, 3]}>
             <AdminLayout>
                 <Breadcrumbs breadcrumbs={[{ href: "/app/scheduling/calendar", text: "Terminplanung" }, { href: "", text: "Terminangebote" }]} />
-
                 <SchedulingMenus />
-
                 <CalendarWeeklyScheduler
                     daysCount={6}
                     startTime="07:00"
                     endTime="19:00"
                     duration={60}
-                    events={events}
+                    events={events}  // Pass the events array here
+                    weekChangeCallback={handleWeekChangeCallback}  // Pass callback here
                 />
             </AdminLayout>
         </PrivateRoute>
     );
 };
+
 export default Calendar;

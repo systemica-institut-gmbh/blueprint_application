@@ -140,3 +140,15 @@ export const updateAppointmentBookingService = async (payload: UpdateAppointment
 export const deleteAppointmentBookingService = async (token: string) => {
     return await axiosInstance.delete(`/calDav/deleteAppointmentBooking/${token}`);
 }
+
+/**
+ * Retrieves all bookings made by a user within a specified date range.
+ * 
+ * @param {string} creatorId - The ID of the user who created the bookings.
+ * @param {string} startDate - The start date of the date range (in ISO format).
+ * @param {string} endDate - The end date of the date range (in ISO format).
+ * @returns {Promise} The axios response promise containing the list of bookings.
+ */
+export const getAllBookingsByUserService = async (creatorId: string, startDate: string, endDate: string) => {
+    return await axiosInstance.get(`/calDav/getAllBookingsByUser/${creatorId}?startDate=${startDate}&endDate=${endDate}`);
+};
