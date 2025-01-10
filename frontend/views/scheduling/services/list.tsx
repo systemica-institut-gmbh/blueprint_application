@@ -1,10 +1,17 @@
 import { useRouter } from "next/router";
 import { useState } from "react";
-import { themeColors } from "constants/colorCodes"
-import Table from "@blueprint/frontend/components/table/table"
-import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed"
-import { TableColumn } from "@shared/interfaces/generalInterface"
+import { themeColors } from "constants/colorCodes";
+import Table from "@blueprint/frontend/components/table/table";
+import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
+import { TableColumn } from "@shared/interfaces/generalInterface";
 
+/**
+ * Props for ServicesList component
+ * @interface ServicesListProps
+ * @property {Array} list - List of services with _id and serviceTitle.
+ * @property {Function} setOpen - Function to set the open state of the delete confirmation modal.
+ * @property {Function} setDeleteId - Function to set the ID of the item to be deleted.
+ */
 interface ServicesListProps {
     list: {
         _id: string;
@@ -14,11 +21,19 @@ interface ServicesListProps {
     setDeleteId: (id: string | null) => void;
 }
 
+/**
+ * ServicesList component renders a table of services with actions to edit or delete.
+ * @param {ServicesListProps} props - The component props
+ * @returns {JSX.Element}
+ */
 const ServicesList: React.FC<ServicesListProps> = ({ list, setOpen, setDeleteId }) => {
     const router = useRouter(); // Initialize the router for navigation
     const [pencilIcon, setPencilIcon] = useState<boolean>(false); // State to control visibility of pencil icon (editing state)
 
-    // Column definitions for the CMS table
+    /**
+     * Column definitions for the CMS table.
+     * @type {TableColumn[]}
+     */
     const columns: TableColumn[] = [
         {
             header: "Terminangebot", // Column header text
@@ -53,11 +68,12 @@ const ServicesList: React.FC<ServicesListProps> = ({ list, setOpen, setDeleteId 
         },
     ];
 
-    // Navigates to the page for adding a new CMS item.
+    /**
+     * Navigate to the page for adding a new service.
+     */
     const handleAddPage = () => {
         router.push("/app/scheduling/services/add"); // Navigate to the add new service page
     };
-
 
     return (
         <>
@@ -78,7 +94,7 @@ const ServicesList: React.FC<ServicesListProps> = ({ list, setOpen, setDeleteId 
                 onMouseLeave={() => setPencilIcon(false)}
             />
         </>
-    )
-}
+    );
+};
 
-export default ServicesList
+export default ServicesList;

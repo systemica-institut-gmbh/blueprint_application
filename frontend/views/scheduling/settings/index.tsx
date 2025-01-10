@@ -1,5 +1,5 @@
-import { useRouter } from "next/router";
 import { useContext, useEffect, useState } from "react";
+import { useRouter } from "next/router";
 import dayjs from "dayjs";
 import { AuthContext } from "context/auth.context";
 import TimePickerInput from "@blueprint/frontend/components/timePicker/timePicker";
@@ -10,6 +10,10 @@ import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import { themeMessages } from "@shared/constants";
 
+/**
+ * SettingsForm component allows the user to configure their working hours,
+ * weekend availability, and personal information for appointment booking.
+ */
 const SettingsForm = () => {
     // Router instance for navigation
     const router = useRouter();
@@ -28,19 +32,30 @@ const SettingsForm = () => {
     // Form context for managing form values and validation
     const { register, setValue, formState: { errors } } = useFormContext();
 
-    // Handle the change of the start time input
+    /**
+     * Handles the change of the start time input.
+     * Updates the start time state and form value.
+     * @param newValue - The new value for the start time input
+     */
     const handleStartTimeChange = (newValue: any) => {
         setStartTime(newValue); // Update the start time state
         setValue("startTime", newValue, { shouldValidate: true }); // Update the form value and trigger validation
     };
 
-    // Handle the change of the end time input
+    /**
+     * Handles the change of the end time input.
+     * Updates the end time state and form value.
+     * @param newValue - The new value for the end time input
+     */
     const handleEndTimeChange = (newValue: any) => {
         setEndTime(newValue); // Update the end time state
         setValue("endTime", newValue, { shouldValidate: true }); // Update the form value and trigger validation
     };
 
-    // Effect hook to initialize the form with user scheduling data when available
+    /**
+     * Effect hook to initialize the form with user scheduling data when available.
+     * Converts the start time and end time strings to Day.js objects and sets the corresponding form values.
+     */
     useEffect(() => {
         if (settingsData) {
             // Convert the start time and end time strings to Day.js objects
@@ -54,10 +69,10 @@ const SettingsForm = () => {
                 .second(0)
                 .millisecond(0);
 
-            setStartTime(startTimeObj) // Set the start time state
-            setEndTime(endTimeObj) // Set the end time state
-            setValue("startTime", startTimeObj, { shouldValidate: true }) // Set form value for start time
-            setValue("endTime", endTimeObj, { shouldValidate: true }) // Set form value for end time
+            setStartTime(startTimeObj); // Set the start time state
+            setEndTime(endTimeObj); // Set the end time state
+            setValue("startTime", startTimeObj, { shouldValidate: true }); // Set form value for start time
+            setValue("endTime", endTimeObj, { shouldValidate: true }); // Set form value for end time
 
             setWorkingWeek(settingsData.availableOnWeekend); // Set working week state (whether available on weekends)
             setValue("availableOnWeekend", settingsData.availableOnWeekend, { shouldValidate: true }); // Set form value for weekend availability

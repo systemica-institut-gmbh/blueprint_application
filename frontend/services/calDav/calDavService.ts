@@ -87,23 +87,56 @@ export const createAvailabilityService = async (userId: string, payload: {
     return await axiosInstance.post(`/calDav/availabilty/${userId}`, payload);
 }
 
-
+/**
+ * Creates an appointment booking.
+ * 
+ * @param {Object} payload - The payload containing appointment details.
+ * @param {string} payload.serviceId - The ID of the service for the appointment.
+ * @param {Date | null} payload.date - The date of the appointment.
+ * @returns {Promise} The axios response promise.
+ */
 export const createAppointmentBookingService = async (payload: { serviceId: string, date: Date | null }) => {
     return await axiosInstance.post(`/calDav/createAppointmentBooking`, payload);
 }
 
+/**
+ * Retrieves available slots for a specific date.
+ * 
+ * @param {Object} payload - The payload containing the service ID and date.
+ * @param {string} payload.serviceId - The ID of the service to check availability for.
+ * @param {Date | null} payload.date - The date to retrieve available slots for.
+ * @returns {Promise} The axios response promise containing available slots.
+ */
 export const getAvailableSlotsByDateService = async (payload: { serviceId: string, date: Date | null }) => {
     return await axiosInstance.post(`/calDav/getAvailableSlotsByDate`, payload);
 }
 
+/**
+ * Retrieves booking data using a token.
+ * 
+ * @param {string} token - The booking token to fetch associated data.
+ * @returns {Promise} The axios response promise containing booking data.
+ */
 export const getBookingDataByTokenService = async (token: string) => {
     return await axiosInstance.get(`/calDav/getBookingDataByToken/${token}`);
 }
 
+/**
+ * Updates an existing appointment booking.
+ * 
+ * @param {UpdateAppointmentBookingPayload} payload - The new data to update the appointment with.
+ * @returns {Promise} The axios response promise.
+ */
 export const updateAppointmentBookingService = async (payload: UpdateAppointmentBookingPayload) => {
     return await axiosInstance.put(`/calDav/updateAppointmentBooking`, payload);
 }
 
+/**
+ * Deletes an appointment booking using a token.
+ * 
+ * @param {string} token - The token identifying the appointment to delete.
+ * @returns {Promise} The axios response promise.
+ */
 export const deleteAppointmentBookingService = async (token: string) => {
     return await axiosInstance.delete(`/calDav/deleteAppointmentBooking/${token}`);
 }

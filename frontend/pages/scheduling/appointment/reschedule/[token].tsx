@@ -16,14 +16,17 @@ import AppointmentAction from "views/scheduling/appointment/action";
 
 // Set the locale to German
 dayjs.locale('de');
+
+/**
+ * Component that allows the user to reschedule an appointment.
+ * Handles fetching booking data, selecting a new slot, and confirming the reschedule.
+ * 
+ * @component
+ * @returns {JSX.Element} The SchedulingConfirmation page layout with its logic and UI components.
+ */
 const RescheduleAppointment = () => {
     const router = useRouter();
     const { token } = router.query; // token: string | string[] | undefined
-
-    const [bookingData, setBookingData] = useState<{ creatorDetails: UserAll, serviceId: ICalDav, date: Dayjs | null; startTime: string, _id: string }>();
-
-    const [submitted, setSubmitted] = useState<boolean>(false)
-    const [confirmed, setConfirmed] = useState<boolean>(false)
 
     // Context for scheduling state and dispatch
     const { state: schedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
@@ -31,8 +34,19 @@ const RescheduleAppointment = () => {
         dispatch: () => { },
     };
 
+    // State to hold booking data
+    const [bookingData, setBookingData] = useState<{ creatorDetails: UserAll, serviceId: ICalDav, date: Dayjs | null; startTime: string, _id: string }>();
+    // State to handle whether the form has been submitted
+    const [submitted, setSubmitted] = useState<boolean>(false)
+    // State to handle whether the form has been confirmed
+    const [confirmed, setConfirmed] = useState<boolean>(false)
+    // State to hold finaldata
     const [finalData, setFinalData] = useState(schedulingState);
 
+    /**
+     * Callback function to update scheduling context with booking data.
+     * @param {BookingDataResponse} responseData - The booking data response to update context with.
+     */
     const getbookingCallBack = (responseData: BookingDataResponse) => {
         SchedulingDispatch({
             type: "SCHEDULING_SERVICE",
@@ -54,16 +68,20 @@ const RescheduleAppointment = () => {
             payload: { slot: { date: dayjs(responseData.date).toDate(), startTime: responseData.startTime, endTime: responseData.endTime } },
         });
 
-        setBookingData(responseData);
+        setBookingData(responseData); // Set the booking data to state
     }
 
+    /**
+     * Handles the submission of a selected slot for rescheduling.
+     * @param {string} slot - The time slot selected by the user.
+     * @param {Dayjs | null} date - The date for the selected slot.
+     */
     const handleSubmit = async (slot: string, date: Dayjs | null) => {
         if (date && token) {
-            const serviceDuration = bookingData?.serviceId?.serviceDuration || 0;
-            const yesterday = dayjs().subtract(1, "day").format("YYYY-MM-DD");
-            const endTime = dayjs(`${yesterday}T${slot}`).add(serviceDuration, "minute").format("HH:mm");
+            const serviceDuration = bookingData?.serviceId?.serviceDuration || 0; // Get the service duration
+            const yesterday = dayjs().subtract(1, "day").format("YYYY-MM-DD"); // Get yesterday's date
+            const endTime = dayjs(`${yesterday}T${slot}`).add(serviceDuration, "minute").format("HH:mm"); // Calculate the end time
 
-            // Make sure payload structure matches the expected state
             const payload = {
                 slot: {
                     date: date?.toDate() || null,  // Ensure date is non-null
@@ -72,22 +90,24 @@ const RescheduleAppointment = () => {
                 }
             };
 
-            // Dispatching the action
+            // Dispatching the action to update the scheduling context
             SchedulingDispatch({
                 type: "SCHEDULING_DATA",
                 payload: payload,
             });
 
-            // Update finalData state with the new slot data
-            setFinalData({ ...schedulingState, slot: payload.slot });
+            setFinalData({ ...schedulingState, slot: payload.slot }); // Update the finalData with new slot data
 
-            setSubmitted(true);
+            setSubmitted(true); // Set the submitted flag to true
         }
     }
 
+    /**
+     * Handles confirming the rescheduled appointment and sending the update request.
+     */
     const handleConfirm = async () => {
         try {
-            if (finalData?.user?._id && token && bookingData?._id) {
+            if (finalData?.user?._id && token && bookingData?._id) { // Check if necessary data is available
                 const payload: UpdateAppointmentBookingPayload = {
                     token: token.toString(),
                     bookingId: bookingData?._id.toString(),
@@ -95,12 +115,13 @@ const RescheduleAppointment = () => {
                     startTime: finalData.slot?.startTime || "",
                     endTime: finalData.slot?.endTime || "",
                 };
-                const response = await updateAppointmentBookingService(payload);
+
+                const response = await updateAppointmentBookingService(payload); // Call service to update appointment
                 if (response.status === 200) {
-                    setConfirmed(true)
-                    setFinalData(schedulingState)
-                    toast.custom(<Toast message={response?.data?.message} />);
-                    SchedulingDispatch({ type: "INITIAL_STATE" });
+                    setConfirmed(true); // Set confirmed flag to true
+                    setFinalData(schedulingState); // Update the finalData with current scheduling state
+                    toast.custom(<Toast message={response?.data?.message} />); // Show confirmation toast
+                    SchedulingDispatch({ type: "INITIAL_STATE" }); // Reset the scheduling state
                 }
             }
         } catch (error) {
@@ -117,14 +138,14 @@ const RescheduleAppointment = () => {
                 text="Auswählen"
                 classes="w-full"
                 aria-label="Auswählen"
-                onClick={() => setSubmitted(false)}
+                onClick={() => setSubmitted(false)} // Reset submitted flag on "Auswählen"
             />
             <ButtonPrimary
                 type="button"
                 text="Bestätigen"
                 classes="w-full"
                 aria-label="Bestätigen"
-                onClick={handleConfirm}
+                onClick={handleConfirm} // Trigger the handleConfirm function when clicked
             />
         </div>
     );

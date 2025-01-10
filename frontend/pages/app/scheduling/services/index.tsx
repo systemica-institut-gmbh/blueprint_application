@@ -1,21 +1,28 @@
-
+import { useCallback, useContext, useEffect, useState } from "react";
+import { useRouter } from "next/router";
+import { AxiosError } from "axios";
+import SchedulingMenus from "../menus";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs"
 import { AdminLayout } from "components/layout/layout"
 import PrivateRoute from "components/privateRoute/privateRoute"
-import Notice from "@blueprint/frontend/components/notice/notice"
-import SchedulingMenus from "../menus";
 import ServicesList from "views/scheduling/services/list";
-import H2 from "@blueprint/frontend/components/h2/h2";
-import { useCallback, useContext, useEffect, useState } from "react";
 import { deleteCalDavService, getAllCalDavsByCreatorService } from "services/calDav/calDavService";
+import { AuthContext } from "context/auth.context";
+import H2 from "@blueprint/frontend/components/h2/h2";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { AxiosError } from "axios";
 import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
 import Confirmation from "@blueprint/frontend/components/confirmation/confirmation";
-import { useRouter } from "next/router";
-import { AuthContext } from "context/auth.context";
+import Notice from "@blueprint/frontend/components/notice/notice"
 
+/**
+ * SchedulingServiceList Component
+ *
+ * This component displays a paginated list of scheduling services created by the authenticated user.
+ * Users can delete, view, or manage scheduling services from this interface.
+ * 
+ * @returns {JSX.Element} The `SchedulingServiceList` component.
+ */
 const SchedulingServiceList = () => {
     const router = useRouter(); // Initialize the router for navigation
     const [page, setPage] = useState({ pagenum: 1, total: 0 }); // State to manage pagination details (current page and total items)

@@ -17,15 +17,14 @@ import { UserAll } from "@blueprint/shared/interfaces/userInterface";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
+// Set the locale to German
+dayjs.locale('de');
+
 /**
  * Component for displaying the scheduling appointment page.
  * Fetches user and service data and allows the user to select a time slot for an appointment.
  * @returns JSX.Element
  */
-
-// Set the locale to German
-dayjs.locale('de');
-
 const SchedulingAppointment = () => {
     const router = useRouter();
     const { serviceId } = router.query;

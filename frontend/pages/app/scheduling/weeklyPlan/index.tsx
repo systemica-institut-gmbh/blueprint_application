@@ -2,16 +2,16 @@ import { useCallback, useContext, useEffect, useState } from "react";
 import { AxiosError } from "axios";
 import { useRouter } from "next/router";
 import SchedulingMenus from "../menus";
+import { AuthContext } from "context/auth.context";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import ServiceSelection from "views/scheduling/weeklyPlan/serviceSelection";
+import { createAvailabilityService, getAllCalDavsByCreatorService } from "services/calDav/calDavService";
 import { Events, ServiceObject, TimeRangeData } from "@shared/interfaces/calDavInterface";
 import CalendarWeeklyScheduler from "@blueprint/frontend/components/calendar/calendarWeeklyScheduler";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import H2 from "@blueprint/frontend/components/h2/h2";
-import { createAvailabilityService, getAllCalDavsByCreatorService } from "services/calDav/calDavService";
-import { AuthContext } from "context/auth.context";
 import { getDayFromDate } from "@blueprint/shared/utils/getDayFromDate"
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { getDateFromDay } from "@blueprint/shared/utils/getDateFromDay";

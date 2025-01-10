@@ -16,19 +16,27 @@ import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 
 /**
- * Component for displaying the scheduling appointment page.
- * Fetches user and service data and allows the user to select a time slot for an appointment.
- * @returns JSX.Element
-*/
+ * SchedulingConfirmation Component
+ *
+ * This component handles the scheduling of an appointment. It fetches user and service data, allows the user to
+ * select a time slot, and confirms the booking. If the user has not set availability, a message is displayed.
+ * The component uses context to manage scheduling data and communicates with backend services to create the appointment.
+ *
+ * @component
+ * @returns {JSX.Element} The SchedulingConfirmation page layout with its logic and UI components.
+ */
 const SchedulingConfirmation = () => {
     const router = useRouter();
     const { serviceId } = router.query;
 
     // State to hold user data
     const [userData, setUserData] = useState<UserAll | null>(null);
+
     // State to hold service data
     const [serviceData, setServiceData] = useState<ICalDav | null>(null);
-    const [submitted, setSubmitted] = useState<boolean>(false)
+
+    // State to handle whether the form has been submitted
+    const [submitted, setSubmitted] = useState<boolean>(false);
 
     // Context for scheduling state and dispatch
     const { state: schedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
@@ -36,9 +44,13 @@ const SchedulingConfirmation = () => {
         dispatch: () => { },
     };
 
-    const [finalData, setFinalData] = useState(schedulingState)
+    // State to hold final data (user, service, and appointment details)
+    const [finalData, setFinalData] = useState(schedulingState);
 
-    // Renders a button component with "Auswählen" (Select) text.
+    /**
+     * Renders the button components for selecting and confirming the appointment.
+     * @returns {JSX.Element} The buttons for confirming or canceling the appointment.
+     */
     const renderButton = () => (
         <div className="flex gap-4">
             <ButtonSecondary
@@ -58,7 +70,10 @@ const SchedulingConfirmation = () => {
         </div>
     );
 
-    // Fetch user data by creator ID and update the context state.
+    /**
+     * Fetches user data by creator ID and updates the context state with the user details.
+     * @param {string} creatorId - The creator ID of the user whose data needs to be fetched.
+     */
     const getUserData = async (creatorId: string) => {
         try {
             // Send a request to fetch user data by creator ID
@@ -82,7 +97,10 @@ const SchedulingConfirmation = () => {
         }
     };
 
-    // Fetch service data by service ID and update the context state.
+    /**
+     * Fetches the service data based on the service ID and updates the context and local state.
+     * @returns {Promise<void>}
+     */
     const fetchService = useCallback(async () => {
         if (serviceId) {
             try {
@@ -118,6 +136,10 @@ const SchedulingConfirmation = () => {
         }
     }, [serviceId, finalData, SchedulingDispatch]);
 
+    /**
+     * Handles the confirmation of the appointment booking.
+     * @returns {Promise<void>}
+     */
     const handleConfirm = async () => {
         try {
             if (finalData?.user?._id) {
@@ -148,24 +170,28 @@ const SchedulingConfirmation = () => {
                 const response = await createAppointmentBookingService(payload);
                 if (response.status === 200) {
                     setSubmitted(true);
-                    setFinalData(schedulingState)
+                    setFinalData(schedulingState);
                     toast.custom(<Toast message={response?.data?.message} />);
                     SchedulingDispatch({ type: "INITIAL_STATE" });
                 }
-
             }
         } catch (error) {
             // Handle any errors using the error response handler
             errorResponseApiHandler(error as AxiosError, router);
         }
-    }
+    };
 
+    /**
+     * Handles the cancellation of the appointment and resets scheduling state.
+     */
     const handleCancel = () => {
         SchedulingDispatch({ type: "INITIAL_STATE" });
-        router.push(`/scheduling/${finalData?.user?._id}`)
-    }
+        router.push(`/scheduling/${finalData?.user?._id}`);
+    };
 
-    // Effect hook to fetch service data and ensure an appointment cipher exists in the state.
+    /**
+     * Effect hook that fetches service data and ensures the availability of appointment details.
+     */
     useEffect(() => {
         if (serviceId) {
             // If the appointment cipher is not set in the scheduling state, redirect to the service page
@@ -180,7 +206,7 @@ const SchedulingConfirmation = () => {
                 if (finalData?.user) {
                     setUserData(finalData.user);
                 }
-                setServiceData(finalData?.service)
+                setServiceData(finalData?.service);
             }
         }
     }, [serviceId]);

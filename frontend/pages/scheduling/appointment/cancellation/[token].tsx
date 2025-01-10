@@ -12,13 +12,31 @@ import { BookingDataResponse, ICalDav } from "@blueprint/shared/interfaces/calDa
 import { UserAll } from "@blueprint/shared/interfaces/userInterface";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 
-// Set the locale to German
+/**
+ * CancelAppointment Component
+ *
+ * This component handles the cancellation of an appointment. It uses context to manage scheduling data
+ * and communicates with backend services to delete an appointment. The component also displays a confirmation button
+ * and provides feedback to the user through toast notifications.
+ *
+ * @component
+ * @returns {JSX.Element} The CancelAppointment page layout with its logic and UI components.
+ */
 const CancelAppointment = () => {
     const router = useRouter();
     const { token } = router.query; // token: string | string[] | undefined
 
-    const [bookingData, setBookingData] = useState<{ creatorDetails: UserAll, serviceId: ICalDav, date: Dayjs | null; startTime: string, _id: string }>();
-    const [submitted, setSubmitted] = useState<boolean>(false)
+    // State hold for booking data
+    const [bookingData, setBookingData] = useState<{
+        creatorDetails: UserAll;
+        serviceId: ICalDav;
+        date: Dayjs | null;
+        startTime: string;
+        _id: string;
+    }>();
+
+    // Hold state for submit press or not
+    const [submitted, setSubmitted] = useState<boolean>(false);
 
     // Context for scheduling state and dispatch
     const { state: schedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
@@ -26,6 +44,7 @@ const CancelAppointment = () => {
         dispatch: () => { },
     };
 
+    // Callback to process booking data and update scheduling context.
     const getbookingCallBack = (responseData: BookingDataResponse) => {
         SchedulingDispatch({
             type: "SCHEDULING_SERVICE",
@@ -44,18 +63,25 @@ const CancelAppointment = () => {
 
         SchedulingDispatch({
             type: "SCHEDULING_DATA",
-            payload: { slot: { date: dayjs(responseData.date).toDate(), startTime: responseData.startTime, endTime: responseData.endTime } },
+            payload: {
+                slot: {
+                    date: dayjs(responseData.date).toDate(),
+                    startTime: responseData.startTime,
+                    endTime: responseData.endTime,
+                },
+            },
         });
 
-        setBookingData(responseData)
-    }
+        setBookingData(responseData);
+    };
 
+    // Handles the confirmation of the appointment cancellation.
     const handleConfirm = async () => {
         try {
             if (schedulingState?.user?._id && token && bookingData?._id) {
                 const response = await deleteAppointmentBookingService(token.toString());
                 if (response.status === 200) {
-                    setSubmitted(true)
+                    setSubmitted(true);
                     toast.custom(<Toast message={response.data.message} />);
                     SchedulingDispatch({ type: "INITIAL_STATE" });
                 }
@@ -64,9 +90,9 @@ const CancelAppointment = () => {
             // Handle any errors using the error response handler
             errorResponseApiHandler(error as AxiosError, router);
         }
-    }
+    };
 
-    // Renders a button component with "Auswählen" (Select) text.
+    // Renders the confirmation button for canceling the appointment.
     const renderButton = () => (
         <div className="flex gap-4">
             <ButtonPrimary
@@ -81,7 +107,14 @@ const CancelAppointment = () => {
 
     return (
         <SchedulingLayout>
-            <AppointmentAction action={2} submitted={submitted} schedulingData={schedulingState} bookingData={bookingData} renderButton={renderButton} getbookingCallBack={getbookingCallBack} />
+            <AppointmentAction
+                action={2}
+                submitted={submitted}
+                schedulingData={schedulingState}
+                bookingData={bookingData}
+                renderButton={renderButton}
+                getbookingCallBack={getbookingCallBack}
+            />
         </SchedulingLayout>
     );
 };

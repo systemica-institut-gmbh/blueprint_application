@@ -49,8 +49,8 @@ const nextConfig = {
         destination: '/scheduling/appointment/reschedule/:token',
       },
       {
-        source: "/appointment/cancel/:id",
-        destination: "/scheduling/appointment/cancel/:id",
+        source: "/appointment/cancellation/:id",
+        destination: "/scheduling/appointment/cancellation/:id",
       },
       {
         source: "/app/user-settings",

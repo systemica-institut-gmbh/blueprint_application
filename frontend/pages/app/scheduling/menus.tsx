@@ -1,9 +1,19 @@
+import { useRouter } from "next/router"
+import { themeColors } from "constants/colorCodes"
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary"
 import H1 from "@blueprint/frontend/components/h1/h1"
 import { AddressBookIcon, BrowsersIcon, CalendarIcon, IdentificationBadgeIcon, IntersectIcon } from "@blueprint/frontend/components/icons/icons"
-import { themeColors } from "constants/colorCodes"
-import { useRouter } from "next/router"
 
+/**
+ * SchedulingMenus Component
+ *
+ * This component renders a menu with navigation options for scheduling features.
+ * It displays a title and a grid of buttons, each leading to a different page within the scheduling section of the app.
+ * Icons are used to visually represent the purpose of each menu option.
+ *
+ * @component
+ * @returns {JSX.Element} A grid of navigation buttons for scheduling.
+ */
 const SchedulingMenus = () => {
     const router = useRouter()
     return (

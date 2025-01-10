@@ -3,14 +3,27 @@ import UserProfileInfo from "@blueprint/frontend/components/userProfileInfo/user
 import { UserAll } from "@blueprint/shared/interfaces/userInterface";
 import { FC } from "react";
 
+// Props for the InviterInfo component.
 interface InviterInfoProps {
-    userData: UserAll;
+    userData: UserAll; // User data that will be displayed in the inviter's profile section.
 }
 
+/**
+ * InviterInfo component renders important information about an inviter.
+ * It includes a header with a title and displays the user's profile information.
+ * 
+ * @param {InviterInfoProps} props - The props for the component containing user data.
+ * @returns {JSX.Element} - The rendered JSX of the inviter information section.
+ */
 const InviterInfo: FC<InviterInfoProps> = ({ userData }) => {
     return (
         <div className="pt-12">
-            <H1 text="Wichtige Informationen" className="!text-[32px] !leading-[38px] !font-semibold !pb-4" />
+            {/* Title header */}
+            <H1
+                text="Wichtige Informationen"
+                className="!text-[32px] !leading-[38px] !font-semibold !pb-4"
+            />
+            {/* User profile information section */}
             <UserProfileInfo userData={userData} />
         </div>
     );

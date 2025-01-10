@@ -3,13 +3,21 @@ import { useRouter } from "next/router"
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs"
 import { AdminLayout } from "components/layout/layout"
 import PrivateRoute from "components/privateRoute/privateRoute"
-import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm"
 import ServicesEditForm from "views/scheduling/services/addEdit"
-import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler"
 import { updateCalDavService } from "services/calDav/calDavService"
+import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm"
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler"
 import { IServiceDetails } from "@blueprint/shared/interfaces/calDavInterface"
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 
+/**
+ * ServicesEdit Component
+ * 
+ * This component provides a page for editing an existing service. It includes a form for updating service details
+ * and handles the submission of the updated data to the server.
+ * 
+ * @returns {JSX.Element} The `ServicesEdit` component.
+ */
 const ServicesEdit = () => {
     const router = useRouter(); // Initialize the router for navigation
     const { serviceId } = router.query; // Extract serviceId from the query parameters

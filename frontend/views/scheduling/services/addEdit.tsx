@@ -14,6 +14,17 @@ import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponse
 import { AxiosError } from "axios";
 import { ICalDav } from "@blueprint/shared/interfaces/calDavInterface";
 
+/**
+ * Service Add Form component.
+ * 
+ * This component handles the form used to create or update a service. It fetches data from the server
+ * for existing services (if a service ID is provided) and allows the user to input details such as the 
+ * service title, duration, cost, description, and location.
+ * 
+ * @param {Object} props - The component props.
+ * @param {string | string[] | undefined} [props.serviceId] - The service ID to fetch data for updating the form.
+ * @returns {JSX.Element} The JSX representation of the form.
+ */
 const ServicesAddForm: React.FC<{ serviceId?: string | string[] | undefined }> = ({ serviceId }) => {
     const router = useRouter(); // Initialize the router for navigation
     const [getData, setGetData] = useState<ICalDav | null>(null); // State to store event data fetched from the server
@@ -25,6 +36,9 @@ const ServicesAddForm: React.FC<{ serviceId?: string | string[] | undefined }> =
         formState: { errors }, // Contains errors related to form validation
     } = useFormContext();
 
+    /**
+     * Fetches service data for updating the form fields when serviceId is provided.
+     */
     useEffect(() => {
         const fetchData = async () => {
             if (serviceId) { // Check if the serviceId exists
@@ -230,4 +244,5 @@ const ServicesAddForm: React.FC<{ serviceId?: string | string[] | undefined }> =
         </>
     )
 }
-export default ServicesAddForm
+
+export default ServicesAddForm;
