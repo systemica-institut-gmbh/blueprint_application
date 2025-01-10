@@ -4,7 +4,7 @@ import CalenderBasic from "@blueprint/frontend/components/calendar/calendarBasic
 import H1 from "@blueprint/frontend/components/h1/h1";
 import H3 from "@blueprint/frontend/components/h3/h3";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { IAppointment, ICalDav, UpdateAppointmentBookingPayload } from "@blueprint/shared/interfaces/calDavInterface";
+import { ICalDav, UpdateAppointmentBookingPayload } from "@blueprint/shared/interfaces/calDavInterface";
 import { UserAll } from "@blueprint/shared/interfaces/userInterface";
 import { AxiosError } from "axios";
 import { SchedulingLayout } from "components/layout/layout";
@@ -45,17 +45,18 @@ const RescheduleAppointment = () => {
 
     const [finalData, setFinalData] = useState(schedulingState);
 
-    const handleSubmit = async () => {
-        if (selectedTimeSlot && date && token) {
+    const handleSubmit = async (slot: string) => {
+        if (date && token) {
+            setSelectedTimeSlot(slot)
             const serviceDuration = bookingData?.serviceId?.serviceDuration || 0;
             const yesterday = dayjs().subtract(1, "day").format("YYYY-MM-DD");
-            const endTime = dayjs(`${yesterday}T${selectedTimeSlot}`).add(serviceDuration, "minute").format("HH:mm");
+            const endTime = dayjs(`${yesterday}T${slot}`).add(serviceDuration, "minute").format("HH:mm");
 
             // Make sure payload structure matches the expected state
             const payload = {
                 slot: {
                     date: date?.toDate() || null,  // Ensure date is non-null
-                    startTime: selectedTimeSlot,
+                    startTime: slot,
                     endTime: endTime
                 }
             };
@@ -115,7 +116,6 @@ const RescheduleAppointment = () => {
                 setBookingData(responseData)
                 setSelectedTimeSlot(responseData.startTime)
                 setDate(formattedDate || today);
-                console.log("Booking details:", responseData); // Handle the response data
 
                 SchedulingDispatch({
                     type: "SCHEDULING_SERVICE",
@@ -234,7 +234,7 @@ const RescheduleAppointment = () => {
                                                             <div
                                                                 key={idx}
                                                                 className={`${selectedTimeSlot === slot && date && date.isSame(bookingData?.date, 'day') ? "bg-SecondaryHoverBtnColor" : "bg-SecondaryBtnColor "} hover:bg-SecondaryHoverBtnColor cursor-pointer py-2 px-8 md:px-12 lg:px-20 mb-3 mr-3 text-center whitespace-nowrap`}
-                                                                onClick={() => setSelectedTimeSlot(slot)}
+                                                                onClick={() => { ; handleSubmit(slot) }}
                                                             >
                                                                 <span className="interFonts text-base font-medium text-color0E0E0E">{slot}</span>
                                                             </div>
@@ -246,25 +246,6 @@ const RescheduleAppointment = () => {
                                     </div>
                                 </div>
                             </div>
-                            <div className="pt-8 grid grid-cols-12">
-                                <div className="col-span-6 text-left">
-                                    <ButtonSecondary
-                                        type="button"
-                                        text="Zurück"
-                                        classes="w-28"
-                                        onClick={() => { router.back() }}
-                                    />
-                                </div>
-                                <div className="col-span-6 text-right">
-                                    <ButtonPrimary
-                                        type="button"
-                                        text="Bestätigen"
-                                        classes="w-28 ml-6"
-                                        disabled={!selectedTimeSlot || !date || (date.isSame(bookingData?.date, 'day') && selectedTimeSlot === bookingData.startTime)}
-                                        onClick={handleSubmit}
-                                    />
-                                </div>
-                            </div>
                         </>
                         :
                         <div className="pt-12">
@@ -272,6 +253,7 @@ const RescheduleAppointment = () => {
                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                                     <SchedulingCard cardsData={[{
                                         id: finalData?.user?._id?.toString(),
+                                        title: bookingData?.serviceId?.serviceTitle,
                                         description: bookingData?.serviceId?.serviceDescription,
                                         duration: `${String(bookingData?.serviceId?.serviceDuration)} Minuten`,
                                         cost: `${String(bookingData?.serviceId?.serviceCost)} EUR`,

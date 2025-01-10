@@ -117,6 +117,7 @@ const excludedRoutes = [
   "/api/calDav/getAvailableSlotsByDate",
   "/api/calDav/getBookingDataByToken/:token",
   "/api/calDav/updateAppointmentBooking",
+  "/api/calDav/deleteAppointmentBooking/:token"
 ]
 
 // Use middleware to validate token and pass

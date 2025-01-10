@@ -103,3 +103,7 @@ export const getBookingDataByTokenService = async (token: string) => {
 export const updateAppointmentBookingService = async (payload: UpdateAppointmentBookingPayload) => {
     return await axiosInstance.put(`/calDav/updateAppointmentBooking`, payload);
 }
+
+export const deleteAppointmentBookingService = async (token: string) => {
+    return await axiosInstance.delete(`/calDav/deleteAppointmentBooking/${token}`);
+}
