@@ -1,14 +1,14 @@
 import { useContext, useEffect, useState } from "react";
 import { useRouter } from "next/router";
+import { AxiosError } from "axios";
+import SchedulingMenus from "../menus";
 import { AuthContext } from "context/auth.context";
 import { getAllBookingsByUserService } from "services/calDav/calDavService";
-import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { AxiosError } from "axios";
-import CalendarWeeklyScheduler from "@blueprint/frontend/components/calendar/calendarWeeklyScheduler";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
-import SchedulingMenus from "../menus";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import CalendarWeeklyScheduler from "@blueprint/frontend/components/calendar/calendarWeeklyScheduler";
 
 // Correct type definition for BookingList
 type BookingList = {
@@ -19,6 +19,11 @@ type BookingList = {
     text: React.ReactNode;
 };
 
+/**
+ * Calendar component that displays a weekly calendar with booking information.
+ * It fetches bookings for the authenticated user based on a selected date range
+ * and displays them in a calendar view with color coding for past, current, and future bookings.
+ */
 const Calendar = () => {
     const router = useRouter();
 
@@ -32,6 +37,7 @@ const Calendar = () => {
         endDate: null,
     });
 
+    // Fetches all bookings for the authenticated user within the specified date range.
     const getAllBookings = async () => {
         try {
             if (date?.startDate && date?.endDate) {
@@ -52,12 +58,14 @@ const Calendar = () => {
         }
     };
 
+    // Runs on mount and whenever the date or user data changes.
     useEffect(() => {
         if (AuthState.userData._id && date?.startDate && date?.endDate) {
             getAllBookings();
         }
     }, [AuthState.userData._id, date]); // Trigger on change of date
 
+    // Transforms the booking data into a format suitable for the calendar scheduler.
     useEffect(() => {
         if (bookingList?.length > 0) {
             const today = new Date(); // Set today's date (adjust as needed)
@@ -92,6 +100,7 @@ const Calendar = () => {
         }
     }, [bookingList]);
 
+    // Callback to handle week change in the calendar.
     const handleWeekChangeCallback = (startDay: Date, lastDay: Date) => {
         setDate({
             startDate: startDay,
