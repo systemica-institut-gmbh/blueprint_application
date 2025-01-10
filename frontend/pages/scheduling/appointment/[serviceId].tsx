@@ -5,6 +5,7 @@ import dayjs, { Dayjs } from "dayjs";
 import 'dayjs/locale/de';
 import { getByIdService } from "services/user/userService";
 import { getAvailableSlotsByDateService, getCalDavByIdService } from "services/calDav/calDavService";
+import InviterInfo from "views/scheduling/user/inviterInfo";
 import { SchedulingContext } from "context/scheduling.context";
 import { SchedulingLayout } from "components/layout/layout";
 import H1 from "@blueprint/frontend/components/h1/h1";
@@ -15,7 +16,6 @@ import CalenderBasic from "@blueprint/frontend/components/calendar/calendarBasic
 import { UserAll } from "@blueprint/shared/interfaces/userInterface";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
-import InviterInfo from "views/scheduling/user/inviterInfo";
 
 /**
  * Component for displaying the scheduling appointment page.

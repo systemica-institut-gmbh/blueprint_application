@@ -1,29 +1,25 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { AxiosError } from "axios";
-import dayjs from "dayjs";
 import { getByIdService } from "services/user/userService";
 import { createAppointmentBookingService, getCalDavByIdService } from "services/calDav/calDavService";
 import { SchedulingContext } from "context/scheduling.context";
 import { SchedulingLayout } from "components/layout/layout";
+import AppointmentAction from "views/scheduling/appointment/action";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import H1 from "@blueprint/frontend/components/h1/h1";
 import H3 from "@blueprint/frontend/components/h3/h3";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { CardData, IAppointment, ICalDav } from "@blueprint/shared/interfaces/calDavInterface";
+import { IAppointment, ICalDav } from "@blueprint/shared/interfaces/calDavInterface";
 import { UserAll } from "@blueprint/shared/interfaces/userInterface";
 import { IExternalUser } from "@blueprint/shared/interfaces/externalUserInterface";
-import SchedulingCard from "@blueprint/frontend/components/schedulingCard/schedulingCard";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
-import InviterInfo from "views/scheduling/user/inviterInfo";
 
 /**
  * Component for displaying the scheduling appointment page.
  * Fetches user and service data and allows the user to select a time slot for an appointment.
  * @returns JSX.Element
- */
-
+*/
 const SchedulingConfirmation = () => {
     const router = useRouter();
     const { serviceId } = router.query;
@@ -32,7 +28,7 @@ const SchedulingConfirmation = () => {
     const [userData, setUserData] = useState<UserAll | null>(null);
     // State to hold service data
     const [serviceData, setServiceData] = useState<ICalDav | null>(null);
-    const [confirmed, setConfirmed] = useState<boolean>(false)
+    const [submitted, setSubmitted] = useState<boolean>(false)
 
     // Context for scheduling state and dispatch
     const { state: schedulingState, dispatch: SchedulingDispatch } = useContext(SchedulingContext) || {
@@ -43,14 +39,14 @@ const SchedulingConfirmation = () => {
     const [finalData, setFinalData] = useState(schedulingState)
 
     // Renders a button component with "Auswählen" (Select) text.
-    const renderButton = (card: CardData) => (
+    const renderButton = () => (
         <div className="flex gap-4">
             <ButtonSecondary
                 type="button"
                 text="Auswählen"
                 classes="w-full"
                 aria-label="Auswählen"
-                onClick={() => handleCancel(card)}
+                onClick={handleCancel}
             />
             <ButtonPrimary
                 type="button"
@@ -151,9 +147,9 @@ const SchedulingConfirmation = () => {
 
                 const response = await createAppointmentBookingService(payload);
                 if (response.status === 200) {
-                    setConfirmed(true);
+                    setSubmitted(true);
                     setFinalData(schedulingState)
-                    toast.custom(<Toast message="Ihr Termin wurde erfolgreich vereinbart." />);
+                    toast.custom(<Toast message={response?.data?.message} />);
                     SchedulingDispatch({ type: "INITIAL_STATE" });
                 }
 
@@ -164,9 +160,9 @@ const SchedulingConfirmation = () => {
         }
     }
 
-    const handleCancel = (card: CardData) => {
+    const handleCancel = () => {
         SchedulingDispatch({ type: "INITIAL_STATE" });
-        router.push(`/scheduling/${card.id}`)
+        router.push(`/scheduling/${finalData?.user?._id}`)
     }
 
     // Effect hook to fetch service data and ensure an appointment cipher exists in the state.
@@ -194,40 +190,15 @@ const SchedulingConfirmation = () => {
     const hasAvailability = availability && availability?.length > 0;
 
     return (
-        <>
-            {userData && (
-                <SchedulingLayout>
-                    {hasAvailability ? (
-                        <>
-                            <H1 text={"Terminbuchung bestätigen"} className="!text-[32px] !leading-[38px] !font-semibold" />
-                            <H3 text={!confirmed ? `Bitte bestätigen Sie Ihre Terminbuchung.` : `Ihr Termin wurde erfolgreich vereinbart.`} className="md:w-1/3 !text-color0E0E0E !font-medium pt-6" />
-                            {finalData?.slot?.date && finalData?.slot?.startTime &&
-                                <div className="pt-12">
-                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                                        <SchedulingCard cardsData={[{
-                                            id: finalData?.user?._id?.toString(),
-                                            title: serviceData?.serviceTitle,
-                                            description: serviceData?.serviceDescription,
-                                            duration: `${String(serviceData?.serviceDuration)} Minuten`,
-                                            cost: `${String(serviceData?.serviceCost)} EUR`,
-                                            address: `${serviceData?.serviceStreet}, ${serviceData?.servicePincode} ${serviceData?.servicePlace}`,
-                                            date: finalData.slot.date ? dayjs(finalData.slot.date).format("DD.MM.YYYY") : "",
-                                            time: `${finalData.slot.startTime} - ${finalData.slot.endTime} Uhr`
-                                        }]} renderButton={!confirmed ? renderButton : () => null} />
-                                    </div>
-                                </div>
-                            }
-                            <InviterInfo userData={userData} />
-                        </>
-                    ) : (
-                        <H3
-                            text="Der Benutzer hat seine Verfügbarkeit nicht festgelegt. Um mit der Planung eines Dienstes fortzufahren, warten Sie bitte, bis der Benutzer seine Verfügbarkeit festlegt."
-                            className="md:w-1/2 !text-color0E0E0E !font-medium pt-6"
-                        />
-                    )}
-                </SchedulingLayout>
-            )}
-        </>
+        <SchedulingLayout>
+            {hasAvailability ?
+                <AppointmentAction action={1} submitted={submitted} schedulingData={finalData} bookingData={{ serviceId: serviceData, creatorDetails: userData }} renderButton={!submitted ? renderButton : () => null} />
+                : <H3
+                    text="Der Benutzer hat seine Verfügbarkeit nicht festgelegt. Um mit der Planung eines Dienstes fortzufahren, warten Sie bitte, bis der Benutzer seine Verfügbarkeit festlegt."
+                    className="md:w-1/2 !text-color0E0E0E !font-medium pt-6"
+                />
+            }
+        </SchedulingLayout>
     );
 };
 
