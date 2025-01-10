@@ -9,8 +9,6 @@ interface ICmsKit extends Document {
   componentObj: string;
   position: number;
   isDeleted: number;
-  createdAt: Date;
-  updatedAt: Date;
   deletedAt: Date;
 }
 
@@ -39,11 +37,7 @@ const cmsKitSchema = new Schema<ICmsKit>({
     type: Number,
     default: 0,
   },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  },
-});
+}, { timestamps: true });
 
 const CmsKit = mongoose.models.CmsKit || mongoose.model<ICmsKit>("CmsKit", cmsKitSchema);
 
