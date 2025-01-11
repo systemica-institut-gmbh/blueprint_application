@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Box } from "@mui/material";
 import { HeaderContext } from "context/header.context";
 import Sidebar from "components/sidebar/sidebar";
@@ -42,6 +42,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
  * @returns {JSX.Element} The rendered layout with Sidebar and main content area.
  */
 export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [hasRemoveMargin, setHasRemoveMargin] = useState(false);
+
+  useEffect(() => {
+    const mainContent = document.querySelector(".main-content");
+    const hasClass = mainContent?.querySelector(".removeMargin");
+    setHasRemoveMargin(!!hasClass);
+  }, [children]);
+
   return (
     <Box sx={{ display: "flex" }}>
       <Sidebar />
@@ -51,8 +59,8 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
           flexGrow: 1,
           width: { sm: `calc(100% - ${250}px)` },
         }}>
-        <div className="app-main-content">
-          <div className="main-content">{children}</div>
+        <div className={`${hasRemoveMargin ? "schedule-app-main-content" : "app-main-content"}`}>
+          <div className={`main-content ${hasRemoveMargin ? "no-max-width" : ""}`}>{children}</div>
         </div>
       </Box>
     </Box>

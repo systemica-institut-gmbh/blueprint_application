@@ -78,9 +78,19 @@ const Calendar = () => {
                 // Determine the color based on the date comparison
                 let color: "Primary" | "Secondary" | "Success" | "Warning" | "Error" | "Info" = "Primary"; // Default color
 
-                if (appointmentDateObj < today) {
+                // Strip time from both dates by setting the time to 00:00:00
+                const todayStartOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+                const appointmentStartOfDay = new Date(
+                    appointmentDateObj.getFullYear(),
+                    appointmentDateObj.getMonth(),
+                    appointmentDateObj.getDate()
+                );
+
+                if (appointmentStartOfDay < todayStartOfDay) {
                     color = "Warning"; // Past date
-                } else if (appointmentDateObj.toDateString() === today.toDateString()) {
+                } else if (
+                    appointmentStartOfDay.getTime() === todayStartOfDay.getTime()
+                ) {
                     color = "Primary"; // Today's date
                 } else {
                     color = "Success"; // Future date
@@ -92,7 +102,8 @@ const Calendar = () => {
                     startTime: appointment.startTime,
                     endTime: appointment.endTime,
                     color: color,  // Assigned color
-                    text: `<div>${appointment.serviceId.serviceTitle}<br/>${appointment.externalUserId.firstName} ${appointment.externalUserId.lastName}<br/>${appointment.externalUserId.cipher}</div>`,  // JSX element for text
+                    text: `<div>${appointment.serviceId.serviceTitle} ${appointment.externalUserId.firstName} ${appointment.externalUserId.lastName} ${appointment.externalUserId.cipher}</div>`,
+                    tooltip: `<div>${appointment.serviceId.serviceTitle}<br/>${appointment.externalUserId.firstName} ${appointment.externalUserId.lastName}<br/>${appointment.externalUserId.cipher}</div>`,  // JSX element for text
                 };
             });
 
@@ -111,8 +122,11 @@ const Calendar = () => {
     return (
         <PrivateRoute allowedRoles={[1, 2, 3]}>
             <AdminLayout>
-                <Breadcrumbs breadcrumbs={[{ href: "/app/scheduling/calendar", text: "Terminplanung" }, { href: "", text: "Terminangebote" }]} />
-                <SchedulingMenus />
+                <div className="main-content r-margin" style={{ minHeight: "unset" }}>
+                    <Breadcrumbs breadcrumbs={[{ href: "/app/scheduling/calendar", text: "Terminplanung" }, { href: "", text: "Terminangebote" }]} />
+                    <SchedulingMenus />
+                </div>
+
                 <CalendarWeeklyScheduler
                     daysCount={6}
                     startTime="07:00"
@@ -120,6 +134,7 @@ const Calendar = () => {
                     duration={60}
                     events={events}  // Pass the events array here
                     weekChangeCallback={handleWeekChangeCallback}  // Pass callback here
+                    tableClass="removeMargin"
                 />
             </AdminLayout>
         </PrivateRoute>

@@ -180,15 +180,17 @@ const WeeklyPlan = () => {
             <AdminLayout>
                 {!open && (
                     <>
-                        <Breadcrumbs
-                            breadcrumbs={[
-                                { href: "/app/scheduling/calendar", text: "Terminplanung" },
-                                { href: "", text: "Terminangebote" }
-                            ]}
-                        />
-                        <SchedulingMenus />
-                        <div className="flex justify-between items-center xs:mb-4 sm:mb-7 mt-4">
-                            <H2 text="Wochenplan" className="xs:!text-xl sm:!text-C28 !text-color0E0E0E" />
+                        <div className="main-content r-margin" style={{ minHeight: "unset" }}>
+                            <Breadcrumbs
+                                breadcrumbs={[
+                                    { href: "/app/scheduling/calendar", text: "Terminplanung" },
+                                    { href: "", text: "Terminangebote" }
+                                ]}
+                            />
+                            <SchedulingMenus />
+                            <div className="flex justify-between items-center xs:mb-4 sm:mb-7 mt-4">
+                                <H2 text="Wochenplan" className="xs:!text-xl sm:!text-C28 !text-color0E0E0E" />
+                            </div>
                         </div>
                         <CalendarWeeklyScheduler
                             daysCount={scheduling?.availableOnWeekend ? 7 : 5}
@@ -208,6 +210,7 @@ const WeeklyPlan = () => {
                                 showWeekNavigationButtons: false,
                                 dayFormat: "long"
                             }}
+                            tableClass="removeMargin"
                         />
                     </>
                 )}
