@@ -227,6 +227,14 @@ If a user deletes their data, it will remain in the trash for 30 days. During th
 
 If the user recovers their data within this period, no further email notifications will be sent.
 
+## File Retention Policy
+The data retention policy also ensures that any associated files (e.g., ticket attachments) are securely deleted during the hard delete phase.
+
+### File Deletion
+
+* When a Ticket or User is deleted, all associated files (e.g., ticket attachments) are removed using the `deleteFileProcessor`.
+* **Implementation**: The `deleteFileProcessor` communicates with BunnyCDN API to delete files from the storage zone.
+
 ## API Testing
 
 API testing in our ecosystem involves two phases to ensure thorough validation and maintain consistency across environments. We use **Vitest** and **Supertest** for API testing.
