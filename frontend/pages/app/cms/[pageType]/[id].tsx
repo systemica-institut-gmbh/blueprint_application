@@ -20,6 +20,7 @@ import { Layout } from "components/layout/layout";
 import { KitItem, PageJsonItem, PageSettingValues } from "@shared/interfaces/cmsInterface";
 import { GetServerSideProps } from "next";
 import { getPageDataByUrlTxtService } from "services/cms/cmsService";
+import logger from "@blueprint/shared/utils/logger";
 
 interface PageViewProps {
   pageJson: PageJsonItem[] | null;
@@ -138,7 +139,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
       const responseData = response.data.data;
 
       if (!responseData) {
-        console.log("No data received from the API");
+        logger.info("No data received from the API");
       }
 
       let kit: PageJsonItem[] = [];

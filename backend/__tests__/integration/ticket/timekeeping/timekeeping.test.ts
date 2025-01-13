@@ -3,6 +3,7 @@ import { ticket } from "__tests__/common/ticket";
 import app from "index";
 import request from "supertest";
 import { describe, it, expect } from "vitest";
+import logger from "@blueprint/shared/utils/logger";
 
 describe("API Integration test for ticket (timekeeping) endpoints", async () => {
   const token = (await login(request))?.data?.token;
@@ -124,7 +125,7 @@ describe("API Integration test for ticket (timekeeping) endpoints", async () => 
       .set("x-access-token", token)
       .expect(200);
 
-    console.log(response.body);
+    logger.info(response.body);
 
     expect(response.body).toBeDefined();
     expect(response.body?.message).toBeDefined();

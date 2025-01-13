@@ -14,6 +14,8 @@ import {
 import { getTicketStatsCount } from "../../frontend/services/ticket/ticketService";
 import { AuthContext } from "./auth.context";
 import { useRouter } from "next/router";
+import logger from "@blueprint/shared/utils/logger";
+
 /**
  * Creates a Ticket context to be used throughout the application.
  */
@@ -134,7 +136,7 @@ const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
         fetchTicketStats(false);
       }, 60000);
       return () => {
-        console.log("Clearing interval");
+        logger.info("Clearing interval");
         if (intervalId) clearInterval(intervalId);
       };
     }

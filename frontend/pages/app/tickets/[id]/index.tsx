@@ -18,6 +18,7 @@ import { AuthContext } from "context/auth.context";
 import { useRouter } from "next/router";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { statusDropDownData } from "constants/filterData";
+import logger from "@blueprint/shared/utils/logger";
 import {
   assignTicketOwner,
   deleteTicketTimekeeping,
@@ -629,7 +630,7 @@ function Ticket() {
                           </span>
                         </div>
                       ),
-                      onClick: () => console.log("Profile clicked"),
+                      onClick: () => logger.info("Profile clicked"),
                     },
                     {
                       label: (

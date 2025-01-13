@@ -3,6 +3,7 @@ import { ticket } from "__tests__/common/ticket";
 import app from "index";
 import request from "supertest";
 import { describe, it, expect } from "vitest";
+import logger from "@blueprint/shared/utils/logger";
 
 describe("API Integration test for ticket (message) endpoints", async () => {
   const token = (await login(request))?.data?.token;
@@ -91,7 +92,7 @@ describe("API Integration test for ticket (message) endpoints", async () => {
   });
 
   it("Update ticket message", async () => {
-    console.log("messageId", messageId);
+    logger.info("messageId", messageId);
 
     const response = await request(app)
       .post(`/api/ticket/updateTicketMessage/${messageId}`)

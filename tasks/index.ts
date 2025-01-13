@@ -5,6 +5,7 @@ loadConfig(__dirname);
 
 import "tsconfig-paths/register";
 import express from "express";
+import morgan from "morgan";
 import { router } from "./api/routes/index";
 import { router as webhookRoutes } from "./api/routes/webhookRoutes";
 import {
@@ -14,6 +15,7 @@ import {
 } from "@blueprint/shared/middleware";
 import { initBullMQ } from "@blueprint/shared/config";
 import { asymmetricAuthMiddleware } from "@blueprint/shared/middleware";
+import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
 
 const app = express();
 
@@ -28,7 +30,7 @@ app.use(
 );
 app.use(asymmetricAuthMiddleware([]));
 
-app.use(loggingMiddleware);
+app.use(morgan("combined", { stream: new LoggerStream() }));
 
 // initialize BullMQ
 initBullMQ();
@@ -41,4 +43,4 @@ app.use("/webhooks", webhookRoutes);
 
 const port = process.env.PORT || 5000;
 
-app.listen(port, () => console.log("Server is running on port", port));
+app.listen(port, () => logger.info("Server is running on port", port));

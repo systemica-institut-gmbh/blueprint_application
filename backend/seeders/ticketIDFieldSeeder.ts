@@ -1,5 +1,6 @@
 import { themeMessages } from "@blueprint/shared/constants";
 import TicketIDField from "@blueprint/backend/api/models/ticketIDModel";
+import logger from "@blueprint/shared/utils/logger";
 
 /**
  * Seeds the ticketId fields into the database if it doesn't already exist.
@@ -25,8 +26,8 @@ export const ticketIDFieldSeeder = async (): Promise<void> => {
       }
     }
 
-    console.log("TicketIDField seeding completed.");
+    logger.info("TicketIDField seeding completed.");
   } catch (error) {
-    console.log(themeMessages.InternalServerError);
+    logger.info(themeMessages.InternalServerError);
   }
 };

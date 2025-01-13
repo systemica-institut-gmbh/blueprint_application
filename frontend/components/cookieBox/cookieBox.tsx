@@ -5,6 +5,7 @@ import { getCookie } from "cookies-next";
 import CookieBoxComp from "@blueprint/frontend/components/cookieBox/cookieBox";
 import { themeColors } from "constants/colorCodes";
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
+import logger from "@blueprint/shared/utils/logger";
 
 const cookieBoxData = {
   title: "Cookie Consent",
@@ -64,12 +65,12 @@ const CookieBox: React.FC = (): JSX.Element => {
 
     const checkCookieConsent = async () => {
       const cookieConsent = getCookie("cookieConsent");
-      console.log("Cookie Consent:", cookieConsent);
+      logger.info("Cookie Consent:", cookieConsent);
 
       if (cookieConsent) {
         try {
           const parsedCookie = JSON.parse(cookieConsent);
-          console.log("Parsed Cookie:", parsedCookie);
+          logger.info("Parsed Cookie:", parsedCookie);
 
           if (!parsedCookie || !parsedCookie.expiresAt) {
             console.error("Invalid cookie consent data.");
@@ -79,8 +80,8 @@ const CookieBox: React.FC = (): JSX.Element => {
 
           const currentDate = new Date();
           const cookieExpirationDate = new Date(parsedCookie.expiresAt);
-          console.log("Current Date:", currentDate);
-          console.log("Cookie Expiration Date:", cookieExpirationDate);
+          logger.info("Current Date:", currentDate);
+          logger.info("Cookie Expiration Date:", cookieExpirationDate);
 
           if (isNaN(cookieExpirationDate.getTime())) {
             console.error("Cookie expiration date is invalid.");
@@ -89,7 +90,7 @@ const CookieBox: React.FC = (): JSX.Element => {
           }
 
           if (currentDate > cookieExpirationDate) {
-            console.log("Cookie has expired, resetting cookies.");
+            logger.info("Cookie has expired, resetting cookies.");
             // If the cookie is expired, delete all cookies
             await axiosInstance.post(
               "/cookie/set-necessary",

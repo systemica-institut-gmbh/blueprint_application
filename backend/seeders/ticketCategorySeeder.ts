@@ -1,5 +1,6 @@
 import { themeMessages } from "@blueprint/shared/constants";
 import Category from "@blueprint/backend/api/models/ticketCategory";
+import logger from "@blueprint/shared/utils/logger";
 
 /**
  * Seeds categories into the database if it doesn't already exist.
@@ -13,7 +14,7 @@ const categorySeeder = async (categoryName: string, parent: string, category: st
   if (!categoryExists) {
     const categoryObj = new Category({ name: categoryName, parent: parent, category: category });
     await categoryObj.save();
-    console.log(`${category} category created`);
+    logger.info(`${category} category created`);
   }
 };
 

@@ -8,6 +8,8 @@ import { useRouter } from "next/router";
 import { useContext, useState } from "react";
 import { TicketContext } from "../../context/ticket.context";
 import { useEffect } from "react";
+import logger from "@blueprint/shared/utils/logger";
+
 /**
  * SidebarDrawer component renders a sidebar with navigation options and user profile information.
  * @returns {JSX.Element} The rendered SidebarDrawer component.
@@ -384,7 +386,7 @@ const SidebarDrawer = () => {
         const target = e.currentTarget as HTMLDivElement;
         const parent = target.parentElement as HTMLDivElement;
         const dropdown = parent.lastElementChild as HTMLUListElement;
-        console.log(target.dataset.dropdown);
+        logger.info(target.dataset.dropdown);
         router.push("/app/tickets");
       },
       iconRedirect: () => {
@@ -517,7 +519,7 @@ const SidebarDrawer = () => {
         const target = e.currentTarget as HTMLDivElement;
         const parent = target.parentElement as HTMLDivElement;
         const dropdown = parent.lastElementChild as HTMLUListElement;
-        console.log(target.dataset.dropdown);
+        logger.info(target.dataset.dropdown);
         router.push("/app/tickets/my");
       },
       iconRedirect: () => {

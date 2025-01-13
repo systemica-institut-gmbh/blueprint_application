@@ -1,5 +1,6 @@
 import { themeMessages } from "@blueprint/shared/constants";
 import TicketClassification from "@blueprint/backend/api/models/ticketClassification";
+import logger from "@blueprint/shared/utils/logger";
 
 /**
  * Seeds classification into the database if it doesn't already exist.
@@ -18,7 +19,7 @@ const classificationSeeder = async (classificationNumber: number, classification
       category: classification
     });
     await classificationObj.save();
-    console.log(`${classification} classification${classificationNumber} created`);
+    logger.info(`${classification} classification${classificationNumber} created`);
   }
 };
 

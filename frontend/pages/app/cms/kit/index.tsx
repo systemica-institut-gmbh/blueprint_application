@@ -13,6 +13,7 @@ import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponse
 import Settings from "views/cms/settings";
 import CmsKit from "views/cms/kit";
 import { checkPageExistService, deleteFileService, saveFileService, updateSettingsService } from "services/cms/cmsService";
+import logger from "@blueprint/shared/utils/logger";
 
 /**
  * Kit component for managing and displaying CMS settings and elements.
@@ -75,15 +76,15 @@ const Kit: React.FC = () => {
    * @param {PageSettingValues} data - The form data.
    */
   const handlePageSettingsSubmit: SubmitHandler<PageSettingValues> = async (data) => {
-    console.log("data", data);
+    logger.info("data", data);
     try {
       // Process and clean H1 value for URL.
       const pageVal = data.page;
 
       const pageSettings = data as PageSettingValues;
       let metaPicture: string | File[] | undefined = data?.metaPicture;
-      console.log("typeof metaPicture", typeof metaPicture);
-      console.log("metaPicture?.length", metaPicture?.length);
+      logger.info("typeof metaPicture", typeof metaPicture);
+      logger.info("metaPicture?.length", metaPicture?.length);
 
       // Convert metaPicture to base64 if it's an object and not empty.
       if (typeof metaPicture === "object" && metaPicture?.length > 0) {

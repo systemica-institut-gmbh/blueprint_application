@@ -41,7 +41,7 @@ process.on("SIGUSR1", () => {
         console.error(`Error restarting backend process: ${err}`);
         return;
       }
-      console.log("Backend process restarted successfully.");
+      logger.info("Backend process restarted successfully.");
       process.exit(0);
     });
   });
@@ -91,7 +91,7 @@ app.use("/uploads", express.static(path.join(__dirname, "public", "uploads")));
 
 // Log all incoming requests
 app.use("*", (req, res, next) => {
-  console.log("blueprint API.");
+  logger.info("blueprint API.");
   next();
 });
 
@@ -135,7 +135,7 @@ connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => {})
 
     // Start the server
     if (process.env.NODE_ENV !== "test") {
-      app.listen(4000, () => console.log(`Listening on port 4000`));
+      app.listen(4000, () => logger.info(`Listening on port 4000`));
     }
   })
   .catch((error) => {

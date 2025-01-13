@@ -13,6 +13,7 @@ import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { updateUserNote } from "services/user/userService";
 import { themeInputSizes } from "constants/inputSizes";
+import logger from "@blueprint/shared/utils/logger";
 
 /**
  * `KontakDatenForm` component renders a form for updating user contact information and settings.
@@ -49,7 +50,7 @@ const KontakDatenForm: React.FC<{
       await updateUserNote(userData?._id!, note);
       setIsUpdateNote?.((prev) => !prev);
     } catch (error) {
-      console.log(error);
+      logger.info(error);
     }
   };
 

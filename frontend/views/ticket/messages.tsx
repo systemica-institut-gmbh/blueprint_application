@@ -4,6 +4,7 @@ import { IMessage, ITicket } from "@shared/interfaces/ticketInterface";
 import MessageReplyBox from "./messageReplyBox";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import { themeInputSizes } from "constants/inputSizes";
+import logger from "@blueprint/shared/utils/logger";
 
 export default function TicketMessages({
   ticket,
@@ -58,7 +59,7 @@ export default function TicketMessages({
   };
 
   const toggleMessageVisibility = (messageId: string): void => {
-    console.log("Toggling visibility for message ID:", messageId);
+    logger.info("Toggling visibility for message ID:", messageId);
     setHiddenMessages((prevHiddenMessages) => {
       const updatedHiddenMessages = new Set(prevHiddenMessages);
       if (updatedHiddenMessages.has(messageId)) {
