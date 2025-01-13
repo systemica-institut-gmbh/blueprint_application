@@ -152,3 +152,29 @@ export const deleteAppointmentBookingService = async (token: string) => {
 export const getAllBookingsByUserService = async (creatorId: string, startDate: string, endDate: string) => {
     return await axiosInstance.get(`/calDav/getAllBookingsByUser/${creatorId}?startDate=${startDate}&endDate=${endDate}`);
 };
+
+/**
+ * Updates the scheduling for a user.
+ * 
+ * @param {Object} payload - The payload object containing scheduling details.
+ * @param {string} payload.id - The ID of the scheduling record to update.
+ * @param {string} payload.startTime - The new start time for the scheduling.
+ * @param {string} payload.endTime - The new end time for the scheduling.
+ * @param {string[]} payload.services - The list of services to update for the scheduling.
+ * 
+ * @returns {Promise} A promise that resolves with the response from the API.
+ */
+export const updateUserSchedulingService = async (payload: { id: string, startTime: string, endTime: string, services: string[] }) => {
+    return await axiosInstance.post(`/calDav/updateUserScheduling`, payload);
+}
+
+/**
+ * Deletes the user scheduling record by its ID.
+ * 
+ * @param {string} id - The ID of the scheduling record to delete.
+ * 
+ * @returns {Promise} A promise that resolves with the response from the API.
+ */
+export const deleteUserSchedulingService = async (id: string) => {
+    return await axiosInstance.delete(`/calDav/deleteUserScheduling/${id}`);
+}
