@@ -1,8 +1,8 @@
 // models/cmskitModel.ts
-import { Schema } from "mongoose";
+import { Model, Schema } from "mongoose";
 import { mongoose } from "@blueprint/shared/config";
 
-interface ICmsKit extends Document {
+export interface ICmsKit extends Document {
   cmsId: object;
   componentName: string;
   componentArr: string;
@@ -39,6 +39,6 @@ const cmsKitSchema = new Schema<ICmsKit>({
   },
 }, { timestamps: true });
 
-const CmsKit = mongoose.models.CmsKit || mongoose.model<ICmsKit>("CmsKit", cmsKitSchema);
+const CmsKit: Model<ICmsKit> = mongoose.models.CmsKit || mongoose.model<ICmsKit>("CmsKit", cmsKitSchema);
 
 export default CmsKit;
