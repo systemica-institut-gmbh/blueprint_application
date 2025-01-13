@@ -57,11 +57,7 @@ app.use(bodyParser.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 // Middleware to use the logger stream
-if (process.env.NODE_ENV === "development") {
-  app.use(morgan("combined", { stream: new LoggerStream() }));
-}
-// Use the request logger middleware globally
-// app.use(loggingMiddleware);
+app.use(morgan("combined", { stream: new LoggerStream() }));
 
 // Apply rate limiter to all /api/ routes
 app.use("/api/", apiLimiter);
