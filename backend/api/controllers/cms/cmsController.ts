@@ -26,7 +26,10 @@ import { checkPageExistValidation, deleteAndGetByIdValidation, deleteFileValidat
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const getAllPagesByType = async (req: Request, res: Response): Promise<void> => {
+export const getAllPagesByType = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
   const { kit, pageType } = req.body;
 
   const error = getAllPagesByTypeValidation(req);
@@ -41,7 +44,10 @@ export const getAllPagesByType = async (req: Request, res: Response): Promise<vo
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const checkPageExist = async (req: Request, res: Response): Promise<void> => {
+export const checkPageExist = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
   const { urlTxt, id } = req.body;
 
   const error = checkPageExistValidation(req);
@@ -174,7 +180,10 @@ export const save = async (req: Request, res: Response): Promise<void> => {
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const getAllPages = async (req: Request, res: Response): Promise<void> => {
+export const getAllPages = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
   // Pagination parameters
   const page = parseInt(req.query.page as string) || null;
   const limit = parseInt(req.query.limit as string) || null;
@@ -196,7 +205,10 @@ export const getAllPages = async (req: Request, res: Response): Promise<void> =>
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const deleteById = async (req: Request, res: Response): Promise<void> => {
+export const deleteById = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
   const { id } = req.body;
   const error = deleteAndGetByIdValidation(req);
 
@@ -210,7 +222,10 @@ export const deleteById = async (req: Request, res: Response): Promise<void> => 
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const getPageById = async (req: Request, res: Response): Promise<void> => {
+export const getPageById = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
   const { id } = req.body;
 
   const error = deleteAndGetByIdValidation(req);
@@ -225,7 +240,10 @@ export const getPageById = async (req: Request, res: Response): Promise<void> =>
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const getPageByUrlTxt = async (req: Request, res: Response): Promise<void> => {
+export const getPageByUrlTxt = async (
+  req: Request,
+  res: Response
+): Promise<void> => {
   const { urlTxt } = req.body;
 
   const error = getPageByUrlTxtValidation(req);
