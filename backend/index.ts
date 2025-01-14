@@ -57,9 +57,6 @@ app.use(cookieParser());
 // Use the request logger middleware globally
 app.use(loggingMiddleware);
 
-// Use the maintenance mode middleware globally
-app.use(maintenanceMiddleware);
-
 // Apply rate limiter to all /api/ routes
 app.use("/api/", apiLimiter);
 
@@ -86,6 +83,9 @@ app.use(cors(corsOptions));
 
 // Trust proxy setting to handle 'X-Forwarded-For' header correctly
 app.set("trust proxy", 1);
+
+// Use the maintenance mode middleware globally
+app.use(maintenanceMiddleware);
 
 // Serve static files from the "public" directory
 app.use("/uploads", express.static(path.join(__dirname, "public", "uploads")));
