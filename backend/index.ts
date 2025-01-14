@@ -31,14 +31,14 @@ const app = express();
 process.on("SIGUSR1", () => {
   exec("lsof -ti:4000 | xargs kill -9", (err) => {
     if (err) {
-      console.error(`Error killing existing process: ${err}`);
+      logger.error(`Error killing existing process: ${err}`);
       return;
     }
 
     // Now restart the application
     exec("npm restart", (err) => {
       if (err) {
-        console.error(`Error restarting backend process: ${err}`);
+        logger.error(`Error restarting backend process: ${err}`);
         return;
       }
       logger.info("Backend process restarted successfully.");

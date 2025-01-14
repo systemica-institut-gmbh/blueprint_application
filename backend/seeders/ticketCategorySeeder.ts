@@ -49,6 +49,6 @@ export const ticketCategoriesSeeder = async (): Promise<void> => {
       ]);
   } catch (error) {
     // Handle any errors that occur during the seeding process
-    console.error(themeMessages.InternalServerError);
+    logger.error(themeMessages.InternalServerError);
   }
 };

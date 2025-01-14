@@ -25,6 +25,7 @@ import {
   TicketFormValues,
   IOwnerUserDropDown,
 } from "../../../shared/interfaces/ticketInterface";
+import logger from "@blueprint/shared/utils/logger";
 
 const TicketForm = ({
   userData,
@@ -175,7 +176,7 @@ const TicketForm = ({
           toast.custom(<Toast message={response.message} />);
         }
       } catch (error) {
-        console.error(`Failed to process file: ${file.name}`, error);
+        logger.error(`Failed to process file: ${file.name}`, error);
         setTimeout(() => {
           setLoading(false);
         }, 1000);

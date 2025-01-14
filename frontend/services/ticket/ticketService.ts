@@ -1,4 +1,5 @@
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
+import logger from "@blueprint/shared/utils/logger";
 
 export const getTickets = async (
   pagenum: number,
@@ -248,7 +249,7 @@ export const getAllTimeEvaluation = async (params: TimeEvaluationParams) => {
     });
     return response.data;
   } catch (error) {
-    console.error("Error fetching time evaluation data:", error);
+    logger.error("Error fetching time evaluation data:", error);
     throw error;
   }
 };

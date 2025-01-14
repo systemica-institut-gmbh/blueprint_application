@@ -15,6 +15,7 @@ import TotpInput from "@blueprint/frontend/components/totpInput/totpInput";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import { SubmitHandler } from "react-hook-form";
 import { OAuthSuccess } from "@shared/interfaces/generalInterface";
+import logger from "@blueprint/shared/utils/logger";
 
 /**
  * LoginPage component handles user login functionality.
@@ -178,7 +179,7 @@ const LoginPage = () => {
   };
 
   const handleLoginFailure = () => {
-    console.error("Login failed");
+    logger.error("Login failed");
   };
 
   return (

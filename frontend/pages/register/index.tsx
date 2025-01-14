@@ -8,6 +8,7 @@ import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponse
 import { AuthLayout } from "components/layout/layout";
 import { AuthContext } from "context/auth.context";
 import { OAuthSuccess } from "@shared/interfaces/generalInterface";
+import logger from "@blueprint/shared/utils/logger";
 
 /**
  * RegisterPage component handles user registration and integrates with the Register component.
@@ -95,7 +96,7 @@ const RegisterPage = () => {
   };
 
   const handleRegisterFailure = () => {
-    console.error("Login failed");
+    logger.error("Login failed");
   };
 
   return (

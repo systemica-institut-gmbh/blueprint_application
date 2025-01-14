@@ -73,7 +73,7 @@ const CookieBox: React.FC = (): JSX.Element => {
           logger.info("Parsed Cookie:", parsedCookie);
 
           if (!parsedCookie || !parsedCookie.expiresAt) {
-            console.error("Invalid cookie consent data.");
+            logger.error("Invalid cookie consent data.");
             setTimeout(() => setIsVisible(true), 1000); // Show box if data is invalid
             return;
           }
@@ -84,7 +84,7 @@ const CookieBox: React.FC = (): JSX.Element => {
           logger.info("Cookie Expiration Date:", cookieExpirationDate);
 
           if (isNaN(cookieExpirationDate.getTime())) {
-            console.error("Cookie expiration date is invalid.");
+            logger.error("Cookie expiration date is invalid.");
             setTimeout(() => setIsVisible(true), 1000); // Show box if expiration date is invalid
             return;
           }
@@ -108,7 +108,7 @@ const CookieBox: React.FC = (): JSX.Element => {
             setIsVisible(false); // Hide cookie box if cookie is still valid
           }
         } catch (error) {
-          console.error("Error parsing cookie or invalid data structure:", error);
+          logger.error("Error parsing cookie or invalid data structure:", error);
           setTimeout(() => setIsVisible(true), 1000); // Show box after 1 second
         }
       } else {
@@ -150,7 +150,7 @@ const CookieBox: React.FC = (): JSX.Element => {
 
       setIsVisible(false);
     } catch (error) {
-      console.error("Error in cookie acceptance:", error);
+      logger.error("Error in cookie acceptance:", error);
     }
   };
 

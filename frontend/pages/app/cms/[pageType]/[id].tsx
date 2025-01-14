@@ -163,7 +163,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
         props: { pageJson, pageSettings, metaPicture },
       };
     } catch (error) {
-      console.error("Error in getServerSideProps:", error);
+      logger.error("Error in getServerSideProps:", error);
       return { notFound: true };
     }
   }

@@ -19,7 +19,7 @@ app.prepare().then(() => {
 
   server.listen(3000, (err?: Error) => {
     if (err) {
-      console.error("Error starting server:", err);
+      logger.error("Error starting server:", err);
       process.exit(1);
     }
   });

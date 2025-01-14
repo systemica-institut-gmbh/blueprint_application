@@ -10,6 +10,7 @@ import { DeleteIcon, SettingsIcon } from "@blueprint/frontend/components/icons/i
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import PictureComp from "@blueprint/frontend/components/picture/picture";
 import { getMimeTypeFromExtension } from "@shared/utils/getMimeTypeExtension";
+import logger from "@blueprint/shared/utils/logger";
 
 interface PixelCrop {
   x: number;
@@ -199,7 +200,7 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
           });
         }
       } catch (e) {
-        console.error(e);
+        logger.error(e);
       }
     }
   };
