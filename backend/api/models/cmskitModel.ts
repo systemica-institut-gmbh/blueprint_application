@@ -1,17 +1,14 @@
 // models/cmskitModel.ts
-import { Schema } from "mongoose";
+import { Model, Schema } from "mongoose";
 import { mongoose } from "@blueprint/shared/config";
 
-interface ICmsKit extends Document {
+export interface ICmsKit extends Document {
   cmsId: object;
   componentName: string;
   componentArr: string;
   componentObj: string;
   position: number;
-  isDeleted: 0 | 1 | 2; // 0 = Not Deleted, 1 = Soft Deleted, 2 = Permanently Deleted
-  expireAt: Date | null; // Timestamp indicating when the data should be deleted
-  createdAt: Date;
-  updatedAt: Date;
+  isDeleted: number;
   deletedAt: Date;
 }
 
@@ -38,19 +35,10 @@ const cmsKitSchema = new Schema<ICmsKit>({
   },
   isDeleted: {
     type: Number,
-    enum: [0, 1, 2], // 0 = Not Deleted, 1 = Soft Deleted, 2 = Permanently Deleted
     default: 0,
   },
-  expireAt: {
-    type: Date, // timestamp for when the document should be deleted
-    default: null,
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  },
-});
+}, { timestamps: true });
 
-const CmsKit = mongoose.models.CmsKit || mongoose.model<ICmsKit>("CmsKit", cmsKitSchema);
+const CmsKit: Model<ICmsKit> = mongoose.models.CmsKit || mongoose.model<ICmsKit>("CmsKit", cmsKitSchema);
 
 export default CmsKit;

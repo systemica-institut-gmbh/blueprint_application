@@ -1,7 +1,8 @@
-import { Schema } from "mongoose";
+import { Model, Schema } from "mongoose";
 import { mongoose } from "@blueprint/shared/config";
+import { ICmsKit } from "./cmskitModel";
 
-interface ICms extends Document {
+export interface ICms extends Document {
   indexPage: boolean;
   structuredData: string | null;
   metaTitle: string;
@@ -11,11 +12,9 @@ interface ICms extends Document {
   page: string;
   picture: string;
   pageType: number;
-  isDeleted: 0 | 1 | 2; // 0 = Not Deleted, 1 = Soft Deleted, 2 = Permanently Deleted
-  expireAt: Date | null; // timestamp indicating when the data should be deleted
-  createdAt: Date;
-  updatedAt: Date;
+  isDeleted: number;
   deletedAt: Date;
+  kit?: ICmsKit[];
 }
 
 const cmsSchema = new Schema<ICms>({
@@ -56,25 +55,13 @@ const cmsSchema = new Schema<ICms>({
   },
   isDeleted: {
     type: Number,
-    enum: [0, 1, 2], // 0 = Not Deleted, 1 = Soft Deleted, 2 = Permanently Deleted
     default: 0,
-  },
-  expireAt: {
-    type: Date, // timestamp for when the document should be deleted
-    default: null,
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  },
-  updatedAt: {
-    type: Date,
   },
   deletedAt: {
     type: Date,
   },
-});
+}, { timestamps: true });
 
-const Cms = mongoose.models.Cms || mongoose.model<ICms>("Cms", cmsSchema);
+const Cms: Model<ICms> = mongoose.models.Cms || mongoose.model<ICms>("Cms", cmsSchema);
 
 export default Cms;
