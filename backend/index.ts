@@ -14,7 +14,6 @@ import {
   loggingMiddleware,
   authMiddleware,
 } from "@blueprint/shared/middleware";
-import { initBullMQInstance } from "@blueprint/backend/api/config/bullMQConfig";
 import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
 import { seedInitialData } from "./api/config/seedInitialDataConfig";
 import { initVault } from "@blueprint/backend/api/config/vaultConfig";
@@ -112,7 +111,6 @@ app.use(
   ])
 );
 
-initBullMQInstance();
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
   
