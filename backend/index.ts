@@ -13,6 +13,7 @@ import {
   apiLimiter,
   loggingMiddleware,
   authMiddleware,
+  maintenanceMiddleware,
 } from "@blueprint/shared/middleware";
 import { initBullMQInstance } from "@blueprint/backend/api/config/bullMQConfig";
 import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
@@ -55,6 +56,9 @@ app.use(cookieParser());
 
 // Use the request logger middleware globally
 app.use(loggingMiddleware);
+
+// Use the maintenance mode middleware globally
+app.use(maintenanceMiddleware);
 
 // Apply rate limiter to all /api/ routes
 app.use("/api/", apiLimiter);
@@ -115,7 +119,6 @@ app.use(
 initBullMQInstance();
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
-  
 }
 listenEmailBoxProcessor();
 // Initializating vault
