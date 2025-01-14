@@ -4,7 +4,7 @@ import React, { createContext, useReducer } from "react";
 /**
  * Creates a context for header-related state management.
  */
-const HeaderContext = createContext<HeaderContextType | undefined>(undefined);
+const HeaderContext = createContext<HeaderContextType>({} as HeaderContextType);
 const { Provider } = HeaderContext;
 
 /**
