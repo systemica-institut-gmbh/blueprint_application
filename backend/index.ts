@@ -116,7 +116,7 @@ if (process.env.NODE_ENV === "production") {
   
 }
 listenEmailBoxProcessor();
-// Initializating vault
+// Initializing vault
 initVault();
 
 // Connect to the database
