@@ -145,6 +145,11 @@ header::before {
   min-height: calc(100vh - 480px);
 }
 
+.main-content.no-max-width {
+  max-width: none; /* Removes max-width */
+  margin: 0; /* Adjust margin if needed */
+}
+
 .main-content-help {
   height: 100%;
   min-height: calc(100vh - 480px);
@@ -268,6 +273,10 @@ header::before {
   padding: 125px 30px 40px 30px !important;
 }
 
+.schedule-app-main-content {
+  padding: 125px 70px 40px 70px !important;
+}
+
 .animate-fade-in {
   opacity: 1;
   animation: fade-in 0.5s ease-in-out forwards;
@@ -368,8 +377,17 @@ header::before {
     padding: 0px 0px 0px 0px !important;
   }
 
+  .schedule-app-main-content{
+    padding: 0px 0px 0px 0px !important;
+  }  
+
   .main-content {
     min-height: unset;
+  }
+
+  .r-margin {
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .main-content,
@@ -419,8 +437,17 @@ header::before {
     padding: 125px 15px 40px 15px !important;
   }
 
+  .schedule-app-main-content {
+    padding: 135px 15px 80px 15px !important;
+  }
+
   .main-content {
     min-height: unset;
+  }
+
+  .r-margin {
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .main-content,
@@ -457,9 +484,17 @@ header::before {
   .app-main-content {
     padding: 125px 35px 50px 35px !important;
   }
+  .schedule-app-main-content {
+    padding: 135px 20px 80px 20px !important;
+  }
 
   .main-content {
     min-height: unset;
+  }
+
+  .r-margin {
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
   .main-content,
@@ -494,6 +529,10 @@ header::before {
   }
 
   .app-main-content {
+    padding: 135px 20px 80px 20px !important;
+  }
+
+  .schedule-app-main-content {
     padding: 135px 20px 80px 20px !important;
   }
 

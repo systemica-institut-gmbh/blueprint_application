@@ -1,4 +1,4 @@
-import { themeMessages } from "@blueprint/shared/constants";
+import { themeMessages } from "@shared/constants";
 import TicketClassification from "@blueprint/backend/api/models/ticketClassification";
 
 /**
@@ -28,31 +28,31 @@ const classificationSeeder = async (classificationNumber: number, classification
  */
 export const ticketClassificationSeeder = async (): Promise<void> => {
   try {
-      // defect goes under classification 1
-      await Promise.all([
-        classificationSeeder(1, "Defect", "/", "/Defect"),
-        classificationSeeder(1, "Janitor", "/Defect", "/Defect/Janitor"),
-        classificationSeeder(1, "Eletrician", "/Defect", "/Defect/Electrician"),
-        classificationSeeder(1, "Plumber", "/Defect", "/Defect/Plumber"),
-        classificationSeeder(1, "Pipe Cleaner", "/Defect", "/Defect/Pipe Cleaner"),
-        classificationSeeder(1, "Roofer", "/Defect", "/Defect/Roofer"),
-      ]);
-        
-      // complaint goes under classification 2
-      await Promise.all([
-        // complaint
-        classificationSeeder(2, "Complaint", "/", "/Complaint"),
-        classificationSeeder(2, "Administration", "/Complaint", "/Complaint/Administration"),
-        classificationSeeder(2, "Tenant", "/Complaint", "/Complaint/Tenant"),
-      ]);
-        
-      // some general goes under classification 3
-      await Promise.all([
-        // tenant inquiry
-        classificationSeeder(3, "TenantInquiry", "/", "/TenantInquiry"),
-      ]);
+    // defect goes under classification 1
+    await Promise.all([
+      classificationSeeder(1, "Defect", "/", "/Defect"),
+      classificationSeeder(1, "Janitor", "/Defect", "/Defect/Janitor"),
+      classificationSeeder(1, "Eletrician", "/Defect", "/Defect/Electrician"),
+      classificationSeeder(1, "Plumber", "/Defect", "/Defect/Plumber"),
+      classificationSeeder(1, "Pipe Cleaner", "/Defect", "/Defect/Pipe Cleaner"),
+      classificationSeeder(1, "Roofer", "/Defect", "/Defect/Roofer"),
+    ]);
 
-      //extra sample options for classification  4
+    // complaint goes under classification 2
+    await Promise.all([
+      // complaint
+      classificationSeeder(2, "Complaint", "/", "/Complaint"),
+      classificationSeeder(2, "Administration", "/Complaint", "/Complaint/Administration"),
+      classificationSeeder(2, "Tenant", "/Complaint", "/Complaint/Tenant"),
+    ]);
+
+    // some general goes under classification 3
+    await Promise.all([
+      // tenant inquiry
+      classificationSeeder(3, "TenantInquiry", "/", "/TenantInquiry"),
+    ]);
+
+    //extra sample options for classification  4
     await Promise.all([
       classificationSeeder(4, "OwnerInquiry", "/", "/OwnerInquiry"),
     ]);
