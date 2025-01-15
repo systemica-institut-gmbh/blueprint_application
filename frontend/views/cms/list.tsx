@@ -11,13 +11,12 @@ import { CMSState } from "@shared/interfaces/contextInterface";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import Table from "@blueprint/frontend/components/table/table";
 import { deleteByIdService, getAllService } from "services/cms/cmsService";
-import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
-import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import DropdownMultiSelect from "@blueprint/frontend/components/dropdown/dropdownMulti";
 import { SelectChangeEvent } from "@mui/material/Select";
 import { TableColumn } from "@shared/interfaces/generalInterface";
+import Confirmation from "@blueprint/frontend/components/confirmation/confirmation";
 
 /**
  * CmsList Component
@@ -39,7 +38,7 @@ const CmsList: React.FC = () => {
 
   const { dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {} as CMSState,
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   /**
@@ -144,11 +143,11 @@ const CmsList: React.FC = () => {
         setting: {
           display: true,
           onClick: (item) => {
-                CMSDispatch({
-                  type: "IS_PAGE_SET_OR_KIT",
-                  payload: { isPageSetOrKit: true },
-                });
-                router.push(`/app/cms/edit/settings/${item?._id}`);
+            CMSDispatch({
+              type: "IS_PAGE_SET_OR_KIT",
+              payload: { isPageSetOrKit: true },
+            });
+            router.push(`/app/cms/edit/settings/${item?._id}`);
           },
         },
         edit: {
@@ -165,7 +164,7 @@ const CmsList: React.FC = () => {
           display: true,
           onClick: (item) => {
             setOpen(true);
-                setDeleteId(item?._id || null);
+            setDeleteId(item?._id || null);
           },
         },
       },
@@ -231,7 +230,7 @@ const CmsList: React.FC = () => {
             containerClasses={`w-full !py-3`}
             isPencilIconVisible
             pencilIconColor={pencilIcon ? themeColors?.colorD91A32 : "#fff"}
-            onClick={pencilIcon ? handleAddPage : () => {}}
+            onClick={pencilIcon ? handleAddPage : () => { }}
             onMouseEnter={() => setPencilIcon(true)}
             onMouseLeave={() => setPencilIcon(false)}
           />
@@ -239,16 +238,8 @@ const CmsList: React.FC = () => {
       )}
 
       {open && (
-        <>
-          <div className={`interFonts text-color0E0E0E text-4xl font-bold pb-10`}>Aktion überprüfen</div>
-          <div className={`interFonts text-color707070 text-base font-normal`}>
-            Bitte überprüfen Sie Ihre Aktion. Die von Ihnen beabsichtigte Aktion kann nicht rückgängig gemacht werden.
-          </div>
-          <div className="pt-6">
-            <ButtonSecondary type="button" text="Abbrechen" onClick={closeModel} />
-            <ButtonPrimary type="button" text="Bestätigen" onClick={agreeModel} classes="ml-6" />
-          </div>
-        </>
+        <Confirmation title="Aktion überprüfen" subTitle="Bitte überprüfen Sie Ihre Aktion. Die von Ihnen beabsichtigte Aktion kann nicht rückgängig gemacht werden." handleClose={closeModel}
+          handleSubmit={agreeModel} />
       )}
     </>
   );

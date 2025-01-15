@@ -1,4 +1,4 @@
-import { themeMessages } from "@blueprint/shared/constants";
+import { themeMessages } from "@shared/constants";
 import Category from "@blueprint/backend/api/models/ticketCategory";
 
 /**
@@ -23,29 +23,29 @@ const categorySeeder = async (categoryName: string, parent: string, category: st
  */
 export const ticketCategoriesSeeder = async (): Promise<void> => {
   try {
-      await Promise.all([
-        // defect
-        categorySeeder("Defect", "/", "/Defect"),
-        categorySeeder("Janitor", "/Defect", "/Defect/Janitor"),
-        categorySeeder("Eletrician", "/Defect", "/Defect/Electrician"),
-        categorySeeder("Plumber", "/Defect", "/Defect/Plumber"),
-        categorySeeder("Pipe Cleaner", "/Defect", "/Defect/Pipe Cleaner"),
-        categorySeeder("Roofer", "/Defect", "/Defect/Roofer"),
+    await Promise.all([
+      // defect
+      categorySeeder("Defect", "/", "/Defect"),
+      categorySeeder("Janitor", "/Defect", "/Defect/Janitor"),
+      categorySeeder("Eletrician", "/Defect", "/Defect/Electrician"),
+      categorySeeder("Plumber", "/Defect", "/Defect/Plumber"),
+      categorySeeder("Pipe Cleaner", "/Defect", "/Defect/Pipe Cleaner"),
+      categorySeeder("Roofer", "/Defect", "/Defect/Roofer"),
 
-        // complaint
-        categorySeeder("Complaint", "/", "/Complaint"),
-        categorySeeder("Administration", "/Complaint", "/Complaint/Administration"),
-        categorySeeder("Tenant", "/Complaint", "/Complaint/Tenant"),
+      // complaint
+      categorySeeder("Complaint", "/", "/Complaint"),
+      categorySeeder("Administration", "/Complaint", "/Complaint/Administration"),
+      categorySeeder("Tenant", "/Complaint", "/Complaint/Tenant"),
 
-        // tenant inquiry
-        categorySeeder("Tenant Inquiry", "/", "/Tenant Inquiry"),
-        
-        // owner inquiry
-        categorySeeder("Owner Inquiry", "/", "/Owner Inquiry"),
-        
-        // termination
-        categorySeeder("Termination", "/", "/Termination"),
-      ]);
+      // tenant inquiry
+      categorySeeder("Tenant Inquiry", "/", "/Tenant Inquiry"),
+
+      // owner inquiry
+      categorySeeder("Owner Inquiry", "/", "/Owner Inquiry"),
+
+      // termination
+      categorySeeder("Termination", "/", "/Termination"),
+    ]);
   } catch (error) {
     // Handle any errors that occur during the seeding process
     console.error(themeMessages.InternalServerError);
