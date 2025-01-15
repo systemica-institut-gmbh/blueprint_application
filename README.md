@@ -187,17 +187,17 @@ Copy `public_key.pem` & `private_key.pem` contents and paste it in the `blueprin
 
 Data Retention Policy in our ecosystem ensures a secure and efficient approach to data retention and deletion, balancing user control with system integrity.In our ecosystem Data Deletion Process involves in two phases.
 
-1. **Soft Delete**:
-* **Trigger**:  Initiated by the user's delete action.
-* **Recovery**: Users can restore their account within a 30-day grace period by:
+1. **Soft Delete** :
+* **Trigger** :  Initiated by the user's delete action.
+* **Recovery** : Users can restore their account within a 30-day grace period by:
    * Recovering through the dashboard.
    * Contacting customer support.
-* **Behavior**  During this period, the user's data remains in the trash and can be recovered anytime within 30 days.
+* **Behavior** : During this period, the user's data remains in the trash and can be recovered anytime within 30 days.
 
-2. **Hard Delete**:
-* **Trigger**: Automatic after the 30-day grace period ends.
-* **Effect**: Permanent data deletion with no backup.
-* **Responsibility**: Managed by the DevOps team.
+2. **Hard Delete** :
+* **Trigger** : Automatic after the 30-day grace period ends.
+* **Effect** : Permanent data deletion with no backup.
+* **Responsibility** : Managed by the DevOps team.
 
 ### Extensibility
 Currently, the data retention policy is implemented for the following entities:
@@ -221,9 +221,9 @@ This can be extended to additional entities if required in the future.
 ### Notification Schedule
 If a user deletes their data, it will remain in the trash for 30 days. During this period, the user can recover their data at any time. If the data is not recovered, the system will send email notifications on the following days:
 
-* **7 Days After Soft Delete**: First email reminder sent.
-* **15 Days After Soft Delete**: Second email reminder sent.
-* **29 Days After Soft Delete**: Final email reminder sent.
+* **7 Days After Soft Delete** : First email reminder sent.
+* **15 Days After Soft Delete** : Second email reminder sent.
+* **29 Days After Soft Delete** : Final email reminder sent.
 
 If the user recovers their data within this period, no further email notifications will be sent.
 
