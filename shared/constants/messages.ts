@@ -19,8 +19,6 @@ const cmsMessages = {
   PageNotFound: "Seite nicht gefunden",
   PageSavedSuccess: "Seite erfolgreich gespeichert",
   PageDeletedSuccess: "Seite erfolgreich gelöscht",
-  InvalidTelefon: "Ungültiges Telefonnummer.",
-  ValidLink: "Bitte geben Sie eine gültige URL ein, ohne 'https://' und 'http://'.",
 };
 
 /**

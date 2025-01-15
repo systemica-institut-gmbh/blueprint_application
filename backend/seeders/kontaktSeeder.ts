@@ -1,4 +1,4 @@
-import { themeMessages } from "@blueprint/shared/constants";
+import { themeMessages } from "@shared/constants";
 import CmsKit from "api/models/cmskitModel";
 import Cms from "api/models/cmsModel";
 
