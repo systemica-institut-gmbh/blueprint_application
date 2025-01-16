@@ -12,8 +12,6 @@ interface ICms extends Document {
   picture: string;
   pageType: number;
   isDeleted: number;
-  createdAt: Date;
-  updatedAt: Date;
   deletedAt: Date;
 }
 
@@ -57,17 +55,10 @@ const cmsSchema = new Schema<ICms>({
     type: Number,
     default: 0,
   },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  },
-  updatedAt: {
-    type: Date,
-  },
   deletedAt: {
     type: Date,
   },
-});
+}, { timestamps: true });
 
 const Cms = mongoose.models.Cms || mongoose.model<ICms>("Cms", cmsSchema);
 
