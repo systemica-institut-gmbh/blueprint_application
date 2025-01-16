@@ -130,7 +130,7 @@ connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => {})
     // Use the routes with the "/api" prefix
     app.use("/api", router);
 
-    // app.use(notFoundHandler);
+    app.use(notFoundHandler);
     app.use(globalErrorHandler);
 
     // Start the server
