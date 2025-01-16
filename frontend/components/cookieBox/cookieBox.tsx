@@ -65,12 +65,10 @@ const CookieBox: React.FC = (): JSX.Element => {
 
     const checkCookieConsent = async () => {
       const cookieConsent = getCookie("cookieConsent");
-      logger.info("Cookie Consent:", cookieConsent);
 
       if (cookieConsent) {
         try {
           const parsedCookie = JSON.parse(cookieConsent);
-          logger.info("Parsed Cookie:", parsedCookie);
 
           if (!parsedCookie || !parsedCookie.expiresAt) {
             logger.error("Invalid cookie consent data.");
@@ -80,8 +78,6 @@ const CookieBox: React.FC = (): JSX.Element => {
 
           const currentDate = new Date();
           const cookieExpirationDate = new Date(parsedCookie.expiresAt);
-          logger.info("Current Date:", currentDate);
-          logger.info("Cookie Expiration Date:", cookieExpirationDate);
 
           if (isNaN(cookieExpirationDate.getTime())) {
             logger.error("Cookie expiration date is invalid.");

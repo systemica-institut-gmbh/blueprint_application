@@ -1,4 +1,4 @@
-import { themeMessages } from "@blueprint/shared/constants";
+import { themeMessages } from "@shared/constants";
 import TicketIDField from "@blueprint/backend/api/models/ticketIDModel";
 import logger from "@blueprint/shared/utils/logger";
 

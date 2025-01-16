@@ -1,6 +1,9 @@
 import React, { ReactNode } from "react";
 import { headerListProps, PageJsonItem, PageSettingValues } from "./cmsInterface";
 import { SubMenuContent } from "./headerInterface";
+import { UserAll } from "@blueprint/shared/interfaces/userInterface";
+import { ICalDav } from "@blueprint/shared/interfaces/calDavInterface";
+import { IExternalUser } from "@blueprint/shared/interfaces/externalUserInterface";
 
 export interface AuthState {
   isLoggedin: boolean;
@@ -68,5 +71,24 @@ export interface HeaderContextType {
 }
 
 export interface HeaderProviderProps {
+  children: ReactNode;
+}
+
+export interface SchedulingState {
+  service?: ICalDav | null;
+  user?: UserAll | null;
+  client?: IExternalUser | null
+  slot?: { date: Date | null, startTime: string, endTime: string, } | null
+}
+export interface SchedulingAction {
+  type: string;
+  payload?: SchedulingState;
+}
+export interface SchedulingContextType {
+  state: SchedulingState;
+  dispatch: React.Dispatch<SchedulingAction>;
+}
+
+export interface SchedulingProviderProps {
   children: ReactNode;
 }

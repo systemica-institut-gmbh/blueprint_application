@@ -95,25 +95,36 @@ app.use("*", (req, res, next) => {
   next();
 });
 
-// Use middleware to validate token and pass routes in params which you want to exclude
-app.use(
-  authMiddleware([
-    "/api/auth/register",
-    "/api/auth/login",
-    "/api/password/forgotPassword",
-    "/api/password/resetPassword",
-    "/api/totp/validateOtp",
-    "/api/cms/getAllByPageType",
-    "/api/cms/getByUrlTxt",
-    "/api/cms/getHomePage",
-    "/api/cookie/delete-all",
-    "/api/cookie/set-necessary",
-    "/api/ticket/createNewTicket",
-    "/api/fileSanitation/getSanitationToken",
-    "/api/cookie/set",
-    "/api/contact/create",
-  ])
-);
+// routes params which you want to exclude
+const excludedRoutes = [
+  "/api/auth/register",
+  "/api/auth/login",
+  "/api/password/forgotPassword",
+  "/api/password/resetPassword",
+  "/api/totp/validateOtp",
+  "/api/cms/getAllByPageType",
+  "/api/cms/getByUrlTxt",
+  "/api/cms/getHomePage",
+  "/api/cookie/delete-all",
+  "/api/cookie/set-necessary",
+  "/api/ticket/createNewTicket",
+  "/api/fileSanitation/getSanitationToken",
+  "/api/cookie/set",
+  "/api/contact/create",
+  "/api/user/getById",
+  "/api/calDav/getEvents/creator/:creatorId",
+  "/api/calDav/getEvent/:calDavId",
+  "/api/externalUser/getCipher",
+  "/api/externalUser/getDataByCipher",
+  "/api/calDav/createAppointmentBooking",
+  "/api/calDav/getAvailableSlotsByDate",
+  "/api/calDav/getBookingDataByToken/:token",
+  "/api/calDav/updateAppointmentBooking",
+  "/api/calDav/deleteAppointmentBooking/:token"
+]
+
+// Use middleware to validate token and pass
+app.use(authMiddleware(excludedRoutes));
 
 initBullMQInstance();
 // Listen to Mailbox using IMAP for Ticket System
@@ -125,7 +136,7 @@ listenEmailBoxProcessor();
 initVault();
 
 // Connect to the database
-connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => {})
+connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => { })
   .then(() => {
     // Use the routes with the "/api" prefix
     app.use("/api", router);

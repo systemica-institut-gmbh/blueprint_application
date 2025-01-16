@@ -5,7 +5,7 @@ import logger from "@blueprint/shared/utils/logger";
 /**
  * Creates an authentication context to be used throughout the application.
  */
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createContext<AuthContextType>({} as AuthContextType);
 const { Provider } = AuthContext;
 
 /**

@@ -15,6 +15,7 @@ const directories = [
   "/tasks",
   "/scripts",
   "/worker",
+  "/swagger",
   "/blueprint/backend",
   "/blueprint/frontend",
   "/blueprint/shared",

@@ -19,7 +19,7 @@ import logger from "@blueprint/shared/utils/logger";
 /**
  * Creates a Ticket context to be used throughout the application.
  */
-const TicketContext = createContext<TicketContextType | undefined>(undefined);
+const TicketContext = createContext<TicketContextType>({} as TicketContextType);
 const { Provider } = TicketContext;
 
 /**
