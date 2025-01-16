@@ -45,6 +45,14 @@ const nextConfig = {
         destination: "/hilfeAktuelles",
       },
       {
+        source: '/appointment/reschedule/:token',
+        destination: '/scheduling/appointment/reschedule/:token',
+      },
+      {
+        source: "/appointment/cancellation/:id",
+        destination: "/scheduling/appointment/cancellation/:id",
+      },
+      {
         source: "/app/user-settings",
         destination: "/app/userSettings",
       },
@@ -67,6 +75,14 @@ const nextConfig = {
       {
         source: "/app/cms/edit/settings/:pageId*",
         destination: "/app/cms/edit/:pageId*",
+      },
+      {
+        source: "/app/scheduling/services/:path*",
+        destination: "/app/scheduling/services/:path*",
+      },
+      {
+        source: "/scheduling/:path*",
+        destination: "/scheduling/:path*",
       },
       {
         source: "/app/tickets/:id",

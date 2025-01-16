@@ -1,9 +1,11 @@
+import { useContext, useEffect, useState } from "react";
 import { Box } from "@mui/material";
+import { HeaderContext } from "context/header.context";
+import Sidebar from "components/sidebar/sidebar";
 import Footer from "components/footer/footer";
 import Header from "components/header/header";
-import Sidebar from "components/sidebar/sidebar";
-import { HeaderContext } from "context/header.context";
-import { useContext } from "react";
+import SchedulingFooter from "components/footer/footerScheduling";
+import SchedulingHeader from "components/header/headerScheduling";
 
 /**
  * Layout component to provide a common structure with Header and Footer.
@@ -40,6 +42,14 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
  * @returns {JSX.Element} The rendered layout with Sidebar and main content area.
  */
 export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [hasRemoveMargin, setHasRemoveMargin] = useState(false);
+
+  useEffect(() => {
+    const mainContent = document.querySelector(".main-content");
+    const hasClass = mainContent?.querySelector(".removeMargin");
+    setHasRemoveMargin(!!hasClass);
+  }, [children]);
+
   return (
     <Box sx={{ display: "flex" }}>
       <Sidebar />
@@ -49,8 +59,8 @@ export const AdminLayout: React.FC<{ children: React.ReactNode }> = ({ children 
           flexGrow: 1,
           width: { sm: `calc(100% - ${250}px)` },
         }}>
-        <div className="app-main-content">
-          <div className="main-content">{children}</div>
+        <div className={`${hasRemoveMargin ? "schedule-app-main-content" : "app-main-content"}`}>
+          <div className={`main-content ${hasRemoveMargin ? "no-max-width" : ""}`}>{children}</div>
         </div>
       </Box>
     </Box>
@@ -79,6 +89,32 @@ export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }
         </div>
       )}
       <Footer authFooter={true} />
+    </>
+  );
+};
+
+/**
+ * Layout component to provide a common structure with Header and Footer.
+ *
+ * @param {Object} props - Component props.
+ * @param {React.ReactNode} props.children - Child components to render within the layout.
+ *
+ * @returns {JSX.Element} The rendered layout with Header, children, and Footer.
+ */
+export const SchedulingLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  // Context for managing header state and dispatching actions
+  const { state: HeaderState } = useContext(HeaderContext) || {
+    state: { isMobile: true },
+  };
+  return (
+    <>
+      <SchedulingHeader />
+      {!HeaderState?.isMobile && (
+        <div className="flex pt-20">
+          <div className="main-content">{children}</div>
+        </div>
+      )}
+      <SchedulingFooter />
     </>
   );
 };

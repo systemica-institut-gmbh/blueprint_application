@@ -4,7 +4,7 @@ import React, { createContext, useReducer } from "react";
 /**
  * Creates a CMS context to be used throughout the application.
  */
-const CMSContext = createContext<CMSContextType | undefined>(undefined);
+const CMSContext = createContext<CMSContextType>({} as CMSContextType);
 const { Provider } = CMSContext;
 
 /**
