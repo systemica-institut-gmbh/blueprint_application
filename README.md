@@ -187,6 +187,58 @@ Copy `private_key.pem` contents and paste it in the `blueprint/.env.${desired_en
 
 So, simply, whoever issue the asymmetric token, will use the `S2S_PRIVATE_KEY` and whoever consumes the token to verify, will use the `S2S_PUBLIC_KEY`.
 
+## Data Retention Policy
+
+Data Retention Policy in our ecosystem ensures a secure and efficient approach to data retention and deletion, balancing user control with system integrity.In our ecosystem Data Deletion Process involves in two phases.
+
+1. **Soft Delete** :
+* **Trigger** :  Initiated by the user's delete action.
+* **Recovery** : Users can restore their account within a 30-day grace period by:
+   * Recovering through the dashboard.
+   * Contacting customer support.
+* **Behavior** : During this period, the user's data remains in the trash and can be recovered anytime within 30 days.
+
+2. **Hard Delete** :
+* **Trigger** : Automatic after the 30-day grace period ends.
+* **Effect** : Permanent data deletion with no backup.
+* **Responsibility** : Managed by the DevOps team.
+
+### Extensibility
+Currently, the data retention policy is implemented for the following entities:
+
+* User
+* Ticket
+* Invoice
+
+This can be extended to additional entities if required in the future.
+
+### System Workflow
+#### Backend (API Layer)
+* Handle and validate user requests and call the controller and service layers.
+
+#### Tasks (Scheduling Layer)
+* Schedules user retention tasks by adding jobs to the BullMQ queue for notifications and deletion.
+
+#### Worker (Processing Layer)
+* Processes scheduled jobs for notifications and permanent data deletion.
+
+### Notification Schedule
+If a user deletes their data, it will remain in the trash for 30 days. During this period, the user can recover their data at any time. If the data is not recovered, the system will send email notifications on the following days:
+
+* **7 Days After Soft Delete** : First email reminder sent.
+* **15 Days After Soft Delete** : Second email reminder sent.
+* **29 Days After Soft Delete** : Final email reminder sent.
+
+If the user recovers their data within this period, no further email notifications will be sent.
+
+## File Retention Policy
+The data retention policy also ensures that any associated files (e.g., ticket attachments) are securely deleted during the hard delete phase.
+
+### File Deletion
+
+* When a Ticket or User is deleted, all associated files (e.g., ticket attachments) are removed using the `deleteFileProcessor`.
+* **Implementation**: The `deleteFileProcessor` communicates with BunnyCDN API to delete files from the storage zone.
+
 ## API Testing
 
 API testing in our ecosystem involves two phases to ensure thorough validation and maintain consistency across environments. We use **Vitest** and **Supertest** for API testing.

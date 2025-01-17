@@ -18,6 +18,9 @@
       "@shared/*": [
         "../shared/*"
       ],
+      "@blueprint/backend/*": [
+        "../blueprint/backend/*"
+      ],
       "@blueprint/shared/*": [
         "../blueprint/shared/*"
       ],
