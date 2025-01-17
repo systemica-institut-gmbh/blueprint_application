@@ -13,6 +13,7 @@ import {
   apiLimiter,
   loggingMiddleware,
   authMiddleware,
+  maintenanceMiddleware,
 } from "@blueprint/shared/middleware";
 import { initBullMQInstance } from "@blueprint/backend/api/config/bullMQConfig";
 import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
@@ -86,6 +87,9 @@ app.use(cors(corsOptions));
 // Trust proxy setting to handle 'X-Forwarded-For' header correctly
 app.set("trust proxy", 1);
 
+// Use the maintenance mode middleware globally
+app.use(maintenanceMiddleware);
+
 // Serve static files from the "public" directory
 app.use("/uploads", express.static(path.join(__dirname, "public", "uploads")));
 
@@ -129,7 +133,6 @@ app.use(authMiddleware(excludedRoutes));
 initBullMQInstance();
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
-  
 }
 listenEmailBoxProcessor();
 // Initializating vault
