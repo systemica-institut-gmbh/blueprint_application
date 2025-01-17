@@ -15,7 +15,7 @@ import {
   authMiddleware,
   maintenanceMiddleware,
 } from "@blueprint/shared/middleware";
-import { initBullMQInstance } from "@blueprint/backend/api/config/bullMQConfig";
+import { initBullMQInstance } from "../blueprint/worker/api/config/bullMQConfig";
 import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
 import { seedInitialData } from "./api/config/seedInitialDataConfig";
 import { initVault } from "@blueprint/backend/api/config/vaultConfig";
