@@ -15,10 +15,10 @@ import {
   authMiddleware,
   maintenanceMiddleware,
 } from "@blueprint/shared/middleware";
-import { initBullMQInstance } from "@blueprint/backend/api/config/bullMQConfig";
+import { initBullMQ } from "@blueprint/shared/config/bullMQConfig";
 import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
 import { seedInitialData } from "./api/config/seedInitialDataConfig";
-import { initVault } from "@blueprint/backend/api/config/vaultConfig";
+import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
 import cookieParser from "cookie-parser";
 import { exec } from "child_process";
 import { router } from "api/routes";
@@ -121,13 +121,13 @@ const excludedRoutes = [
   "/api/calDav/getAvailableSlotsByDate",
   "/api/calDav/getBookingDataByToken/:token",
   "/api/calDav/updateAppointmentBooking",
-  "/api/calDav/deleteAppointmentBooking/:token"
-]
+  "/api/calDav/deleteAppointmentBooking/:token",
+];
 
 // Use middleware to validate token and pass
 app.use(authMiddleware(excludedRoutes));
 
-initBullMQInstance();
+initBullMQ();
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
 }
@@ -136,7 +136,7 @@ listenEmailBoxProcessor();
 initVault();
 
 // Connect to the database
-connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => { })
+connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => {})
   .then(() => {
     // Use the routes with the "/api" prefix
     app.use("/api", router);
