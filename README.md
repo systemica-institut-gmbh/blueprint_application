@@ -130,7 +130,7 @@ After which, you will get two files `private_key.pem` and `public_key.pem` in `r
 
 Copy `public_key.pem` contents and paste it in the `shared/.env.${desired_env}` file under `S2S_PUBLIC_KEY` variables.
 
-Copy `private_key.pem` contents and paste it in the `blueprint/.env.${desired_env}` file under `S2S_PRIVATE_KEY` variables.
+Copy `private_key.pem` contents and paste it in the `backend/.env.${desired_env}` file under `S2S_PRIVATE_KEY` variables.
 
 So, simply, whoever issue the asymmetric token, will use the `S2S_PRIVATE_KEY` and whoever consumes the token to verify, will use the `S2S_PUBLIC_KEY`.
 
