@@ -13,7 +13,7 @@ import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponse
 
 // Interface for the props of AppointmentAction component
 interface AppointmentActionProps {
-    action: number; // 3 for reschedule, 2 for cancel
+    action: number; // 4 for confirmed, 3 for reschedule, 2 for cancel
     submitted: boolean; // Whether the form has been submitted
     schedulingData: any; // The scheduling data object
     bookingData: any; // The booking data object
@@ -125,7 +125,8 @@ const AppointmentAction: React.FC<AppointmentActionProps> = ({
             getBookingDetails(token); // Fetch booking details using the token
         }
     }, [token]);
-
+    console.log('action', action)
+    console.log('schedulingData', schedulingData)
     return (
         <Fragment>
             {bookingData &&
@@ -136,22 +137,25 @@ const AppointmentAction: React.FC<AppointmentActionProps> = ({
                                 ? themeMessages.ConfirmBooking
                                 : action === 2
                                     ? themeMessages.CancelBooking
-                                    : action === 3 && !submitted
-                                        ? themeMessages.ChangeAppointment
-                                        : themeMessages.ConfirmBooking
+                                    : action === 4
+                                        ? themeMessages.ConfirmedBooking
+                                        : action === 3
+                                            ? themeMessages.ChangeAppointment
+                                            : themeMessages.ConfirmBooking
                         }
                     />
+
                     <H3 className="md:w-1/3 !text-color0E0E0E !font-medium pt-6"
                         text={
-                            submitted
-                                ? action === 1
+                            (action === 1 || action === 4)
+                                ? (action === 1
                                     ? themeMessages.SuccessBooking
-                                    : themeMessages.ConfirmBookingMessage
-                                : action === 2
+                                    : themeMessages.ConfirmedBookingMessage)
+                                : (action === 2
                                     ? themeMessages.CancelBookingMessage
                                     : action === 3
                                         ? themeMessages.SelectNewDate
-                                        : themeMessages.SuccessBooking
+                                        : themeMessages.SuccessBooking)
                         }
                     />
 
@@ -192,7 +196,7 @@ const AppointmentAction: React.FC<AppointmentActionProps> = ({
                         </div>
                     }
 
-                    {((action === 1) || (!submitted && action === 2) || (submitted && action === 3)) &&
+                    {((action === 1) || (action === 4) || (!submitted && action === 2) || (submitted && action === 3)) &&
                         <div className="pt-12">
                             {schedulingData?.slot?.date && schedulingData?.slot?.startTime &&
                                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">

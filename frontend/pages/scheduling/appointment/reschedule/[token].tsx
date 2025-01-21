@@ -68,6 +68,11 @@ const RescheduleAppointment = () => {
             payload: { slot: { date: dayjs(responseData.date).toDate(), startTime: responseData.startTime, endTime: responseData.endTime } },
         });
 
+        SchedulingDispatch({
+            type: "SCHEDULING_EXISTING_NEW_USER",
+            payload: { newOrExistUser: false },
+        });
+
         setBookingData(responseData); // Set the booking data to state
     }
 

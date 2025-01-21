@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { AxiosError } from "axios";
 import { getCipherService, getDataByCipherService } from "services/externalUser/externalUserService";
@@ -10,6 +10,7 @@ import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { IExternalUser } from "@blueprint/shared/interfaces/externalUserInterface";
 
 /**
  * ExternalUserForm component renders a user registration form that integrates with `react-hook-form` 
@@ -22,7 +23,7 @@ import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponse
  * 
  * @throws {Error} If the component is not wrapped in a `HookFormProvider`.
  */
-const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined }> = ({ newOrExistUser }) => {
+const ExternalUserForm: React.FC = () => {
     try {
         const router = useRouter();
 
@@ -33,6 +34,7 @@ const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined
         };
 
         const [dob, setDOB] = useState<string | null>(null);
+        const [existingUser, setExistingUser] = useState<IExternalUser | null | undefined>(schedulingState?.client)
 
         // Access form methods and state from HookFormProvider
         const {
@@ -76,7 +78,7 @@ const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined
             try {
                 const value = e.target.value;
                 // If the user is existing, check if the cipher exists
-                if (newOrExistUser === "1" && value && schedulingState?.user?._id) {
+                if (schedulingState?.newOrExistUser === false && value && schedulingState?.user?._id) {
                     const payload = {
                         userId: schedulingState.user._id.toString(), // Convert ObjectId to string
                         cipher: value,
@@ -87,11 +89,17 @@ const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined
                     if (response?.status === 200) {
                         const responseData = response.data.data;
                         if (!responseData?._id) {
+                            setExistingUser(null)
                             setError("cipher", { type: "custom", message: themeMessages?.CipherNotExistCreateNew });
                         } else {
+                            setExistingUser(responseData)
                             SchedulingDispatch({
                                 type: "SCHEDULING_CLIENT",
                                 payload: { client: responseData },
+                            });
+                            SchedulingDispatch({
+                                type: "SCHEDULING_EXISTING_NEW_USER",
+                                payload: { newOrExistUser: false },
                             });
                             clearErrors("cipher"); // Clear error if the cipher exists
                         }
@@ -102,6 +110,33 @@ const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined
             }
         };
 
+        useEffect(() => {
+            const externalUserData = schedulingState.client;
+            if (externalUserData?.cipher) {
+                if (schedulingState?.newOrExistUser) {
+                    setValue("email", externalUserData?.email, { shouldValidate: true });
+                    setValue("firstName", externalUserData?.firstName, { shouldValidate: true });
+                    setValue("lastName", externalUserData?.lastName, { shouldValidate: true });
+                    setValue("tel", externalUserData?.tel, { shouldValidate: true });
+                    setValue("streetHouseAddress", externalUserData?.streetHouseAddress, { shouldValidate: true });
+                    setValue("postalCode", externalUserData?.postalCode, { shouldValidate: true });
+                    setValue("place", externalUserData?.place, { shouldValidate: true });
+                    setValue("country", externalUserData?.country, { shouldValidate: true });
+                    const formattedDOB = externalUserData.dob instanceof Date
+                        ? externalUserData.dob.toISOString() // Convert Date to ISO string
+                        : externalUserData.dob; // If dob is already a string
+
+                    setValue("dob", formattedDOB, { shouldValidate: true });
+                    setDOB(formattedDOB);
+                    handleBlur("dob", formattedDOB);
+                } else {
+                    setValue("cipher", externalUserData?.cipher, { shouldValidate: true });
+                }
+            }
+        }, [schedulingState.client])
+
+        console.log('existingUser', existingUser)
+        console.log('errors', errors)
         return (
             <>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -110,10 +145,12 @@ const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined
                         <TextInput
                             label="Chiffre"
                             fullWidth
-                            register={register("cipher")}
+                            register={register("cipher", {
+                                required: themeMessages.RequiredField,
+                            })}
                             error={!!errors.cipher}
-                            errorMessage={typeof errors.cipher?.message === "string" ? errors.cipher.message : undefined}
-                            InputProps={{ readOnly: newOrExistUser === "2" ? true : false }}
+                            errorMessage={errors?.cipher?.message as string}
+                            InputProps={{ readOnly: schedulingState?.newOrExistUser ? true : false }}
                             InputLabelProps={{
                                 shrink: getValues("cipher") ? true : undefined,
                             }}
@@ -121,22 +158,24 @@ const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined
                         />
                     </div>
 
-                    {newOrExistUser === "2" && (
+                    {schedulingState?.newOrExistUser && (
                         <>
                             {/* Email input */}
-                            <TextInput
-                                label="Email"
-                                fullWidth
-                                register={register("email", {
-                                    required: themeMessages.RequiredField,
-                                    pattern: {
-                                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                                        message: themeMessages.EmailValidation,
-                                    },
-                                })}
-                                error={!!errors.email}
-                                errorMessage={errors?.email?.message as string}
-                            />
+                            <div className="col-span-1">
+                                <TextInput
+                                    label="Email"
+                                    fullWidth
+                                    register={register("email", {
+                                        required: themeMessages.RequiredField,
+                                        pattern: {
+                                            value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                                            message: themeMessages.EmailValidation,
+                                        },
+                                    })}
+                                    error={!!errors.email}
+                                    errorMessage={errors?.email?.message as string}
+                                />
+                            </div>
 
                             {/* First name input */}
                             <div className="col-span-1">
@@ -273,11 +312,11 @@ const ExternalUserForm: React.FC<{ newOrExistUser: string | string[] | undefined
                             type="button"
                             text="Zurück"
                             classes="w-28"
-                            onClick={() => { router.back() }}
+                            onClick={() => { router.push(`/scheduling/service/${schedulingState.service?._id}`) }}
                         />
                     </div>
                     <div className="col-span-6 text-right">
-                        <ButtonPrimary type="submit" text="Bestätigen" classes="w-28" disabled={newOrExistUser === "1" && errors?.cipher ? true : false} />
+                        <ButtonPrimary type="submit" text="Bestätigen" classes="w-28" disabled={schedulingState.newOrExistUser === false ? (existingUser && getValues('cipher') && !errors?.cipher ? false : true) : false} />
                     </div>
                 </div>
             </>

@@ -110,19 +110,21 @@ const SchedulingAppointment = () => {
     // Effect hook to fetch service data and ensure an appointment cipher exists in the state.
     useEffect(() => {
         if (serviceId) {
-            // If the appointment cipher is not set in the scheduling state, redirect to the service page
-            if (!schedulingState.client?.cipher) {
-                router.push(`/scheduling/service/${serviceId}`);
-            }
-
-            if (!schedulingState?.service) {
-                // Fetch the service data for the given service ID
-                fetchService();
+            if ((!schedulingState.newOrExistUser && !schedulingState.client?._id) || (schedulingState.newOrExistUser && !schedulingState.client?.cipher)) {
+                // If the appointment cipher is not set in the scheduling state, redirect to the service page
+                setTimeout(() => {
+                    router.push(`/scheduling/service/${serviceId}`);
+                }, 100);
             } else {
-                if (schedulingState?.user) {
-                    setUserData(schedulingState.user);
+                if (!schedulingState?.service) {
+                    // Fetch the service data for the given service ID
+                    fetchService();
+                } else {
+                    if (schedulingState?.user) {
+                        setUserData(schedulingState.user);
+                    }
+                    setServiceData(schedulingState?.service)
                 }
-                setServiceData(schedulingState?.service)
             }
         }
     }, [serviceId]);
@@ -176,7 +178,13 @@ const SchedulingAppointment = () => {
     const hasAvailability = availability && availability?.length > 0;
 
     useEffect(() => {
-        handleDateChange(today)
+        if (schedulingState?.slot?.date) {
+            handleDateChange(dayjs(schedulingState?.slot?.date))
+            setSelectedTimeSlot(schedulingState.slot.startTime)
+        } else {
+            handleDateChange(today)
+        }
+
     }, [today, serviceData]);
 
     // Assuming `date` is your selected dayjs object
@@ -232,7 +240,7 @@ const SchedulingAppointment = () => {
                                         type="button"
                                         text="Zurück"
                                         classes="w-28"
-                                        onClick={() => { router.back() }}
+                                        onClick={() => { router.push(`/scheduling/user/${schedulingState.newOrExistUser ? "2" : "1"}`) }}
                                     />
                                 </div>
                                 <div className="col-span-6 text-right">

@@ -42,7 +42,12 @@ const ServicesList: React.FC<ServicesListProps> = ({ list, setOpen, setDeleteId 
             sortOrder: "ascending", // Default sorting order
             tdClassName: "w-[75%]", // Class for table cell width
             render: (item: any) => ( // Render function for this column's content
-                <div className="cursor-pointer text-color707070 hover:text-colorD91A32">
+                <div
+                    className="cursor-pointer text-color707070 hover:text-colorD91A32"
+                    onClick={() => {
+                        window.open(`/scheduling/service/${item._id}`, '_blank', 'noopener,noreferrer');
+                    }}
+                >
                     {item.serviceTitle} {/* Display the service title */}
                 </div>
             ),

@@ -103,11 +103,8 @@ const ServicesAddForm: React.FC<{ serviceId?: string | string[] | undefined }> =
                         error={!!errors.duration}
                         errorMessage={errors?.duration?.message as string}
                         onChange={(e) =>
-                            setValue("duration", e?.target?.value, {
-                                shouldValidate: true,
-                            })
+                            setValue("duration", e?.target?.value, { shouldValidate: true })
                         }
-                        multiline
                         InputLabelProps={{
                             shrink: getData?.serviceDuration ? true : undefined,
                         }}
@@ -126,7 +123,7 @@ const ServicesAddForm: React.FC<{ serviceId?: string | string[] | undefined }> =
                                 shouldValidate: true,
                             })
                         }
-                        multiline
+                        inputProps={{ step: "0.01" }}
                         InputLabelProps={{
                             shrink: getData?.serviceCost ? true : undefined,
                         }}

@@ -12,7 +12,7 @@ const nextConfig = {
       "@blueprint/shared": path.resolve(basePath, "../blueprint/shared"),
       "@/*": path.resolve(basePath, "frontend/*"),
       // Ensure both projects use the same React instance
-      "react": path.resolve(basePath, "node_modules/react"),
+      react: path.resolve(basePath, "node_modules/react"),
       "react-dom": path.resolve(basePath, "node_modules/react-dom"),
       // Add more aliases as needed
     };
@@ -45,8 +45,12 @@ const nextConfig = {
         destination: "/hilfeAktuelles",
       },
       {
-        source: '/appointment/reschedule/:token',
-        destination: '/scheduling/appointment/reschedule/:token',
+        source: "/appointment/confirmed/:token",
+        destination: "/scheduling/appointment/confirmed/:token",
+      },
+      {
+        source: "/appointment/reschedule/:token",
+        destination: "/scheduling/appointment/reschedule/:token",
       },
       {
         source: "/appointment/cancellation/:id",
