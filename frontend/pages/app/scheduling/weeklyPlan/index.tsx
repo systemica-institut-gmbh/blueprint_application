@@ -130,7 +130,6 @@ const WeeklyPlan = () => {
 
     // Handle edit callback
     const editCallback = (data: Events) => {
-        console.log('data', data)
         setEditData({ open: true, data: data, startTime: data.startTime, endTime: data.endTime });
         setDeleteData({ open: false, data: null });
         if (data?.services && Array.isArray(data.services)) {
