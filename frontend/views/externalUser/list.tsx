@@ -131,7 +131,7 @@ const ExternalUserList: React.FC<ExternalUserProps> = ({ list, setSelectedIds, s
                         router.push(`/app/external-user/edit/${item?._id}`); // Navigate to edit page
                     }}
                 >
-                    {item.cipher} // Display the cipher value
+                    {item.cipher}
                 </div>
             ),
         },
@@ -182,11 +182,11 @@ const ExternalUserList: React.FC<ExternalUserProps> = ({ list, setSelectedIds, s
 
     return (
         <>
-            {list?.length === 0 && <div className="h-8"></div>} // Display spacing if list is empty
+            {list?.length === 0 && <div className="h-8"></div>}
 
             {list?.length > 0 && (
                 <div className="grid grid-cols-1 lg:grid-cols-1">
-                    <Table data={list} columns={columns} /> // Render table with the data
+                    <Table data={list} columns={columns} />
                 </div>
             )}
             {userType === 1 &&
