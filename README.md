@@ -138,20 +138,20 @@ So, simply, whoever issue the asymmetric token, will use the `S2S_PRIVATE_KEY` a
 
 #### **For Development**
 
-The development container uses bind-mounted volumes with hot reload enabled:
+The development container uses bind-mounted volumes with hot reload enabled. We can run the development container with the following commands:
 
 ```bash
-# up with building
-docker-compose -f docker-compose.dev.yml up --build
+# development container
+npm run docker:dev
+npm run docker:dev:down
+npm run docker:dev:restart
+npm run docker:dev:build-up # builds and starts the development container.
 
-# just up without building
-docker-compose -f docker-compose.dev.yml up
-
-# up with detached mode
-docker-compose -f docker-compose.dev.yml up -d
-
-# build specific service
-docker-compose -f docker-compose.dev.yml up --build backend
+# staging container
+npm run docker:staging
+npm run docker:staging:down
+npm run docker:staging:restart
+npm run docker:staging:build-up # builds and starts the development container.
 ```
 
 If hot reload does not work for the /backend folder (due to OS configurations), run:
@@ -163,39 +163,22 @@ node docker-sync-watcher.js
 
 (Beware that docker-sync-watcher.js is not a daemon process, so you need to keep it running in a separate terminal. Besides, it is an overhead process, so it is recommended to use it only when hot reload does not work.)
 
-**To stop the container:**
-
-```bash
-docker-compose -f docker-compose.dev.yml down
-
-# to stop specific service
-docker-compose -f docker-compose.dev.yml down backend
-
-# to stop and remove volumes
-docker-compose -f docker-compose.dev.yml down -v
-
-# to stop and remove images
-docker-compose -f docker-compose.dev.yml down --rmi all
-
-# to stop and remove images and volumes
-docker-compose -f docker-compose.dev.yml down --rmi all -v
-
-# to stop and remove images and volumes and networks
-docker-compose -f docker-compose.dev.yml down --rmi all -v --remove-orphans
-```
-
 #### **For Staging**
 
 Run the staging container (ARM64-compatible) to test changes in the staging environment:
 
 ```bash
-docker-compose -f docker-compose.staging.yml up --build
+# staging container
+npm run docker:staging # runs the staging container (up)
+npm run docker:staging:down
+npm run docker:staging:restart
+npm run docker:staging:build-up # builds and starts the development container.
 ```
 
-If you face any UnixHTTPConnectionPool Read Timeout error, then run with (higher value is accepted too):
+Or, just explicitly run the docker-compose command:
 
 ```bash
-COMPOSE_HTTP_TIMEOUT=300 docker-compose -f docker-compose.staging.yml up --build
+docker-compose -f docker-compose.staging.yml up --build
 ```
 
 Additionally, you have to set some env variables manually in the container. You can do this by running the following command:
@@ -203,6 +186,8 @@ Additionally, you have to set some env variables manually in the container. You 
 ```bash
 docker exec -it blueprint_application_backend bash
 ```
+
+Replace `blueprint_application_backend` with the container name if it is different.
 
 Then, set the env variables:
 
@@ -212,16 +197,10 @@ export VAULT_ADMIN_EMAIL=your_email
 export VAULT_ADMIN_PASSWORD=your_password
 ```
 
-To stop the container:
+**To stop the container:**
 
 ```bash
 docker-compose -f docker-compose.staging.yml down
-```
-
-**If you want to use docker compose v2, just remove the hyphen in between `docker-compose`. For example:**
-
-```bash
-docker compose -f docker-compose.dev.yml up --build
 ```
 
 ## **API Documentations**
@@ -270,6 +249,48 @@ git submodule add https://github.com/RRFOORG/blueprint_function.git ./blueprint
 
 ```bash
 git submodule update --remote ./blueprint
+```
+
+### **Docker Commands**
+
+Sometimes, we may need to explicitly run the `docker-compose` commands. Here are some examples:
+
+```bash
+# up with building
+docker-compose -f docker-compose.dev.yml up --build
+
+# just up without building
+docker-compose -f docker-compose.dev.yml up
+
+# up with detached mode
+docker-compose -f docker-compose.dev.yml up -d
+
+# build specific service
+docker-compose -f docker-compose.dev.yml up --build backend
+
+# to stop the container
+docker-compose -f docker-compose.dev.yml down
+
+# to stop specific service
+docker-compose -f docker-compose.dev.yml down backend
+
+# to stop and remove volumes
+docker-compose -f docker-compose.dev.yml down -v
+
+# to stop and remove images
+docker-compose -f docker-compose.dev.yml down --rmi all
+
+# to stop and remove images and volumes
+docker-compose -f docker-compose.dev.yml down --rmi all -v
+
+# to stop and remove images and volumes and networks
+docker-compose -f docker-compose.dev.yml down --rmi all -v --remove-orphans
+```
+
+**If you want to use docker compose v2, just remove the hyphen in between `docker-compose`. For example:**
+
+```bash
+docker compose -f docker-compose.dev.yml up --build
 ```
 
 ## Data Retention Policy
