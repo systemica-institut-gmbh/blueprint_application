@@ -155,6 +155,8 @@ const SchedulingConfirmation = () => {
                     place: schedulingState?.client?.place || "",
                     country: schedulingState?.client?.country || "",
                     dob: schedulingState?.client?.dob || new Date(),
+                    isScheduled: true,
+                    isActive: 1
                 };
 
                 const payload: IAppointment = {

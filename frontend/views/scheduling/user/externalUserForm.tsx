@@ -4,16 +4,15 @@ import { AxiosError } from "axios";
 import { getCipherService, getDataByCipherService } from "services/externalUser/externalUserService";
 import { SchedulingContext } from "context/scheduling.context";
 import { themeMessages } from "@shared/constants";
-import SingleDatePicker from "@blueprint/frontend/components/datePicker/singleDatePicker";
-import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { IExternalUser } from "@blueprint/shared/interfaces/externalUserInterface";
+import ExternalUserFormFields from "components/externalUserForm/externalUserForm";
 
 /**
- * ExternalUserForm component renders a user registration form that integrates with `react-hook-form` 
+ * ExternalUserForm component renders a user registration form that integrates with `react-hook-form`
  * for form state management and validation. The form includes fields for first name, last name, date of birth,
  * address, phone number, and a generated cipher. It uses `SingleDatePicker` for selecting the date of birth 
  * and interacts with an API to fetch a cipher based on user details.
@@ -33,12 +32,11 @@ const ExternalUserForm: React.FC = () => {
             dispatch: () => { },
         };
 
-        const [dob, setDOB] = useState<string | null>(null);
-        const [existingUser, setExistingUser] = useState<IExternalUser | null | undefined>(schedulingState?.client)
+        const [dob, setDOB] = useState<string | null>(null); // State to track Date of Birth
+        const [existingUser, setExistingUser] = useState<IExternalUser | null | undefined>(schedulingState?.client) // State to store existing user data
 
         // Access form methods and state from HookFormProvider
         const {
-            register,
             setValue,
             getValues,
             setError,
@@ -46,7 +44,10 @@ const ExternalUserForm: React.FC = () => {
             formState: { errors },
         } = useFormContext();
 
-        // Handles changes to the date of birth field.
+        /**
+         * Handles changes to the date of birth field.
+         * @param {string | null} value - The selected date of birth value.
+         */
         const handleDateChange = (value: string | null) => {
             const formattedDate = value || ""; // Ensure the value is always a string
             setDOB(formattedDate); // Update state only when a date is picked
@@ -54,7 +55,11 @@ const ExternalUserForm: React.FC = () => {
             handleBlur("dob", formattedDate); // Call handleBlur with the field name and value
         };
 
-        // Handles the blur event for form fields, validating and fetching the cipher if all required fields are filled.
+        /**
+         * Handles the blur event for form fields, validating and fetching the cipher if all required fields are filled.
+         * @param {string} name - The name of the form field.
+         * @param {string} value - The value of the form field.
+         */
         const handleBlur = async (name: string, value: string) => {
             try {
                 // Retrieve form values based on the field that triggered the blur event
@@ -73,7 +78,10 @@ const ExternalUserForm: React.FC = () => {
             }
         };
 
-        // Checks if the provided cipher exists for the user on blur.
+        /**
+         * Checks if the provided cipher exists for the user on blur.
+         * @param {React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>} e - The blur event.
+         */
         const checkCipherExist = async (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
             try {
                 const value = e.target.value;
@@ -133,179 +141,19 @@ const ExternalUserForm: React.FC = () => {
                     setValue("cipher", externalUserData?.cipher, { shouldValidate: true });
                 }
             }
-        }, [schedulingState.client])
+        }, [])
 
-        console.log('existingUser', existingUser)
-        console.log('errors', errors)
         return (
             <>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* Cipher input field */}
-                    <div className="col-span-1">
-                        <TextInput
-                            label="Chiffre"
-                            fullWidth
-                            register={register("cipher", {
-                                required: themeMessages.RequiredField,
-                            })}
-                            error={!!errors.cipher}
-                            errorMessage={errors?.cipher?.message as string}
-                            InputProps={{ readOnly: schedulingState?.newOrExistUser ? true : false }}
-                            InputLabelProps={{
-                                shrink: getValues("cipher") ? true : undefined,
-                            }}
-                            onBlur={checkCipherExist} // Check cipher on blur
-                        />
-                    </div>
+                <ExternalUserFormFields
+                    dob={dob}
+                    onDateChange={handleDateChange}
+                    handleBlur={handleBlur}
+                    readOnlyCipher={schedulingState?.newOrExistUser || false}
+                    showAllFields={schedulingState?.newOrExistUser || false}
+                    onCipherBlur={checkCipherExist}
+                />
 
-                    {schedulingState?.newOrExistUser && (
-                        <>
-                            {/* Email input */}
-                            <div className="col-span-1">
-                                <TextInput
-                                    label="Email"
-                                    fullWidth
-                                    register={register("email", {
-                                        required: themeMessages.RequiredField,
-                                        pattern: {
-                                            value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                                            message: themeMessages.EmailValidation,
-                                        },
-                                    })}
-                                    error={!!errors.email}
-                                    errorMessage={errors?.email?.message as string}
-                                />
-                            </div>
-
-                            {/* First name input */}
-                            <div className="col-span-1">
-                                <TextInput
-                                    label="Vorname"
-                                    fullWidth
-                                    register={register("firstName", {
-                                        required: themeMessages.RequiredField,
-                                    })}
-                                    error={!!errors.firstName}
-                                    errorMessage={errors?.firstName?.message as string}
-                                    onBlur={(e) => handleBlur("firstName", e.target.value)}
-                                />
-                            </div>
-
-                            {/* Last name input */}
-                            <div className="col-span-1">
-                                <TextInput
-                                    label="Nachname"
-                                    fullWidth
-                                    register={register("lastName", {
-                                        required: themeMessages.RequiredField,
-                                    })}
-                                    error={!!errors.lastName}
-                                    errorMessage={errors?.lastName?.message as string}
-                                    onBlur={(e) => handleBlur("lastName", e.target.value)}
-                                />
-                            </div>
-
-                            {/* Date of birth picker */}
-                            <div className="col-span-1">
-                                <SingleDatePicker
-                                    value={dob}
-                                    onDateChange={handleDateChange}
-                                    customFormat={true}
-                                    reservedDates={[]}
-                                    error={!!errors.dob}
-                                    errorMessage={errors?.dob?.message as string}
-                                    label="Geburtsdatum"
-                                    tableEdit={false}
-                                    register={register("dob", {
-                                        required: themeMessages.RequiredField,
-                                    })}
-                                />
-                            </div>
-
-                            {/* Phone number input */}
-                            <div className="col-span-1">
-                                <TextInput
-                                    label="Telefonnummer*"
-                                    fullWidth
-                                    register={register("tel", {
-                                        required: themeMessages.RequiredField,
-                                        pattern: {
-                                            value: /^(\+\d{1,3}[- ]?)?[\d ]*$/,
-                                            message: themeMessages.InvalidTelefon,
-                                        },
-                                    })}
-                                    error={!!errors?.tel}
-                                    errorMessage={errors?.tel?.message as string}
-                                    multiline
-                                />
-                            </div>
-
-                            {/* Street address input */}
-                            <div className="col-span-1">
-                                <TextInput
-                                    label="Strasse und Hausnummer*"
-                                    fullWidth
-                                    register={register("streetHouseAddress", {
-                                        required: themeMessages.RequiredField,
-                                    })}
-                                    error={!!errors.streetHouseAddress}
-                                    errorMessage={errors?.streetHouseAddress?.message as string}
-                                    multiline
-                                />
-                            </div>
-
-                            {/* Postal code input */}
-                            <div className="col-span-1">
-                                <TextInput
-                                    type="number"
-                                    label="PLZ*"
-                                    fullWidth
-                                    register={register("postalCode", {
-                                        required: themeMessages.RequiredField,
-                                    })}
-                                    error={!!errors.postalCode}
-                                    errorMessage={errors?.postalCode?.message as string}
-                                    onChange={(e) => {
-                                        const value = e.target.value;
-                                        setValue("postalCode", parseInt(value.slice(0, 5)), {
-                                            shouldValidate: true,
-                                        });
-                                    }}
-                                />
-                            </div>
-
-                            {/* City input */}
-                            <div className="col-span-1">
-                                <TextInput
-                                    label="Ort*"
-                                    fullWidth
-                                    register={register("place", {
-                                        required: themeMessages.RequiredField,
-                                    })}
-                                    error={!!errors.place}
-                                    errorMessage={errors?.place?.message as string}
-                                    multiline
-                                />
-                            </div>
-
-                            {/* Country input */}
-                            <div className="col-span-1">
-                                <TextInput
-                                    label="Land*"
-                                    fullWidth
-                                    register={register("country", {
-                                        required: themeMessages.RequiredField,
-                                    })}
-                                    error={!!errors.country}
-                                    errorMessage={errors?.country?.message as string}
-                                    multiline
-                                />
-                            </div>
-                        </>
-                    )}
-                </div>
-
-                {/* Button grid */}
                 <div className="pt-8 grid grid-cols-12">
                     <div className="col-span-6 text-left">
                         <ButtonSecondary
@@ -316,7 +164,12 @@ const ExternalUserForm: React.FC = () => {
                         />
                     </div>
                     <div className="col-span-6 text-right">
-                        <ButtonPrimary type="submit" text="Bestätigen" classes="w-28" disabled={schedulingState.newOrExistUser === false ? (existingUser && getValues('cipher') && !errors?.cipher ? false : true) : false} />
+                        <ButtonPrimary
+                            type="submit"
+                            text="Bestätigen"
+                            classes="w-28"
+                            disabled={schedulingState.newOrExistUser === false ? (existingUser && getValues('cipher') && !errors?.cipher ? false : true) : false}
+                        />
                     </div>
                 </div>
             </>

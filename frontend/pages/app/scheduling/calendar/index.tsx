@@ -74,45 +74,53 @@ const Calendar = () => {
         if (bookingList?.length > 0) {
             const today = new Date(); // Set today's date (adjust as needed)
 
-            const transformedAppointments = bookingList.map((appointment: any) => {
-                // Extract the date in "YYYY-MM-DD" format
-                const appointmentDate = appointment.date.split("T")[0];
-                // Convert the string date to a Date object for comparison
-                const appointmentDateObj = new Date(appointmentDate);
-                // Determine the color based on the date comparison
-                let color: "Primary" | "Secondary" | "Success" | "Warning" | "Error" | "Info" = "Primary"; // Default color
+            const transformedAppointments = bookingList
+                .map((appointment: any) => {
+                    if (appointment?.externalUserId) {
+                        // Extract the date in "YYYY-MM-DD" format
+                        const appointmentDate = appointment.date.split("T")[0];
+                        // Convert the string date to a Date object for comparison
+                        const appointmentDateObj = new Date(appointmentDate);
+                        // Determine the color based on the date comparison
+                        let color: "Primary" | "Secondary" | "Success" | "Warning" | "Error" | "Info" = "Primary"; // Default color
 
-                // Strip time from both dates by setting the time to 00:00:00
-                const todayStartOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-                const appointmentStartOfDay = new Date(
-                    appointmentDateObj.getFullYear(),
-                    appointmentDateObj.getMonth(),
-                    appointmentDateObj.getDate()
-                );
+                        // Strip time from both dates by setting the time to 00:00:00
+                        const todayStartOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+                        const appointmentStartOfDay = new Date(
+                            appointmentDateObj.getFullYear(),
+                            appointmentDateObj.getMonth(),
+                            appointmentDateObj.getDate()
+                        );
 
-                if (appointmentStartOfDay < todayStartOfDay) {
-                    color = "Warning"; // Past date
-                } else if (
-                    appointmentStartOfDay.getTime() === todayStartOfDay.getTime()
-                ) {
-                    color = "Primary"; // Today's date
-                } else {
-                    color = "Success"; // Future date
-                }
+                        if (appointmentStartOfDay < todayStartOfDay) {
+                            color = "Warning"; // Past date
+                        } else if (
+                            appointmentStartOfDay.getTime() === todayStartOfDay.getTime()
+                        ) {
+                            color = "Primary"; // Today's date
+                        } else {
+                            color = "Success"; // Future date
+                        }
 
-                // Return the transformed appointment object with the assigned color
-                return {
-                    date: appointmentDate, // Date in "YYYY-MM-DD" format
-                    startTime: appointment.startTime,
-                    endTime: appointment.endTime,
-                    token: appointment.token,
-                    color: color,  // Assigned color
-                    text: `<div>${appointment.serviceId.serviceTitle} ${appointment.externalUserId.firstName} ${appointment.externalUserId.lastName} ${appointment.externalUserId.cipher}</div>`,
-                    tooltip: `<div>${appointment.serviceId.serviceTitle}<br/>${appointment.externalUserId.firstName} ${appointment.externalUserId.lastName}<br/>${appointment.externalUserId.cipher}</div>`,  // JSX element for text
-                };
-            });
+                        // Return the transformed appointment object with the assigned color
+                        return {
+                            date: appointmentDate, // Date in "YYYY-MM-DD" format
+                            startTime: appointment.startTime,
+                            endTime: appointment.endTime,
+                            token: appointment.token,
+                            color: color,  // Assigned color
+                            text: `<div>${appointment.serviceId.serviceTitle} ${appointment.externalUserId.firstName} ${appointment.externalUserId.lastName} ${appointment.externalUserId.cipher}</div>`,
+                            tooltip: `<div>${appointment.serviceId.serviceTitle}<br/>${appointment.externalUserId.firstName} ${appointment.externalUserId.lastName}<br/>${appointment.externalUserId.cipher}</div>`,  // JSX element for text
+                        };
+                    }
+                    // Return undefined for cases where externalUserId is not present
+                    return undefined;
+                })
+                .filter((appointment) => appointment !== undefined);  // Remove undefined entries
 
-            setEvents(transformedAppointments);  // Set the transformed events
+            // Set the state with the filtered appointments
+            setEvents(transformedAppointments);
+
         }
     }, [bookingList]);
 
