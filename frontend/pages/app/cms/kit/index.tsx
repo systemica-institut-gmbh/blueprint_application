@@ -7,13 +7,22 @@ import PrivateRoute from "components/privateRoute/privateRoute";
 import { CMSContext } from "context/cms.context";
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
 import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
-import { PageJsonItem, PageSettingValues, UpdateSettingsParams } from "@shared/interfaces/cmsInterface";
+import {
+  PageJsonItem,
+  PageSettingValues,
+  UpdateSettingsParams,
+} from "@shared/interfaces/cmsInterface";
 import fileToBase64 from "@shared/utils/fileToBase64";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import Settings from "views/cms/settings";
 import CmsKit from "views/cms/kit";
-import { checkPageExistService, deleteFileService, saveFileService, updateSettingsService } from "services/cms/cmsService";
-import logger from "@blueprint/shared/utils/logger";
+import {
+  checkPageExistService,
+  deleteFileService,
+  saveFileService,
+  updateSettingsService,
+} from "services/cms/cmsService";
+ 
 
 /**
  * Kit component for managing and displaying CMS settings and elements.
@@ -24,7 +33,9 @@ const Kit: React.FC = () => {
   const router = useRouter();
   const { pageId } = router.query;
   const [actionTitle, setActionTitle] = useState("Neues Element");
-  const [confirmationText, setConfirmationText] = useState("Bitte wählen Sie das neue Element.");
+  const [confirmationText, setConfirmationText] = useState(
+    "Bitte wählen Sie das neue Element."
+  );
 
   // Extract context state and dispatch function from CMSContext.
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
@@ -39,7 +50,9 @@ const Kit: React.FC = () => {
       switch (componentType) {
         case "contactForm":
           setActionTitle("Contact Element");
-          setConfirmationText("Bitte geben Sie die email des Empfängers ein, der eine E-Mail erhalten soll.");
+          setConfirmationText(
+            "Bitte geben Sie die email des Empfängers ein, der eine E-Mail erhalten soll."
+          );
           break;
         case "linkBox":
           setActionTitle("Link Element");
@@ -51,7 +64,9 @@ const Kit: React.FC = () => {
           break;
         case "picture":
           setActionTitle("Picture Element");
-          setConfirmationText("Bitte geben Sie den Alternativtext für das Bild ein");
+          setConfirmationText(
+            "Bitte geben Sie den Alternativtext für das Bild ein"
+          );
           break;
         case "spacer":
           setActionTitle("Spacer Element");
@@ -75,16 +90,18 @@ const Kit: React.FC = () => {
    * Handles form submission for page settings.
    * @param {PageSettingValues} data - The form data.
    */
-  const handlePageSettingsSubmit: SubmitHandler<PageSettingValues> = async (data) => {
-    logger.info("data", data);
+  const handlePageSettingsSubmit: SubmitHandler<PageSettingValues> = async (
+    data
+  ) => {
+    console.log("data", data);
     try {
       // Process and clean H1 value for URL.
       const pageVal = data.page;
 
       const pageSettings = data as PageSettingValues;
       let metaPicture: string | File[] | undefined = data?.metaPicture;
-      logger.info("typeof metaPicture", typeof metaPicture);
-      logger.info("metaPicture?.length", metaPicture?.length);
+      console.log("typeof metaPicture", typeof metaPicture);
+      console.log("metaPicture?.length", metaPicture?.length);
 
       // Convert metaPicture to base64 if it's an object and not empty.
       if (typeof metaPicture === "object" && metaPicture?.length > 0) {
@@ -98,7 +115,8 @@ const Kit: React.FC = () => {
         const response = await saveFileService(formData);
 
         if (response?.status === 200) {
-          let metaPictureDelete: string | undefined = typeof metaPicture === "string" ? metaPicture : undefined;
+          let metaPictureDelete: string | undefined =
+            typeof metaPicture === "string" ? metaPicture : undefined;
 
           if (metaPictureDelete) {
             await deleteFileService({
@@ -181,8 +199,17 @@ const Kit: React.FC = () => {
             });
           }}
           title={actionTitle}
-          sx={{ top: "0", left: "0", width: "100%", height: "100%", transform: "unset" }}>
-          <div className={`interFonts text-color707070 text-base font-normal`}>{confirmationText}</div>
+          sx={{
+            top: "0",
+            left: "0",
+            width: "100%",
+            height: "100%",
+            transform: "unset",
+          }}
+        >
+          <div className={`interFonts text-color707070 text-base font-normal`}>
+            {confirmationText}
+          </div>
           {CMSState?.elementModelContent}
         </ModelDialogue>
       </AdminLayout>

@@ -14,7 +14,7 @@ import {
 import { getTicketStatsCount } from "../../frontend/services/ticket/ticketService";
 import { AuthContext } from "./auth.context";
 import { useRouter } from "next/router";
-import logger from "@blueprint/shared/utils/logger";
+ 
 
 /**
  * Creates a Ticket context to be used throughout the application.
@@ -129,14 +129,18 @@ const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
         }
       }
     };
-    if (userData._id && (router.pathname === "/app/tickets" || router.pathname === "/app/tickets/my")) {
+    if (
+      userData._id &&
+      (router.pathname === "/app/tickets" ||
+        router.pathname === "/app/tickets/my")
+    ) {
       fetchTicketStats(true);
       //uncomment this to enable polling
       const intervalId = setInterval(() => {
         fetchTicketStats(false);
       }, 60000);
       return () => {
-        logger.info("Clearing interval");
+        console.log("Clearing interval");
         if (intervalId) clearInterval(intervalId);
       };
     }

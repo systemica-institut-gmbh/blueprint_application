@@ -16,7 +16,7 @@ import {
   getSanitationTokenService,
   processFileService,
 } from "@blueprint/frontend/services/fileSanitation/fileSanitationService";
-import logger from "@blueprint/shared/utils/logger";
+ 
 
 interface MessageReplyInputs {
   textAsHtml: string;
@@ -122,7 +122,7 @@ export default function MessageReplyBox({
         } else {
         }
       } catch (error) {
-        logger.error(`Failed to process file: ${file.name}`, error);
+        console.log(`Failed to process file: ${file.name}`, error);
         setTimeout(() => {
           setLoading(false);
         }, 1000);

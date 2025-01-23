@@ -20,7 +20,7 @@ import {
   TimeKeepingForCsv,
   TicketForCsv,
 } from "@shared/interfaces/ticketInterface";
-import logger from "@blueprint/shared/utils/logger";
+ 
 
 const TimeEvaluation = () => {
   const [customDuration, setCustomDuration] = useState<string | undefined>();
@@ -151,7 +151,7 @@ const TimeEvaluation = () => {
 
       jsonToCSVDownload(flattenedTickets);
     } catch (error) {
-      logger.error("Error fetching ticket data:", error);
+      console.log("Error fetching ticket data:", error);
     }
   };
 

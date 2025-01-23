@@ -5,7 +5,7 @@ import { getCookie } from "cookies-next";
 import CookieBoxComp from "@blueprint/frontend/components/cookieBox/cookieBox";
 import { themeColors } from "constants/colorCodes";
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
-import logger from "@blueprint/shared/utils/logger";
+ 
 
 const cookieBoxData = {
   title: "Cookie Consent",
@@ -17,22 +17,34 @@ const cookieBoxData = {
   ],
   footerLinks: [
     { text: "Cookieeinstellungen", href: "/manage-cookie" },
-    { text: "Allgemeine Geschäftsbedingungen", href: "/n/Allgemeine-Geschaeftsbedingungen" },
+    {
+      text: "Allgemeine Geschäftsbedingungen",
+      href: "/n/Allgemeine-Geschaeftsbedingungen",
+    },
     { text: "Impressum und Datenschutz", href: "/n/Impressum-und-Datenschutz" },
   ],
   textContent: (
     <>
       <p>
-        Wir benötigen Ihre Zustimmung, bevor Sie unsere Website weiter besuchen können. Falls Sie unter 16 Jahre alt sind und Ihre Zustimmung zu freiwilligen
-        Diensten geben möchten, müssen Sie Ihre Erziehungsberechtigten um Erlaubnis bitten.
+        Wir benötigen Ihre Zustimmung, bevor Sie unsere Website weiter besuchen
+        können. Falls Sie unter 16 Jahre alt sind und Ihre Zustimmung zu
+        freiwilligen Diensten geben möchten, müssen Sie Ihre
+        Erziehungsberechtigten um Erlaubnis bitten.
       </p>
       <p>
-        Wir verwenden Cookies und andere Technologien auf unserer Website. Einige von ihnen sind essenziell, während andere uns helfen, diese Website und Ihre
-        Erfahrung zu verbessern. Personenbezogene Daten können verarbeitet werden (z. B. IP-Adressen), z. B. für personalisierte Anzeigen und Inhalte oder
-        Anzeigen- und Inhaltsmessung. Weitere Informationen über die Verwendung Ihrer Daten finden Sie in unserer Datenschutzerklärung. Sie können Ihre Auswahl
-        jederzeit unter Einstellungen widerrufen oder anpassen.
+        Wir verwenden Cookies und andere Technologien auf unserer Website.
+        Einige von ihnen sind essenziell, während andere uns helfen, diese
+        Website und Ihre Erfahrung zu verbessern. Personenbezogene Daten können
+        verarbeitet werden (z. B. IP-Adressen), z. B. für personalisierte
+        Anzeigen und Inhalte oder Anzeigen- und Inhaltsmessung. Weitere
+        Informationen über die Verwendung Ihrer Daten finden Sie in unserer
+        Datenschutzerklärung. Sie können Ihre Auswahl jederzeit unter
+        Einstellungen widerrufen oder anpassen.
       </p>
-      <p>Mit einem Klick auf Cookies akzeptieren, stimmen Sie der Verwendung aller Cookies zu.</p>
+      <p>
+        Mit einem Klick auf Cookies akzeptieren, stimmen Sie der Verwendung
+        aller Cookies zu.
+      </p>
     </>
   ),
 };
@@ -71,7 +83,7 @@ const CookieBox: React.FC = (): JSX.Element => {
           const parsedCookie = JSON.parse(cookieConsent);
 
           if (!parsedCookie || !parsedCookie.expiresAt) {
-            logger.error("Invalid cookie consent data.");
+            console.log("Invalid cookie consent data.");
             setTimeout(() => setIsVisible(true), 1000); // Show box if data is invalid
             return;
           }
@@ -80,13 +92,13 @@ const CookieBox: React.FC = (): JSX.Element => {
           const cookieExpirationDate = new Date(parsedCookie.expiresAt);
 
           if (isNaN(cookieExpirationDate.getTime())) {
-            logger.error("Cookie expiration date is invalid.");
+            console.log("Cookie expiration date is invalid.");
             setTimeout(() => setIsVisible(true), 1000); // Show box if expiration date is invalid
             return;
           }
 
           if (currentDate > cookieExpirationDate) {
-            logger.info("Cookie has expired, resetting cookies.");
+            console.log("Cookie has expired, resetting cookies.");
             // If the cookie is expired, delete all cookies
             await axiosInstance.post(
               "/cookie/set-necessary",
@@ -104,7 +116,10 @@ const CookieBox: React.FC = (): JSX.Element => {
             setIsVisible(false); // Hide cookie box if cookie is still valid
           }
         } catch (error) {
-          logger.error("Error parsing cookie or invalid data structure:", error);
+          console.log(
+            "Error parsing cookie or invalid data structure:",
+            error
+          );
           setTimeout(() => setIsVisible(true), 1000); // Show box after 1 second
         }
       } else {
@@ -117,9 +132,14 @@ const CookieBox: React.FC = (): JSX.Element => {
 
   const onCookieAcceptance = async (buttonId: string) => {
     try {
-      const expirationDays = parseInt(process.env.NEXT_PUBLIC_COOKIE_EXP || "60", 10);
+      const expirationDays = parseInt(
+        process.env.NEXT_PUBLIC_COOKIE_EXP || "60",
+        10
+      );
       const currentDate = new Date();
-      const expiresAt = new Date(currentDate.getTime() + expirationDays * 24 * 60 * 60 * 1000).toISOString(); // ISO format expiration
+      const expiresAt = new Date(
+        currentDate.getTime() + expirationDays * 24 * 60 * 60 * 1000
+      ).toISOString(); // ISO format expiration
 
       if (buttonId === "accept") {
         // set necessary cookies, including expiration date
@@ -146,7 +166,7 @@ const CookieBox: React.FC = (): JSX.Element => {
 
       setIsVisible(false);
     } catch (error) {
-      logger.error("Error in cookie acceptance:", error);
+      console.log("Error in cookie acceptance:", error);
     }
   };
 

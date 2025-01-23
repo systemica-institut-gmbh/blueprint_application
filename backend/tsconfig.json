@@ -19,7 +19,7 @@
         "../shared/*"
       ],
       "@tasks/*": [
-        "../blueprint/tasks/*"
+        "../tasks/*"
       ],
       "@blueprint/shared/*": [
         "../blueprint/shared/*"

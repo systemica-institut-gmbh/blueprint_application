@@ -11,7 +11,7 @@ import {
   getTicketCategories,
   updateCategory,
 } from "services/ticket/ticketService";
-import logger from "@blueprint/shared/utils/logger";
+ 
 
 export default function CategoryBox({
   ticket,
@@ -40,7 +40,7 @@ export default function CategoryBox({
           search
         );
         const responseData = response?.data?.data;
-        logger.info({ categories: responseData });
+        console.log({ categories: responseData });
 
         if (response?.status === 200) {
           setCategories(
