@@ -1,6 +1,7 @@
 import { themeMessages } from "@shared/constants";
-import CmsKit from "api/models/cmskitModel";
-import Cms from "api/models/cmsModel";
+import CmsKit from "../../models/cmskitModel";
+import { ICms } from "../../models/cmsModel";
+import Cms from "../../models/cmsModel";
 import fs from "fs/promises";
 import { createSiteMap } from "@blueprint/backend/api/utils/createSitemap";
 import { createRobotsTxt } from "@blueprint/backend/api/utils/createRobotsTxt";
@@ -408,7 +409,7 @@ export const getAllPagesService = async (
     query.pageType = type;
   }
 
-  let list = [];
+  let list: ICms[] = [];
   let totalCount = 0;
   if (page && limit) {
     // Calculate skip

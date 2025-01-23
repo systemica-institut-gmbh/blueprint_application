@@ -1,7 +1,8 @@
-import { Schema } from "mongoose";
+import { Model, Schema } from "mongoose";
 import { mongoose } from "@blueprint/shared/config";
+import { ICmsKit } from "./cmskitModel";
 
-interface ICms extends Document {
+export interface ICms extends Document {
   indexPage: boolean;
   structuredData: string | null;
   metaTitle: string;
@@ -13,6 +14,7 @@ interface ICms extends Document {
   pageType: number;
   isDeleted: number;
   deletedAt: Date;
+  kit?: ICmsKit[];
 }
 
 const cmsSchema = new Schema<ICms>({
@@ -60,6 +62,6 @@ const cmsSchema = new Schema<ICms>({
   },
 }, { timestamps: true });
 
-const Cms = mongoose.models.Cms || mongoose.model<ICms>("Cms", cmsSchema);
+const Cms: Model<ICms> = mongoose.models.Cms || mongoose.model<ICms>("Cms", cmsSchema);
 
 export default Cms;

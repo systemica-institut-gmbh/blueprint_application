@@ -1,8 +1,8 @@
 // models/cmskitModel.ts
-import { Schema } from "mongoose";
+import { Model, Schema } from "mongoose";
 import { mongoose } from "@blueprint/shared/config";
 
-interface ICmsKit extends Document {
+export interface ICmsKit extends Document {
   cmsId: object;
   componentName: string;
   componentArr: string;
@@ -12,33 +12,33 @@ interface ICmsKit extends Document {
   deletedAt: Date;
 }
 
-const cmsKitSchema = new Schema<ICmsKit>({
-  cmsId: {
-    type: Schema.Types.ObjectId,
-    ref: "Cms",
+const cmsKitSchema = new Schema<ICmsKit>(
+  {
+    cmsId: {
+      type: Schema.Types.ObjectId,
+      ref: "Cms",
+    },
+    componentName: {
+      type: String,
+      required: true,
+    },
+    componentArr: {
+      type: String,
+      default: null,
+    },
+    componentObj: {
+      type: String,
+      default: null,
+    },
+    position: {
+      type: Number,
+      required: true,
+    },
   },
-  componentName: {
-    type: String,
-    required: true,
-  },
-  componentArr: {
-    type: String,
-    default: null,
-  },
-  componentObj: {
-    type: String,
-    default: null,
-  },
-  position: {
-    type: Number,
-    required: true,
-  },
-  isDeleted: {
-    type: Number,
-    default: 0,
-  },
-}, { timestamps: true });
+  { timestamps: true }
+);
 
-const CmsKit = mongoose.models.CmsKit || mongoose.model<ICmsKit>("CmsKit", cmsKitSchema);
+const CmsKit: Model<ICmsKit> =
+  mongoose.models.CmsKit || mongoose.model<ICmsKit>("CmsKit", cmsKitSchema);
 
 export default CmsKit;
