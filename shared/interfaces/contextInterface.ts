@@ -79,6 +79,7 @@ export interface SchedulingState {
   user?: UserAll | null;
   client?: IExternalUser | null
   slot?: { date: Date | null, startTime: string, endTime: string, } | null
+  newOrExistUser?: boolean | null
 }
 export interface SchedulingAction {
   type: string;

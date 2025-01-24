@@ -1,5 +1,4 @@
-import { Types } from "mongoose";
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 import { AxiosError } from "axios";
 import { useRouter } from "next/router";
 import { SchedulingLayout } from "components/layout/layout";
@@ -51,26 +50,40 @@ const NewOrExistUser = () => {
         }
     };
 
+    useEffect(() => {
+        if (schedulingState.newOrExistUser === null) {
+            router.back()
+        }
+        SchedulingDispatch({
+            type: "SCHEDULING_DATA",
+            payload: { slot: null },
+        });
+    }, [newOrExistUser])
+
     return (
-        <SchedulingLayout>
-            <H1
-                text={newOrExistUser === "2" ? "Neuklient:in" : "Bestehende Klient:in"}
-                className="!text-[32px] !leading-[38px] !font-semibold"
-            />
-            <H3
-                text={
-                    newOrExistUser === "2"
-                        ? "Sie interessieren sich für ein Erstgespräch."
-                        : "Sie wurden bereits als Klient:in aufgenommen und sind in Behandlung."
-                }
-                className="md:w-1/3 !text-color0E0E0E !font-medium pt-6"
-            />
-            <div className="pt-10">
-                <HookFormProvider onSubmit={handleRegister}>
-                    <ExternalUserForm newOrExistUser={newOrExistUser} />
-                </HookFormProvider>
-            </div>
-        </SchedulingLayout>
+        <>
+            {schedulingState?.user?._id &&
+                <SchedulingLayout>
+                    <H1
+                        text={newOrExistUser === "2" ? "Neuklient:in" : "Bestehende Klient:in"}
+                        className="!text-[32px] !leading-[38px] !font-semibold"
+                    />
+                    <H3
+                        text={
+                            newOrExistUser === "2"
+                                ? "Sie interessieren sich für ein Erstgespräch."
+                                : "Sie wurden bereits als Klient:in aufgenommen und sind in Behandlung."
+                        }
+                        className="md:w-1/3 !text-color0E0E0E !font-medium pt-6"
+                    />
+                    <div className="pt-10">
+                        <HookFormProvider onSubmit={handleRegister}>
+                            <ExternalUserForm />
+                        </HookFormProvider>
+                    </div>
+                </SchedulingLayout>
+            }
+        </>
     );
 };
 

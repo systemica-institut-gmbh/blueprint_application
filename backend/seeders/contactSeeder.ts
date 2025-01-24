@@ -6,7 +6,7 @@ import Cms from "api/models/cmsModel";
  * Seeds the page into the database if it doesn't already exist.
  * @returns {Promise<void>} Promise indicating the completion of the seeding process.
  */
-export const kontaktSeeder = async (): Promise<void> => {
+export const contactSeeder = async (): Promise<void> => {
   try {
     const urlTxt = "Kontakt";
     const checkExist = await Cms.findOne({ urlTxt: urlTxt, isDeleted: { $ne: 1 } });

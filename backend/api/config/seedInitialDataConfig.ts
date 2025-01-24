@@ -1,7 +1,7 @@
 import { seedInitialData as blueprintSeedInitialData } from "@blueprint/backend/api/config/seedInitialDataConfig";
 import { generalTermsConditionSeeder } from "../../seeders/generalTermsConditionSeeder";
 import { InfoDataProtectionSeeder } from "../../seeders/infoDataProtectionSeeder";
-import { kontaktSeeder } from "../../seeders/kontaktSeeder";
+import { contactSeeder } from "../../seeders/contactSeeder";
 import { ticketCategoriesSeeder } from "../../seeders/ticketCategorySeeder";
 import { ticketClassificationSeeder } from "../../seeders/ticketClassificationSeeder";
 import { ticketIDFieldSeeder } from "../../seeders/ticketIDFieldSeeder";
@@ -11,7 +11,7 @@ export const seedInitialData = async () => {
     await blueprintSeedInitialData();
     await InfoDataProtectionSeeder();
     await generalTermsConditionSeeder();
-    await kontaktSeeder();
+    await contactSeeder();
     await ticketCategoriesSeeder();
     await ticketClassificationSeeder();
     await ticketIDFieldSeeder();

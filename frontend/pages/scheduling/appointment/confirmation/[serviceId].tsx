@@ -6,7 +6,6 @@ import { createAppointmentBookingService, getCalDavByIdService } from "services/
 import { SchedulingContext } from "context/scheduling.context";
 import { SchedulingLayout } from "components/layout/layout";
 import AppointmentAction from "views/scheduling/appointment/action";
-import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import H3 from "@blueprint/frontend/components/h3/h3";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { IAppointment, ICalDav } from "@blueprint/shared/interfaces/calDavInterface";
@@ -35,6 +34,9 @@ const SchedulingConfirmation = () => {
     // State to hold service data
     const [serviceData, setServiceData] = useState<ICalDav | null>(null);
 
+    // State to handle whether the form has been confirmed
+    const [confirmed, setConfirmed] = useState<boolean>(false);
+
     // State to handle whether the form has been submitted
     const [submitted, setSubmitted] = useState<boolean>(false);
 
@@ -43,9 +45,6 @@ const SchedulingConfirmation = () => {
         state: {},
         dispatch: () => { },
     };
-
-    // State to hold final data (user, service, and appointment details)
-    const [finalData, setFinalData] = useState(schedulingState);
 
     /**
      * Renders the button components for selecting and confirming the appointment.
@@ -58,14 +57,14 @@ const SchedulingConfirmation = () => {
                 text="Auswählen"
                 classes="w-full"
                 aria-label="Auswählen"
-                onClick={handleCancel}
+                onClick={!confirmed ? handleCancel : () => { }}
             />
             <ButtonPrimary
                 type="button"
-                text="Bestätigen"
+                text={confirmed ? "Wird übermittelt..." : "Bestätigen"}
                 classes="w-full"
                 aria-label="Bestätigen"
-                onClick={handleConfirm}
+                onClick={!confirmed ? handleConfirm : () => { }}
             />
         </div>
     );
@@ -121,12 +120,12 @@ const SchedulingConfirmation = () => {
                     });
 
                     // If user data is not already in the scheduling state, fetch it using the creator ID
-                    if (!finalData?.user?._id) {
+                    if (!schedulingState?.user?._id) {
                         getUserData(responseData?.creatorId);
                     }
                     // If user data is already in the scheduling state, set it to local state
-                    else if (finalData?.user) {
-                        setUserData(finalData.user);
+                    else if (schedulingState?.user) {
+                        setUserData(schedulingState.user);
                     }
                 }
             } catch (error) {
@@ -134,7 +133,7 @@ const SchedulingConfirmation = () => {
                 errorResponseApiHandler(error as AxiosError, router);
             }
         }
-    }, [serviceId, finalData, SchedulingDispatch]);
+    }, [serviceId, schedulingState, SchedulingDispatch]);
 
     /**
      * Handles the confirmation of the appointment booking.
@@ -142,40 +141,47 @@ const SchedulingConfirmation = () => {
      */
     const handleConfirm = async () => {
         try {
-            if (finalData?.user?._id) {
+            if (schedulingState?.user?._id) {
+                setConfirmed(true)
                 const externalUserDetails: IExternalUser = {
-                    userId: finalData?.user?._id,
-                    cipher: finalData?.client?.cipher || "",
-                    email: finalData?.client?.email || "",
-                    firstName: finalData?.client?.firstName || "",
-                    lastName: finalData?.client?.lastName || "",
-                    tel: finalData?.client?.tel || "",
-                    streetHouseAddress: finalData?.client?.streetHouseAddress || "",
-                    postalCode: finalData?.client?.postalCode || "",
-                    place: finalData?.client?.place || "",
-                    country: finalData?.client?.country || "",
-                    dob: finalData?.client?.dob || new Date(),
+                    userId: schedulingState?.user?._id,
+                    cipher: schedulingState?.client?.cipher || "",
+                    email: schedulingState?.client?.email || "",
+                    firstName: schedulingState?.client?.firstName || "",
+                    lastName: schedulingState?.client?.lastName || "",
+                    tel: schedulingState?.client?.tel || "",
+                    streetHouseAddress: schedulingState?.client?.streetHouseAddress || "",
+                    postalCode: schedulingState?.client?.postalCode || "",
+                    place: schedulingState?.client?.place || "",
+                    country: schedulingState?.client?.country || "",
+                    dob: schedulingState?.client?.dob || new Date(),
+                    isScheduled: true,
+                    isActive: 1
                 };
 
                 const payload: IAppointment = {
-                    externalUserId: finalData?.client?._id?.toString() || "",
-                    serviceId: finalData?.service?._id?.toString() || "",
-                    creatorId: finalData?.user?._id?.toString() || "",
-                    date: finalData.slot?.date || null,
-                    startTime: finalData.slot?.startTime || "",
-                    endTime: finalData.slot?.endTime || "",
-                    externalUserDetails: !finalData?.client?._id ? externalUserDetails : null,
+                    externalUserId: schedulingState?.client?._id?.toString() || "",
+                    serviceId: schedulingState?.service?._id?.toString() || "",
+                    creatorId: schedulingState?.user?._id?.toString() || "",
+                    date: schedulingState.slot?.date || null,
+                    startTime: schedulingState.slot?.startTime || "",
+                    endTime: schedulingState.slot?.endTime || "",
+                    externalUserDetails: !schedulingState?.client?._id ? externalUserDetails : null,
                 };
 
                 const response = await createAppointmentBookingService(payload);
                 if (response.status === 200) {
+                    setConfirmed(false);
                     setSubmitted(true);
-                    setFinalData(schedulingState);
-                    toast.custom(<Toast message={response?.data?.message} />);
+                    const responseData = response.data.data
                     SchedulingDispatch({ type: "INITIAL_STATE" });
+                    router.push(`/appointment/confirmed/${responseData.token}`)
                 }
+            } else {
+                setConfirmed(false)
             }
         } catch (error) {
+            setConfirmed(false)
             // Handle any errors using the error response handler
             errorResponseApiHandler(error as AxiosError, router);
         }
@@ -185,8 +191,7 @@ const SchedulingConfirmation = () => {
      * Handles the cancellation of the appointment and resets scheduling state.
      */
     const handleCancel = () => {
-        SchedulingDispatch({ type: "INITIAL_STATE" });
-        router.push(`/scheduling/${finalData?.user?._id}`);
+        router.push(`/scheduling/appointment/${schedulingState?.service?._id}`);
     };
 
     /**
@@ -195,18 +200,18 @@ const SchedulingConfirmation = () => {
     useEffect(() => {
         if (serviceId) {
             // If the appointment cipher is not set in the scheduling state, redirect to the service page
-            if (!finalData.slot?.date || !finalData.slot?.startTime || !finalData.slot?.endTime) {
+            if (!schedulingState.slot?.date || !schedulingState.slot?.startTime || !schedulingState.slot?.endTime) {
                 router.push(`/scheduling/appointment/${serviceId}`);
             }
 
-            if (!finalData?.service) {
+            if (!schedulingState?.service) {
                 // Fetch the service data for the given service ID
                 fetchService();
             } else {
-                if (finalData?.user) {
-                    setUserData(finalData.user);
+                if (schedulingState?.user) {
+                    setUserData(schedulingState.user);
                 }
-                setServiceData(finalData?.service);
+                setServiceData(schedulingState?.service);
             }
         }
     }, [serviceId]);
@@ -218,7 +223,7 @@ const SchedulingConfirmation = () => {
     return (
         <SchedulingLayout>
             {hasAvailability ?
-                <AppointmentAction action={1} submitted={submitted} schedulingData={finalData} bookingData={{ serviceId: serviceData, creatorDetails: userData }} renderButton={!submitted ? renderButton : () => null} />
+                <AppointmentAction action={1} submitted={false} schedulingData={schedulingState} bookingData={{ serviceId: serviceData, creatorDetails: userData }} renderButton={!submitted ? renderButton : () => null} />
                 : <H3
                     text="Der Benutzer hat seine Verfügbarkeit nicht festgelegt. Um mit der Planung eines Dienstes fortzufahren, warten Sie bitte, bis der Benutzer seine Verfügbarkeit festlegt."
                     className="md:w-1/2 !text-color0E0E0E !font-medium pt-6"

@@ -91,7 +91,11 @@ const WeeklyPlan = () => {
                     setSelectedServices([]); // Clear selected services
                 }
             } else {
-                setServiceErrorMessage(themeMessages.SelectOneService);
+                if (servicesList?.length > 0) {
+                    setServiceErrorMessage(themeMessages.SelectOneService);
+                } else {
+                    setServiceErrorMessage(themeMessages.CreateOneService);
+                }
             }
         } catch (error) {
             // Handles any errors and passes them to the error handler
@@ -126,7 +130,6 @@ const WeeklyPlan = () => {
 
     // Handle edit callback
     const editCallback = (data: Events) => {
-        console.log('data', data)
         setEditData({ open: true, data: data, startTime: data.startTime, endTime: data.endTime });
         setDeleteData({ open: false, data: null });
         if (data?.services && Array.isArray(data.services)) {
@@ -273,6 +276,14 @@ const WeeklyPlan = () => {
         });
         setEvents(events as Events[]); // Update the events state with the formatted events
     }, [AuthState?.userData?.availability, servicesList]);
+
+    useEffect(() => {
+        setTimeout(() => {
+            if (!scheduling?.startTime || !scheduling?.endTime) {
+                router.push("/app/scheduling/settings")
+            }
+        }, 1000)
+    }, [scheduling?.startTime, scheduling?.endTime])
 
     return (
         <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin, and User roles have access to this route */}>
