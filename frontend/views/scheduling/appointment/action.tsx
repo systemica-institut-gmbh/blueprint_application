@@ -125,8 +125,7 @@ const AppointmentAction: React.FC<AppointmentActionProps> = ({
             getBookingDetails(token); // Fetch booking details using the token
         }
     }, [token]);
-    console.log('action', action)
-    console.log('schedulingData', schedulingData)
+
     return (
         <Fragment>
             {bookingData &&
