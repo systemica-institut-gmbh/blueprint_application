@@ -14,7 +14,6 @@ import {
   loggingMiddleware,
   authMiddleware,
 } from "@blueprint/shared/middleware";
-import { initBullMQInstance } from "@blueprint/backend/api/config/bullMQConfig";
 import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
 import { seedInitialData } from "./api/config/seedInitialDataConfig";
 import { initVault } from "@blueprint/backend/api/config/vaultConfig";
@@ -123,13 +122,12 @@ const excludedRoutes = [
 // Use middleware to validate token and pass
 app.use(authMiddleware(excludedRoutes));
 
-initBullMQInstance();
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
   
 }
 listenEmailBoxProcessor();
-// Initializating vault
+// Initializing vault
 initVault();
 
 // Connect to the database

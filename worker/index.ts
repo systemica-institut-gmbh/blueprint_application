@@ -2,9 +2,14 @@ import "tsconfig-paths/register";
 
 import { Multer } from "multer";
 import { loadConfig } from "@blueprint/shared/utils";
+loadConfig(__dirname); // Load worker/.env last
+loadConfig(__dirname, "..", "shared"); // Load shared/.env
+
 import { connectToDatabase } from "@blueprint/shared/config/databaseConfig";
+import { initVault } from "@blueprint/backend/api/config/vaultConfig";
+import { initBullMQInstance } from "@blueprint/worker/api/config/bullMQConfig";
+
 // Load environment variables from .env file
-loadConfig(__dirname, "..", "shared");
 
 declare global {
   namespace Express {
@@ -14,7 +19,8 @@ declare global {
   }
 }
 
-import { initBullMQInstance } from "@blueprint/worker/api/config/bullMQConfig";
+// Initializing vault
+initVault();
 
 // Connect to bullMQ
 connectToDatabase()
