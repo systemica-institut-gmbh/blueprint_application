@@ -13,6 +13,7 @@ export interface Events {
     endTime: string;
     color: "Primary" | "Secondary" | "Success" | "Warning" | "Error" | "Info";
     text: string | React.ReactNode;
-    _id?: string
-    services?: string[] | null
+    _id?: string;
+    services?: string[] | null;
+    token?: string
 }

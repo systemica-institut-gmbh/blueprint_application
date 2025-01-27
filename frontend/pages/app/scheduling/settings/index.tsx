@@ -37,7 +37,7 @@ const SchedulingSettingsMain = () => {
             const payload = {
                 startTime: formatTimeToHHMM(parsedStartTime), // Format start time
                 endTime: formatTimeToHHMM(parsedEndTime), // Format end time
-                availableOnWeekend: data?.availableOnWeekend, // Weekend availability setting
+                availableOnWeekend: data?.availableOnWeekend || false, // Weekend availability setting
                 personalInfo: data?.personalInfo, // Personal information
                 address: data?.address, // Address setting
                 contactDetails: data?.contactDetails, // Contact details

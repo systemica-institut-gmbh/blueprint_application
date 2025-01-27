@@ -14,7 +14,8 @@ const initialState: SchedulingState = {
     service: null,
     user: null,
     client: null,
-    slot: null
+    slot: null,
+    newOrExistUser: null
 };
 
 /**
@@ -29,30 +30,30 @@ const schedulingReducer = (state: SchedulingState, action: SchedulingAction): Sc
         case "SCHEDULING_SERVICE":
             return {
                 ...state,
-                service: action?.payload?.service ?? state.service,
+                service: action.payload?.hasOwnProperty("service") ? action.payload.service : state.service,
             };
         case "SCHEDULING_USER":
             return {
                 ...state,
-                user: action?.payload?.user ?? state.user,
+                user: action.payload?.hasOwnProperty("user") ? action.payload.user : state.user,
             };
         case "SCHEDULING_CLIENT":
             return {
                 ...state,
-                client: action?.payload?.client ?? state.client,
+                client: action.payload?.hasOwnProperty("client") ? action.payload.client : state.client,
             };
         case "SCHEDULING_DATA":
             return {
                 ...state,
-                slot: action?.payload?.slot ?? state.slot,
+                slot: action.payload?.hasOwnProperty("slot") ? action.payload.slot : state.slot,
+            };
+        case "SCHEDULING_EXISTING_NEW_USER":
+            return {
+                ...state,
+                newOrExistUser: action.payload?.hasOwnProperty("newOrExistUser") ? action.payload.newOrExistUser : state.newOrExistUser,
             };
         case "INITIAL_STATE":
-            return {
-                service: null,
-                user: null,
-                client: null,
-                slot: null
-            };
+            return { ...initialState };
         default:
             // Return current state if action type is not recognized
             return state;

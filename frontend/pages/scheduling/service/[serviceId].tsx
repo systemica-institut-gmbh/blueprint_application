@@ -39,7 +39,13 @@ const SchedulingService = () => {
                 text="Auswählen"
                 classes="w-full"
                 aria-label="Auswählen"
-                onClick={() => router.push(`/scheduling/user/${card.id}`)}
+                onClick={() => {
+                    SchedulingDispatch({
+                        type: "SCHEDULING_EXISTING_NEW_USER",
+                        payload: { newOrExistUser: card?.id === "1" ? false : true },
+                    });
+                    router.push(`/scheduling/user/${card.id}`)
+                }}
             />
         </div>
     );
@@ -107,6 +113,7 @@ const SchedulingService = () => {
     // Effect hook to fetch service details and user data when serviceId changes.
     useEffect(() => {
         if (serviceId) {
+            SchedulingDispatch({ type: "SCHEDULING_CLIENT", payload: { client: null } });
             fetchService(); // Fetch service details if serviceId is available
         }
     }, [serviceId]);

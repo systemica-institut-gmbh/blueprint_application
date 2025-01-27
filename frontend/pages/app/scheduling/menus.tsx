@@ -1,5 +1,7 @@
+import { useContext } from "react"
 import { useRouter } from "next/router"
 import { themeColors } from "constants/colorCodes"
+import { AuthContext } from "context/auth.context"
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary"
 import H1 from "@blueprint/frontend/components/h1/h1"
 import { AddressBookIcon, BrowsersIcon, CalendarIcon, IdentificationBadgeIcon, IntersectIcon } from "@blueprint/frontend/components/icons/icons"
@@ -16,6 +18,10 @@ import { AddressBookIcon, BrowsersIcon, CalendarIcon, IdentificationBadgeIcon, I
  */
 const SchedulingMenus = () => {
     const router = useRouter()
+    const { state: AuthState } = useContext(AuthContext) || {
+        state: { userData: null }, // Initialize roleData with null
+    };
+
     return (
         <div className="mb-10">
             <div className="flex justify-between items-center xs:mb-4 sm:mb-7">
@@ -38,7 +44,7 @@ const SchedulingMenus = () => {
                     <BrowsersIcon color={themeColors?.PrimaryBtnTxtColor} width="22" height="22" />
                     <span className="text-sm font-medium outline-none interFonts text-PrimaryBtnTxtColor">Einstellungen</span>
                 </ButtonPrimary>
-                <ButtonPrimary classes="!px-0">
+                <ButtonPrimary classes="!px-0" onClick={() => { window.open(`/scheduling/${AuthState?.userData?._id}`, '_blank') }}>
                     <AddressBookIcon color={themeColors?.PrimaryBtnTxtColor} width="22" height="22" />
                     <span className="text-sm font-medium outline-none interFonts text-PrimaryBtnTxtColor">Vorschau</span>
                 </ButtonPrimary>
