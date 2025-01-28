@@ -1,6 +1,7 @@
 import { themeMessages } from "@shared/constants";
 import CmsKit from "api/models/cmskitModel";
 import Cms from "api/models/cmsModel";
+import logger from "@blueprint/shared/utils/logger";
 
 /**
  * Seeds the page into the database if it doesn't already exist.
@@ -333,9 +334,9 @@ export const InfoDataProtectionSeeder = async (): Promise<void> => {
       );
     }
 
-    console.log("Information and data protection page created");
+    logger.info("Information and data protection page created");
   } catch (error) {
-    console.error("Error creating home page:", error);
-    console.error(themeMessages.InternalServerError);
+    logger.error("Error creating home page:", error);
+    logger.error(themeMessages.InternalServerError);
   }
 };

@@ -13,17 +13,17 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "preserve",
-    "baseUrl": ".",
+    "types": ["node", "express"], 
+    "baseUrl": "./",
     "paths": {
-      "@/*": ["/*"],
       "@blueprint/frontend/*": ["../blueprint/frontend/*"],
       "@blueprint/shared/*": ["../blueprint/shared/*"],
       "@blueprint/tasks/*": ["../blueprint/tasks/*"],
       "@shared/*": ["../shared/*"],
-      "@tasks/*": ["../blueprint/tasks/*"],
+      "@tasks/*": ["../tasks/*"],
     },
     "incremental": true
   },
-  "include": ["next-env.d.ts", "server.ts", "**/*.ts", "**/*.tsx", "pages/app/tickets/[id]/index.tsx"],
+  "include": ["**/*.ts", "server.ts", "**/*.tsx"],
   "exclude": ["node_modules"]
 }

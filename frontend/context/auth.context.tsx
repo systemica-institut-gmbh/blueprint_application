@@ -1,5 +1,6 @@
 import { AuthAction, AuthContextType, AuthProviderProps, AuthState } from "@shared/interfaces/contextInterface";
 import React, { createContext, useReducer, useEffect } from "react";
+ 
 
 /**
  * Creates an authentication context to be used throughout the application.
@@ -69,7 +70,7 @@ const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         });
       } catch (error) {
         // Handle JSON parsing error
-        console.error("Failed to parse user data:", error);
+        console.log("Failed to parse user data:", error);
       }
     }
   }, []); // Empty dependency array to run effect only on component mount

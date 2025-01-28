@@ -30,7 +30,7 @@ services:
     depends_on:
       vault:
         condition: service_healthy # Only start backend when Vault is healthy
-      mongodb:
+      mongodb1:
         condition: service_started
       redis:
         condition: service_started
@@ -83,14 +83,14 @@ services:
     image: blueprint-application-dev-image-worker
     deploy:
       mode: replicated
-      replicas: 1
+      replicas: 1 # one for development
     build:
       context: .
       dockerfile: ./docker/development/Dockerfile.worker.dev
     depends_on:
       vault:
         condition: service_healthy # Only start backend when Vault is healthy
-      mongodb:
+      mongodb1:
         condition: service_started
       redis:
         condition: service_started
@@ -113,15 +113,48 @@ services:
       - VAULT_ADDR=http://vault:8200
     restart: on-failure
 
-  mongodb:
-    container_name: blueprint-application-dev-container-mongodb
+  mongodb1:
+    container_name: blueprint-application-dev-container-mongodb1
     image: mongo:7.0.0
+    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
     ports:
       - 27017:27017
     networks:
       - blueprint-application-dev
+    healthcheck:
+      test: echo "try { rs.status() } catch (err) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongodb1:27017',priority:1},{_id:1,host:'mongodb2:27018',priority:0.5},{_id:2,host:'mongodb3:27019',priority:0.5}]}) }" | mongosh --port 27017 --quiet
+      interval: 5s
+      timeout: 30s
+      start_period: 0s
+      start_interval: 1s
+      retries: 30
     volumes:
-      - ./data/mongodb:/data/db
+      - ./data/mongodb1_data:/data/db
+      - ./data/mongodb1_config:/data/configdb
+
+  mongodb2:
+    container_name: blueprint-application-dev-container-mongodb2
+    image: mongo:7.0.0
+    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27018"]
+    ports:
+      - 27018:27018
+    networks:
+      - blueprint-application-dev
+    volumes:
+      - ./data/mongodb2_data:/data/db
+      - ./data/mongodb2_config:/data/configdb
+
+  mongodb3:
+    container_name: blueprint-application-dev-container-mongodb3
+    image: mongo:7.0.0
+    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27019"]
+    ports:
+      - 27019:27019
+    networks:
+      - blueprint-application-dev
+    volumes:
+      - ./data/mongodb3_data:/data/db
+      - ./data/mongodb3_data:/data/configdb
 
   redis:
     container_name: blueprint-application-dev-container-redis

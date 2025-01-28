@@ -4,6 +4,7 @@ import { IMessage, ITicket } from "@shared/interfaces/ticketInterface";
 import MessageReplyBox from "./messageReplyBox";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import { themeInputSizes } from "constants/inputSizes";
+ 
 
 export default function TicketMessages({
   ticket,
@@ -97,7 +98,11 @@ export default function TicketMessages({
             ? visibleMessages
                 ?.filter((m: IMessage) => m?.messageType === "internal_comment")
                 .map(
-                  (message: IMessage, index: number, allMessages: IMessage[]) =>
+                  (
+                    message: IMessage,
+                    index: number,
+                    allMessages: IMessage[]
+                  ) =>
                     !hiddenMessages.has(message._id) ? (
                       <MessageBox
                         key={message?._id}
@@ -129,8 +134,12 @@ export default function TicketMessages({
 
         <div>
           {isAnlagen &&
-            !isInternalComments && messages.length>0 &&
-            messages?.filter((m: IMessage) =>m?.attachments && m?.attachments?.length>0)
+            !isInternalComments &&
+            messages.length > 0 &&
+            messages
+              ?.filter(
+                (m: IMessage) => m?.attachments && m?.attachments?.length > 0
+              )
               .map(
                 (message: IMessage, index: number, allMessages: IMessage[]) =>
                   !hiddenMessages.has(message._id) ? (

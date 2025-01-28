@@ -1,6 +1,7 @@
 import { connectToDatabase } from "@blueprint/shared/config";
 import { loadConfig } from "@blueprint/shared/utils";
 import { seedInitialData } from "api/config/seedInitialDataConfig";
+import logger from "@blueprint/shared/utils/logger";
 
 // Load .env files in the desired order
 loadConfig(process.cwd()); // Load backend/.env last
@@ -12,6 +13,6 @@ export default async () => {
   try {
     await connectToDatabase(seedInitialData);
   } catch (error) {
-    console.log(error);
+    logger.info(error);
   }
 };

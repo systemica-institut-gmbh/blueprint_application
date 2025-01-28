@@ -13,13 +13,17 @@ import {
   apiLimiter,
   loggingMiddleware,
   authMiddleware,
+  maintenanceMiddleware,
 } from "@blueprint/shared/middleware";
 import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
 import { seedInitialData } from "./api/config/seedInitialDataConfig";
-import { initVault } from "@blueprint/backend/api/config/vaultConfig";
+import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
 import cookieParser from "cookie-parser";
 import { exec } from "child_process";
+import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
+import morgan from "morgan";
 import { router } from "api/routes";
+import { notFoundHandler, globalErrorHandler } from "@blueprint/shared/middleware/error.middleware";
 
 const app = express();
 
@@ -27,17 +31,17 @@ const app = express();
 process.on("SIGUSR1", () => {
   exec("lsof -ti:4000 | xargs kill -9", (err) => {
     if (err) {
-      console.error(`Error killing existing process: ${err}`);
+      logger.error(`Error killing existing process: ${err}`);
       return;
     }
 
     // Now restart the application
     exec("npm restart", (err) => {
       if (err) {
-        console.error(`Error restarting backend process: ${err}`);
+        logger.error(`Error restarting backend process: ${err}`);
         return;
       }
-      console.log("Backend process restarted successfully.");
+      logger.info("Backend process restarted successfully.");
       process.exit(0);
     });
   });
@@ -52,8 +56,8 @@ app.use(bodyParser.urlencoded({ extended: true }));
 // Middleware to parse cookies
 app.use(cookieParser());
 
-// Use the request logger middleware globally
-app.use(loggingMiddleware);
+// Middleware to use the logger stream
+app.use(morgan("combined", { stream: new LoggerStream() }));
 
 // Apply rate limiter to all /api/ routes
 app.use("/api/", apiLimiter);
@@ -82,12 +86,15 @@ app.use(cors(corsOptions));
 // Trust proxy setting to handle 'X-Forwarded-For' header correctly
 app.set("trust proxy", 1);
 
+// Use the maintenance mode middleware globally
+app.use(maintenanceMiddleware);
+
 // Serve static files from the "public" directory
 app.use("/uploads", express.static(path.join(__dirname, "public", "uploads")));
 
 // Log all incoming requests
 app.use("*", (req, res, next) => {
-  console.log("blueprint API.");
+  logger.info("blueprint API.");
   next();
 });
 
@@ -116,33 +123,35 @@ const excludedRoutes = [
   "/api/calDav/getAvailableSlotsByDate",
   "/api/calDav/getBookingDataByToken/:token",
   "/api/calDav/updateAppointmentBooking",
-  "/api/calDav/deleteAppointmentBooking/:token"
-]
+  "/api/calDav/deleteAppointmentBooking/:token",
+];
 
 // Use middleware to validate token and pass
 app.use(authMiddleware(excludedRoutes));
 
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
-  
 }
 listenEmailBoxProcessor();
 // Initializing vault
 initVault();
 
 // Connect to the database
-connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => { })
+connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => {})
   .then(() => {
     // Use the routes with the "/api" prefix
     app.use("/api", router);
 
+    app.use(notFoundHandler);
+    app.use(globalErrorHandler);
+
     // Start the server
     if (process.env.NODE_ENV !== "test") {
-      app.listen(4000, () => console.log(`Listening on port 4000`));
+      app.listen(4000, () => logger.info(`Listening on port 4000`));
     }
   })
   .catch((error) => {
-    console.error("Failed to connect to the database:", error);
+    logger.error("Failed to connect to the database:", error);
   });
 
 export default app;

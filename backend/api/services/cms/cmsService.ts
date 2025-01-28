@@ -11,6 +11,7 @@ import {
   PageJsonItem,
   UpdateSettingsParams,
 } from "@shared/interfaces/cmsInterface";
+import { ApiError } from "@blueprint/shared/utils/error";
 
 /**
  * Retrieves all CMS pages by type and includes associated kits.
@@ -119,10 +120,7 @@ export const saveFileService = async (filename: string): Promise<Object> => {
       data: filename,
     };
   } catch (error) {
-    return {
-      status: 500,
-      message: themeMessages.FileSavedErr,
-    };
+    throw error;
   }
 };
 
@@ -149,10 +147,7 @@ export const deleteFileService = async (fullPath: string): Promise<Object> => {
       message: themeMessages.FileDeleted,
     };
   } catch (error) {
-    return {
-      status: 500,
-      message: themeMessages.FileDeleteError,
-    };
+    throw error;
   }
 };
 
@@ -244,10 +239,7 @@ export const updateSettingsService = async (
       message: themeMessages.SavedSuccess,
     };
   } else {
-    return {
-      status: 500,
-      message: themeMessages.PageNotFound,
-    };
+    throw new ApiError(500, themeMessages.InternalServerError);
   }
 };
 
@@ -288,10 +280,7 @@ export const updateKitService = async (
       message: themeMessages.PageSavedSuccess,
     };
   } else {
-    return {
-      status: 500,
-      message: themeMessages.PageNotFound,
-    };
+    throw new ApiError(500, themeMessages.InternalServerError);
   }
 };
 

@@ -25,6 +25,7 @@ import {
   TicketFormValues,
   IOwnerUserDropDown,
 } from "../../../shared/interfaces/ticketInterface";
+ 
 
 const TicketForm = ({
   userData,
@@ -175,7 +176,7 @@ const TicketForm = ({
           toast.custom(<Toast message={response.message} />);
         }
       } catch (error) {
-        console.error(`Failed to process file: ${file.name}`, error);
+        console.log(`Failed to process file: ${file.name}`, error);
         setTimeout(() => {
           setLoading(false);
         }, 1000);

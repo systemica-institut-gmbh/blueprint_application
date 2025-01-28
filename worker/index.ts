@@ -6,8 +6,9 @@ loadConfig(__dirname); // Load worker/.env last
 loadConfig(__dirname, "..", "shared"); // Load shared/.env
 
 import { connectToDatabase } from "@blueprint/shared/config/databaseConfig";
-import { initVault } from "@blueprint/backend/api/config/vaultConfig";
+import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
 import { initBullMQInstance } from "@blueprint/worker/api/config/bullMQConfig";
+import logger from "@blueprint/shared/utils/logger";
 
 // Load environment variables from .env file
 
@@ -26,8 +27,8 @@ initVault();
 connectToDatabase()
   .then(() => {
     initBullMQInstance();
-    console.log("Worker started from application level");
+    logger.info("Worker started from application level");
   })
   .catch((error) => {
-    console.log(error);
+    logger.error(error);
   });

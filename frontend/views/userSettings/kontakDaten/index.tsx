@@ -13,6 +13,7 @@ import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { updateUserNote } from "services/user/userService";
 import { themeInputSizes } from "constants/inputSizes";
+ 
 
 /**
  * `KontakDatenForm` component renders a form for updating user contact information and settings.
@@ -30,7 +31,13 @@ const KontakDatenForm: React.FC<{
   creatorDetails?: UserSettingValues | null;
   noteAvailability?: boolean;
   setIsUpdateNote?: React.Dispatch<React.SetStateAction<boolean>>;
-}> = ({ zahlungsmethode, setZahlungsmethode, creatorDetails, noteAvailability = false, setIsUpdateNote }) => {
+}> = ({
+  zahlungsmethode,
+  setZahlungsmethode,
+  creatorDetails,
+  noteAvailability = false,
+  setIsUpdateNote,
+}) => {
   const router = useRouter();
   const [logoName, setLogoName] = useState<string>("");
   const [tfaEnabled, setTfaEnabled] = useState<boolean>(false);
@@ -42,7 +49,9 @@ const KontakDatenForm: React.FC<{
     state: { userData: null, roleData: null },
   };
 
-  const userData = creatorDetails ? creatorDetails : (AuthState?.userData as UserSettingValues);
+  const userData = creatorDetails
+    ? creatorDetails
+    : (AuthState?.userData as UserSettingValues);
 
   const handleUserNote = async () => {
     try {
@@ -56,7 +65,10 @@ const KontakDatenForm: React.FC<{
   // Handle outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (userNoteRef.current && !userNoteRef.current.contains(event.target as Node)) {
+      if (
+        userNoteRef.current &&
+        !userNoteRef.current.contains(event.target as Node)
+      ) {
         handleUserNote();
         setEditNote(false);
       }
@@ -101,7 +113,10 @@ const KontakDatenForm: React.FC<{
       zahlungsmethode: userData.zahlungsmethode,
       email: userData.email,
       tfaEnabled: userData.tfaEnabled,
-      primärfarbe: userData?.primärfarbe && userData?.primärfarbe.startsWith("#") ? userData?.primärfarbe.substring(1) : userData.primärfarbe,
+      primärfarbe:
+        userData?.primärfarbe && userData?.primärfarbe.startsWith("#")
+          ? userData?.primärfarbe.substring(1)
+          : userData.primärfarbe,
     };
 
     // Update form fields with user settings
@@ -114,7 +129,10 @@ const KontakDatenForm: React.FC<{
     });
 
     // Update payment method state
-    if (userData?.zahlungsmethode !== undefined && userData?.zahlungsmethode !== null) {
+    if (
+      userData?.zahlungsmethode !== undefined &&
+      userData?.zahlungsmethode !== null
+    ) {
       setZahlungsmethode && setZahlungsmethode(userData.zahlungsmethode ?? "");
     }
 
@@ -137,28 +155,41 @@ const KontakDatenForm: React.FC<{
 
   const getInitials = () => {
     return userData?.vorname && userData?.nachname
-      ? (userData?.vorname?.charAt(0).toUpperCase() || "") + (userData?.nachname.charAt(0).toUpperCase() || "")
+      ? (userData?.vorname?.charAt(0).toUpperCase() || "") +
+          (userData?.nachname.charAt(0).toUpperCase() || "")
       : roleData?.roleName?.charAt(0)?.toUpperCase() || "";
   };
 
   return (
-    <div className={`${noteAvailability ? `border border-colorD6D8DC p-4 ${themeInputSizes.InputStyle === 2 ? "rounded-[4px]" : ""}` : ""}`}>
+    <div
+      className={`${noteAvailability ? `border border-colorD6D8DC p-4 ${themeInputSizes.InputStyle === 2 ? "rounded-[4px]" : ""}` : ""}`}
+    >
       {/* Personal Details Section */}
 
       {noteAvailability && (
-        <div className={`bg-[#FAFAFA] p-4 ${themeInputSizes.InputStyle === 2 ? "rounded-[4px]" : ""}`}>
+        <div
+          className={`bg-[#FAFAFA] p-4 ${themeInputSizes.InputStyle === 2 ? "rounded-[4px]" : ""}`}
+        >
           <div className="flex space-x-2">
             <div className="flex-shrink-0">
               <div className="flex justify-center items-center w-14 h-14 rounded-full bg-SecondaryHoverBtnColor">
-                <span className={`text-colorD91A32 text-xl font-semibold interFonts`}>{getInitials()}</span>
+                <span
+                  className={`text-colorD91A32 text-xl font-semibold interFonts`}
+                >
+                  {getInitials()}
+                </span>
               </div>
             </div>
             <div className="flex flex-grow space-y-2 flex-col">
               <div className="flex justify-between">
                 <div className="text-color3C3C3C text-sm font-bold">
-                  {userData?.vorname || userData?.nachname ? `${userData?.vorname || ""} ${userData?.nachname || ""}`.trim() : "No Name"}
+                  {userData?.vorname || userData?.nachname
+                    ? `${userData?.vorname || ""} ${userData?.nachname || ""}`.trim()
+                    : "No Name"}
                 </div>
-                <div className="text-color3C3C3C text-sm font-bold">STICKY NOTE</div>
+                <div className="text-color3C3C3C text-sm font-bold">
+                  STICKY NOTE
+                </div>
               </div>
               {editNote ? (
                 <div ref={userNoteRef}>
@@ -173,10 +204,16 @@ const KontakDatenForm: React.FC<{
                 </div>
               ) : (
                 <div className="text-sm min-h-32 text-FilledInputInputLabelColor">
-                  <span onClick={() => setEditNote(true)} >
+                  <span onClick={() => setEditNote(true)}>
                     {note || " Write your note here.."}
-                    <span onClick={() => setEditNote(true)} className="inline-flex ml-1 cursor-pointer translate-y-[2px] items-center">
-                      <PencilIcon color={themeColors.colorD91A32} className="ml-1" />
+                    <span
+                      onClick={() => setEditNote(true)}
+                      className="inline-flex ml-1 cursor-pointer translate-y-[2px] items-center"
+                    >
+                      <PencilIcon
+                        color={themeColors.colorD91A32}
+                        className="ml-1"
+                      />
                     </span>
                   </span>
                 </div>
@@ -192,7 +229,10 @@ const KontakDatenForm: React.FC<{
       <PracticalDetails logoName={logoName} setLogoName={setLogoName} />
 
       {/* Address Details Section */}
-      <AddressDetails setZahlungsmethode={setZahlungsmethode} zahlungsmethode={zahlungsmethode} />
+      <AddressDetails
+        setZahlungsmethode={setZahlungsmethode}
+        zahlungsmethode={zahlungsmethode}
+      />
 
       {/* Footer with navigation buttons */}
       <div className="pt-8 grid grid-cols-12">

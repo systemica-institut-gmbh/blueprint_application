@@ -20,6 +20,7 @@ import {
   TimeKeepingForCsv,
   TicketForCsv,
 } from "@shared/interfaces/ticketInterface";
+ 
 
 const TimeEvaluation = () => {
   const [customDuration, setCustomDuration] = useState<string | undefined>();
@@ -150,7 +151,7 @@ const TimeEvaluation = () => {
 
       jsonToCSVDownload(flattenedTickets);
     } catch (error) {
-      console.error("Error fetching ticket data:", error);
+      console.log("Error fetching ticket data:", error);
     }
   };
 

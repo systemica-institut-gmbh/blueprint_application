@@ -1,5 +1,5 @@
 import path from "path";
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import { PageJsonItem, UpdateSettingsParams } from "@shared/interfaces/cmsInterface";
 import { themeMessages } from "@shared/constants";
 import { uploadFileMiddleware } from "@blueprint/shared/middleware";
@@ -18,7 +18,18 @@ import {
   updateKitService,
   updateSettingsService,
 } from "api/services/cms/cmsService";
-import { checkPageExistValidation, deleteAndGetByIdValidation, deleteFileValidation, getAllPagesByTypeValidation, getAllPagesValidation, getPageByUrlTxtValidation, saveFileValidation, saveValidation, updateKitValidation, updateSettingsValidation } from "api/validation/cmsValidation";
+import { 
+  checkPageExistValidation, 
+  deleteAndGetByIdValidation, 
+  deleteFileValidation, 
+  getAllPagesByTypeValidation, 
+  getAllPagesValidation, 
+  getPageByUrlTxtValidation, 
+  saveFileValidation, 
+  saveValidation, 
+  updateKitValidation, 
+  updateSettingsValidation 
+} from "api/validation/cmsValidation";
 
 /**
  * Handles retrieving all pages by page type.
@@ -28,14 +39,19 @@ import { checkPageExistValidation, deleteAndGetByIdValidation, deleteFileValidat
  */
 export const getAllPagesByType = async (
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction,
 ): Promise<void> => {
-  const { kit, pageType } = req.body;
+  try {
+    const { kit, pageType } = req.body;
 
-  const error = getAllPagesByTypeValidation(req);
+    getAllPagesByTypeValidation(req);
 
-  // Use responseHandler to handle the service response
-  await responseHandler(res, getAllPagesByTypeService, error, kit, pageType);
+    // Use responseHandler to handle the service response
+    await responseHandler(req, res, next, getAllPagesByTypeService, kit, pageType);
+  } catch (error) {
+    next(error);
+  }
 };
 
 /**
@@ -46,14 +62,19 @@ export const getAllPagesByType = async (
  */
 export const checkPageExist = async (
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction,
 ): Promise<void> => {
-  const { urlTxt, id } = req.body;
+  try {
+    const { urlTxt, id } = req.body;
 
-  const error = checkPageExistValidation(req);
+    checkPageExistValidation(req);
 
-  // Use responseHandler to handle the service response
-  await responseHandler(res, checkPageExistService, error, urlTxt, id);
+    // Use responseHandler to handle the service response
+    await responseHandler(req, res, next, checkPageExistService, urlTxt, id);
+  } catch (error) {
+    next(error);
+  }
 };
 
 /**
@@ -62,22 +83,25 @@ export const checkPageExist = async (
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const saveFile = async (req: Request, res: Response): Promise<void> => {
+export const saveFile = async (req: Request, res: Response,
+  next: NextFunction,
+): Promise<void> => {
   // Middleware to handle file upload
   uploadFileMiddleware.single("file")(req, res, async (err: any) => {
-    if (err) {
-      return res.status(500).json({ error: themeMessages.FileUploadErr });
+    try {
+      saveFileValidation(req);
+
+      if (!req.file) {
+        return res.status(400).json({ error: themeMessages.FileNotProvided });
+      }
+
+      const { filename } = req.file;
+
+      // Use responseHandler to handle the service response
+      await responseHandler(req, res, next, saveFileService, filename);
+    } catch (error) {
+      next(error);
     }
-    const error = saveFileValidation(req);
-
-    if (!req.file) {
-      return res.status(400).json({ error: themeMessages.FileNotProvided });
-    }
-
-    const { filename } = req.file;
-
-    // Use responseHandler to handle the service response
-    await responseHandler(res, saveFileService, error, filename);
   });
 };
 
@@ -87,16 +111,22 @@ export const saveFile = async (req: Request, res: Response): Promise<void> => {
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const deleteFile = async (req: Request, res: Response): Promise<void> => {
-  const { filename, filePath } = req.body;
+export const deleteFile = async (req: Request, res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { filename, filePath } = req.body;
 
-  // Construct the full file path
-  const fullPath = path.join(process.cwd(), "..", "frontend", "public", filePath, filename);
+    // Construct the full file path
+    const fullPath = path.join(process.cwd(), "..", "frontend", "public", filePath, filename);
 
-  const error = deleteFileValidation(req);
+    deleteFileValidation(req);
 
-  // Use responseHandler to handle the service response
-  await responseHandler(res, deleteFileService, error, fullPath);
+    // Use responseHandler to handle the service response
+    await responseHandler(req, res, next, deleteFileService, fullPath);
+  } catch (error) {
+    next(error);
+  }
 };
 
 /**
@@ -105,28 +135,34 @@ export const deleteFile = async (req: Request, res: Response): Promise<void> => 
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const updateSettings = async (req: Request<{}, {}, UpdateSettingsParams>, res: Response): Promise<void> => {
-  const { id, urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, page, pageType } = req.body;
+export const updateSettings = async (req: Request<{}, {}, UpdateSettingsParams>, res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { id, urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, page, pageType } = req.body;
 
-  // Get base URL for constructing full URLs
-  const baseUrl = getBaseUrl(req);
+    // Get base URL for constructing full URLs
+    const baseUrl = getBaseUrl(req);
 
-  const error = updateSettingsValidation(req);
+    updateSettingsValidation(req);
 
-  // Use responseHandler to handle the service response
-  await responseHandler(res, updateSettingsService, error, {
-    baseUrl,
-    id,
-    urlTxt,
-    picture,
-    indexPage,
-    structuredData,
-    metaTitle,
-    metaDesc,
-    metaKeywords,
-    page,
-    pageType,
-  });
+    // Use responseHandler to handle the service response
+    await responseHandler(req, res, next, updateSettingsService, {
+      baseUrl,
+      id,
+      urlTxt,
+      picture,
+      indexPage,
+      structuredData,
+      metaTitle,
+      metaDesc,
+      metaKeywords,
+      page,
+      pageType,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 /**
@@ -135,14 +171,16 @@ export const updateSettings = async (req: Request<{}, {}, UpdateSettingsParams>,
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const updateKit = async (req: Request, res: Response): Promise<void> => {
+export const updateKit = async (req: Request, res: Response,
+  next: NextFunction,
+): Promise<void> => {
   const { id, kit } = req.body;
   const cmsKit = JSON.parse(kit) as PageJsonItem[];
 
-  const error = updateKitValidation(req);
+  updateKitValidation(req);
 
   // Use responseHandler to handle the service response
-  await responseHandler(res, updateKitService, error, id, cmsKit);
+  await responseHandler(req, res, next, updateKitService, id, cmsKit);
 };
 
 /**
@@ -151,27 +189,33 @@ export const updateKit = async (req: Request, res: Response): Promise<void> => {
  * @param {Response} res - The Express response object.
  * @returns {Promise<void>}
  */
-export const save = async (req: Request, res: Response): Promise<void> => {
-  const { urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, page, pageType, kit } = req.body;
-  const cmsKit = JSON.parse(kit) as PageJsonItem[];
-  const baseUrl = getBaseUrl(req);
+export const save = async (req: Request, res: Response,
+  next: NextFunction,
+): Promise<void> => {
+  try {
+    const { urlTxt, picture, indexPage, structuredData, metaTitle, metaDesc, metaKeywords, page, pageType, kit } = req.body;
+    const cmsKit = JSON.parse(kit) as PageJsonItem[];
+    const baseUrl = getBaseUrl(req);
 
-  const error = saveValidation(req);
+    saveValidation(req);
 
-  // Use responseHandler to handle the service response
-  await responseHandler(res, saveCmsService, error, {
-    baseUrl,
-    urlTxt,
-    picture,
-    indexPage,
-    structuredData,
-    metaTitle,
-    metaDesc,
-    metaKeywords,
-    page,
-    pageType,
-    cmsKit,
-  });
+    // Use responseHandler to handle the service response
+    await responseHandler(req, res, next, saveCmsService, {
+      baseUrl,
+      urlTxt,
+      picture,
+      indexPage,
+      structuredData,
+      metaTitle,
+      metaDesc,
+      metaKeywords,
+      page,
+      pageType,
+      cmsKit,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 /**
@@ -182,21 +226,26 @@ export const save = async (req: Request, res: Response): Promise<void> => {
  */
 export const getAllPages = async (
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction,
 ): Promise<void> => {
-  // Pagination parameters
-  const page = parseInt(req.query.page as string) || null;
-  const limit = parseInt(req.query.limit as string) || null;
-  const type = (req.query.type as string) || null;
-  const typeArray = type?.split(",").map(Number);
+  try {
+    // Pagination parameters
+    const page = parseInt(req.query.page as string) || null;
+    const limit = parseInt(req.query.limit as string) || null;
+    const type = (req.query.type as string) || null;
+    const typeArray = type?.split(",").map(Number);
 
-  const error = getAllPagesValidation(req);
+    getAllPagesValidation(req);
 
-  // Search query
-  const searchQuery = req.query.search as string;
+    // Search query
+    const searchQuery = req.query.search as string;
 
-  // Use responseHandler to handle the service response
-  await responseHandler(res, getAllPagesService, error, page, limit, typeArray, searchQuery);
+    // Use responseHandler to handle the service response
+    await responseHandler(req, res, next, getAllPagesService, page, limit, typeArray, searchQuery);
+  } catch (error) {
+    next(error);
+  }
 };
 
 /**
@@ -207,13 +256,18 @@ export const getAllPages = async (
  */
 export const deleteById = async (
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction,
 ): Promise<void> => {
-  const { id } = req.body;
-  const error = deleteAndGetByIdValidation(req);
+  try {
+    const { id } = req.body;
+    deleteAndGetByIdValidation(req);
 
-  // Use responseHandler to handle the service response
-  await responseHandler(res, deleteByIdService, error, id);
+    // Use responseHandler to handle the service response
+    await responseHandler(req, res, next, deleteByIdService, id);
+  } catch (error) {
+    next(error);
+  }
 };
 
 /**
@@ -224,14 +278,19 @@ export const deleteById = async (
  */
 export const getPageById = async (
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction,
 ): Promise<void> => {
-  const { id } = req.body;
+  try {
+    const { id } = req.body;
 
-  const error = deleteAndGetByIdValidation(req);
+    deleteAndGetByIdValidation(req);
 
-  // Use responseHandler to handle the service response
-  await responseHandler(res, getPageByIdService, error, id);
+    // Use responseHandler to handle the service response
+    await responseHandler(req, res, next, getPageByIdService, id);
+  } catch (error) {
+    next(error);
+  }
 };
 
 /**
@@ -242,12 +301,17 @@ export const getPageById = async (
  */
 export const getPageByUrlTxt = async (
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction,
 ): Promise<void> => {
-  const { urlTxt } = req.body;
+  try {
+    const { urlTxt } = req.body;
 
-  const error = getPageByUrlTxtValidation(req);
+    getPageByUrlTxtValidation(req);
 
-  // Use responseHandler to handle the service response
-  await responseHandler(res, getPageByUrlTxtService, error, urlTxt);
+    // Use responseHandler to handle the service response
+    await responseHandler(req, res, next, getPageByUrlTxtService, urlTxt);
+  } catch (error) {
+    next(error);
+  }
 };

@@ -28,7 +28,7 @@ describe("API Integration test for /save endpoint", () => {
           },
         ]),
       })
-    // console.log(response.body);
+    // logger.info(response.body);
 
     expect(response.status).toBe(200);
     expect(response.body).toBeDefined();

@@ -8,6 +8,7 @@ import H2 from "@blueprint/frontend/components/h2/h2";
 import { Layout } from "components/layout/layout";
 import { useState, Fragment, useEffect } from "react";
 import { getCookie } from "cookies-next";
+ 
 
 // The cookie management page that displays the cookie policy and allows users to manage their cookie preferences.
 const cookie = (): JSX.Element => {
@@ -52,7 +53,7 @@ const cookie = (): JSX.Element => {
 
       // router.push("/");
     } catch (error) {
-      console.error("Error in cookie acceptance:", error);
+      console.log("Error in cookie acceptance:", error);
     }
   };
 

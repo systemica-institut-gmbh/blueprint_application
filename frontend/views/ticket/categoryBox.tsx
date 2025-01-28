@@ -11,6 +11,7 @@ import {
   getTicketCategories,
   updateCategory,
 } from "services/ticket/ticketService";
+ 
 
 export default function CategoryBox({
   ticket,

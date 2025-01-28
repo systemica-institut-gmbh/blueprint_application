@@ -5,6 +5,7 @@ import { contactSeeder } from "../../seeders/contactSeeder";
 import { ticketCategoriesSeeder } from "../../seeders/ticketCategorySeeder";
 import { ticketClassificationSeeder } from "../../seeders/ticketClassificationSeeder";
 import { ticketIDFieldSeeder } from "../../seeders/ticketIDFieldSeeder";
+import logger from "@blueprint/shared/utils/logger";
 // Seed initial data
 export const seedInitialData = async () => {
   try {
@@ -15,8 +16,8 @@ export const seedInitialData = async () => {
     await ticketCategoriesSeeder();
     await ticketClassificationSeeder();
     await ticketIDFieldSeeder();
-    console.log("Static pages seed successfully!");
+    logger.info("Static pages seed successfully!");
   } catch (error) {
-    console.log("Failed to seed initial data", error);
+    logger.info("Failed to seed initial data", error);
   }
 };

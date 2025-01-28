@@ -18,6 +18,7 @@ import { AuthContext } from "context/auth.context";
 import { useRouter } from "next/router";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { statusDropDownData } from "constants/filterData";
+ 
 import {
   assignTicketOwner,
   deleteTicketTimekeeping,
@@ -486,14 +487,14 @@ function Ticket() {
         <div className="flex flex-wrap gap-4 justify-between items-center xs:mb-4 sm:mb-7">
           {editOrDelete.from === "title" && editOrDelete.action === "edit" ? (
             <div className="w-[20%]" ref={ticketTitleRef}>
-                    <TextArea
-                    rows={1}
-                    value={ticketTitle}
-                    autoFocus={true}
-                    placeholder="Ticket Title"
-                    className="!text-3xl !font-extrabold !leading-[44px] !w-full py-1 bodyText text-color0E0E0E xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4"
-                    onChange={(e:any) => setTicketTitle(e.target.value)}
-                  />
+              <TextArea
+                rows={1}
+                value={ticketTitle}
+                autoFocus={true}
+                placeholder="Ticket Title"
+                className="!text-3xl !font-extrabold !leading-[44px] !w-full py-1 bodyText text-color0E0E0E xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4"
+                onChange={(e: any) => setTicketTitle(e.target.value)}
+              />
             </div>
           ) : (
             <p
@@ -557,8 +558,10 @@ function Ticket() {
                       Nutzer
                     </li>
                   )}
-                {AuthState?.roleData?.roleType !== 3 && 
-                (ticket?.attachments && ticket?.attachments?.length >0 || messages.filter((m) => m.messageHtml.includes("<img")).length > 0) ? (
+                {AuthState?.roleData?.roleType !== 3 &&
+                ((ticket?.attachments && ticket?.attachments?.length > 0) ||
+                  messages.filter((m) => m.messageHtml.includes("<img"))
+                    .length > 0) ? (
                   <li
                     className="p-2 border-b cursor-pointer text-color707070 font-medium text-base"
                     onClick={() => setTab("anlagen")}
@@ -574,22 +577,24 @@ function Ticket() {
                     Anlagen
                   </li>
                 ) : null}
-                {AuthState?.roleData?.roleType !== 3 &&  messages.filter((m) => m.messageType === "internal_comment").length > 0 &&(
-                  <li
-                    className="p-2 border-b cursor-pointer text-color707070 font-medium text-base"
-                    onClick={() => setTab("internal-comment")}
-                    style={
-                      tab === "internal-comment"
-                        ? {
-                            color: themeColors.colorD91A32,
-                            borderColor: themeColors.colorD91A32,
-                          }
-                        : {}
-                    }
-                  >
-                    Interne Kommentare
-                  </li>
-                )}
+                {AuthState?.roleData?.roleType !== 3 &&
+                  messages.filter((m) => m.messageType === "internal_comment")
+                    .length > 0 && (
+                    <li
+                      className="p-2 border-b cursor-pointer text-color707070 font-medium text-base"
+                      onClick={() => setTab("internal-comment")}
+                      style={
+                        tab === "internal-comment"
+                          ? {
+                              color: themeColors.colorD91A32,
+                              borderColor: themeColors.colorD91A32,
+                            }
+                          : {}
+                      }
+                    >
+                      Interne Kommentare
+                    </li>
+                  )}
               </ul>
               <div className="flex-1 border-b"></div>
             </div>
@@ -624,7 +629,11 @@ function Ticket() {
                           <span>
                             <DownloadIcon color={themeColors.colorD91A32} />
                           </span>
-                          <span className={"font-medium text-colorD91A32 interFonts"}>
+                          <span
+                            className={
+                              "font-medium text-colorD91A32 interFonts"
+                            }
+                          >
                             Ticket exportieren
                           </span>
                         </div>

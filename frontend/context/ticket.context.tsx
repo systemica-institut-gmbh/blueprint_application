@@ -14,6 +14,8 @@ import {
 import { getTicketStatsCount } from "../../frontend/services/ticket/ticketService";
 import { AuthContext } from "./auth.context";
 import { useRouter } from "next/router";
+ 
+
 /**
  * Creates a Ticket context to be used throughout the application.
  */
@@ -127,7 +129,11 @@ const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
         }
       }
     };
-    if (userData._id && (router.pathname === "/app/tickets" || router.pathname === "/app/tickets/my")) {
+    if (
+      userData._id &&
+      (router.pathname === "/app/tickets" ||
+        router.pathname === "/app/tickets/my")
+    ) {
       fetchTicketStats(true);
       //uncomment this to enable polling
       const intervalId = setInterval(() => {
