@@ -25,8 +25,11 @@ import morgan from "morgan";
 import { router } from "api/routes";
 import { traceMiddleware } from "@blueprint/shared/utils/trace.middleware";
 import { notFoundHandler, globalErrorHandler } from "@blueprint/shared/middleware/error.middleware";
+import { startTracing } from "@blueprint/shared/utils/instrumentation";
 
 const app = express();
+
+startTracing();
 
 // Handle SIGUSR1 signal
 process.on("SIGUSR1", () => {
