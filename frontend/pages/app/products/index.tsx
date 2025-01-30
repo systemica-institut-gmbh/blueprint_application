@@ -1,5 +1,6 @@
 import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
+import ProductList from "views/product/list";
 
 function Products() {
   return (
@@ -9,7 +10,7 @@ function Products() {
       }
     >
       <AdminLayout>
-        <></>
+        <ProductList />
       </AdminLayout>
     </PrivateRoute>
   );
