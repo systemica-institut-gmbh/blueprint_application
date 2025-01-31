@@ -1,6 +1,12 @@
 import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import { Grid } from "@mui/material";
-import { CalendarIcon, LogoutIcon, SettingsIcon, UserIcon } from "@blueprint/frontend/components/icons/icons";
+import {
+  CalendarIcon,
+  LogoutIcon,
+  ProductIcon,
+  SettingsIcon,
+  UserIcon,
+} from "@blueprint/frontend/components/icons/icons";
 import { themeColors } from "constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 import { CMSContext } from "context/cms.context";
@@ -8,7 +14,6 @@ import { useRouter } from "next/router";
 import { useContext, useState } from "react";
 import { TicketContext } from "../../context/ticket.context";
 import { useEffect } from "react";
- 
 
 /**
  * SidebarDrawer component renders a sidebar with navigation options and user profile information.
@@ -222,6 +227,32 @@ const SidebarDrawer = () => {
     },
     {
       icon: (
+        <ProductIcon
+          width="24"
+          height="24"
+          className="products cursor-pointer"
+          color={
+            router.asPath.startsWith("/app/products") ||
+            itemHover === "Products"
+              ? themeColors?.activeMenuTxt
+              : themeColors?.color0E0E0E
+          }
+        />
+      ),
+      text: "Products",
+      plusIcon: true,
+      onClick: () => {
+        router.push("/app/products");
+      },
+      iconRedirect: () => {
+        return router.push("/app/products/add");
+      },
+      allowedRoles: [1, 2, 3], // Super admin, Admin and user can access
+      separator: "Products",
+      path: ["/app/products", "/app/products/add"],
+    },
+    {
+      icon: (
         <CalendarIcon
           color={
             router.asPath.startsWith("/app/scheduling") ||
@@ -253,7 +284,14 @@ const SidebarDrawer = () => {
     },
     {
       icon: (
-        <UserIcon color={router.asPath.startsWith("/app/external-user") || itemHover === "Klient:innen" ? themeColors?.activeMenuTxt : themeColors?.color0E0E0E} />
+        <UserIcon
+          color={
+            router.asPath.startsWith("/app/external-user") ||
+            itemHover === "Klient:innen"
+              ? themeColors?.activeMenuTxt
+              : themeColors?.color0E0E0E
+          }
+        />
       ),
       text: "Klient:innen",
       plusIcon: true,
@@ -266,11 +304,21 @@ const SidebarDrawer = () => {
         });
       },
       allowedRoles: [1, 2, 3], // Super admin, Admin & User can access
-      path: ["/app/external-user", "/app/external-user/add", "/app/external-user/edit/*"],
+      path: [
+        "/app/external-user",
+        "/app/external-user/add",
+        "/app/external-user/edit/*",
+      ],
     },
     {
       icon: (
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <path
             d="M16.5 12H21C21.1989 12 21.3897 12.079 21.5303 12.2197C21.671 12.3603 21.75 12.5511 21.75 12.75V18.75C21.75 18.9489 21.671 19.1397 21.5303 19.2803C21.3897 19.421 21.1989 19.5 21 19.5H3C2.80109 19.5 2.61032 19.421 2.46967 19.2803C2.32902 19.1397 2.25 18.9489 2.25 18.75V12.75C2.25 12.5511 2.32902 12.3603 2.46967 12.2197C2.61032 12.079 2.80109 12 3 12H7.5"
             stroke={
@@ -758,15 +806,21 @@ const SidebarDrawer = () => {
                   </div>
                 )}
                 <div
-                  className={`sidebar-svg flex justify-between items-center pt-2.5 pb-2.5 pl-6 cursor-pointer ${item.path?.some((path) => {
-                    // Check if the path matches the current router path exactly
-                    const isExactMatch = path === router.asPath;
+                  className={`sidebar-svg flex justify-between items-center pt-2.5 pb-2.5 pl-6 cursor-pointer ${
+                    item.path?.some((path) => {
+                      // Check if the path matches the current router path exactly
+                      const isExactMatch = path === router.asPath;
 
-                    // Check if the path includes "*" and matches any part of the current path
-                    const isWildcardMatch = path.includes('*') && router.asPath.startsWith(path.replace('*', ''));
+                      // Check if the path includes "*" and matches any part of the current path
+                      const isWildcardMatch =
+                        path.includes("*") &&
+                        router.asPath.startsWith(path.replace("*", ""));
 
-                    return isExactMatch || isWildcardMatch;
-                  }) ? "bg-activeMenuBg text-activeMenuTxt" : "bg-activeMenuTxt hover:bg-activeMenuBg text-color0E0E0E hover:text-activeMenuTxt"} ${i === 0 ? "mt-8" : ""} ${!item.separator && i > 0 ? "mt-1" : ""}`}
+                      return isExactMatch || isWildcardMatch;
+                    })
+                      ? "bg-activeMenuBg text-activeMenuTxt"
+                      : "bg-activeMenuTxt hover:bg-activeMenuBg text-color0E0E0E hover:text-activeMenuTxt"
+                  } ${i === 0 ? "mt-8" : ""} ${!item.separator && i > 0 ? "mt-1" : ""}`}
                   onClick={(e) => {
                     if (item.subOptions && item.subOptions.length > 0) {
                       // Ensure route change happens first
@@ -854,27 +908,54 @@ const SidebarDrawer = () => {
                           height="13"
                           viewBox="0 0 13 13"
                           fill="none"
-                          className={`stroke-current ${item.path?.some((path) => {
-                            // Check if the path matches the current router path exactly
-                            const isExactMatch = path === router.asPath;
-
-                            // Check if the path includes "*" and matches any part of the current path
-                            const isWildcardMatch = path.includes('*') && router.asPath.startsWith(path.replace('*', ''));
-
-                            return isExactMatch || isWildcardMatch || itemHover === item.text;
-                          }) ? "text-activeMenuTxt" : "text-color0E0E0E"
-                            } group-hover:${item.path?.some((path) => {
+                          className={`stroke-current ${
+                            item.path?.some((path) => {
                               // Check if the path matches the current router path exactly
                               const isExactMatch = path === router.asPath;
 
                               // Check if the path includes "*" and matches any part of the current path
-                              const isWildcardMatch = path.includes('*') && router.asPath.startsWith(path.replace('*', ''));
+                              const isWildcardMatch =
+                                path.includes("*") &&
+                                router.asPath.startsWith(path.replace("*", ""));
 
-                              return isExactMatch || isWildcardMatch || itemHover === item.text;
-                            }) ? "text-activeMenuTxt" : "text-colorD91A32"
-                            }`}>
-                          <path d="M2.03125 6.5H10.9688" strokeLinecap="round" strokeLinejoin="round" />
-                          <path d="M6.5 2.03125V10.9688" strokeLinecap="round" strokeLinejoin="round" />
+                              return (
+                                isExactMatch ||
+                                isWildcardMatch ||
+                                itemHover === item.text
+                              );
+                            })
+                              ? "text-activeMenuTxt"
+                              : "text-color0E0E0E"
+                          } group-hover:${
+                            item.path?.some((path) => {
+                              // Check if the path matches the current router path exactly
+                              const isExactMatch = path === router.asPath;
+
+                              // Check if the path includes "*" and matches any part of the current path
+                              const isWildcardMatch =
+                                path.includes("*") &&
+                                router.asPath.startsWith(path.replace("*", ""));
+
+                              return (
+                                isExactMatch ||
+                                isWildcardMatch ||
+                                itemHover === item.text
+                              );
+                            })
+                              ? "text-activeMenuTxt"
+                              : "text-colorD91A32"
+                          }`}
+                        >
+                          <path
+                            d="M2.03125 6.5H10.9688"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          <path
+                            d="M6.5 2.03125V10.9688"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
                         </svg>
                       )}
                     </div>

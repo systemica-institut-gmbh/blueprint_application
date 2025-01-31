@@ -420,15 +420,15 @@ export default function TicketList() {
                 .map((item) => item.label); // Get the labels
 
               // Filter previous options that are no longer selected
-              const deletedPrevioiusFilter = filterOptions.filter(
+              const deletedPreviousFilter = filterOptions.filter(
                 (item) => !statusDropDownData.some((d) => d.label === item)
               );
-              const deletedPrevioiusFilterData = filterOptions.filter(
+              const deletedPreviousFilterData = filterOptions.filter(
                 (item) => !statusDropDownData.some((d) => d.value === item)
               );
 
               // Update filter options with the labels corresponding to the selected values
-              setFilterOptions([...deletedPrevioiusFilter, ...selectedLabels]);
+              setFilterOptions([...deletedPreviousFilter, ...selectedLabels]);
 
               // Map the labels back to their values
               const updatedFilter = statusDropDownData
