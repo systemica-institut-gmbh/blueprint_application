@@ -93,6 +93,10 @@ const nextConfig = {
         destination: "/app/tickets/:id",
       },
       {
+        source: "/app/products/edit/:id",
+        destination: "/app/products/edit/:id",
+      },
+      {
         source: "/app/external-user/:path*",
         destination: "/app/externalUser/:path*",
       },
