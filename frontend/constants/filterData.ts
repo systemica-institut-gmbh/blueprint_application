@@ -4,7 +4,7 @@ export const allocationDropdownData = [
 ];
 
 export const statusDropDownData = [
-  { value: "open", label: "Offen"},
+  { value: "open", label: "Offen" },
   {
     value: "in_progress",
     label: "In Bearbeitung",
@@ -19,4 +19,9 @@ export const statusDropDownData = [
     value: "discussion",
     label: "Zur Besprechung",
   },
+];
+
+export const productStatusDropdownData = [
+  { value: true, label: "Active" },
+  { value: false, label: "Inactive" },
 ];
