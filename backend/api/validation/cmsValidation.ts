@@ -9,7 +9,7 @@ import {
   saveFileSchema,
   getAllPagesSchema,
   deleteAndGetByIdSchema,
-  getPageByUrlTxtSchema
+  getPageByUrlTxtSchema,
 } from "api/schemas/cmsSchema";
 
 /**
@@ -18,7 +18,8 @@ import {
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const getAllPagesByTypeValidation = (req: Request) => {
+
+export const validateGetAllPagesByTypeBody = (req: Request) => {
   getAllPagesByTypeSchema.parse(req.body);
 };
 
@@ -28,11 +29,11 @@ export const getAllPagesByTypeValidation = (req: Request) => {
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const checkPageExistValidation = (req: Request) => {
+export const validateCheckPageExistBody = (req: Request) => {
   checkPageExistSchema.parse(req.body);
 };
 
-/**
+/** remaining will do it later after discussed
  * Validates the request for the saveFile API.
  *
  * @param {Request} req - The Express request object.
@@ -51,30 +52,43 @@ export const saveFileValidation = (req: Request) => {
 /**
  * Validates the request body for the deleteFile API.
  *
- * @param {Request} req - The Express request object.
- * @returns {boolean} - True if validation fails, false otherwise.
+ * This function checks whether the incoming request body matches the `deleteFileSchema`,
+ * ensuring that the necessary fields, such as `filename` and `filePath`, are present.
+ * If validation fails, it will throw an error.
+ *
+ * @param {Request} req - The Express request object containing the request data.
+ * @returns {void}
  */
-export const deleteFileValidation = (req: Request) => {
+
+export const validateDeleteFileBody = (req: Request) => {
   deleteFileSchema.parse(req.body);
 };
 
 /**
  * Validates the request body for the updateSettings API.
  *
- * @param {Request} req - The Express request object.
- * @returns {boolean} - True if validation fails, false otherwise.
+ * This function checks whether the incoming request body matches the
+ * `updateSettingsSchema`, ensuring that the necessary fields are present.
+ * If validation fails, it will throw an error.
+ *
+ * @param {Request} req - The Express request object containing the request data.
+ * @returns {void}
  */
-export const updateSettingsValidation = (req: Request) => {
+export const validateUpdateSettingsBody = (req: Request) => {
   updateSettingsSchema.partial().parse(req.body);
 };
 
 /**
  * Validates the request body for the updateKit API.
  *
- * @param {Request} req - The Express request object.
- * @returns {boolean} - True if validation fails, false otherwise.
+ * This function checks whether the incoming request body matches the
+ * `updateKitSchema`, ensuring that the necessary fields are present.
+ * If validation fails, it will throw an error.
+ *
+ * @param {Request} req - The Express request object containing the request data.
+ * @returns {void}
  */
-export const updateKitValidation = (req: Request) => {
+export const validateUpdateKitBody = (req: Request) => {
   updateKitSchema.partial().parse(req.body);
 };
 
@@ -84,7 +98,7 @@ export const updateKitValidation = (req: Request) => {
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const saveValidation = (req: Request) => {
+export const validateSaveBody = (req: Request) => {
   saveSchema.parse(req.body);
 };
 
@@ -94,7 +108,7 @@ export const saveValidation = (req: Request) => {
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const getAllPagesValidation = (req: Request) => {
+export const validateGetAllPagesQuery = (req: Request) => {
   getAllPagesSchema.parse(req.query);
 };
 
@@ -104,7 +118,7 @@ export const getAllPagesValidation = (req: Request) => {
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const deleteAndGetByIdValidation = (req: Request) => {
+export const validateDeleteAndGetByIdQuery = (req: Request) => {
   deleteAndGetByIdSchema.parse(req.body);
 };
 
@@ -114,6 +128,6 @@ export const deleteAndGetByIdValidation = (req: Request) => {
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const getPageByUrlTxtValidation = (req: Request) => {
+export const validateGetPageByUrlTxtBody = (req: Request) => {
   getPageByUrlTxtSchema.parse(req.body);
 };
