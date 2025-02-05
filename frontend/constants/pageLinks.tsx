@@ -2,6 +2,10 @@ import { PageLinks } from "@shared/interfaces/headerInterface";
 
 export const headerPageLinks: PageLinks[] = [
   {
+    text: "Products",
+    href: "/products",
+  },
+  {
     text: "subMenu",
     href: "/n/subMenu",
     subMenuContent: {

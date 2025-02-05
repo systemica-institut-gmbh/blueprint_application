@@ -1,13 +1,17 @@
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
 
 export const getProducts = async (
-  page: number,
-  limit: string | undefined,
-  search: { [k: string]: string | boolean[] }
+  page?: number,
+  limit?: string | undefined,
+  filter?: { [k: string]: string | boolean[] }
 ) => {
-  return await axiosInstance.get(
-    `/products?page=${page}&limit=${limit}&search=${JSON.stringify(search)}`
-  );
+  return await axiosInstance.get(`/products`, {
+    params: {
+      page,
+      limit,
+      filter: JSON.stringify(filter || {}),
+    },
+  });
 };
 
 export const getProduct = async (id: string) => {

@@ -45,6 +45,10 @@ const nextConfig = {
         destination: "/hilfeAktuelles",
       },
       {
+        source: "/checkout/:id",
+        destination: "/checkout/:id",
+      },
+      {
         source: "/appointment/confirmed/:token",
         destination: "/scheduling/appointment/confirmed/:token",
       },
