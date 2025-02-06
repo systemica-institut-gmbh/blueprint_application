@@ -1,6 +1,6 @@
 import { themeMessages } from "@shared/constants";
-import CmsKit from "api/models/cmskitModel";
-import Cms from "api/models/cmsModel";
+import CmsKit from "@blueprint/backend/api/models/cmskitModel";
+import Cms from "@blueprint/backend/api/models/cmsModel";
 import logger from "@blueprint/shared/utils/logger";
 
 /**
@@ -10,7 +10,10 @@ import logger from "@blueprint/shared/utils/logger";
 export const generalTermsConditionSeeder = async (): Promise<void> => {
   try {
     const urlTxt = "Allgemeine-Geschaeftsbedingungen";
-    const checkExist = await Cms.findOne({ urlTxt: urlTxt, isDeleted: { $ne: 1 } });
+    const checkExist = await Cms.findOne({
+      urlTxt: urlTxt,
+      isDeleted: { $ne: 1 },
+    });
 
     if (checkExist) {
       return;
@@ -37,12 +40,45 @@ export const generalTermsConditionSeeder = async (): Promise<void> => {
     await CmsKit.deleteMany({ cmsId });
 
     const cmsKit = [
-      { component: "H1", componentArr: null, componentObj: { title: "Allgemeine Geschäftsbedingungen" } },
-      { component: "downloadBox", componentArr: null, componentObj: { file: "downloadBox1725964979233.pdf", fileName: "VWED_Leistungskatalog_v1_4.pdf" } },
-      { component: "spacer", componentArr: null, componentObj: { height: "3" } },
-      { component: "downloadBox", componentArr: null, componentObj: { file: "downloadBox1725964983386.pdf", fileName: "VWED_Preisliste 2024.pdf" } },
-      { component: "spacer", componentArr: null, componentObj: { height: "3" } },
-      { component: "downloadBox", componentArr: null, componentObj: { file: "downloadBox1725964987731.pdf", fileName: "VWED_Mieterselbstauskunft.pdf" } },
+      {
+        component: "H1",
+        componentArr: null,
+        componentObj: { title: "Allgemeine Geschäftsbedingungen" },
+      },
+      {
+        component: "downloadBox",
+        componentArr: null,
+        componentObj: {
+          file: "downloadBox1725964979233.pdf",
+          fileName: "VWED_Leistungskatalog_v1_4.pdf",
+        },
+      },
+      {
+        component: "spacer",
+        componentArr: null,
+        componentObj: { height: "3" },
+      },
+      {
+        component: "downloadBox",
+        componentArr: null,
+        componentObj: {
+          file: "downloadBox1725964983386.pdf",
+          fileName: "VWED_Preisliste 2024.pdf",
+        },
+      },
+      {
+        component: "spacer",
+        componentArr: null,
+        componentObj: { height: "3" },
+      },
+      {
+        component: "downloadBox",
+        componentArr: null,
+        componentObj: {
+          file: "downloadBox1725964987731.pdf",
+          fileName: "VWED_Mieterselbstauskunft.pdf",
+        },
+      },
     ];
 
     if (cmsKit.length > 0) {
