@@ -10,7 +10,7 @@ export default function ProductItem({ ...product }: IProduct) {
       className="p-4 rounded border relative"
       style={{ borderColor: themeColors.colorD6D8DC }}
     >
-      {product?.discount && (
+      {!!product?.discount && (
         <span className="absolute top-0 right-0 rounded-tr bg-colorD91A32 text-white text-xs px-2 py-1 z-10">
           {product?.discount}% OFF
         </span>
@@ -21,7 +21,7 @@ export default function ProductItem({ ...product }: IProduct) {
         <span className="text-lg font-medium">
           {product?.price - (product?.price * (product?.discount || 0)) / 100} $
         </span>
-        {product?.discount && (
+        {!!product?.discount && (
           <span className="line-through ml-2 text-color707070">
             {product?.price} $
           </span>

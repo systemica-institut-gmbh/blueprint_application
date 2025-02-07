@@ -11,7 +11,6 @@ import bodyParser from "body-parser";
 import { connectToDatabase } from "@blueprint/shared/config";
 import {
   apiLimiter,
-  loggingMiddleware,
   authMiddleware,
   maintenanceMiddleware,
 } from "@blueprint/shared/middleware";
@@ -23,7 +22,11 @@ import { exec } from "child_process";
 import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
 import morgan from "morgan";
 import { router } from "api/routes";
-import { notFoundHandler, globalErrorHandler } from "@blueprint/shared/middleware/error.middleware";
+import {
+  notFoundHandler,
+  globalErrorHandler,
+} from "@blueprint/shared/middleware/error.middleware";
+import "./config/pdfConfig";
 
 const app = express();
 
