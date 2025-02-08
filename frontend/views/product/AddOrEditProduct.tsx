@@ -9,7 +9,7 @@ import {
   createProductService,
   updateProductService,
   getProduct,
-} from "services/product/productService";
+} from "@blueprint/frontend/services/product/productService";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { AxiosError } from "axios";
 import { themeMessages } from "@shared/constants";

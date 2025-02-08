@@ -27,6 +27,7 @@ import {
   globalErrorHandler,
 } from "@blueprint/shared/middleware/error.middleware";
 import "./config/pdfConfig";
+import "./config/emailConfig";
 
 const app = express();
 
