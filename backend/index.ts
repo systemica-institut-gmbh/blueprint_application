@@ -14,7 +14,7 @@ import {
   authMiddleware,
   maintenanceMiddleware,
 } from "@blueprint/shared/middleware";
-import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
+import { imapProcessor } from "@blueprint/backend/api/processors/email/imapProcessor";
 import { seedInitialData } from "./api/config/seedInitialDataConfig";
 import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
 import cookieParser from "cookie-parser";
@@ -136,7 +136,7 @@ app.use(authMiddleware(excludedRoutes));
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
 }
-listenEmailBoxProcessor();
+imapProcessor();
 // Initializing vault
 initVault();
 
