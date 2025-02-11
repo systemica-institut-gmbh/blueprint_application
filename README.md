@@ -203,6 +203,14 @@ export VAULT_ADMIN_PASSWORD=your_password
 docker-compose -f docker-compose.staging.yml down
 ```
 
+### **6. Common Issues**
+
+#### **Prettier Issue**
+
+Sometimes Prettier may not work as expected. In such cases, in VSCode, you can set the default formatter to Prettier. To do this, File -> Preferences -> Settings (Ctrl + comma) and search form formatter. Then, set the default formatter to Prettier.
+
+If above does not work, ctrk + shift + p and search for `Format Document With...` and select `Prettier`.
+
 ## **API Documentations**
 
 ### **Swagger**
