@@ -28,7 +28,7 @@ import {
   notFoundHandler,
   globalErrorHandler,
 } from "@blueprint/shared/middleware/error.middleware";
-import { initRequestTracing } from "@blueprint/shared/utils/openTelemetryInstrumentation";
+import { initRequestTracing } from "@blueprint/shared/utils/OTelInstrumentation";
 
 const app = express();
 
