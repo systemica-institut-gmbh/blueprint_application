@@ -22,6 +22,6 @@ export const statusDropDownData = [
 ];
 
 export const productStatusDropdownData = [
-  { value: true, label: "Active" },
-  { value: false, label: "Inactive" },
+  { value: true, label: "Public" },
+  { value: false, label: "Private" },
 ];

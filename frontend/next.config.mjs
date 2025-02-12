@@ -45,6 +45,10 @@ const nextConfig = {
         destination: "/hilfeAktuelles",
       },
       {
+        source: "/checkout/:id",
+        destination: "/checkout/:id",
+      },
+      {
         source: "/appointment/confirmed/:token",
         destination: "/scheduling/appointment/confirmed/:token",
       },
@@ -91,6 +95,10 @@ const nextConfig = {
       {
         source: "/app/tickets/:id",
         destination: "/app/tickets/:id",
+      },
+      {
+        source: "/app/products/edit/:id",
+        destination: "/app/products/edit/:id",
       },
       {
         source: "/app/external-user/:path*",
