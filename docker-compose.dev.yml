@@ -237,7 +237,6 @@ services:
       - ./shared/config/otlp/otel-collector.yml:/conf/otel-collector.config.yml
     depends_on:
       - vector
-      - backend
     networks:
       - blueprint-application-dev
 
