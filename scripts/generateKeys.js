@@ -1,20 +1,114 @@
 import fs from "fs";
 import path from "path";
+import inquirer from "inquirer";
+import { fileURLToPath } from "url";
+import chalk from "chalk";
 import forge from "node-forge";
 
-// Generate RSA key pair
-const { privateKey, publicKey } = forge.pki.rsa.generateKeyPair(2048);
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// Convert keys to PEM format
-const privateKeyPem = forge.pki.privateKeyToPem(privateKey);
-const publicKeyPem = forge.pki.publicKeyToPem(publicKey);
+const loadConfig = (envPath) => {
+  const envConfig = fs.readFileSync(envPath, "utf8");
+  envConfig.split("\n").forEach((line) => {
+    const [key, value] = line.split("=");
+    process.env[key] = value;
+  });
+};
 
-// Save keys to files
-fs.writeFileSync(
-  path.join(process.cwd(), "..", "private_key.pem"),
-  privateKeyPem
-);
-fs.writeFileSync(
-  path.join(process.cwd(), "..", "public_key.pem"),
-  publicKeyPem
-);
+function generateAndSaveKeys() {
+  // Generate RSA key pair
+  const { privateKey, publicKey } = forge.pki.rsa.generateKeyPair(2048);
+
+  // Convert keys to PEM format
+  const privateKeyPem = forge.pki.privateKeyToPem(privateKey);
+  const publicKeyPem = forge.pki.publicKeyToPem(publicKey);
+
+  // Save keys to files
+  fs.writeFileSync(
+    path.join(process.cwd(), "..", "private_key.pem"),
+    privateKeyPem
+  );
+  fs.writeFileSync(
+    path.join(process.cwd(), "..", "public_key.pem"),
+    publicKeyPem
+  );
+
+  return { privateKeyPem, publicKeyPem };
+}
+
+const updateEnvFile = async (envPath, newValues) => {
+  const env = fs.readFileSync(envPath, "utf8");
+  const envConfig = env
+    .split("\n")
+    .map((line) => {
+      const [key, value] = line.split("=");
+      if (newValues[key]) {
+        return `${key}=${newValues[key]}`;
+      }
+      return line;
+    })
+    .join("\n");
+
+  fs.writeFileSync(envPath, envConfig);
+  console.log(chalk.green(`${envPath} updated successfully!`));
+};
+
+export const generateAssymetricKeysAndUpdateEnv = async () => {
+  loadConfig(path.join(__dirname, "..", "shared", ".env.development"));
+  loadConfig(path.join(__dirname, "..", "backend", ".env.development"));
+
+  if (process.env.S2S_PUBLIC_KEY && process.env.S2S_PRIVATE_KEY) {
+    const { confirm } = await inquirer.prompt([
+      {
+        type: "confirm",
+        name: "confirm",
+        message:
+          "The keys already exist in the env files. Do you want to overwrite them?",
+      },
+    ]);
+
+    if (!confirm) {
+      console.log(chalk.yellow("Skipping key generation..."));
+      return;
+    }
+  }
+
+  if (
+    fs.existsSync(path.join(__dirname, "..", "private_key.pem")) &&
+    fs.existsSync(path.join(__dirname, "..", "public_key.pem"))
+  ) {
+    const { confirm } = await inquirer.prompt([
+      {
+        type: "confirm",
+        name: "confirm",
+        message: "The keys already exist. Do you want to overwrite them?",
+      },
+    ]);
+
+    if (!confirm) {
+      console.log(chalk.yellow("Skipping key generation..."));
+      return;
+    }
+  }
+
+  generateAndSaveKeys();
+
+  const privateKey = fs.readFileSync(
+    path.join(__dirname, "..", "private_key.pem"),
+    "utf8"
+  );
+  const publicKey = fs.readFileSync(
+    path.join(__dirname, "..", "public_key.pem"),
+    "utf8"
+  );
+
+  await updateEnvFile(
+    path.join(__dirname, "..", "backend", ".env.development"),
+    { S2S_PRIVATE_KEY: privateKey }
+  );
+
+  await updateEnvFile(
+    path.join(__dirname, "..", "shared", ".env.development"),
+    { S2S_PUBLIC_KEY: publicKey }
+  );
+};
