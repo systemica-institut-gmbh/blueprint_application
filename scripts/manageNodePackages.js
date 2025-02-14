@@ -62,11 +62,17 @@ async function manageNodePackages() {
       type: "list",
       name: "action",
       message: "Manage node modules in all work scope. What do you want to do?",
-      choices: ["Install Node Packages", "Delete Node Packages"],
+      choices: [
+        "Install Node Packages",
+        "Delete Node Packages",
+        "Skip this step",
+      ],
     },
   ]);
 
-  if (answers.action === "Install Node Packages") {
+  if (answers.action === "Skip this step") {
+    return;
+  } else if (answers.action === "Install Node Packages") {
     installNodePackages();
   } else if (answers.action === "Delete Node Packages") {
     deleteNodePackages(directories);

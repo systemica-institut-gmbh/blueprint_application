@@ -90,10 +90,11 @@ The development container uses bind-mounted volumes with hot reload enabled. We 
 ```bash
 # development container
 # @todo: command for dev:docker:build also for staging
-npm run docker:dev
-npm run docker:dev:down
-npm run docker:dev:restart
-npm run docker:dev:build-up # builds and starts the development container.
+npm run dev:docker:build
+npm run dev:docker:up
+npm run dev:docker:down
+npm run dev:docker:restart
+npm run dev:docker:build-up # builds and starts the development container.
 
 # staging container
 npm run docker:staging

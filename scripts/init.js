@@ -5,7 +5,7 @@ import { execSync } from "child_process";
 import { fileURLToPath } from "url";
 import chalk from "chalk";
 import { manageNodePackages } from "./manageNodePackages.js";
-import { manageEnvironment } from "./createEnv.js";
+import { manageEnvironment } from "./manageEnv.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -30,6 +30,9 @@ const deleteDataFolder = async () => {
     fs.rmdirSync(dataFolderPath, { recursive: true });
     console.log(chalk.green("Data folder deleted successfully!"));
   }
+  console.log(
+    chalk.green("Data folder hasn't been found. Skipping this process!")
+  );
 };
 
 const setupProject = async () => {

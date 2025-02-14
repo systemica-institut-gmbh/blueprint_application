@@ -15,7 +15,11 @@ const isDefaultFlagSet = process.argv.includes("--default");
 
 const createEnvFile = async (envType, scope) => {
   const envFilePath = join(__dirname, "..", `${scope}/.env.${envType}`);
-  const envExamplePath = join(__dirname, "..", `${scope}/.env.example`);
+  const envExamplePath = join(
+    __dirname,
+    "..",
+    `${scope}/.env.example.${envType}`
+  );
 
   // Check if the .env file already exists to prevent overriding
   if (existsSync(envFilePath) && !isDefaultFlagSet) {
@@ -38,6 +42,36 @@ const createEnvFile = async (envType, scope) => {
   console.log(chalk.green(`Created ${envFilePath} successfully!`));
 };
 
+const processEnvFile = async (envFilePath) => {
+  const envContent = readFileSync(envFilePath, "utf-8");
+  const envLines = envContent.split("\n").map((line) => line.replace("\r", ""));
+  const newEnvLines = [];
+
+  for (const line of envLines) {
+    if (line.trim() === "" || line.startsWith("#")) {
+      newEnvLines.push(line);
+      continue;
+    }
+
+    const [key, value] = line.split("=");
+    if (value) {
+      newEnvLines.push(line);
+    } else {
+      const { newValue } = await inquirer.prompt([
+        {
+          type: "input",
+          name: "newValue",
+          message: `Enter value for ${chalk.yellow(key)}:`,
+        },
+      ]);
+      newEnvLines.push(`${key}=${newValue}`);
+    }
+  }
+
+  writeFileSync(envFilePath, newEnvLines.join("\n"));
+  console.log(chalk.green(`Processed ${envFilePath} successfully!`));
+};
+
 export const manageEnvironment = async () => {
   const { scope, envType } = await inquirer.prompt([
     {
@@ -50,16 +84,19 @@ export const manageEnvironment = async () => {
       type: "list",
       name: "envType",
       message: "Select the environment type:",
-      choices: ["development", "staging"],
+      choices: ["development", "staging", "production"],
     },
   ]);
 
   if (scope == "both") {
     await createEnvFile(envType, "backend");
     await createEnvFile(envType, "shared");
+    await processEnvFile(join(__dirname, "..", `backend/.env.${envType}`));
+    await processEnvFile(join(__dirname, "..", `shared/.env.${envType}`));
   } else {
     await createEnvFile(envType, scope);
+    await processEnvFile(join(__dirname, "..", `${scope}/.env.${envType}`));
   }
 
-  await generateAssymetricKeysAndUpdateEnv();
+  await generateAssymetricKeysAndUpdateEnv(envType);
 };
