@@ -1,6 +1,8 @@
 import chalk from "chalk";
 import fs from "fs";
 import path from "path";
+import dotenv from "dotenv";
+import dotenvExpand from "dotenv-expand";
 import { existsSync, readFileSync, writeFileSync } from "fs";
 import inquirer from "inquirer";
 import { join, dirname } from "path";
@@ -43,33 +45,57 @@ const createEnvFile = async (envType, scope) => {
 };
 
 const processEnvFile = async (envFilePath) => {
-  const envContent = readFileSync(envFilePath, "utf-8");
-  const envLines = envContent.split("\n").map((line) => line.replace("\r", ""));
-  const newEnvLines = [];
+  // Check if the `.env` file exists
+  if (fs.existsSync(envFilePath)) {
+    // Load the content of the `.env` file
+    const envContent = fs.readFileSync(envFilePath, "utf-8");
 
-  for (const line of envLines) {
-    if (line.trim() === "" || line.startsWith("#")) {
-      newEnvLines.push(line);
-      continue;
-    }
+    // Parse the `.env` file and handle multiline values
+    const envConfig = dotenv.parse(envContent);
 
-    const [key, value] = line.split("=");
-    if (value) {
-      newEnvLines.push(line);
-    } else {
-      const { newValue } = await inquirer.prompt([
-        {
-          type: "input",
-          name: "newValue",
-          message: `Enter value for ${chalk.yellow(key)}:`,
-        },
-      ]);
-      newEnvLines.push(`${key}=${newValue}`);
-    }
+    // Expand variables (e.g., if referencing other variables in the `.env` file)
+    const expandedConfig = dotenvExpand.expand({ parsed: envConfig }).parsed;
+
+    // Log the result
+    console.log("Parsed Environment Variables:", expandedConfig);
+  } else {
+    console.error(`Environment file not found at ${envFilePath}`);
+    process.exit(1);
   }
 
-  writeFileSync(envFilePath, newEnvLines.join("\n"));
-  console.log(chalk.green(`Processed ${envFilePath} successfully!`));
+  // const envContent = readFileSync(envFilePath, "utf-8");
+  // const envLines = envContent.split("\n").map((line) => line.replace("\r", ""));
+  // const newEnvLines = [];
+
+  // for (const line of envLines) {
+  //   if (line.trim() === "" || line.startsWith("#")) {
+  //     newEnvLines.push(line);
+  //     continue;
+  //   }
+
+  //   const [key, value] = line.split("=");
+
+  //   // Check if the line doesn't have '=' and is not empty
+  //   if (!line.includes("=") && line.trim() !== "") {
+  //     newEnvLines[newEnvLines.length - 1] += `\n${line}`;
+  //     continue;
+  //   }
+  //   if (value) {
+  //     newEnvLines.push(line);
+  //   } else {
+  //     const { newValue } = await inquirer.prompt([
+  //       {
+  //         type: "input",
+  //         name: "newValue",
+  //         message: `Enter value for ${chalk.yellow(key)}:`,
+  //       },
+  //     ]);
+  //     newEnvLines.push(`${key}=${newValue}`);
+  //   }
+  // }
+
+  // writeFileSync(envFilePath, newEnvLines.join("\n"));
+  // console.log(chalk.green(`Processed ${envFilePath} successfully!`));
 };
 
 export const manageEnvironment = async () => {
@@ -91,12 +117,31 @@ export const manageEnvironment = async () => {
   if (scope == "both") {
     await createEnvFile(envType, "backend");
     await createEnvFile(envType, "shared");
-    await processEnvFile(join(__dirname, "..", `backend/.env.${envType}`));
-    await processEnvFile(join(__dirname, "..", `shared/.env.${envType}`));
   } else {
     await createEnvFile(envType, scope);
-    await processEnvFile(join(__dirname, "..", `${scope}/.env.${envType}`));
   }
 
   await generateAssymetricKeysAndUpdateEnv(envType);
+
+  // if (scope == "both") {
+  //   await processEnvFile(join(__dirname, "..", `backend/.env.${envType}`));
+  //   await processEnvFile(join(__dirname, "..", `shared/.env.${envType}`));
+  // } else {
+  //   await processEnvFile(join(__dirname, "..", `${scope}/.env.${envType}`));
+  // }
 };
+
+// Normalize paths for comparison
+const normalizePath = (path) =>
+  path
+    .replace(/\\/g, "/")
+    .replace("%20", " ")
+    .replace("///", "//")
+    .toLowerCase();
+
+// Check if the current module is the main module
+if (
+  normalizePath(import.meta.url) === normalizePath(`file://${process.argv[1]}`)
+) {
+  manageEnvironment();
+}

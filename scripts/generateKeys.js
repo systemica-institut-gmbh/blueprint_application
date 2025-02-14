@@ -49,6 +49,8 @@ const updateEnvFile = async (envPath, newValues) => {
     })
     .join("\n");
 
+  console.log(envConfig);
+
   fs.writeFileSync(envPath, envConfig);
   console.log(chalk.green(`${envPath} updated successfully!`));
 };
@@ -111,3 +113,19 @@ export const generateAssymetricKeysAndUpdateEnv = async (envType) => {
     S2S_PUBLIC_KEY: publicKey,
   });
 };
+
+// Normalize paths for comparison
+const normalizePath = (path) =>
+  path
+    .replace(/\\/g, "/")
+    .replace("%20", " ")
+    .replace("///", "//")
+    .toLowerCase();
+
+// Check if the current module is the main module
+
+if (
+  normalizePath(import.meta.url) === normalizePath(`file://${process.argv[1]}`)
+) {
+  generateAndSaveKeys();
+}

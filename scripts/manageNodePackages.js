@@ -79,4 +79,19 @@ async function manageNodePackages() {
   }
 }
 
+// Normalize paths for comparison
+const normalizePath = (path) =>
+  path
+    .replace(/\\/g, "/")
+    .replace("%20", " ")
+    .replace("///", "//")
+    .toLowerCase();
+
+// Check if the current module is the main module
+if (
+  normalizePath(import.meta.url) === normalizePath(`file://${process.argv[1]}`)
+) {
+  manageNodePackages();
+}
+
 export { manageNodePackages };
