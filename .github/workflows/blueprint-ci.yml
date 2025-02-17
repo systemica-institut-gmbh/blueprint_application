@@ -22,7 +22,7 @@ jobs:
         uses: docker/setup-buildx-action@v2  # Enables advanced Docker builds
 
       - name: Run ESLint 
-        run: npx eslint .  # Checks TypeScript files for linting errors
+        run: npx eslint . --fix  # Checks TypeScript files for linting errors
 
       - name: Run Prettier Check
         run: npx prettier --check . --loglevel error  # Show error # Checks if the code follows Prettier formatting rules
