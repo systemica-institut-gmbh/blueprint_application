@@ -21,10 +21,11 @@ jobs:
       - name: Set up Docker BuildX
         uses: docker/setup-buildx-action@v2  # Enables advanced Docker builds
 
-      - name: Install Node Packages
+      - name: Install Eslint Packages
         run: |
-          cd scripts
-          node install-node-packages.js
+          npm install --save-dev eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin
+        # cd scripts
+        # node install-node-packages.js
 
       - name: Run ESLint 
         run: npx eslint . --fix  # Checks TypeScript files for linting errors
