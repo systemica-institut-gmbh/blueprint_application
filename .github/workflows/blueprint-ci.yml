@@ -23,9 +23,7 @@ jobs:
 
       - name: Install Eslint Packages
         run: |
-          npm install --save-dev eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin
-        # cd scripts
-        # node install-node-packages.js
+          npm install
 
       - name: Run ESLint 
         run: npx eslint . --fix  # Checks TypeScript files for linting errors
