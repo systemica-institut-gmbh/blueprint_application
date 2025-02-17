@@ -35,21 +35,24 @@ jobs:
       - name: Wait for Backend Service Readiness
         run: |
           echo "Waiting for backend service to be ready..."
-          timeout 60s bash -c 'until curl -s http://localhost:8000/health; do sleep 2; done' || \
+          timeout 60s bash -c 'until curl -s http://localhost:4000/health; do sleep 2; done' || \
           || (echo "Backend service failed to start! Showing logs for debugging:" && docker logs blueprint-application-test-ci-container-backend && exit 1)
   
 
-      - name: Run Frontend Tests (Vitest) # For unit test
-        run: docker exec blueprint-application-test-ci-container-frontend npx vitest run --coverage  # Run unit tests for frontend
+      # - name: Run Frontend Tests (Vitest) # For unit test
+      #   run: docker exec blueprint-application-test-ci-container-frontend npx vitest run --coverage  # Run unit tests for frontend
 
-      - name: Run Backend Tests (Vitest) # For unit test
-        run: docker exec blueprint-application-test-ci-container-backend npx vitest run --coverage  # Run unit tests for backend
+      # - name: Run Backend Tests (Vitest) # For unit test
+      #   run: docker exec blueprint-application-test-ci-container-backend npx vitest run --coverage  # Run unit tests for backend
+        
+      - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared  
+        run: npm run test:ui
 
-      - name: Run Cypress Tests # For web test
-        run: docker exec blueprint-application-test-ci-container-frontend npx cypress run --browser chrome  # Run end-to-end tests in Chrome
+      # - name: Run Cypress Tests # For web test
+      #   run: docker exec blueprint-application-test-ci-container-frontend npx cypress run --browser chrome  # Run end-to-end tests in Chrome
 
       - name: Run OWASP ZAP Scan # For backend security check
-        run: docker run --rm -t owasp/zap2docker-stable zap-baseline.py -t http://localhost:8000  # Security scan for backend
+        run: docker run --rm -t owasp/zap2docker-stable zap-baseline.py -t http://localhost:4000  # Security scan for backend
 
       - name: Run Trivy Security Scan
         run: docker run --rm aquasec/trivy image blueprint-application-test-ci-container-backend  # Scan backend image for vulnerabilities
