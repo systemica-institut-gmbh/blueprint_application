@@ -27,13 +27,13 @@ jobs:
           sudo chmod +x /usr/local/bin/docker-compose
           docker-compose version
 
-      - name: Set up Docker Compose
-        uses: hoverkraft-tech/compose-action@main
-        with:
-          compose-file: docker-compose.test.ci.yml
-          services: ""
-          up-flags: "-d"
-          compose-version: "1.29.2"
+      # - name: Set up Docker Compose
+      #   uses: hoverkraft-tech/compose-action@main
+      #   with:
+      #     compose-file: docker-compose.test.ci.yml
+      #     services: ""
+      #     up-flags: "-d"
+      #     compose-version: "1.29.2"
 
       # - name: Install Eslint Packages
       #   run: |
