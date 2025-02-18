@@ -45,10 +45,10 @@ jobs:
       # - name: Run Prettier Check
       #   run: npx prettier --check . --loglevel error # Show error # Checks if the code follows Prettier formatting rules
 
-      # - name: Start Services (Docker Compose)
-      #   run: | # Starts services in detached mode
-      #     docker-compose -f docker-compose.test.ci.yml up -d
-      #     sleep 10  # Wait for services to initialize
+      - name: Start Services (Docker Compose)
+        run: | # Starts services in detached mode
+          docker-compose -f docker-compose.test.ci.yml up -d
+          sleep 10  # Wait for services to initialize
 
       - name: List Running Containers
         run: docker ps -a
