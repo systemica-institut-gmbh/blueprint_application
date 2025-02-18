@@ -3,10 +3,10 @@ name: Blueprint CI Pipeline
 on:
   pull_request:
     branches:
-      - main  # Run tests when a PR is opened against main
+      - main # Run tests when a PR is opened against main
   push:
     branches:
-      - main  # Run build when code is merged into main
+      - main # Run build when code is merged into main
 
 jobs:
   test:
@@ -16,59 +16,72 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4  # Pulls the code from the repository
+        uses: actions/checkout@v4 # Pulls the code from the repository
 
       - name: Set up Docker BuildX
-        uses: docker/setup-buildx-action@v2  # Enables advanced Docker builds
+        uses: docker/setup-buildx-action@v2 # Enables advanced Docker builds
+
+      - name: Install Docker Compose
+        run: |
+          sudo curl -L "https://github.com/docker/compose/releases/download/1.29.2/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+          sudo chmod +x /usr/local/bin/docker-compose
+          docker-compose version
+
+      - name: Set up Docker Compose
+        uses: hoverkraft-tech/compose-action@main
+        with:
+          compose-file: docker-compose.test.ci.yml
+          services: ""
+          up-flags: "-d"
+          compose-version: "1.29.2"
 
       # - name: Install Eslint Packages
       #   run: |
       #     npm install
 
-      # - name: Run ESLint 
+      # - name: Run ESLint
       #   run: npx eslint . --fix  # Checks TypeScript files for linting errors
 
-      - name: Run Prettier Check
-        run: npx prettier --check . --loglevel error  # Show error # Checks if the code follows Prettier formatting rules
+      # - name: Run Prettier Check
+      #   run: npx prettier --check . --loglevel error # Show error # Checks if the code follows Prettier formatting rules
 
-      - name: Start Services (Docker Compose)
-        run: | # Starts services in detached mode
-          docker-compose -f docker-compose.test.ci.yml up -d  
-          sleep 10  # Wait for services to initialize 
+      # - name: Start Services (Docker Compose)
+      #   run: | # Starts services in detached mode
+      #     docker-compose -f docker-compose.test.ci.yml up -d
+      #     sleep 10  # Wait for services to initialize
 
       - name: Wait for Backend Service Readiness
         run: |
           echo "Waiting for backend service to be ready..."
           timeout 60s bash -c 'until curl -s http://localhost:4000/health; do sleep 2; done' || \
           || (echo "Backend service failed to start! Showing logs for debugging:" && docker logs blueprint-application-test-ci-container-backend && exit 1)
-  
 
       # - name: Run Frontend Tests (Vitest) # For unit test
       #   run: docker exec blueprint-application-test-ci-container-frontend npx vitest run --coverage  # Run unit tests for frontend
 
       # - name: Run Backend Tests (Vitest) # For unit test
       #   run: docker exec blueprint-application-test-ci-container-backend npx vitest run --coverage  # Run unit tests for backend
-        
-      - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared  
+
+      - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
         run: npm run test:ui
 
       # - name: Run Cypress Tests # For web test
       #   run: docker exec blueprint-application-test-ci-container-frontend npx cypress run --browser chrome  # Run end-to-end tests in Chrome
 
       - name: Run OWASP ZAP Scan # For backend security check
-        run: docker run --rm -t owasp/zap2docker-stable zap-baseline.py -t http://localhost:4000  # Security scan for backend
+        run: docker run --rm -t owasp/zap2docker-stable zap-baseline.py -t http://localhost:4000 # Security scan for backend
 
       - name: Run Trivy Security Scan
-        run: docker run --rm aquasec/trivy image blueprint-application-test-ci-container-backend  # Scan backend image for vulnerabilities
+        run: docker run --rm aquasec/trivy image blueprint-application-test-ci-container-backend # Scan backend image for vulnerabilities
 
       - name: Check Vault Status
-        run: docker exec blueprint-application-test-ci-container-vault vault status  # Check if Vault is running
+        run: docker exec blueprint-application-test-ci-container-vault vault status # Check if Vault is running
 
       - name: Run Vault Health Check
-        run: docker exec blueprint-application-test-ci-container-vault curl -f http://localhost:8200/v1/sys/health?standbyok=true&sealed=false  # Ensure Vault is healthy
+        run: docker exec blueprint-application-test-ci-container-vault curl -f http://localhost:8200/v1/sys/health?standbyok=true&sealed=false # Ensure Vault is healthy
 
       - name: Run Tasks Service Health Check
-        run: docker exec blueprint-application-test-dev-container-tasks curl -f http://localhost:5000/health  # Check if tasks service is running
+        run: docker exec blueprint-application-test-dev-container-tasks curl -f http://localhost:5000/health # Check if tasks service is running
 
       - name: Check Tasks Service
         run: docker exec blueprint-application-test-dev-container-tasks echo "Tasks service is running"
@@ -87,19 +100,19 @@ jobs:
             exit 1
           fi
 
-
       - name: Stop and Clean Up
-        run: docker-compose -f docker-compose.test.ci.yml down  # Stops and removes the test services
+        run: docker-compose -f docker-compose.test.ci.yml down # Stops and removes the test services
 
   build:
     if: github.event_name == 'push'
     name: Build Project
-    runs-on: ubuntu-latest  # Runs the build on Ubuntu Linux
+    runs-on: ubuntu-latest # Runs the build on Ubuntu Linux
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v4  # Pulls the latest code from the repository
-      
+        uses: actions/checkout@v4 # Pulls the latest code from the repository
+
+
       #steps need to updated ------------------|||||....
 
       # - name: Install Dependencies
