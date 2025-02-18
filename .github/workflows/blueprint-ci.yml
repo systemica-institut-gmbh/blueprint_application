@@ -54,7 +54,7 @@ jobs:
         run: |
           echo "Waiting for backend service to be ready..."
           timeout 60s bash -c 'until curl -s http://localhost:4000/health; do sleep 2; done' || \
-          || (echo "Backend service failed to start! Showing logs for debugging:" && docker logs blueprint-application-test-ci-container-backend && exit 1)
+          (echo "Backend service failed to start! Showing logs for debugging:" && docker logs blueprint-application-test-ci-container-backend && exit 1)
 
       # - name: Run Frontend Tests (Vitest) # For unit test
       #   run: docker exec blueprint-application-test-ci-container-frontend npx vitest run --coverage  # Run unit tests for frontend
