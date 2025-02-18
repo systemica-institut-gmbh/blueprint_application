@@ -50,6 +50,9 @@ jobs:
       #     docker-compose -f docker-compose.test.ci.yml up -d
       #     sleep 10  # Wait for services to initialize
 
+      - name: List Running Containers
+        run: docker ps -a
+
       - name: Wait for Backend Service Readiness
         run: |
           echo "Waiting for backend service to be ready..."
