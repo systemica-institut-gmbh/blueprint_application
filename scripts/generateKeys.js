@@ -55,11 +55,18 @@ const updateEnvFile = async (envPath, newValues) => {
   console.log(chalk.green(`${envPath} updated successfully!`));
 };
 
-export const generateAssymetricKeysAndUpdateEnv = async (envType) => {
+export const generateAssymetricKeysAndUpdateEnv = async (
+  envType,
+  forceReplaceKeys
+) => {
   loadConfig(path.join(__dirname, "..", `shared`, `.env.${envType}`));
   loadConfig(path.join(__dirname, "..", `backend`, `.env.${envType}`));
 
-  if (process.env.S2S_PUBLIC_KEY && process.env.S2S_PRIVATE_KEY) {
+  if (
+    process.env.S2S_PUBLIC_KEY &&
+    process.env.S2S_PRIVATE_KEY &&
+    !forceReplaceKeys
+  ) {
     const { confirm } = await inquirer.prompt([
       {
         type: "confirm",
@@ -77,7 +84,8 @@ export const generateAssymetricKeysAndUpdateEnv = async (envType) => {
 
   if (
     fs.existsSync(path.join(__dirname, "..", "private_key.pem")) &&
-    fs.existsSync(path.join(__dirname, "..", "public_key.pem"))
+    fs.existsSync(path.join(__dirname, "..", "public_key.pem")) &&
+    !forceReplaceKeys
   ) {
     const { confirm } = await inquirer.prompt([
       {
