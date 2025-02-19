@@ -62,40 +62,6 @@ const processEnvFile = async (envFilePath) => {
     console.error(`Environment file not found at ${envFilePath}`);
     process.exit(1);
   }
-
-  // const envContent = readFileSync(envFilePath, "utf-8");
-  // const envLines = envContent.split("\n").map((line) => line.replace("\r", ""));
-  // const newEnvLines = [];
-
-  // for (const line of envLines) {
-  //   if (line.trim() === "" || line.startsWith("#")) {
-  //     newEnvLines.push(line);
-  //     continue;
-  //   }
-
-  //   const [key, value] = line.split("=");
-
-  //   // Check if the line doesn't have '=' and is not empty
-  //   if (!line.includes("=") && line.trim() !== "") {
-  //     newEnvLines[newEnvLines.length - 1] += `\n${line}`;
-  //     continue;
-  //   }
-  //   if (value) {
-  //     newEnvLines.push(line);
-  //   } else {
-  //     const { newValue } = await inquirer.prompt([
-  //       {
-  //         type: "input",
-  //         name: "newValue",
-  //         message: `Enter value for ${chalk.yellow(key)}:`,
-  //       },
-  //     ]);
-  //     newEnvLines.push(`${key}=${newValue}`);
-  //   }
-  // }
-
-  // writeFileSync(envFilePath, newEnvLines.join("\n"));
-  // console.log(chalk.green(`Processed ${envFilePath} successfully!`));
 };
 
 export const manageEnvironment = async () => {
@@ -122,13 +88,6 @@ export const manageEnvironment = async () => {
   }
 
   await generateAssymetricKeysAndUpdateEnv(envType);
-
-  // if (scope == "both") {
-  //   await processEnvFile(join(__dirname, "..", `backend/.env.${envType}`));
-  //   await processEnvFile(join(__dirname, "..", `shared/.env.${envType}`));
-  // } else {
-  //   await processEnvFile(join(__dirname, "..", `${scope}/.env.${envType}`));
-  // }
 };
 
 // Normalize paths for comparison
