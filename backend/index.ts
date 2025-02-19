@@ -22,14 +22,18 @@ import { exec } from "child_process";
 import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
 import morgan from "morgan";
 import { router } from "api/routes";
+import { traceMiddleware } from "@blueprint/shared/middleware/requestTracingMiddleware";
 import {
   notFoundHandler,
   globalErrorHandler,
 } from "@blueprint/shared/middleware/error.middleware";
+import { initRequestTracing } from "@blueprint/shared/utils/OTelInstrumentation";
 import "./config/pdfConfig";
 import "./config/emailConfig";
 
 const app = express();
+
+initRequestTracing();
 
 // Handle SIGUSR1 signal
 process.on("SIGUSR1", () => {
@@ -62,6 +66,9 @@ app.use(cookieParser());
 
 // Middleware to use the logger stream
 app.use(morgan("combined", { stream: new LoggerStream() }));
+
+// Middleware to use trace from OpenTel
+app.use(traceMiddleware);
 
 // Apply rate limiter to all /api/ routes
 app.use("/api/", apiLimiter);
