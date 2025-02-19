@@ -14,6 +14,10 @@ jobs:
     name: Run Tests
     runs-on: ubuntu-latest # Run tests on the latest Ubuntu Linux environment
 
+    permissions:
+      id-token: write # Required for OIDC authentication (not used directly here)
+      contents: read # Needed for repository access
+
     steps:
       - name: Generate SSH Key
         run: |
