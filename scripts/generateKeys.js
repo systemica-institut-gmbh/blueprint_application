@@ -49,8 +49,6 @@ const updateEnvFile = async (envPath, newValues) => {
     })
     .join("\n");
 
-  console.log(envConfig);
-
   fs.writeFileSync(envPath, envConfig);
   console.log(chalk.green(`${envPath} updated successfully!`));
 };
