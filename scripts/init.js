@@ -9,36 +9,41 @@ import { manageEnvironment } from "./manageEnv.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// @todo: change deleteDataFolder to deleteMongodbDataFolder
-const deleteDataFolder = async () => {
+const deleteMongodbDataFolder = async (args) => {
   const dataFolderPath = path.join(__dirname, "..", "data");
 
-  if (fs.existsSync(dataFolderPath)) {
-    const { confirm } = await inquirer.prompt([
-      {
-        type: "confirm",
-        name: "confirm",
-        message: "The data folder found. Do you want to delete it?",
-      },
-    ]);
+  let confirmDelete = args.confirmDeleteMongodbDataFolder;
 
-    if (!confirm) {
+  if (fs.existsSync(dataFolderPath)) {
+    if (confirmDelete === undefined) {
+      const { confirm } = await inquirer.prompt([
+        {
+          type: "confirm",
+          name: "confirm",
+          message: "The data folder found. Do you want to delete it?",
+        },
+      ]);
+      confirmDelete = confirm;
+    }
+
+    if (!confirmDelete) {
       console.log(chalk.yellow("Stopping the process..."));
       return;
     }
 
     fs.rmdirSync(dataFolderPath, { recursive: true });
     console.log(chalk.green("Data folder deleted successfully!"));
+  } else {
+    console.log(
+      chalk.green("Data folder hasn't been found. Skipping this process!")
+    );
   }
-  console.log(
-    chalk.green("Data folder hasn't been found. Skipping this process!")
-  );
 };
 
-const setupProject = async () => {
-  await manageEnvironment();
-  await manageNodePackages();
-  await deleteDataFolder();
+const setupProject = async (args) => {
+  await manageEnvironment(args);
+  await manageNodePackages(args);
+  await deleteMongodbDataFolder(args);
 
   console.log(chalk.green("Project setup completed successfully!"));
 
@@ -49,4 +54,20 @@ const setupProject = async () => {
   process.exit(0);
 };
 
-setupProject();
+// node init.js backend|shared|both development|staging|production
+// node init.js both development --force-replace-env-files --force-replace-keys
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const args = {
+    scope: process.argv[2], // e.g., "backend"
+    envType: process.argv[3], // e.g., "development"
+    forceReplaceEnvFiles: process.argv.includes("--force-replace-env-files"),
+    forceReplaceKeys: process.argv.includes("--force-replace-keys"),
+    nodePkgInstallationAction: "Install Node Packages",
+    confirmDeleteMongodbDataFolder: true,
+  };
+  console.log(args);
+  setupProject(args);
+} else {
+  // node init.js
+  setupProject();
+}
