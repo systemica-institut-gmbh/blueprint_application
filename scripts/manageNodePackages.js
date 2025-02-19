@@ -56,25 +56,34 @@ function deleteNodePackages(directories) {
   });
 }
 
-async function manageNodePackages() {
-  const answers = await inquirer.prompt([
-    {
-      type: "list",
-      name: "action",
-      message: "Manage node modules in all work scope. What do you want to do?",
-      choices: [
-        "Install Node Packages",
-        "Delete Node Packages",
-        "Skip this step",
-      ],
-    },
-  ]);
+async function manageNodePackages(args) {
+  let action;
 
-  if (answers.action === "Skip this step") {
+  if (args.nodePkgInstallationAction) {
+    action = args.nodePkgInstallationAction;
+  } else {
+    const answers = await inquirer.prompt([
+      {
+        type: "list",
+        name: "action",
+        message:
+          "Manage node modules in all work scope. What do you want to do?",
+        choices: [
+          "Install Node Packages",
+          "Delete Node Packages",
+          "Skip this step",
+        ],
+      },
+    ]);
+
+    action = answers.action;
+  }
+
+  if (action === "Skip this step") {
     return;
-  } else if (answers.action === "Install Node Packages") {
+  } else if (action === "Install Node Packages") {
     installNodePackages();
-  } else if (answers.action === "Delete Node Packages") {
+  } else if (action === "Delete Node Packages") {
     deleteNodePackages(directories);
   }
 }
