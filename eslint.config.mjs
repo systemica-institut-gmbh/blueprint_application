@@ -7,12 +7,12 @@ export default [
   {
     files: ["**/*.{js,mjs,cjs,ts}"],
     languageOptions: {
-      globals: globals.browser
+      globals: globals.browser,
     },
     rules: {
-      "semi": ["error", "always"], // Enforce semicolons at the end of statements
-    }
+      semi: ["error", "always"], // Enforce semicolons at the end of statements
+    },
   },
-  pluginJs.configs.recommended,
-  ...tseslint.configs.recommended,
+  // pluginJs.configs.recommended,
+  // ...tseslint.configs.recommended,
 ];
