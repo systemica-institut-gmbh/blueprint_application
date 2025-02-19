@@ -19,16 +19,6 @@ jobs:
       contents: read # Needed for repository access
 
     steps:
-      - name: Generate SSH Key
-        run: |
-          ssh-keygen -t rsa -b 4096 -C "ci-ssh-key" -f /home/runner/.ssh/id_rsa -N ""
-          cat /home/runner/.ssh/id_rsa.pub
-
-      - name: Add SSH Key to SSH Agent
-        run: |
-          eval "$(ssh-agent -s)"
-          ssh-add /home/runner/.ssh/id_rsa
-
       - name: Checkout Repository
         uses: actions/checkout@v4 # Pulls the code from the repository
         with:
