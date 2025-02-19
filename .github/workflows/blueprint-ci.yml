@@ -20,6 +20,7 @@ jobs:
         with:
           fetch-depth: 1
           submodules: "recursive"
+          token: ${{ secrets.GITHUB_CI_PAT }} # Required for private submodules
 
       - name: Set up Docker BuildX
         uses: docker/setup-buildx-action@v2 # Enables advanced Docker builds
