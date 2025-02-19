@@ -40,6 +40,7 @@ jobs:
       - name: Initialize Project
         run: |
           cd scripts
+          npm install
           node init.js both development --force-replace-env-files --force-replace-keys
           cd ..
 
