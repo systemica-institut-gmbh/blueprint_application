@@ -27,14 +27,6 @@ jobs:
           sudo chmod +x /usr/local/bin/docker-compose
           docker-compose version
 
-      # - name: Set up Docker Compose
-      #   uses: hoverkraft-tech/compose-action@main
-      #   with:
-      #     compose-file: docker-compose.test.ci.yml
-      #     services: ""
-      #     up-flags: "-d"
-      #     compose-version: "1.29.2"
-
       # - name: Install Eslint Packages
       #   run: |
       #     npm install
@@ -44,6 +36,12 @@ jobs:
 
       # - name: Run Prettier Check
       #   run: npx prettier --check . --loglevel error # Show error # Checks if the code follows Prettier formatting rules
+
+      - name: Initialize Project
+        run: |
+          cd scripts
+          node init.js both development --force-replace-env-files --force-replace-keys
+          cd ..
 
       - name: Start Services (Docker Compose)
         run: | # Starts services in detached mode
