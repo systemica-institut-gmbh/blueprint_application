@@ -59,7 +59,7 @@ function deleteNodePackages(directories) {
 async function manageNodePackages(args) {
   let action;
 
-  if (args.nodePkgInstallationAction) {
+  if (args?.nodePkgInstallationAction) {
     action = args.nodePkgInstallationAction;
   } else {
     const answers = await inquirer.prompt([

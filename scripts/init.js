@@ -12,7 +12,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const deleteMongodbDataFolder = async (args) => {
   const dataFolderPath = path.join(__dirname, "..", "data");
 
-  let confirmDelete = args.confirmDeleteMongodbDataFolder;
+  let confirmDelete = args?.confirmDeleteMongodbDataFolder;
 
   if (fs.existsSync(dataFolderPath)) {
     if (confirmDelete === undefined) {
@@ -54,9 +54,21 @@ const setupProject = async (args) => {
   process.exit(0);
 };
 
+// Normalize paths for comparison
+const normalizePath = (path) =>
+  path
+    .replace(/\\/g, "/")
+    .replace("%20", " ")
+    .replace("///", "//")
+    .toLowerCase();
+
 // node init.js backend|shared|both development|staging|production
 // node init.js both development --force-replace-env-files --force-replace-keys
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (
+  normalizePath(import.meta.url) ===
+    normalizePath(`file://${process.argv[1]}`) &&
+  process.argv.length > 2
+) {
   const args = {
     scope: process.argv[2], // e.g., "backend"
     envType: process.argv[3], // e.g., "development"
@@ -68,6 +80,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   console.log(args);
   setupProject(args);
 } else {
-  // node init.js
   setupProject();
 }

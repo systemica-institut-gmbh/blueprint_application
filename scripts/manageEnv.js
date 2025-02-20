@@ -67,7 +67,7 @@ export const manageEnvironment = async (args) => {
     forceReplaceEnvFiles = false,
     forceReplaceKeys = false;
 
-  if (args.scope && args.envType) {
+  if (args?.scope && args?.envType) {
     scope = args.scope;
     envType = args.envType;
     forceReplaceEnvFiles = args.forceReplaceEnvFiles;
