@@ -1,0 +1,98 @@
+{
+  "id": null,
+  "uid": "example-dashboard",
+  "title": "Example Dashboard",
+  "tags": ["templated"],
+  "timezone": "browser",
+  "schemaVersion": 16,
+  "version": 0,
+  "refresh": "5s",
+  "panels": [
+    {
+      "type": "graph",
+      "title": "Prometheus Metrics",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "up",
+          "interval": "",
+          "legendFormat": "{{instance}}",
+          "refId": "A"
+        }
+      ],
+      "datasource": "Prometheus"
+    },
+    {
+      "type": "table",
+      "title": "Loki Logs",
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "{job=\"opentelemetry-collector\"}",
+          "refId": "A"
+        }
+      ],
+      "datasource": "Loki"
+    },
+    {
+      "type": "trace",
+      "title": "Tempo Traces",
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "query": "service.name=\"blueprint\"",
+          "refId": "A"
+        }
+      ],
+      "datasource": "Tempo"
+    },
+    {
+      "type": "table",
+      "title": "Vector Logs",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "expr": "{job=\"vector\"}",
+          "refId": "A"
+        }
+      ],
+      "datasource": "Vector"
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": "-- Grafana --",
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  }
+}
