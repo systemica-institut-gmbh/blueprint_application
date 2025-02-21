@@ -15,7 +15,7 @@ describe("API Integration test for ticket (deviated) endpoints", async () => {
       .post(`/api/ticket/updateAnonUser`)
       .send({
         ticketId: _ticket._id,
-        anonUserId: _anonUser._id,
+        anonUserId: _anonUser?._id,
         email: 'annonymous@blueprint.com',
       })
       .set("x-access-token", token)

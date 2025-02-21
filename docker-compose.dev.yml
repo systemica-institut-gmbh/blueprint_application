@@ -1,6 +1,23 @@
-version: "3.8"
-
 services:
+  maintenance:
+    container_name: blueprint-application-dev-container-maintenance
+    build:
+      context: .
+      dockerfile: ./docker/development/Dockerfile.maintenance.dev
+    ports:
+      - 3001:3001
+    volumes:
+      - ./:/usr/src/app
+      - ./maintenance:/usr/src/app/maintenance
+      - ./tsconfig.base.json:/usr/src/app/tsconfig.base.json
+      - /usr/src/app/maintenance/node_modules
+    networks:
+      - blueprint-application-dev
+    environment:
+      - NODE_ENV=development
+      - PORT=3001
+    restart: always
+
   frontend:
     container_name: blueprint-application-dev-container-frontend
     build:

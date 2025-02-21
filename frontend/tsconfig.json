@@ -19,6 +19,7 @@
       "@blueprint/frontend/*": ["../blueprint/frontend/*"],
       "@blueprint/shared/*": ["../blueprint/shared/*"],
       "@blueprint/tasks/*": ["../blueprint/tasks/*"],
+      "@maintenance/*": ["../maintenance/*"],
       "@shared/*": ["../shared/*"],
       "@tasks/*": ["../tasks/*"],
     },
