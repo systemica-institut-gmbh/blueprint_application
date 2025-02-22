@@ -23,7 +23,6 @@ import { traceMiddleware } from "@blueprint/shared/middleware/requestTracingMidd
 import { initRequestTracing } from "@blueprint/shared/utils/OTelInstrumentation";
 import "./config/pdfConfig";
 import "./config/emailConfig";
-import "./config/pdfConfig";
 
 const app = express();
 
