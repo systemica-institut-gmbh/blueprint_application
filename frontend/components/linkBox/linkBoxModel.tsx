@@ -1,10 +1,12 @@
-import { FieldValues, useForm } from "react-hook-form";
+"use client";
+
 import { useCallback, useContext, useEffect, useMemo } from "react";
+import { FieldValues, useForm } from "react-hook-form";
+import { InputAdornment } from "@mui/material";
 import { CMSContext } from "context/cms.context";
 import { ModelProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
 import { themeMessages } from "@shared/constants";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
-import { InputAdornment } from "@mui/material";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
@@ -28,7 +30,7 @@ const LinkBoxModel: React.FC<ModelProps> = ({ closeModel }) => {
   // CMS context containing state and dispatch functions.
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   // Memoized array for updating page JSON.

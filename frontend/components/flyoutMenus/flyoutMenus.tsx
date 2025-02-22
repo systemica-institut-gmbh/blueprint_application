@@ -1,11 +1,13 @@
+"use client";
+
 import React, { useContext, useEffect, useState } from "react";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
+import { themeColors } from "constants/colorCodes";
+import { headerPageLinks } from "constants/pageLinks";
+import { HeaderContext } from "context/header.context";
 import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import { CancelIcon, ChevronIcon } from "@blueprint/frontend/components/icons/icons";
-import { themeColors } from "constants/colorCodes";
-import { HeaderContext } from "context/header.context";
 import { FlyoutMenusProps } from "@shared/interfaces/headerInterface";
-import { headerPageLinks } from "constants/pageLinks";
 
 /**
  * FlyoutMenus component displays various flyout menus based on the selected menu state.
@@ -24,7 +26,7 @@ const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ visibleIndex, isAnimating, is
   // Access header state and dispatch from HeaderContext
   const { state: HeaderState, dispatch: HeaderDispatch } = useContext(HeaderContext) || {
     state: {},
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   const handleSubmenuClick = (item: any) => {
@@ -213,19 +215,19 @@ const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ visibleIndex, isAnimating, is
                       {headerLinkItem?.subMenuContent?.customMenu
                         ? headerLinkItem.subMenuContent.customMenu
                         : headerLinkItem?.subMenuContent?.items &&
-                          headerLinkItem?.subMenuContent?.items.length > 0 && (
-                            <ul className="submenu-items grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-                              {headerLinkItem.subMenuContent.items.map((item, i) => (
-                                <li key={`submenu-${i}`} className="flex flex-col items-start cursor-pointer">
-                                  <div className="flex flex-col gap-4 items-start">
-                                    <img src={item.img} alt={item.text} className="h-auto xs:w-[100px] sm:w-[150px]" />
-                                    <span className="text-color3C3C3C hover:text-colorD91A32 text-center w-full">{item.text}</span>
-                                    <span className="text-color707070 hover:text-colorD91A32 text-center w-full">{item.subText}</span>
-                                  </div>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
+                        headerLinkItem?.subMenuContent?.items.length > 0 && (
+                          <ul className="submenu-items grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                            {headerLinkItem.subMenuContent.items.map((item, i) => (
+                              <li key={`submenu-${i}`} className="flex flex-col items-start cursor-pointer">
+                                <div className="flex flex-col gap-4 items-start">
+                                  <img src={item.img} alt={item.text} className="h-auto xs:w-[100px] sm:w-[150px]" />
+                                  <span className="text-color3C3C3C hover:text-colorD91A32 text-center w-full">{item.text}</span>
+                                  <span className="text-color707070 hover:text-colorD91A32 text-center w-full">{item.subText}</span>
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                     </div>
                   </div>
                 </div>

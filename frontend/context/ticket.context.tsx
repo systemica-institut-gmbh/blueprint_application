@@ -1,3 +1,5 @@
+"use client";
+
 import React, {
   createContext,
   useReducer,
@@ -13,8 +15,8 @@ import {
 } from "@shared/interfaces/ticketInterface";
 import { getTicketStatsCount } from "../../frontend/services/ticket/ticketService";
 import { AuthContext } from "./auth.context";
-import { useRouter } from "next/router";
- 
+import { useRouter, usePathname } from "next/navigation";
+
 
 /**
  * Creates a Ticket context to be used throughout the application.
@@ -95,6 +97,7 @@ const ticketReducer = (
 const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
   // Initialize state and dispatch function using useReducer
   const router = useRouter();
+  const pathname = usePathname();
   const [state, dispatch] = useReducer(ticketReducer, initialState);
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null },
@@ -131,8 +134,8 @@ const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
     };
     if (
       userData._id &&
-      (router.pathname === "/app/tickets" ||
-        router.pathname === "/app/tickets/my")
+      (pathname === "/app/tickets" ||
+        pathname === "/app/tickets/my")
     ) {
       fetchTicketStats(true);
       //uncomment this to enable polling
@@ -144,7 +147,7 @@ const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
         if (intervalId) clearInterval(intervalId);
       };
     }
-  }, [AuthState, router.pathname]);
+  }, [AuthState, pathname]);
 
   // Provide the Ticket context to child components
   return <Provider value={value}>{children}</Provider>;

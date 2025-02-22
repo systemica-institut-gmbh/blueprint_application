@@ -1,5 +1,5 @@
-import { TicketStatusEnum } from "@blueprint/shared/interfaces/ticketInterface";
 import { Dispatch, SetStateAction, MutableRefObject, RefObject } from "react";
+import { TicketStatusEnum } from "@blueprint/shared/interfaces/ticketInterface";
 
 export interface ITicket {
   _id: string;
@@ -101,7 +101,7 @@ export interface TimeEvaluationRenderProps {
   setFilterOptions: (prev: any) => void;
   setSearchPerson: (value: string) => void;
   searchPerson: string;
-  AuthState: any; 
+  AuthState: any;
   Radioref: RefObject<HTMLDivElement>;
   durationRanges: { label: string; value: string }[];
   setOpenPersonSelect: Dispatch<SetStateAction<boolean>>;
@@ -174,9 +174,9 @@ export interface TicketCountState {
 
 export interface TicketCountAction {
   type:
-    | "FETCH_TICKET_STATS_SUCCESS"
-    | "FETCH_TICKET_STATS_ERROR"
-    | "RESET_TICKET_STATS";
+  | "FETCH_TICKET_STATS_SUCCESS"
+  | "FETCH_TICKET_STATS_ERROR"
+  | "RESET_TICKET_STATS";
   payload?: {
     totalTicketsByStatus?: TicketCountByStatus;
     ownersTicketsByStatus?: TicketCountByStatus;

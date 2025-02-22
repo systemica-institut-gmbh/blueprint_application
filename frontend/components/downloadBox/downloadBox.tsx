@@ -1,10 +1,12 @@
-import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { themeMessages } from "@shared/constants";
-import { CMSContext } from "context/cms.context";
+"use client";
+
 import { useContext, useMemo, useState } from "react";
+import { CMSContext } from "context/cms.context";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import DeleteElement from "views/cms/deleteElement";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import DownloadBoxComp from "@blueprint/frontend/components/downloadBox/downloadBox";
+import { themeMessages } from "@shared/constants";
 import { DownloadBoxProps } from "@shared/interfaces/cmsInterface";
 
 /**
@@ -19,7 +21,7 @@ import { DownloadBoxProps } from "@shared/interfaces/cmsInterface";
 const DownloadBox: React.FC<DownloadBoxProps> = ({ item, index, isEdit = true }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   const [selectedFileName, setSelectedFileName] = useState<string>(CMSState?.pageJson?.[index]?.componentObj?.fileName ?? "Upload File");

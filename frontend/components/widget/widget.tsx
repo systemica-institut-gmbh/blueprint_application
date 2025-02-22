@@ -1,10 +1,12 @@
+"use client";
+
 import { useContext, useEffect, useRef } from "react";
 import DOMPurify from "dompurify";
-import { ComponentObject, WidgetProps } from "@shared/interfaces/cmsInterface";
-import { CMSContext } from "context/cms.context";
 import WidgetModel from "./widgetModel";
+import { CMSContext } from "context/cms.context";
 import DeleteElement from "views/cms/deleteElement";
 import { themeColors } from "constants/colorCodes";
+import { ComponentObject, WidgetProps } from "@shared/interfaces/cmsInterface";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 
 /**
@@ -18,7 +20,7 @@ import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
  */
 const Widget: React.FC<WidgetProps> = ({ item, index, isEdit = true, closeModel }) => {
   // Access the CMS dispatch function from context
-  const { dispatch: CMSDispatch } = useContext(CMSContext) || { dispatch: () => {} };
+  const { dispatch: CMSDispatch } = useContext(CMSContext) || { dispatch: () => { } };
 
   // Extract component object and initialize ref for the container element
   const componentObj: ComponentObject = item?.componentObj || {};

@@ -1,13 +1,15 @@
-import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
+"use client";
+
 import { useContext } from "react";
-import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
+import { ColorResult } from "react-color";
 import { AuthContext } from "context/auth.context";
+import { themeInputSizes } from "constants/inputSizes";
 import { themeMessages } from "@shared/constants";
+import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import FileUpload from "@blueprint/frontend/components/fileUpload/fileUpload";
-import { themeInputSizes } from "constants/inputSizes";
 import ColorPicker from "@blueprint/frontend/components/colorPicker/colorPicker";
-import { ColorResult } from "react-color";
+import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 
 /**
  * The PracticalDetails component renders a form section for practical details and customization.

@@ -1,13 +1,16 @@
+"use client";
+
+import { useEffect } from "react";
+import { AxiosError } from "axios";
+import { useRouter } from "next/navigation";
+import { updateAnonUser } from "services/ticket/ticketService";
+import { SubmitHandler, useForm } from "react-hook-form";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
-import { SubmitHandler, useForm } from "react-hook-form";
 import { themeMessages } from "@shared/constants";
-import { updateAnonUser } from "services/ticket/ticketService";
 import { ITicket } from "@shared/interfaces/ticketInterface";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { AxiosError } from "axios";
-import { useEffect } from "react";
 
 type DeviatorInputs = {
   email: string;
@@ -23,6 +26,7 @@ export default function DeviatorInformationForm({
   fetchData: () => void;
   setDeviator: React.Dispatch<React.SetStateAction<boolean>>;
 }) {
+  const router = useRouter();
   // Initialize react-hook-form methods and validation
   const {
     register,
@@ -64,7 +68,7 @@ export default function DeviatorInformationForm({
       }
     } catch (error: unknown) {
       // Handle API error and redirect
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
       return false;
     }
   };

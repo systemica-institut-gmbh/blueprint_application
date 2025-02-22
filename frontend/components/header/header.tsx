@@ -1,15 +1,17 @@
+"use client";
+
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import jwt from "jsonwebtoken";
-import { useRouter } from "next/router";
 import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
 import { HeaderContext } from "context/header.context";
 import { themeColors } from "constants/colorCodes";
-import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
-import { LoginIcon, SearchIcon } from "@blueprint/frontend/components/icons/icons";
+import { headerPageLinks } from "constants/pageLinks";
 import FlyoutMenus from "components/flyoutMenus/flyoutMenus";
 import { TokenPayload } from "@shared/interfaces/contextInterface";
-import { headerPageLinks } from "constants/pageLinks";
+import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
+import { LoginIcon, SearchIcon } from "@blueprint/frontend/components/icons/icons";
 
 /**
  * Header component renders the site's header, including navigation links and action buttons.
@@ -19,6 +21,7 @@ import { headerPageLinks } from "constants/pageLinks";
 const Header: React.FC<{ showLinks?: boolean; showSearch?: boolean }> = ({ showLinks = true, showSearch = true }) => {
   // Router instance for navigation
   const router = useRouter();
+  const pathname = usePathname();
 
   // State variables
   const [isVisible, setIsVisible] = useState(true); // Controls visibility of the header
@@ -41,7 +44,7 @@ const Header: React.FC<{ showLinks?: boolean; showSearch?: boolean }> = ({ showL
 
   // Context for managing header state and dispatching actions
   const { dispatch: HeaderDispatch } = useContext(HeaderContext) || {
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   let lastScrollY = 0; // Track last scroll position for hide/show header logic
@@ -168,9 +171,8 @@ const Header: React.FC<{ showLinks?: boolean; showSearch?: boolean }> = ({ showL
             <div className="title flex">
               <ButtonIcon
                 aria-label="menu"
-                className={`p-0 mr-3 ${
-                  router.asPath === "/login" || router.asPath === "/register" || router.asPath === "/password-reset" ? "hidden" : "block lg:hidden"
-                } `}
+                className={`p-0 mr-3 ${pathname === "/login" || pathname === "/register" || pathname === "/password-reset" ? "hidden" : "block lg:hidden"
+                  } `}
                 onClick={() => {
                   // Dispatch action to open mobile menu
                   HeaderDispatch({
@@ -197,11 +199,10 @@ const Header: React.FC<{ showLinks?: boolean; showSearch?: boolean }> = ({ showL
                   {headerPageLinks.map((item, index) => (
                     <li
                       key={item.href}
-                      className={`li-${index} flex justify-center items-center pr-8 font-medium text-base leading-[22px] h-[52px] text-color3C3C3C ${
-                        router.asPath === item.href || visibleIndex === index ? "!text-colorD91A32" : "hover:!text-colorD91A32"
-                      }`}
+                      className={`li-${index} flex justify-center items-center pr-8 font-medium text-base leading-[22px] h-[52px] text-color3C3C3C ${pathname === item.href || visibleIndex === index ? "!text-colorD91A32" : "hover:!text-colorD91A32"
+                        }`}
                       onMouseEnter={() => handleMouseEnter(item, index)}>
-                      <Link href={router.asPath !== item.href ? item.href : "#"} className="flex justify-center items-center h-[52px]">
+                      <Link href={pathname !== item.href ? item.href : "#"} className="flex justify-center items-center h-[52px]">
                         {item.text}
                       </Link>
                     </li>

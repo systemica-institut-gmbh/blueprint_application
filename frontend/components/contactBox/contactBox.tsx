@@ -1,10 +1,12 @@
+"use client";
+
 import { useContext } from "react";
-import { ContactBoxProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
-import { themeMessages } from "@shared/constants";
-import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import DeleteElement from "views/cms/deleteElement";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
+import { themeMessages } from "@shared/constants";
+import { ContactBoxProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import ContactBoxComp from "@blueprint/frontend/components/contactBox/contactBox";
 
 /**
@@ -20,7 +22,7 @@ const ContactBox: React.FC<ContactBoxProps> = ({ item, index, isEdit = true }) =
   // Access CMS context for state and dispatch functions
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   // Memoize updated pageJson state

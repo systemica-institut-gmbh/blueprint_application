@@ -1,13 +1,17 @@
+"use client";
+
 import { useCallback, useEffect, useState } from 'react';
 import { AxiosError } from "axios";
-import NoteBox from './noteBox'
-import { errorResponseApiHandler } from '@blueprint/frontend/utils/errorResponseApiHandler';
-import { INote } from '@shared/interfaces/ticketInterface';
+import { useRouter } from 'next/navigation';
 import { getTicketNotesById } from 'services/ticket/ticketService';
+import NoteBox from './noteBox'
 import NoteCreateBox from './noteCreateBox';
+import { INote } from '@shared/interfaces/ticketInterface';
+import { errorResponseApiHandler } from '@blueprint/frontend/utils/errorResponseApiHandler';
 import TablePagination from '@blueprint/frontend/components/tablePagination/tablePagination';
 
 export default function Notes({ id }: { id?: string }) {
+  const router = useRouter();
   const [note, setNote] = useState<INote | null>(null);
   const [notes, setNotes] = useState<INote[]>([]);
   const [page, setPage] = useState({ pagenum: 1, total: 0 });
@@ -17,7 +21,7 @@ export default function Notes({ id }: { id?: string }) {
    * @param {number} pagenum - The page number to fetch.
   */
   const fetchData = useCallback(async (pagenum: number = 1) => {
-    if(!id) return
+    if (!id) return
     try {
       const response = await getTicketNotesById(
         pagenum,
@@ -26,7 +30,7 @@ export default function Notes({ id }: { id?: string }) {
       );
       const responseData = response?.data?.data;
 
-      if (response?.status === 200) {        
+      if (response?.status === 200) {
         setNotes(responseData?.list);
         setPage({
           pagenum: responseData?.page,
@@ -34,7 +38,7 @@ export default function Notes({ id }: { id?: string }) {
         });
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   }, [id]);
 
@@ -43,22 +47,22 @@ export default function Notes({ id }: { id?: string }) {
   }, [fetchData]);
   return (
     <>
-        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-3 gap-4 mb-4'>
-          {notes?.map((note) => (
-            <NoteBox key={note._id} note={note} fetchData={fetchData} />
-          ))}
+      <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 2xl:grid-cols-3 gap-4 mb-4'>
+        {notes?.map((note) => (
+          <NoteBox key={note._id} note={note} fetchData={fetchData} />
+        ))}
+      </div>
+      {page?.total > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-1 mb-4">
+          <TablePagination
+            count={page?.total || 0}
+            page={(page?.pagenum || 1) - 1}
+            rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
+            onPageChange={(newPage) => fetchData(newPage)}
+          />
         </div>
-        {page?.total > 0 && (
-          <div className="grid grid-cols-1 lg:grid-cols-1 mb-4">
-            <TablePagination
-              count={page?.total || 0}
-              page={(page?.pagenum || 1) - 1}
-              rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
-              onPageChange={(newPage) => fetchData(newPage)}
-            />
-          </div>
-        )}
-        <NoteCreateBox id={id} fetchData={fetchData} />
+      )}
+      <NoteCreateBox id={id} fetchData={fetchData} />
     </>
   )
 }

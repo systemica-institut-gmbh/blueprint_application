@@ -1,17 +1,16 @@
+"use client";
+
+import React, { useCallback, useContext, useEffect, useState } from "react";
+import { AxiosError } from "axios";
+import { useRouter } from "next/navigation";
+import { Autocomplete } from "@mui/material";
+import { AuthContext } from "context/auth.context";
+import { themeColors } from "constants/colorCodes";
+import { getTicketCategories, updateCategory } from "services/ticket/ticketService";
+import { ITicket } from "@shared/interfaces/ticketInterface";
 import { EditIcon } from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { Autocomplete } from "@mui/material";
-import { ITicket } from "@shared/interfaces/ticketInterface";
-import { AxiosError } from "axios";
-import { themeColors } from "constants/colorCodes";
-import { AuthContext } from "context/auth.context";
-import React, { useCallback, useContext, useEffect, useState } from "react";
-import {
-  getTicketCategories,
-  updateCategory,
-} from "services/ticket/ticketService";
- 
 
 export default function CategoryBox({
   ticket,
@@ -20,6 +19,7 @@ export default function CategoryBox({
   ticket: Omit<ITicket, "creatorId"> | null;
   fetchTicketData: () => void;
 }) {
+  const router = useRouter()
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null }, // Initialize roleData with null
   };
@@ -57,7 +57,7 @@ export default function CategoryBox({
           });
         }
       } catch (error) {
-        errorResponseApiHandler(error as AxiosError);
+        errorResponseApiHandler(error as AxiosError, router);
       }
     },
     [ticket?._id, search]
@@ -79,7 +79,7 @@ export default function CategoryBox({
         setSearch("");
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   };
   return (

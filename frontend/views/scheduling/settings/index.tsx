@@ -1,14 +1,16 @@
+"use client";
+
 import { useContext, useEffect, useState } from "react";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import dayjs from "dayjs";
 import { AuthContext } from "context/auth.context";
+import { themeMessages } from "@shared/constants";
 import TimePickerInput from "@blueprint/frontend/components/timePicker/timePicker";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import CheckBox from "@blueprint/frontend/components/checkBox/checkBox";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
-import { themeMessages } from "@shared/constants";
 
 /**
  * SettingsForm component allows the user to configure their working hours,

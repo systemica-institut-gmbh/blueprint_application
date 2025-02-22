@@ -1,5 +1,7 @@
+"use client";
+
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/router";
+import { useParams, useRouter } from "next/navigation";
 import { AxiosError } from "axios";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import H4 from "@blueprint/frontend/components/h4/h4";
@@ -14,25 +16,21 @@ const paymentMethodOptions = [{ label: "Qonto", value: "Qonto" }];
 export default function ProductCheckoutView() {
   // states
   const [paymentMethod, setPaymentMethod] = useState("Qonto");
-  const [isLoading, setLoading] = useState(false);
   const [product, setProduct] = useState<IProduct>();
   const router = useRouter();
-  const { id } = router.query;
+  const { id } = useParams();
 
   // fetch data
   const fetchData = useCallback(async () => {
     try {
       if (!id) return;
-      setLoading(true);
       const response = await getProduct(id as string);
 
       if (response?.status === 200) {
         setProduct(response?.data?.data);
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
-    } finally {
-      setLoading(false);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   }, [id]);
   useEffect(() => {

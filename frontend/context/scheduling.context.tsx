@@ -1,5 +1,7 @@
-import { SchedulingAction, SchedulingContextType, SchedulingProviderProps, SchedulingState } from "@shared/interfaces/contextInterface";
+"use client";
+
 import React, { createContext, useReducer } from "react";
+import { SchedulingAction, SchedulingContextType, SchedulingProviderProps, SchedulingState } from "@shared/interfaces/contextInterface";
 
 /**
  * Creates a context for scheduling-related state management.

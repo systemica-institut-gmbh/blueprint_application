@@ -1,7 +1,10 @@
+"use client";
+
+import React from 'react';
 import ButtonPrimary from '@blueprint/frontend/components/button/buttonPrimary';
 import ButtonSecondary from '@blueprint/frontend/components/button/buttonSecondary';
-import React from 'react';
 import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
+
 const DeleteConfirmation = ({
   agreeModel,
   closeModel,

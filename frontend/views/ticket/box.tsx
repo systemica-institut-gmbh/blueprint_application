@@ -1,5 +1,7 @@
-import { themeInputSizes } from "constants/inputSizes";
+"use client";
+
 import React, { ReactNode } from "react";
+import { themeInputSizes } from "constants/inputSizes";
 
 interface BoxProps extends React.HTMLAttributes<HTMLDivElement> {
   title?: string;

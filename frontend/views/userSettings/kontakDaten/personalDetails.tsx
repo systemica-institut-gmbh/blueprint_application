@@ -1,6 +1,8 @@
+"use client";
+
 import { useContext } from "react";
-import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import { AuthContext } from "context/auth.context";
+import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { themeMessages } from "@shared/constants";

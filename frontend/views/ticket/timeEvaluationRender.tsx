@@ -1,17 +1,19 @@
+"use client";
+
 import React from "react";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import { AdminLayout } from "components/layout/layout";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import PrimaryDropdownSelect from "components/filterButton/filterButton";
-import CustomDropdown from "views/ticket/customDropdown";
 import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
+import { themeColors } from "constants/colorCodes";
+import CustomDropdown from "views/ticket/customDropdown";
 import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 import DateRangePicker from "@blueprint/frontend/components/datePicker/dateRangePicker";
 import Chip from "@blueprint/frontend/components/chip/chip";
 import RadioButtonGroup from "@blueprint/frontend/components/radioGroup/radioGroup";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { DownloadIconWithoutSideBorder } from "@blueprint/frontend/components/icons/icons";
-import { themeColors } from "constants/colorCodes";
 import {
   TimeEvaluationRenderProps,
   FilterOptions,
@@ -77,16 +79,16 @@ export const TimeEvaluationRender: React.FC<TimeEvaluationRenderProps> = ({
                     key={index}
                     value=""
                     label={ticketProperty._id}
-                    filterButtonDesignProps={{ paddingVertical: "12px" }}                  
+                    filterButtonDesignProps={{ paddingVertical: "12px" }}
                     onChange={(e) => {
                       const selectedValue = e.target.value;
-                      setFilterOptions((prev:FilterOptions) => ({
+                      setFilterOptions((prev: FilterOptions) => ({
                         ...prev,
                         [ticketProperty._id]: prev[ticketProperty._id]
                           ? [
-                              ...prev[ticketProperty._id],
-                              `${ticketProperty._id} ${selectedValue}`,
-                            ]
+                            ...prev[ticketProperty._id],
+                            `${ticketProperty._id} ${selectedValue}`,
+                          ]
                           : [`${ticketProperty._id} ${selectedValue}`],
                       }));
                     }}
@@ -132,20 +134,20 @@ export const TimeEvaluationRender: React.FC<TimeEvaluationRenderProps> = ({
                             searchPerson
                               ? userAndAnonUsers
                               : [
-                                  {
-                                    label: AuthState.userData?.email,
-                                    value: AuthState.userData?._id,
-                                    userDetails: {
-                                      nachname: AuthState.userData?.nachname,
-                                      vorname: AuthState.userData?.vorname,
-                                      logo: AuthState.userData?.logo,
-                                    },
+                                {
+                                  label: AuthState.userData?.email,
+                                  value: AuthState.userData?._id,
+                                  userDetails: {
+                                    nachname: AuthState.userData?.nachname,
+                                    vorname: AuthState.userData?.vorname,
+                                    logo: AuthState.userData?.logo,
                                   },
-                                ]
+                                },
+                              ]
                           }
                           onChange={(e, value: any) => {
                             setSearchQueryPerson(value?.label);
-                            setFilterOptions((prev:any) => ({
+                            setFilterOptions((prev: any) => ({
                               ...prev,
                               person: prev.person
                                 ? [...prev.person, value?.label]
@@ -219,9 +221,9 @@ export const TimeEvaluationRender: React.FC<TimeEvaluationRenderProps> = ({
                                 "& .MuiOutlinedInput-root": {
                                   width: "100px",
                                   "&.Mui-focused .MuiOutlinedInput-notchedOutline":
-                                    {
-                                      border: `2px solid ${themeColors.FilledInputBorderBottomColor}`,
-                                    },
+                                  {
+                                    border: `2px solid ${themeColors.FilledInputBorderBottomColor}`,
+                                  },
                                 },
                               }}
                             />

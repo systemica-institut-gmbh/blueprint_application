@@ -1,10 +1,12 @@
+"use client";
+
 import { useContext } from "react";
-import { SpacerProps } from "@shared/interfaces/cmsInterface";
+import SpacerModel from "./spacerModel";
 import { CMSContext } from "context/cms.context";
-import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import { themeColors } from "constants/colorCodes";
 import DeleteElement from "views/cms/deleteElement";
-import SpacerModel from "./spacerModel";
+import { SpacerProps } from "@shared/interfaces/cmsInterface";
+import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 
 /**
  * `Spacer` component renders a spacer with optional editing controls.
@@ -18,7 +20,7 @@ import SpacerModel from "./spacerModel";
  */
 const Spacer: React.FC<SpacerProps> = ({ item, index, isEdit = true, closeModel }) => {
   // Retrieve CMS dispatch function from context
-  const { dispatch: CMSDispatch } = useContext(CMSContext) || { dispatch: () => {} };
+  const { dispatch: CMSDispatch } = useContext(CMSContext) || { dispatch: () => { } };
 
   return (
     <>

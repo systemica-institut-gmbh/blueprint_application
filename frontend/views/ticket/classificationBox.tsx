@@ -1,14 +1,18 @@
+"use client";
+
+import React, { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AxiosError } from "axios";
+import ClassificationItem from "./classificationItem";
+import DeleteConfirmation from "./deleteConfirmation";
+import { deleteClassification, getClassifications, updateClassification } from "services/ticket/ticketService";
+import { ITicket } from "@shared/interfaces/ticketInterface";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autocomplete";
-import { ITicket } from "@shared/interfaces/ticketInterface";
-import { AxiosError } from "axios";
-import React, { useCallback, useEffect, useState } from "react";
-import { deleteClassification, getClassifications, updateClassification } from "services/ticket/ticketService";
-import ClassificationItem from "./classificationItem";
-import DeleteConfirmation from "./DeleteConfirmation";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+
 export default function ClassificationBox({
   ticket,
   fetchTicketData,
@@ -16,6 +20,7 @@ export default function ClassificationBox({
   ticket: Omit<ITicket, "creatorId"> | null;
   fetchTicketData: () => void;
 }) {
+  const router = useRouter();
   // Arrays to hold classifications and search terms
   const [classifications, setClassifications] = useState<{ label: string; value: string }[][]>([[], [], [], [], []]);
   const [searchTerms, setSearchTerms] = useState<string[]>(["", "", "", "", ""]);
@@ -52,7 +57,7 @@ export default function ClassificationBox({
           });
         }
       } catch (error) {
-        errorResponseApiHandler(error as AxiosError);
+        errorResponseApiHandler(error as AxiosError, router);
       }
     },
     [ticket?._id]
@@ -75,7 +80,7 @@ export default function ClassificationBox({
         setEditClassification(null);
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   };
 
@@ -95,7 +100,7 @@ export default function ClassificationBox({
         setDeleteClassificationId(null);
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   };
 
@@ -108,35 +113,35 @@ export default function ClassificationBox({
             <React.Fragment key={classificationNumber}>
               {editClassification === classificationNumber && (
                 <div>
-                <AutocompleteInput
-                  label=""
-                  disablePortal
-                  renderInput={(params) => <TextInput {...params} label="Search" fullWidth />}
-                  options={classifications[classificationNumber - 1] || []}
-                  id="search"
-                  onInputChange={(e, value) =>
-                    setSearchTerms((prev) => {
-                      const newSearchTerms = [...prev];
-                      newSearchTerms[classificationNumber - 1] = value;
-                      return newSearchTerms;
-                    })
-                  }
-                  onChange={(e, value) => setTempValue(value?.value || "")}
-                />
-                     <div className="mt-2 flex justify-end space-x-2">
-                     <ButtonPrimary
-          type="button"
-          classes="text-xs !px-2 !py-1 !h-[24px]"
-          text="Update"
-          onClick={() => handleClassificationChange(classificationNumber, tempValue || "")}
-        />
-                        <ButtonSecondary
-                          type="button"
-                          classes="text-xs !px-2 !py-1 !h-[24px]"
-                          text="Cancel"
-                          onClick={() =>  setEditClassification(null)}
-                        />
-                      </div>
+                  <AutocompleteInput
+                    label=""
+                    disablePortal
+                    renderInput={(params) => <TextInput {...params} label="Search" fullWidth />}
+                    options={classifications[classificationNumber - 1] || []}
+                    id="search"
+                    onInputChange={(e, value) =>
+                      setSearchTerms((prev) => {
+                        const newSearchTerms = [...prev];
+                        newSearchTerms[classificationNumber - 1] = value;
+                        return newSearchTerms;
+                      })
+                    }
+                    onChange={(e, value) => setTempValue(value?.value || "")}
+                  />
+                  <div className="mt-2 flex justify-end space-x-2">
+                    <ButtonPrimary
+                      type="button"
+                      classes="text-xs !px-2 !py-1 !h-[24px]"
+                      text="Update"
+                      onClick={() => handleClassificationChange(classificationNumber, tempValue || "")}
+                    />
+                    <ButtonSecondary
+                      type="button"
+                      classes="text-xs !px-2 !py-1 !h-[24px]"
+                      text="Cancel"
+                      onClick={() => setEditClassification(null)}
+                    />
+                  </div>
                 </div>
               )}
               {deleteClassificationId === classificationNumber && (

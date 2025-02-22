@@ -1,11 +1,13 @@
-import { ContactProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
-import { CMSContext } from "context/cms.context";
+"use client";
+
 import React, { useContext, useMemo } from "react";
-import { themeColors } from "constants/colorCodes";
-import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import ContactModel from "./contactModel";
+import { CMSContext } from "context/cms.context";
+import { themeColors } from "constants/colorCodes";
 import DeleteElement from "views/cms/deleteElement";
+import { ContactProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
 import { ContactForm } from "@blueprint/frontend/components/contactForm/contactForm";
+import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 
 /**
  * Contact component for displaying and managing contact information.
@@ -21,7 +23,7 @@ const Contact: React.FC<ContactProps> = ({ item = null, index = null, isEdit = t
   // Access CMS context for state and dispatch functions
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   // Memoize updated pageJson state

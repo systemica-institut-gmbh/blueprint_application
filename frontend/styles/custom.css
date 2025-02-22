@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+html,
+body {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  height: 100% !important;
+  scroll-behavior: smooth !important;
+}
+
 .interFonts {
   font-family: "Inter Tight";
 }
@@ -291,7 +299,9 @@ header::before {
   right: 0;
   background-color: #fff; /* Background color */
   z-index: 1000; /* Stay above other content */
-  transition: opacity 0.3s ease, transform 0.3s ease; /* Smooth transition */
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease; /* Smooth transition */
 }
 
 .fade-in {
@@ -377,9 +387,9 @@ header::before {
     padding: 0px 0px 0px 0px !important;
   }
 
-  .schedule-app-main-content{
+  .schedule-app-main-content {
     padding: 0px 0px 0px 0px !important;
-  }  
+  }
 
   .main-content {
     min-height: unset;
@@ -617,16 +627,24 @@ header::before {
 
 @keyframes fadeInOut {
   0% {
-    box-shadow: 0 0 0 0 var(--bulb-color), 0 0 0 0 var(--bulb-color);
+    box-shadow:
+      0 0 0 0 var(--bulb-color),
+      0 0 0 0 var(--bulb-color);
   }
   40% {
-    box-shadow: 0 0 0 10px rgba(255, 10, 130, 0), 0 0 0 0 var(--bulb-color);
+    box-shadow:
+      0 0 0 10px rgba(255, 10, 130, 0),
+      0 0 0 0 var(--bulb-color);
   }
   80% {
-    box-shadow: 0 0 0 10px rgba(255, 10, 130, 0), 0 0 0 10px rgba(255, 10, 130, 0);
+    box-shadow:
+      0 0 0 10px rgba(255, 10, 130, 0),
+      0 0 0 10px rgba(255, 10, 130, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(255, 10, 130, 0), 0 0 0 10px rgba(255, 10, 130, 0);
+    box-shadow:
+      0 0 0 0 rgba(255, 10, 130, 0),
+      0 0 0 10px rgba(255, 10, 130, 0);
   }
 }
 
@@ -686,7 +704,10 @@ header::before {
   display: block;
   justify-content: center;
   background-color: #fff;
-  transition: height 0.4s ease-in-out, transform 0.4s ease-in-out, opacity 0.4s ease-in-out;
+  transition:
+    height 0.4s ease-in-out,
+    transform 0.4s ease-in-out,
+    opacity 0.4s ease-in-out;
   overflow: hidden;
 }
 
@@ -695,7 +716,9 @@ header::before {
   display: block;
   opacity: 1;
   transform: translateY(0);
-  transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+  transition:
+    opacity 0.4s ease-in-out,
+    transform 0.4s ease-in-out;
 }
 
 /* Submenu closed (collapsed) */
@@ -703,7 +726,9 @@ header::before {
   display: none;
   opacity: 0;
   transform: translateY(-20%);
-  transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
+  transition:
+    opacity 0.4s ease-in-out,
+    transform 0.4s ease-in-out;
 }
 
 /* Container visible (submenu expanded) */
@@ -727,7 +752,7 @@ header::before {
   }
 }
 
-.prose{
+.prose {
   font-size: 15px !important;
   line-height: 15px !important;
 }
@@ -735,11 +760,11 @@ header::before {
 /* Chrome, Safari, Edge, and Opera */
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 /* Firefox */
 input[type="number"] {
-    -moz-appearance: textfield;
+  -moz-appearance: textfield;
 }

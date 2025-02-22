@@ -1,16 +1,18 @@
+"use client";
+
+import React, { useContext, useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { CMSContext } from "context/cms.context";
+import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
+import { themeMessages } from "@shared/constants";
+import { PageSettingValues } from "@shared/interfaces/cmsInterface";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
-import React, { useContext, useEffect, useState } from "react";
-import { CMSContext } from "context/cms.context";
-import { useRouter } from "next/router";
-import { themeMessages } from "@shared/constants";
 import AutoCompleteChip from "@blueprint/frontend/components/autoComplete/autoCompleteChip";
 import FileUpload from "@blueprint/frontend/components/fileUpload/fileUpload";
-import { PageSettingValues } from "@shared/interfaces/cmsInterface";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
-import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 
 /**
  * The Settings component provides a form for configuring various page settings.
@@ -28,7 +30,7 @@ const Settings: React.FC = () => {
     formState: { errors },
   } = useFormContext();
   const router = useRouter();
-  const { pageId } = router.query;
+  const { pageId } = useParams();
   const [pageType, setPageType] = useState<number | undefined>(undefined);
   const [indexPage, setIndexPage] = useState<string>("");
   const [metaKeywords, setMetakeywords] = useState<string[] | null>(null);
@@ -36,7 +38,7 @@ const Settings: React.FC = () => {
 
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   // Initializes form values and page settings based on CMS context data.

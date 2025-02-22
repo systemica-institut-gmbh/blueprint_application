@@ -1,7 +1,9 @@
+"use client";
+
+import Link from "next/link";
+import { themeColors } from "constants/colorCodes";
 import H3 from "@blueprint/frontend/components/h3/h3";
 import { IProduct } from "@blueprint/shared/interfaces/productInterface";
-import { themeColors } from "constants/colorCodes";
-import Link from "next/link";
 
 export default function ProductItem({ ...product }: IProduct) {
   return (

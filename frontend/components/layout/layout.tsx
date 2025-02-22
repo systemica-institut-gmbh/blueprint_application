@@ -1,3 +1,5 @@
+"use client";
+
 import { useContext, useEffect, useState } from "react";
 import { Box } from "@mui/material";
 import { HeaderContext } from "context/header.context";

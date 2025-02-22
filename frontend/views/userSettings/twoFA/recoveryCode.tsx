@@ -1,3 +1,5 @@
+"use client";
+
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
 /**

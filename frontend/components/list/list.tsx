@@ -1,10 +1,12 @@
-import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
-import { ListProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
-import TextArea from "@blueprint/frontend/components/textArea/textArea";
+"use client";
+
+import { useContext } from "react";
 import { themeColors } from "constants/colorCodes";
 import { CMSContext } from "context/cms.context";
-import { useContext } from "react";
 import DeleteElement from "views/cms/deleteElement";
+import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
+import { ListProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
 
 /**
  * List component renders a list of items with edit functionality.
@@ -21,7 +23,7 @@ const List: React.FC<ListProps> = ({ item, index, isEdit = true, addElement }) =
   // Retrieve CMS context state and dispatch
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   // Get the component array from the item

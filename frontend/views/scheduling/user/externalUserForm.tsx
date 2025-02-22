@@ -1,15 +1,17 @@
+"use client";
+
 import { useContext, useEffect, useState } from "react";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { AxiosError } from "axios";
 import { getCipherService, getDataByCipherService } from "services/externalUser/externalUserService";
 import { SchedulingContext } from "context/scheduling.context";
+import ExternalUserFormFields from "components/externalUserForm/externalUserForm";
 import { themeMessages } from "@shared/constants";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { IExternalUser } from "@blueprint/shared/interfaces/externalUserInterface";
-import ExternalUserFormFields from "components/externalUserForm/externalUserForm";
 
 /**
  * ExternalUserForm component renders a user registration form that integrates with `react-hook-form`
@@ -74,7 +76,7 @@ const ExternalUserForm: React.FC = () => {
                     setValue("cipher", response?.data?.data, { shouldValidate: true }); // Set the cipher value in the form
                 }
             } catch (error) {
-                errorResponseApiHandler(error as AxiosError); // Handle any errors
+                errorResponseApiHandler(error as AxiosError, router); // Handle any errors
             }
         };
 
@@ -114,7 +116,7 @@ const ExternalUserForm: React.FC = () => {
                     }
                 }
             } catch (error) {
-                errorResponseApiHandler(error as AxiosError); // Handle any errors
+                errorResponseApiHandler(error as AxiosError, router); // Handle any errors
             }
         };
 

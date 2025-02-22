@@ -1,7 +1,9 @@
+"use client";
+
+import { FC } from "react";
 import H1 from "@blueprint/frontend/components/h1/h1";
 import UserProfileInfo from "@blueprint/frontend/components/userProfileInfo/userProfileInfo";
 import { UserAll } from "@blueprint/shared/interfaces/userInterface";
-import { FC } from "react";
 
 // Props for the InviterInfo component.
 interface InviterInfoProps {

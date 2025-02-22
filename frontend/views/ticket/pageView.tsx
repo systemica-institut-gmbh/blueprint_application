@@ -1,3 +1,5 @@
+"use client";
+
 import TicketForm from "components/ticketForm/ticketForm";
 import { IOwnerUserDropDown } from "@shared/interfaces/ticketInterface";
 

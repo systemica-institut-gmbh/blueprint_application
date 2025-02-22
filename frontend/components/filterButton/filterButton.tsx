@@ -1,10 +1,12 @@
+"use client";
+
 import * as React from "react";
 import MenuItem from "@mui/material/MenuItem";
 import FormControl from "@mui/material/FormControl";
 import Select, { SelectChangeEvent } from "@mui/material/Select";
-import { themeColors } from "../../constants/colorCodes";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { themeInputSizes } from "constants/inputSizes";
+import { themeColors } from "constants/colorCodes";
 interface PrimaryDropdownSelectProps {
   label: string;
   value: string | undefined;
@@ -80,7 +82,7 @@ export default function PrimaryDropdownSelect({
         MenuProps={{
           anchorOrigin: {
             vertical: "bottom",
-            horizontal: "left", 
+            horizontal: "left",
           },
           transformOrigin: {
             vertical: "top",
@@ -110,8 +112,8 @@ export default function PrimaryDropdownSelect({
         label={label}
       >
         {options.map((option) => (
-          <MenuItem key={option.value} value={option.value}   sx={{
-            fontFamily: "Inter Tight !important", 
+          <MenuItem key={option.value} value={option.value} sx={{
+            fontFamily: "Inter Tight !important",
           }}>
             {option.label}
           </MenuItem>

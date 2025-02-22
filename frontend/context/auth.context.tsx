@@ -1,6 +1,8 @@
+"use client";
+
 import { AuthAction, AuthContextType, AuthProviderProps, AuthState } from "@shared/interfaces/contextInterface";
 import React, { createContext, useReducer, useEffect } from "react";
- 
+
 
 /**
  * Creates an authentication context to be used throughout the application.

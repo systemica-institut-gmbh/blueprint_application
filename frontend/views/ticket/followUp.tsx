@@ -1,13 +1,16 @@
-import { AuthContext } from "context/auth.context";
+"use client";
+
 import { useContext } from "react";
-import { updateFollowUpDate } from "services/ticket/ticketService";
-import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
-import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
-import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
-import { themeColors } from "constants/colorCodes";
-import SingleDatePicker from "@blueprint/frontend/components/datePicker/singleDatePicker";
+import { useRouter } from "next/navigation";
 import EditCalendarIcon from "@mui/icons-material/EditCalendar";
+import { AuthContext } from "context/auth.context";
+import { updateFollowUpDate } from "services/ticket/ticketService";
+import { themeColors } from "constants/colorCodes";
+import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
+import SingleDatePicker from "@blueprint/frontend/components/datePicker/singleDatePicker";
 interface FollowUpProps {
   ticket: {
     _id: string;
@@ -29,6 +32,7 @@ export const FollowUp: React.FC<FollowUpProps> = ({
   editOrDelete,
   setEditOrDelete,
 }) => {
+  const router = useRouter();
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null }, // Initialize roleData with null
   };
@@ -39,7 +43,7 @@ export const FollowUp: React.FC<FollowUpProps> = ({
         fetchData();
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   };
   const formatDateToDMY = (dateString: string | null): string => {
@@ -103,7 +107,7 @@ export const FollowUp: React.FC<FollowUpProps> = ({
                             "&.MuiSvgIcon-root": {
                               color: themeColors.FilledInputInputLabelColor,
                               marginTop: "6px",
-                              paddingLeft:"5px"
+                              paddingLeft: "5px"
                             },
                           }}
                         />
@@ -122,25 +126,25 @@ export const FollowUp: React.FC<FollowUpProps> = ({
                 setEditOrDelete!({ from: "followup", action: "edit" });
               }}
             >
-                     {ticket?.followUpDate ? (
-                          (() => {
-                            const dateParts = ticket?.followUpDate.split("-");
-                            const date = new Date(
-                              Date.UTC(
-                                parseInt(dateParts[0]),
-                                parseInt(dateParts[1]) - 1,
-                                parseInt(dateParts[2])
-                              )
-                            );
-                            return new Intl.DateTimeFormat("de-DE", {
-                              day: "2-digit",
-                              month: "2-digit",
-                              year: "numeric",
-                            }).format(date);
-                          })()
-                        ) : (
-                          <span className="text-color707070">N/A</span>
-                        )}
+              {ticket?.followUpDate ? (
+                (() => {
+                  const dateParts = ticket?.followUpDate.split("-");
+                  const date = new Date(
+                    Date.UTC(
+                      parseInt(dateParts[0]),
+                      parseInt(dateParts[1]) - 1,
+                      parseInt(dateParts[2])
+                    )
+                  );
+                  return new Intl.DateTimeFormat("de-DE", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                  }).format(date);
+                })()
+              ) : (
+                <span className="text-color707070">N/A</span>
+              )}
             </span>
             <span className="cursor-pointer">
               <PencilIcon

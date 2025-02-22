@@ -1,16 +1,17 @@
-import { useContext, useEffect, useRef, useState } from "react";
-import { PageJsonItem, PictureProps } from "@shared/interfaces/cmsInterface";
-import { CMSContext } from "context/cms.context";
-import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { themeMessages } from "@shared/constants";
+"use client";
+
+import { useContext, useEffect, useRef } from "react";
 import PictureModel from "./pictureModel";
+import { CMSContext } from "context/cms.context";
 import { themeColors } from "constants/colorCodes";
 import DeleteElement from "views/cms/deleteElement";
-import { DeleteIcon, SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
-import PictureComp from "@blueprint/frontend/components/picture/picture";
+import { themeMessages } from "@shared/constants";
+import { PageJsonItem, PictureProps } from "@shared/interfaces/cmsInterface";
 import { getMimeTypeFromExtension } from "@shared/utils/getMimeTypeExtension";
- 
+import { DeleteIcon, SettingsIcon } from "@blueprint/frontend/components/icons/icons";
+import PictureComp from "@blueprint/frontend/components/picture/picture";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 
 interface PixelCrop {
   x: number;
@@ -104,7 +105,7 @@ const getCroppedImg = async (
 const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeModel }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => {},
+    dispatch: () => { },
   };
   const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
 

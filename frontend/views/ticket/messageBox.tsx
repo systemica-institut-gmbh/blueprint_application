@@ -1,17 +1,19 @@
+"use client";
+
+import { useState } from "react";
+import { AxiosError } from "axios";
+import { useRouter } from "next/navigation";
+import { Avatar } from "@mui/material";
+import FileCard from "./fileCard";
+import { themeColors } from "constants/colorCodes";
+import { themeInputSizes } from "constants/inputSizes";
+import { deleteTicketMessage } from "services/ticket/ticketService";
+import { IMessage, ITicket } from "@shared/interfaces/ticketInterface";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { IMessage, ITicket } from "@shared/interfaces/ticketInterface";
-import { AxiosError } from "axios";
-import { themeColors } from "constants/colorCodes";
-import { AuthContext } from "context/auth.context";
-import { useContext, useState } from "react";
-import { deleteTicketMessage } from "services/ticket/ticketService";
-import FileCard from "./fileCard";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
-import { Avatar } from "@mui/material";
-import { themeInputSizes } from "constants/inputSizes";
 
 export default function MessageBox({
   ticket,
@@ -36,9 +38,7 @@ export default function MessageBox({
   isAnlagen?: boolean;
   creatorDetails?: UserSettingValues | null;
 }) {
-  const { state: AuthState } = useContext(AuthContext) || {
-    state: { roleData: null, userData: null }, // Initialize roleData with null
-  };
+  const router = useRouter()
   const [open, setOpen] = useState(false);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [hoverAttachment, setHoverAttachment] = useState("");
@@ -59,7 +59,7 @@ export default function MessageBox({
         toast.custom(<Toast message={response?.data?.message} />);
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   };
 
@@ -83,9 +83,8 @@ export default function MessageBox({
 
   return (
     <div
-      className={`border border-colorD6D8DC ${isAnlagen || index === (messagesCount ?? 0) - 1 || !isMessageAvailable ? "border-b" : "border-b-0"} p-3 ${
-        message?.messageType === "internal_comment" ? "bg-[#fafafa]" : ""
-      } ${themeInputSizes?.InputStyle === 2 ? "rounded-[4px]" : ""}`}>
+      className={`border border-colorD6D8DC ${isAnlagen || index === (messagesCount ?? 0) - 1 || !isMessageAvailable ? "border-b" : "border-b-0"} p-3 ${message?.messageType === "internal_comment" ? "bg-[#fafafa]" : ""
+        } ${themeInputSizes?.InputStyle === 2 ? "rounded-[4px]" : ""}`}>
       {open ? (
         <>
           <div className={`interFonts text-color0E0E0E text-xl font-bold pb-4`}>Are you sure?</div>

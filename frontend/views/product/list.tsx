@@ -1,16 +1,20 @@
-import TextInput from "@blueprint/frontend/components/textInput/textInput";
-import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
-import FilterButtonMultiSelect from "components/filterButtonMultiSelect/filterButtonMultiSelect";
-import { themeColors } from "constants/colorCodes";
-import { productStatusDropdownData } from "constants/filterData";
+"use client";
+
 import { useCallback, useEffect, useState } from "react";
-import ProductTableList from "./ProductTableList";
-import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import type { AxiosError } from "axios";
+import { useRouter } from "next/navigation";
+import ProductTableList from "./ProductTableList";
+import { productStatusDropdownData } from "constants/filterData";
+import { themeColors } from "constants/colorCodes";
+import FilterButtonMultiSelect from "components/filterButtonMultiSelect/filterButtonMultiSelect";
+import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
+import TextInput from "@blueprint/frontend/components/textInput/textInput";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { getProducts } from "@blueprint/frontend/services/product/productService";
 import { IProduct } from "@blueprint/shared/interfaces/productInterface";
 
 export default function ProductList() {
+  const router = useRouter()
   // states
   const [isLoading, setLoading] = useState(false);
   const [products, setProducts] = useState<IProduct[]>([]);
@@ -53,7 +57,7 @@ export default function ProductList() {
           ); // Check if more data exists
         }
       } catch (error) {
-        errorResponseApiHandler(error as AxiosError);
+        errorResponseApiHandler(error as AxiosError, router);
       } finally {
         setLoading(false);
         scrolled = false;

@@ -1,13 +1,15 @@
+"use client";
+
+import { useContext, useEffect } from "react";
+import zxcvbn from "zxcvbn";
+import { useRouter } from "next/navigation";
+import { AuthContext } from "context/auth.context";
+import { themeMessages } from "@shared/constants";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
-import { themeMessages } from "@shared/constants";
-import { AuthContext } from "context/auth.context";
-import { useRouter } from "next/router";
-import { useContext, useEffect } from "react";
-import zxcvbn from "zxcvbn";
 
 /**
  * `ChangeLogin` component provides a form for updating user login details,
@@ -21,7 +23,7 @@ const ChangeLogin = (): JSX.Element => {
   const router = useRouter();
   const { state: AuthState, dispatch: AuthDispatch } = useContext(AuthContext) || {
     state: { userData: { email: "" } },
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   const authStateUserData = AuthState?.userData as UserSettingValues;

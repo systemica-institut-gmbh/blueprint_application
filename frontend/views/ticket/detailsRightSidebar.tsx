@@ -1,6 +1,9 @@
+"use client";
+
 import { TicketDetailsRightSidebarProps } from "@shared/interfaces/ticketInterface";
 import TimeKeeping from "./timeKeeping";
 import TicketDetails from "./ticketDetails";
+
 const TicketDetailsRightSidebar: React.FC<TicketDetailsRightSidebarProps> = ({
   ticket,
   userAndAnonUsers,

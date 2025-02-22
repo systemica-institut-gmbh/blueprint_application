@@ -1,9 +1,11 @@
-import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
-import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+"use client";
+
+import { useContext } from "react";
+import Image from "next/image";
 import { themeColors } from "constants/colorCodes";
 import { AuthContext } from "context/auth.context";
-import Image from "next/image";
-import { useContext } from "react";
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 
 /**
  * `LinkAuthenticator` component displays a QR code and TOTP secret for linking
@@ -21,7 +23,7 @@ const LinkAuthenticator: React.FC<{
 }> = ({ handleClose, handleSubmit }) => {
   const { dispatch: AuthDispatch, state: AuthState } = useContext(AuthContext) || {
     state: { userData: { email: "" } },
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   const qrCodeImageUrl = (AuthState?.userData as { qrCodeImageUrl: string })?.qrCodeImageUrl;

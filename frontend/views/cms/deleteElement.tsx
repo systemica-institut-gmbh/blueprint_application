@@ -1,11 +1,13 @@
+"use client";
+
+import React, { useContext } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { themeColors } from "constants/colorCodes";
+import { CMSContext } from "context/cms.context";
+import { deleteFileService } from "services/cms/cmsService";
 import { CancelIcon } from "@blueprint/frontend/components/icons/icons";
 import { DeleteElementProps, fileToBeDeleteItem } from "@shared/interfaces/cmsInterface";
 import { CMSState } from "@shared/interfaces/contextInterface";
-import { themeColors } from "constants/colorCodes";
-import { CMSContext } from "context/cms.context";
-import { useRouter } from "next/router";
-import React, { useContext } from "react";
-import { deleteFileService } from "services/cms/cmsService";
 
 /**
  * DeleteElement component provides functionality to delete a file and update the CMS state.
@@ -20,11 +22,11 @@ import { deleteFileService } from "services/cms/cmsService";
 const DeleteElement: React.FC<DeleteElementProps> = ({ item, index, itemIndex, className = "" }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {} as CMSState,
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   const router = useRouter();
-  const { pageId } = router.query;
+  const { pageId } = useParams()
 
   /**
    * Handles the deletion of an item, including updating the CMS state and possibly deleting the file from the server.

@@ -1,18 +1,20 @@
+"use client";
+
 import { useContext } from "react";
 import { AxiosError } from "axios";
-import { useRouter } from "next/router";
+import { useParams, useRouter } from "next/navigation";
+import KitComponents from "./kitComponents";
+import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
+import { deleteFileService, saveFileService, saveService, updateKitService } from "services/cms/cmsService";
+import { CMSContext } from "context/cms.context";
 import { PageJsonItem, PageSettingValues } from "@shared/interfaces/cmsInterface";
 import { CMSState } from "@shared/interfaces/contextInterface";
 import fileToBase64 from "@shared/utils/fileToBase64";
 import { themeMessages } from "@shared/constants";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { CMSContext } from "context/cms.context";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import KitComponents from "./kitComponents";
-import { deleteFileService, saveFileService, saveService, updateKitService } from "services/cms/cmsService";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
-import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 
 /**
  * CmsKit component handles the CMS kit operations, including validating the page data,
@@ -22,11 +24,11 @@ import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
  */
 const CmsKit = () => {
   const router = useRouter();
-  const { pageId } = router.query;
+  const { pageId } = useParams();
 
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {} as CMSState,
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   /**

@@ -1,16 +1,18 @@
-import Table from "@blueprint/frontend/components/table/table";
-import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { Avatar } from "@mui/material";
-import { ITicket, TableColumn, TicketListTableProps } from "@shared/interfaces/ticketInterface";
+"use client";
+
+import React, { useContext, useEffect, useRef, useState } from "react";
 import { AxiosError } from "axios";
+import { useRouter } from "next/navigation";
+import { getExtraColumns } from "./ticketTablePersonColumns";
 import PrimaryDropdownSelect from "components/filterButton/filterButton";
 import { themeColors } from "constants/colorCodes";
 import { AuthContext } from "context/auth.context";
-import { useRouter } from "next/router";
-import React, { useContext, useEffect, useRef, useState } from "react";
-import { assignTicketOwner, updateTicketCreator, updateTicketStatus } from "services/ticket/ticketService";
 import { getGermanWord } from "utils/ticketHelpers";
-import { getExtraColumns } from "./ticketTablePersonColumns";
+import { assignTicketOwner, updateTicketCreator, updateTicketStatus } from "services/ticket/ticketService";
+import { ITicket, TableColumn, TicketListTableProps } from "@shared/interfaces/ticketInterface";
+import Table from "@blueprint/frontend/components/table/table";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+
 const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAnonUsers, users, fetchData, getUsers }) => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const [assigneeAnchor, setAssigneeAnchor] = useState<HTMLElement | null>(null);
@@ -47,7 +49,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
         fetchData();
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   };
 
@@ -71,7 +73,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
         }
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
     } finally {
       setEdit({
         hoverEditCreator: false,
@@ -84,10 +86,10 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
   };
 
   // ! handle assign ticket owner
-  const handleAssignTicketOwner = async (ownerId: string |null) => {
+  const handleAssignTicketOwner = async (ownerId: string | null) => {
     if (!edit.isEdit.editForId || !ownerId) return;
     try {
-      if(ownerId==="null"){ownerId=null}
+      if (ownerId === "null") { ownerId = null }
       const response = await assignTicketOwner(edit.isEdit.editForId, ownerId);
       if (response?.status === 200) {
         fetchData();
@@ -101,7 +103,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
         getUsers("");
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   };
 
@@ -222,7 +224,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
       header: "Status",
       key: "status",
       thClassName: "!px-2",
-      tdClassName:"!px-2",
+      tdClassName: "!px-2",
       render: (item: ITicket) =>
         AuthState?.roleData?.roleType === 3 ? (
           <div

@@ -1,13 +1,15 @@
+"use client";
+
 import React, { useContext, useState } from "react";
-import { AppBar, Box, Drawer, Toolbar } from "@mui/material";
-import MenuIcon from "@mui/icons-material/Menu";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
+import { AppBar, Box, Drawer, Toolbar } from "@mui/material";
+import MenuIcon from "@mui/icons-material/Menu";
+import SidebarDrawer from "./drawer";
 import { CMSContext } from "context/cms.context";
 import { themeColors } from "constants/colorCodes";
 import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
-import SidebarDrawer from "./drawer";
 
 /**
  * Sidebar component that displays a responsive sidebar for navigation.

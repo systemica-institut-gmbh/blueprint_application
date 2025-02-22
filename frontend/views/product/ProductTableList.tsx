@@ -1,5 +1,7 @@
+"use client";
+
 import { useContext } from "react";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AxiosError } from "axios";
 import { AuthContext } from "context/auth.context";
@@ -32,7 +34,7 @@ const ProductTableList = ({
         fetchData();
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   };
 
