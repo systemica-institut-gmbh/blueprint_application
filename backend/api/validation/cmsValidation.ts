@@ -33,13 +33,19 @@ export const validateCheckPageExistBody = (req: Request) => {
   checkPageExistSchema.parse(req.body);
 };
 
-/** remaining will do it later after discussed
- * Validates the request for the saveFile API.
+/**
+ * Validates the request body for the saveFile API.
+ *
+ * This function checks whether the incoming request body contains a file
+ * and whether the file's metadata (filename) is valid. If the file is not
+ * present or the metadata is invalid, it returns `true`, indicating that
+ * validation has failed.
  *
  * @param {Request} req - The Express request object.
  * @returns {boolean} - True if validation fails, false otherwise.
  */
-export const saveFileValidation = (req: Request) => {
+
+export const validateSaveFileBody = (req: Request) => {
   // Check if a file is present in the request
   if (!req.file) {
     return true; // Validation fails if no file is uploaded

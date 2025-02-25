@@ -22,7 +22,7 @@ import {
   updateSettingsService,
 } from "api/services/cms/cmsService";
 import {
-  saveFileValidation,
+  validateSaveFileBody,
   validateCheckPageExistBody,
   validateDeleteAndGetByIdQuery,
   validateDeleteFileBody,
@@ -101,7 +101,7 @@ export const saveFile = async (
   // Middleware to handle file upload
   uploadFileMiddleware.single("file")(req, res, async (err: any) => {
     try {
-      saveFileValidation(req);
+      validateSaveFileBody(req);
 
       if (!req.file) {
         return res.status(400).json({ error: themeMessages.FileNotProvided });
