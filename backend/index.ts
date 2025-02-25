@@ -11,11 +11,10 @@ import bodyParser from "body-parser";
 import { connectToDatabase } from "@blueprint/shared/config";
 import {
   apiLimiter,
-  loggingMiddleware,
   authMiddleware,
   maintenanceMiddleware,
 } from "@blueprint/shared/middleware";
-import { listenEmailBoxProcessor } from "@blueprint/backend/api/processors/email/listenEmailBoxProcessor";
+import { imapProcessor } from "@blueprint/backend/api/processors/email/imapProcessor";
 import { seedInitialData } from "./api/config/seedInitialDataConfig";
 import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
 import cookieParser from "cookie-parser";
@@ -23,9 +22,18 @@ import { exec } from "child_process";
 import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
 import morgan from "morgan";
 import { router } from "api/routes";
-import { notFoundHandler, globalErrorHandler } from "@blueprint/shared/middleware/error.middleware";
+import { traceMiddleware } from "@blueprint/shared/middleware/requestTracingMiddleware";
+import {
+  notFoundHandler,
+  globalErrorHandler,
+} from "@blueprint/shared/middleware/error.middleware";
+import { initRequestTracing } from "@blueprint/shared/utils/OTelInstrumentation";
+import "./config/pdfConfig";
+import "./config/emailConfig";
 
 const app = express();
+
+initRequestTracing();
 
 // Handle SIGUSR1 signal
 process.on("SIGUSR1", () => {
@@ -58,6 +66,9 @@ app.use(cookieParser());
 
 // Middleware to use the logger stream
 app.use(morgan("combined", { stream: new LoggerStream() }));
+
+// Middleware to use trace from OpenTel
+app.use(traceMiddleware);
 
 // Apply rate limiter to all /api/ routes
 app.use("/api/", apiLimiter);
@@ -132,7 +143,7 @@ app.use(authMiddleware(excludedRoutes));
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
 }
-listenEmailBoxProcessor();
+imapProcessor();
 // Initializing vault
 initVault();
 
