@@ -39,26 +39,6 @@ const nextConfig = {
 
   async rewrites() {
     return [
-      // ✅ Exact static paths first
-      { source: "/contact", destination: "/contact" },
-      { source: "/manageCookie", destination: "/manage-cookie" },
-      { source: "/aktuelles", destination: "/helpNews" },
-      { source: "/hilfe", destination: "/helpNews" },
-
-      // ✅ Appointment routes (more specific)
-      {
-        source: "/appointment/confirmed/:token",
-        destination: "/scheduling/appointment/confirmed/:token",
-      },
-      {
-        source: "/appointment/reschedule/:token",
-        destination: "/scheduling/appointment/reschedule/:token",
-      },
-      {
-        source: "/appointment/cancellation/:id",
-        destination: "/scheduling/appointment/cancellation/:id",
-      },
-
       // ✅ User settings (specific routes before general)
       {
         source: "/app/user-settings/2fa",
@@ -89,7 +69,6 @@ const nextConfig = {
         source: "/app/scheduling/services/:path*",
         destination: "/admin/scheduling/services/:path*",
       },
-      { source: "/scheduling/:path*", destination: "/scheduling/:path*" },
 
       // ✅ Other specific routes
       { source: "/app/tickets/:id", destination: "/admin/tickets/:id" },
@@ -105,6 +84,34 @@ const nextConfig = {
       {
         source: "/password-reset/:path*",
         destination: "/blueprintPages/passwordReset/:path*",
+      },
+
+      // ✅ Exact static paths first
+      {
+        source: "/manage-cookie",
+        destination: "/blueprintPages/manageCookie",
+      },
+      { source: "/aktuelles", destination: "/blueprintPages/helpNews" },
+      { source: "/hilfe", destination: "/blueprintPages/helpNews" },
+
+      // ✅ Appointment routes (more specific)
+      {
+        source: "/appointment/confirmed/:token",
+        destination: "/blueprintPages/scheduling/appointment/confirmed/:token",
+      },
+      {
+        source: "/appointment/reschedule/:token",
+        destination: "/blueprintPages/scheduling/appointment/reschedule/:token",
+      },
+      {
+        source: "/appointment/cancellation/:token",
+        destination:
+          "/blueprintPages/scheduling/appointment/cancellation/:token",
+      },
+
+      {
+        source: "/scheduling/:path*",
+        destination: "/blueprintPages/scheduling/:path*",
       },
 
       { source: "/:path*", destination: "/blueprintPages/:path*" },
