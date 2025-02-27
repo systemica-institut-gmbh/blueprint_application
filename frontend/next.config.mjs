@@ -102,7 +102,6 @@ const nextConfig = {
         destination: "/admin/externalUser/:path*",
       },
 
-      // ✅ Override `/password-reset/:id` to work with `passwordReset/[id]`
       {
         source: "/password-reset/:path*",
         destination: "/blueprintPages/passwordReset/:path*",
