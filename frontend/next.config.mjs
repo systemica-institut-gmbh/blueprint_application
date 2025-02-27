@@ -45,12 +45,6 @@ const nextConfig = {
       { source: "/aktuelles", destination: "/helpNews" },
       { source: "/hilfe", destination: "/helpNews" },
 
-      // ✅ Specific password reset route
-      {
-        source: "/password-reset/:path*",
-        destination: "/passwordReset/:path*",
-      },
-
       // ✅ Appointment routes (more specific)
       {
         source: "/appointment/confirmed/:token",
@@ -108,7 +102,13 @@ const nextConfig = {
         destination: "/admin/externalUser/:path*",
       },
 
-      { source: "/:path*", destination: "/dynamicPages/:path*" },
+      // ✅ Override `/password-reset/:id` to work with `passwordReset/[id]`
+      {
+        source: "/password-reset/:path*",
+        destination: "/blueprintPages/passwordReset/:path*",
+      },
+
+      { source: "/:path*", destination: "/blueprintPages/:path*" },
 
       // ✅ Catch-all: `/app/:path*` should always be last
       { source: "/app/:path*", destination: "/admin/:path*" },
