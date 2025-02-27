@@ -1,10 +1,8 @@
 import { PageLinks } from "@shared/interfaces/headerInterface";
+import { headerPageLinks as bluePrintHeaderPageLinks, footerPageLinks as bluePrintFooterPageLinks } from "../../blueprint/frontend/constants/pageLinks"
 
 export const headerPageLinks: PageLinks[] = [
-  {
-    text: "Products",
-    href: "/products",
-  },
+  ...(bluePrintHeaderPageLinks || []) as PageLinks[],
   {
     text: "subMenu",
     href: "/n/subMenu",
@@ -70,8 +68,5 @@ export const headerPageLinks: PageLinks[] = [
 ];
 
 export const footerPageLinks: { text: string; href: string }[] = [
-  {
-    text: "Aktuelles",
-    href: "/aktuelles",
-  },
+  ...(bluePrintFooterPageLinks || []) as { text: string; href: string }[]
 ];

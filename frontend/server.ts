@@ -1,3 +1,4 @@
+// blueprint_application/server.ts
 import express from "express";
 import next from "next";
 import path from "path";
@@ -12,6 +13,9 @@ app.prepare().then(() => {
   // Serve static files from the "public" directory
   server.use(express.static(path.join(__dirname, "public")));
 
+  // Serve static files from blueprint
+  server.use(express.static(path.join(__dirname, "blueprint/frontend/public")));
+
   // All other routes handled by Next.js
   server.all("*", (req, res) => {
     return handle(req, res);
@@ -22,5 +26,6 @@ app.prepare().then(() => {
       console.error("Error starting server:", err);
       process.exit(1);
     }
+    console.log("> Ready on http://localhost:3000");
   });
 });

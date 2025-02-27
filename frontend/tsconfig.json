@@ -29,6 +29,7 @@
       "@maintenance/*": ["../maintenance/*"],
       "@shared/*": ["../shared/*"],
       "@tasks/*": ["../tasks/*"],
+      "@blueprint/frontend/constants/*": ["constants/*"]
     },
     "incremental": true,
     "plugins": [

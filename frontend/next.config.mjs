@@ -4,14 +4,23 @@ const basePath = process.cwd();
 
 const nextConfig = {
   reactStrictMode: process.env.NODE_ENV === "development",
+  // Enable external directory usage
+  experimental: {
+    externalDir: true,
+  },
+
   webpack: (config, { isServer }) => {
-    // Resolve aliases
+    // Existing aliases
     config.resolve.alias = {
       ...config.resolve.alias,
       "@blueprint/frontend": path.resolve(basePath, "../blueprint/frontend"),
       "@blueprint/shared": path.resolve(basePath, "../blueprint/shared"),
       "@maintenance": path.resolve(basePath, "../maintenance"),
       "@/*": path.resolve(basePath, "frontend/*"),
+      "@blueprint/frontend/constants": path.resolve(
+        basePath,
+        "frontend/constants/*"
+      ),
     };
 
     // Configure TypeScript loader
@@ -27,6 +36,7 @@ const nextConfig = {
 
     return config;
   },
+
   async rewrites() {
     return [
       // ✅ Exact static paths first
@@ -97,6 +107,8 @@ const nextConfig = {
         source: "/app/external-user/:path*",
         destination: "/admin/externalUser/:path*",
       },
+
+      { source: "/:path*", destination: "/dynamicPages/:path*" },
 
       // ✅ Catch-all: `/app/:path*` should always be last
       { source: "/app/:path*", destination: "/admin/:path*" },
