@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { AdminLayout } from "components/layout/layout";
-import PrivateRoute from "components/privateRoute/privateRoute";
+import { AdminLayout } from "@blueprint/frontend/components/layout/layout";
+import PrivateRoute from "@blueprint/frontend/components/privateRoute/privateRoute";
 import CmsList from "../../../views/cms/list";
 
 /**

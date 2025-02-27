@@ -2,8 +2,8 @@
 
 import { useContext, useEffect } from "react";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
-import { AdminLayout } from "components/layout/layout";
-import PrivateRoute from "components/privateRoute/privateRoute";
+import { AdminLayout } from "@blueprint/frontend/components/layout/layout";
+import PrivateRoute from "@blueprint/frontend/components/privateRoute/privateRoute";
 import { AuthContext } from "context/auth.context";
 import { CMSContext } from "context/cms.context";
 import { CMSState } from "@shared/interfaces/contextInterface";

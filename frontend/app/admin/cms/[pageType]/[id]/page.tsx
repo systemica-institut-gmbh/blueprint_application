@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPageDataByUrlTxtService } from "services/cms/cmsService";
-import { Layout } from "components/layout/layout";
+import { Layout } from "@blueprint/frontend/components/layout/layout";
 import LinkBox from "components/linkBox/linkBox";
 import MultiContactBox from "components/multiContactBox/multiContactbox";
 import BannerBox from "components/bannerBox/bannerBox";

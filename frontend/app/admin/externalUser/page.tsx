@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { AxiosError } from "axios";
 import { themeColors } from "constants/colorCodes";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs"
-import { AdminLayout } from "components/layout/layout"
-import PrivateRoute from "components/privateRoute/privateRoute"
+import { AdminLayout } from "@blueprint/frontend/components/layout/layout"
+import PrivateRoute from "@blueprint/frontend/components/privateRoute/privateRoute"
 import { AuthContext } from "context/auth.context";
 import { changeStatusByIdService, deleteExternalUsersService, getAllExternalUserService } from "services/externalUser/externalUserService";
 import H2 from "@blueprint/frontend/components/h2/h2";

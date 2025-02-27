@@ -3,10 +3,10 @@
 import { useContext } from "react";
 import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
-import { AdminLayout } from "components/layout/layout";
+import { AdminLayout } from "@blueprint/frontend/components/layout/layout";
 import ExternalUserAddEditForm from "views/externalUser/addEdit";
 import { createNewUserService } from "services/externalUser/externalUserService";
-import PrivateRoute from "components/privateRoute/privateRoute";
+import PrivateRoute from "@blueprint/frontend/components/privateRoute/privateRoute";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { AuthContext } from "context/auth.context";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";

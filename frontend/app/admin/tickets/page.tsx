@@ -1,7 +1,7 @@
 "use client";
 
-import { AdminLayout } from "components/layout/layout";
-import PrivateRoute from "components/privateRoute/privateRoute";
+import { AdminLayout } from "@blueprint/frontend/components/layout/layout";
+import PrivateRoute from "@blueprint/frontend/components/privateRoute/privateRoute";
 import TicketList from "views/ticket/list";
 
 function Ticket() {

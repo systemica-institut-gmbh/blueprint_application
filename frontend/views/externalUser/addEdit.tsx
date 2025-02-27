@@ -6,7 +6,7 @@ import { AxiosError } from "axios";
 import dayjs from "dayjs";
 import { getCipherService } from "services/externalUser/externalUserService";
 import { AuthContext } from "context/auth.context";
-import ExternalUserFormFields from "components/externalUserForm/externalUserForm";
+import ExternalUserFormFields from "@blueprint/frontend/components/externalUserForm/externalUserForm";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";

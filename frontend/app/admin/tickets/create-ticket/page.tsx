@@ -3,12 +3,12 @@
 import React, { useContext, useEffect, useState } from "react";
 import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
-import { AdminLayout } from "components/layout/layout";
-import PrivateRoute from "components/privateRoute/privateRoute";
+import { AdminLayout } from "@blueprint/frontend/components/layout/layout";
+import PrivateRoute from "@blueprint/frontend/components/privateRoute/privateRoute";
 import { getTicketOwners } from "services/ticket/ticketService";
 import { getAllUserAndAnonUsers } from "services/user/userService";
 import { AuthContext } from "context/auth.context";
-import TicketPageView from "views/ticket/pageView";
+// import TicketPageView from "views/ticket";
 import { IOwnerUserDropDown } from "@shared/interfaces/ticketInterface";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 
@@ -82,12 +82,13 @@ const CreateTickets = () => {
       }
     >
       <AdminLayout>
-        <TicketPageView
+        <></>
+        {/* <TicketPageView
           creatorData={userAndAnonUsers}
           ownerData={users}
           owner={true}
           userData={AuthState?.userData as { email: string; _id: string, nachname: string, vorname: string, logo: string }}
-        />
+        /> */}
       </AdminLayout>
     </PrivateRoute>
   );

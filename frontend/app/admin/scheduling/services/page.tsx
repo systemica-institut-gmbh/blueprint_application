@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { AxiosError } from "axios";
 import SchedulingMenus from "../menus";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs"
-import { AdminLayout } from "components/layout/layout"
-import PrivateRoute from "components/privateRoute/privateRoute"
+import { AdminLayout } from "@blueprint/frontend/components/layout/layout"
+import PrivateRoute from "@blueprint/frontend/components/privateRoute/privateRoute"
 import ServicesList from "views/scheduling/services/list";
 import { deleteCalDavService, getAllCalDavsByCreatorService } from "services/calDav/calDavService";
 import { AuthContext } from "context/auth.context";

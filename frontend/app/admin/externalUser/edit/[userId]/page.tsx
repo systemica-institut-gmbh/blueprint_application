@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { AxiosError } from "axios";
 import { useParams, useRouter } from "next/navigation";
-import { AdminLayout } from "components/layout/layout";
-import PrivateRoute from "components/privateRoute/privateRoute";
+import { AdminLayout } from "@blueprint/frontend/components/layout/layout";
+import PrivateRoute from "@blueprint/frontend/components/privateRoute/privateRoute";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import ExternalUserAddEditForm from "views/externalUser/addEdit";
 import { getExternalByUserIdService, updateUserByIdService } from "services/externalUser/externalUserService";

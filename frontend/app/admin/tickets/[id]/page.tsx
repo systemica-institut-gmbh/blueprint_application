@@ -5,8 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import { AxiosError } from "axios";
 import { AuthContext } from "context/auth.context";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
-import { AdminLayout } from "components/layout/layout";
-import PrivateRoute from "components/privateRoute/privateRoute";
+import { AdminLayout } from "@blueprint/frontend/components/layout/layout";
+import PrivateRoute from "@blueprint/frontend/components/privateRoute/privateRoute";
 import { themeColors } from "constants/colorCodes";
 import { statusDropDownData } from "constants/filterData";
 import {

@@ -2,8 +2,8 @@
 
 import { useContext } from "react";
 import { useRouter } from "next/navigation";
-import PrivateRoute from "components/privateRoute/privateRoute";
-import { AdminLayout } from "components/layout/layout";
+import PrivateRoute from "@blueprint/frontend/components/privateRoute/privateRoute";
+import { AdminLayout } from "@blueprint/frontend/components/layout/layout";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { themeInputSizes } from "constants/inputSizes";
 import { AuthContext } from "context/auth.context";
