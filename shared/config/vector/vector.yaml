@@ -1,0 +1,30 @@
+data_dir: /var/lib/vector
+
+sources:
+  otlp_grpc:
+    type: otlp
+    address: 0.0.0.0:4317
+
+sinks:
+  console:
+    type: console
+    inputs: [otlp_grpc]
+    encoding:
+      codec: json
+
+  loki:
+    type: loki
+    inputs: [otlp_grpc]
+    endpoint: "http://loki:3100"
+    healthcheck: true
+    encoding:
+      codec: json
+    labels:
+      source_type: "{{ source_type }}"
+      service: "{{ service }}"
+      container_id: "{{ container_id }}"
+      container_name: "{{ container_name }}"
+      container_image: "{{ image }}"
+      level: "{{ level }}"
+      stream: "{{ stream }}"
+      file: "{{ file }}"

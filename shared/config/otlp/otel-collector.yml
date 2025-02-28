@@ -1,0 +1,40 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+      grpc:
+
+exporters:
+  prometheus:
+    endpoint: "0.0.0.0:9464"
+  otlp/tempo:
+    endpoint: "tempo:4317"
+    tls:
+      insecure: true
+  otlp/vector:
+    endpoint: "vector:8686"
+    tls:
+      insecure: true
+
+processors:
+  batch:
+    timeout: 10s
+
+extensions:
+  health_check:
+
+service:
+  extensions: [health_check]
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      exporters: [prometheus]
+      processors: [batch]
+    traces:
+      receivers: [otlp]
+      exporters: [otlp/tempo]
+      processors: [batch]
+    logs:
+      receivers: [otlp]
+      exporters: [otlp/vector]
+      processors: [batch]

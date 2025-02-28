@@ -3,18 +3,68 @@ import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import FilterButtonMultiSelect from "components/filterButtonMultiSelect/filterButtonMultiSelect";
 import { themeColors } from "constants/colorCodes";
 import { productStatusDropdownData } from "constants/filterData";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import ProductTableList from "./ProductTableList";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import type { AxiosError } from "axios";
+import { getProducts } from "services/product/productService";
+import { IProduct } from "@blueprint/shared/interfaces/productInterface";
 
 export default function ProductList() {
+  // states
+  const [isLoading, setLoading] = useState(false);
+  const [products, setProducts] = useState<IProduct[]>([]);
+  const [page, setPage] = useState({ page: 1, total: 0 });
+  const [hasMore, setHasMore] = useState(true);
   const [filter, setFilter] = useState({
     search: "",
-    status: [true, false],
+    isPublic: [true, false],
   });
 
   // handle filter change
   const handleFilterChange = (name: string, value: string) => {
     setFilter((prev) => ({ ...prev, [name]: value }));
   };
+
+  // fetch data
+  const fetchData = useCallback(
+    async (page: number = 1, scrolled: boolean = false) => {
+      try {
+        setLoading(true);
+        const response = await getProducts(
+          page,
+          process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+          filter
+        );
+
+        const responseData = response?.data?.data;
+        const responseList = response?.data?.data?.products;
+
+        if (response?.status === 200) {
+          if (scrolled) setProducts((prev) => [...prev, ...responseList]);
+          else setProducts(responseList);
+          setPage({
+            page: responseData?.page,
+            total: responseData?.totalCount,
+          });
+          setHasMore(
+            responseData?.totalCount >
+              page * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
+          ); // Check if more data exists
+        }
+      } catch (error) {
+        errorResponseApiHandler(error as AxiosError);
+      } finally {
+        setLoading(false);
+        scrolled = false;
+      }
+    },
+    [filter]
+  );
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
   return (
     <>
       <Breadcrumbs breadcrumbs={[{ href: "products", text: "Products" }]} />
@@ -50,17 +100,16 @@ export default function ProductList() {
               },
             }}
             label="Status"
-            value={filter.status} // Ensure value is an array
+            value={filter.isPublic} // Ensure value is an array
             onChange={(e) => {
               const { value } = e.target;
+              handleFilterChange("isPublic", value);
             }}
-            options={filter.status.map((item) => ({
-              label: item ? "Active" : "Inactive",
-              value: item,
-            }))}
+            options={productStatusDropdownData}
           />
         </div>
       </div>
+      <ProductTableList products={products} fetchData={fetchData} />
     </>
   );
 }

@@ -64,10 +64,10 @@ Several folders in the project require installing Node.js dependencies. While th
 
    ```bash
    cd scripts
-   node install-node-packages.js
+   node init.js
    ```
 
-### **3. Create `.env` files for `/backend` & `/shared`**
+### **3. Ensure `.env` files for `/backend` & `/shared`**
 
 The application requires **two `.env` files** for configuration:
 
@@ -81,60 +81,7 @@ You can manage `.env` files manually or via scripts. There are four types of `.e
 - `.env.development`: For development.
 - `.env.example`: Base skeleton for `.env` files (tracked in version control, without real values).
 
-#### **Duplicating the example**
-
-Simply, you can duplicate the `.env.${desired_env}.example` file and rename it to `.env.${desired_env}`. Then, fill in the actual values. For example:
-
-```bash
-cp backend/.env.development.example backend/.env.development
-cp shared/.env.development.example shared/.env.development
-```
-
-#### **Using the Script to Create `.env` (unstable currently)**
-
-Run the script to generate `.env` files:
-
-```bash
-cd scripts
-node create-env.js <backend|shared|both> <development|staging>
-```
-
-**Optional Flags**:
-
-- Add `--default` to use all default values from `.env.example`:
-
-  ```bash
-  cd scripts
-  node create-env.js <backend|shared|both> <development|staging> --default
-  ```
-
-**Ideal Usage for Development**:
-
-```bash
-cd scripts
-node create-env.js both development --default
-```
-
-### 4. Setting up Task Application
-
-Task application is basically use for handling heavy tasks and scheduling them in queues such as sending emails, generating pdfs, etc.
-
-To setup task application, run the following command:
-
-```bash
-cd scripts
-node generateKeys.js
-```
-
-After which, you will get two files `private_key.pem` and `public_key.pem` in `root` directory.
-
-Copy `public_key.pem` contents and paste it in the `shared/.env.${desired_env}` file under `S2S_PUBLIC_KEY` variables.
-
-Copy `private_key.pem` contents and paste it in the `backend/.env.${desired_env}` file under `S2S_PRIVATE_KEY` variables.
-
-So, simply, whoever issue the asymmetric token, will use the `S2S_PRIVATE_KEY` and whoever consumes the token to verify, will use the `S2S_PUBLIC_KEY`.
-
-### **5. Running the Application**
+### **4. Running the Application**
 
 #### **For Development**
 
@@ -142,10 +89,12 @@ The development container uses bind-mounted volumes with hot reload enabled. We 
 
 ```bash
 # development container
-npm run docker:dev
-npm run docker:dev:down
-npm run docker:dev:restart
-npm run docker:dev:build-up # builds and starts the development container.
+# @todo: command for dev:docker:build also for staging
+npm run dev:docker:build
+npm run dev:docker:up
+npm run dev:docker:down
+npm run dev:docker:restart
+npm run dev:docker:build-up # builds and starts the development container.
 
 # staging container
 npm run docker:staging
@@ -202,6 +151,14 @@ export VAULT_ADMIN_PASSWORD=your_password
 ```bash
 docker-compose -f docker-compose.staging.yml down
 ```
+
+### **6. Common Issues**
+
+#### **Prettier Issue**
+
+Sometimes Prettier may not work as expected. In such cases, in VSCode, you can set the default formatter to Prettier. To do this, File -> Preferences -> Settings (Ctrl + comma) and search form formatter. Then, set the default formatter to Prettier.
+
+If above does not work, ctrk + shift + p and search for `Format Document With...` and select `Prettier`.
 
 ## **API Documentations**
 
