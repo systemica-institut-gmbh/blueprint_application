@@ -54,20 +54,14 @@ const nextConfig = {
       },
       { source: "/app/user-settings", destination: "/admin/userSettings" },
 
-      // ✅ CMS editing (more specific first)
-      {
-        source: "/app/cms/edit/settings/:pageId*",
-        destination: "/admin/cms/edit/:pageId*",
-      },
-      {
-        source: "/app/cms/edit/:pageId*",
-        destination: "/admin/cms/edit/:pageId*",
-      },
-
       // ✅ Scheduling & Services
       {
         source: "/app/scheduling/services/:path*",
         destination: "/admin/scheduling/services/:path*",
+      },
+      {
+        source: "/scheduling/:path*",
+        destination: "/blueprintPages/scheduling/:path*",
       },
 
       // ✅ Other specific routes
@@ -109,18 +103,26 @@ const nextConfig = {
           "/blueprintPages/scheduling/appointment/cancellation/:token",
       },
 
+      // ✅ CMS editing (more specific first)
       {
-        source: "/scheduling/:path*",
-        destination: "/blueprintPages/scheduling/:path*",
+        source: "/app/cms/edit/settings/:pageId*",
+        destination: "/blueprintPages/admin/cms/edit/:pageId*",
       },
+      {
+        source: "/app/cms/edit/:pageId*",
+        destination: "/blueprintPages/admin/cms/edit/:pageId*",
+      },
+
+      // ✅ Catch-all: `/app/:path*` should always be last
+      { source: "/app/:path*", destination: "/blueprintPages/admin/:path*" },
 
       { source: "/:path*", destination: "/blueprintPages/:path*" },
 
-      // ✅ Catch-all: `/app/:path*` should always be last
-      { source: "/app/:path*", destination: "/admin/:path*" },
-
       // ✅ CMS general pages
-      { source: "/:pageType/:id*", destination: "/admin/cms/:pageType/:id*" },
+      {
+        source: "/admin/cms/:pageType/:id*",
+        destination: "/blueprintPages/admin/cms/:pageType/:id*",
+      },
     ];
   },
 };
