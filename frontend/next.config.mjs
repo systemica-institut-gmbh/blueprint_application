@@ -39,42 +39,6 @@ const nextConfig = {
 
   async rewrites() {
     return [
-      // ✅ User settings (specific routes before general)
-      {
-        source: "/app/user-settings/2fa",
-        destination: "/admin/userSettings/twoFA",
-      },
-      {
-        source: "/app/user-settings/change-login",
-        destination: "/admin/userSettings/changeLogin",
-      },
-      {
-        source: "/app/user-settings/kontakDaten",
-        destination: "/admin/userSettings/kontakDaten",
-      },
-      { source: "/app/user-settings", destination: "/admin/userSettings" },
-
-      // ✅ Scheduling & Services
-      {
-        source: "/app/scheduling/services/:path*",
-        destination: "/admin/scheduling/services/:path*",
-      },
-      {
-        source: "/scheduling/:path*",
-        destination: "/blueprintPages/scheduling/:path*",
-      },
-
-      // ✅ Other specific routes
-      { source: "/app/tickets/:id", destination: "/admin/tickets/:id" },
-      {
-        source: "/app/products/edit/:id",
-        destination: "/admin/products/edit/:id",
-      },
-      {
-        source: "/app/external-user/:path*",
-        destination: "/admin/externalUser/:path*",
-      },
-
       {
         source: "/password-reset/:path*",
         destination: "/blueprintPages/passwordReset/:path*",
@@ -111,6 +75,52 @@ const nextConfig = {
       {
         source: "/app/cms/edit/:pageId*",
         destination: "/blueprintPages/admin/cms/edit/:pageId*",
+      },
+
+      // ✅ User settings (specific routes before general)
+      {
+        source: "/app/user-settings/2fa",
+        destination: "/blueprintPages/admin/userSettings/twoFA",
+      },
+      {
+        source: "/app/user-settings/change-login",
+        destination: "/blueprintPages/admin/userSettings/changeLogin",
+      },
+      {
+        source: "/app/user-settings/kontakDaten",
+        destination: "/blueprintPages/admin/userSettings/kontakDaten",
+      },
+      {
+        source: "/app/user-settings",
+        destination: "/blueprintPages/admin/userSettings",
+      },
+
+      {
+        source: "/app/external-user/:path*",
+        destination: "/blueprintPages/admin/externalUser/:path*",
+      },
+
+      // ✅ Scheduling & Services
+      {
+        source: "/app/scheduling/:path*",
+        destination: "/blueprintPages/admin/scheduling/:path*",
+      },
+      {
+        source: "/scheduling/:path*",
+        destination: "/blueprintPages/scheduling/:path*",
+      },
+
+      {
+        source: "/tickets/:path*",
+        destination: "/blueprintPages/tickets/:path*",
+      },
+      {
+        source: "/tickets/create-ticket/:path*",
+        destination: "/blueprintPages/tickets/createTicket/:path*",
+      },
+      {
+        source: "/tickets/time-evaluation/:path*",
+        destination: "/blueprintPages/tickets/timeEvaluation/:path*",
       },
 
       // ✅ Catch-all: `/app/:path*` should always be last

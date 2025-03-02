@@ -1,4 +1,4 @@
-import { PageLinks } from "@shared/interfaces/headerInterface";
+import { PageLinks } from "@blueprint/shared/interfaces/headerInterface";
 import { headerPageLinks as bluePrintHeaderPageLinks, footerPageLinks as bluePrintFooterPageLinks } from "../../blueprint/frontend/constants/pageLinks"
 
 export const headerPageLinks: PageLinks[] = [

@@ -43,7 +43,7 @@
     "server.ts",
     "**/*.tsx",
     ".next/types/**/*.ts"
-, "../blueprint/frontend/views/cms/deleteElement.tsx"],
+],
   "exclude": [
     "node_modules"
   ]
