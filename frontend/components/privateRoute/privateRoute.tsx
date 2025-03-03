@@ -1,7 +1,9 @@
-import { AuthContext } from "context/auth.context";
-import { useRouter } from "next/router";
+"use client";
+
 import { useContext, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import jwt from "jsonwebtoken";
+import { AuthContext } from "context/auth.context";
 import { TokenPayload } from "@shared/interfaces/contextInterface";
 
 /**

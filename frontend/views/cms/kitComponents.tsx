@@ -1,10 +1,9 @@
-import { PageJsonItem } from "@shared/interfaces/cmsInterface";
-import { CMSState } from "@shared/interfaces/contextInterface";
-import { themeColors } from "constants/colorCodes";
-import { CMSContext } from "context/cms.context";
+"use client";
+
 import { Fragment, useCallback, useContext, useMemo, useRef, useState } from "react";
 import DeleteElement from "./deleteElement";
-import TextArea from "@blueprint/frontend/components/textArea/textArea";
+import { themeColors } from "constants/colorCodes";
+import { CMSContext } from "context/cms.context";
 import LinkBox from "components/linkBox/linkBox";
 import MultiContactBox from "components/multiContactBox/multiContactbox";
 import BannerBox from "components/bannerBox/bannerBox";
@@ -22,6 +21,9 @@ import LinkTagModel from "components/linkTag/linkTagModel";
 import PictureModel from "components/picture/pictureModel";
 import SpacerModel from "components/spacer/spacerModel";
 import WidgetModel from "components/widget/widgetModel";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
+import { PageJsonItem } from "@shared/interfaces/cmsInterface";
+import { CMSState } from "@shared/interfaces/contextInterface";
 import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
@@ -268,7 +270,7 @@ const KitComponents = () => {
       type: "ELEMENT_MODEL",
       payload: {
         elementModelOpen: true,
-        elementModelContent: <>{elements()}</>,
+        elementModelContent: <>{elements}</>,
         clickedEleIndex: index,
       },
     });

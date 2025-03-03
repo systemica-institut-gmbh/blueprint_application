@@ -1,9 +1,11 @@
-import { useRouter } from "next/router";
+"use client";
+
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { themeColors } from "constants/colorCodes";
+import { TableColumn } from "@shared/interfaces/generalInterface";
 import Table from "@blueprint/frontend/components/table/table";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
-import { TableColumn } from "@shared/interfaces/generalInterface";
 
 /**
  * Props for ServicesList component

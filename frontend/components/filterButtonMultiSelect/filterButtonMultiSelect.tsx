@@ -1,12 +1,14 @@
+"use client";
+
 import { FC } from "react";
+import { UseFormRegisterReturn } from "react-hook-form";
 import { TextFieldProps } from "@mui/material/TextField";
 import MenuItem from "@mui/material/MenuItem";
-import { UseFormRegisterReturn } from "react-hook-form";
-import { themeColors } from "../../constants/colorCodes";
-import { themeInputSizes } from "../../constants/inputSizes";
 import { Checkbox, FormControl, ListItemText, OutlinedInput, Select } from "@mui/material";
 import { SelectChangeEvent } from "@mui/material/Select";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { themeInputSizes } from "constants/inputSizes";
+import { themeColors } from "constants/colorCodes";
 
 /**
  * Option type for dropdown options.
@@ -62,18 +64,16 @@ const FilterButtonMultiSelect: FC<Props> = ({
         fullWidth
       >
         <Select
-          className={`!w-full !interFonts ${
-            themeInputSizes?.InputStyle === 2 ? `!rounded-[4px]` : "!rounded-none !rounded-t-none"
-          } ${
-            filterDropdownMulti
+          className={`!w-full !interFonts ${themeInputSizes?.InputStyle === 2 ? `!rounded-[4px]` : "!rounded-none !rounded-t-none"
+            } ${filterDropdownMulti
               ? "secondaryDropdownMultiSelect"
               : `${themeInputSizes?.InputStyle === 1 ? "!bg-FilledInputBgColor" : "!bg-none"}`
-          }`}
+            }`}
           labelId="demo-multiple-checkbox-label"
           MenuProps={{
             anchorOrigin: {
               vertical: "bottom",
-              horizontal: "left", 
+              horizontal: "left",
             },
             transformOrigin: {
               vertical: "top",
@@ -89,7 +89,7 @@ const FilterButtonMultiSelect: FC<Props> = ({
           displayEmpty
           input={<OutlinedInput />}
           renderValue={(selected) => {
-              return <span>{label}</span>;
+            return <span>{label}</span>;
           }}
           inputProps={{ "aria-label": "Without label" }}
           IconComponent={(props) => (filterDropdownMulti ? <ExpandMoreIcon {...props} /> : undefined)}
@@ -170,8 +170,8 @@ const FilterButtonMultiSelect: FC<Props> = ({
                   "&.Mui-checked": { color: themeColors.colorD91A32 },
                 }}
               />
-              <span style={{fontFamily: "Inter Tight !important"}}>
-              <ListItemText primary={option.label} primaryTypographyProps={{fontFamily: "Inter Tight !important"}}/>
+              <span style={{ fontFamily: "Inter Tight !important" }}>
+                <ListItemText primary={option.label} primaryTypographyProps={{ fontFamily: "Inter Tight !important" }} />
               </span>
             </MenuItem>
           ))}

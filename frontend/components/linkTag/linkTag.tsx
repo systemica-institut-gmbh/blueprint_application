@@ -1,10 +1,12 @@
+"use client";
+
 import { useContext } from "react";
-import { ComponentObject, LinkTagProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
+import LinkTagModel from "./linkTagModel";
 import { CMSContext } from "context/cms.context";
 import { themeColors } from "constants/colorCodes";
 import DeleteElement from "views/cms/deleteElement";
+import { ComponentObject, LinkTagProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
 import { SettingsIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
-import LinkTagModel from "./linkTagModel";
 import LinkTagComp from "@blueprint/frontend/components/linkTag/linkTag";
 
 /**
@@ -22,7 +24,7 @@ const LinkTag: React.FC<LinkTagProps> = ({ item, index, isEdit = true, closeMode
   // Retrieve CMS context state and dispatch
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   // Extract component object from item and clone pageJson for updates

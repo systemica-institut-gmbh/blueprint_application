@@ -1,17 +1,16 @@
-import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
-import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+"use client";
+
+import { useContext, useState } from "react";
+import { AxiosError } from "axios";
+import { useRouter } from "next/navigation";
+import { themeColors } from "constants/colorCodes";
+import { AuthContext } from "context/auth.context";
+import DeleteConfirmation from "./deleteConfirmation";
+import { deleteTicketNote } from "services/ticket/ticketService";
 import { DeleteIcon } from "@blueprint/frontend/components/icons/icons";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { INote } from "@shared/interfaces/ticketInterface";
-import { AxiosError } from "axios";
-import { themeColors } from "constants/colorCodes";
-import { AuthContext } from "context/auth.context";
-import { useContext, useState } from "react";
-import {
-  deleteTicketNote,
-} from "services/ticket/ticketService";
-import DeleteConfirmation from "./DeleteConfirmation";
 
 export default function NoteBox({
   note,
@@ -20,6 +19,7 @@ export default function NoteBox({
   note: INote;
   fetchData: () => void;
 }) {
+  const router = useRouter();
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null }, // Initialize roleData with null
   };
@@ -42,14 +42,14 @@ export default function NoteBox({
         toast.custom(<Toast message={response?.data?.message} />);
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   };
   return (
     <div className="border p-4">
       {open ? (
         <>
-          <DeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} label=""/>
+          <DeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} label="" />
         </>
       ) : (
         <>

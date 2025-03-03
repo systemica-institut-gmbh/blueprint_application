@@ -1,3 +1,5 @@
+"use client";
+
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";

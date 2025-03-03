@@ -1,12 +1,14 @@
+"use client";
+
 import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { CredentialBoxProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
-import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { themeMessages } from "@shared/constants";
 import DeleteElement from "views/cms/deleteElement";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import CredentialBoxComp, { CredentialBoxHeaders } from "@blueprint/frontend/components/credentialBox/credentialBox";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
+import { themeMessages } from "@shared/constants";
+import { CredentialBoxProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
 
 /**
  * CredentialBox component for displaying and managing credential information.
@@ -21,7 +23,7 @@ import CredentialBoxComp, { CredentialBoxHeaders } from "@blueprint/frontend/com
 export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdit = true, addElement }) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   const componentArr = item?.componentArr || [];

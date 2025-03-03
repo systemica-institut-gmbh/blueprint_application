@@ -1,5 +1,7 @@
-import { CMSAction, CMSContextType, CMSProviderProps, CMSState } from "@shared/interfaces/contextInterface";
+"use client";
+
 import React, { createContext, useReducer } from "react";
+import { CMSAction, CMSContextType, CMSProviderProps, CMSState } from "@shared/interfaces/contextInterface";
 
 /**
  * Creates a CMS context to be used throughout the application.

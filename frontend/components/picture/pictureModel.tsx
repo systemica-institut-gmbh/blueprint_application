@@ -1,9 +1,11 @@
-import { FieldValues, useForm } from "react-hook-form";
+"use client";
+
 import { useCallback, useContext, useEffect, useMemo } from "react";
-import { ModelProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
+import { FieldValues, useForm } from "react-hook-form";
 import { CMSContext } from "context/cms.context";
-import TextInput from "@blueprint/frontend/components/textInput/textInput";
+import { ModelProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
 import { themeMessages } from "@shared/constants";
+import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 
@@ -27,7 +29,7 @@ const PictureModel: React.FC<ModelProps> = ({ closeModel }) => {
   // Access CMS state and dispatch function from context
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   // Memoized pageJson state to avoid unnecessary re-renders

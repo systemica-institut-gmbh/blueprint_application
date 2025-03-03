@@ -1,6 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import dynamic from "next/dynamic";
 import { themeColors } from "constants/colorCodes";
-import { useState } from "react";
 
 // Dynamically import the BluePrintBreadCrumbs component with ssr: false
 const BluePrintBreadCrumbs = dynamic(() => import("@blueprint/frontend/components/breadCrumbs/breadCrumbs"), { ssr: false });

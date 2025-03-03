@@ -1,6 +1,10 @@
+"use client";
+
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/router";
+import { AxiosError } from "axios";
+import { useRouter } from "next/navigation";
 import { themeColors } from "constants/colorCodes";
+import { getCalDavByIdService } from "services/calDav/calDavService";
 import { themeMessages } from "@shared/constants";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
@@ -9,9 +13,7 @@ import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import H2 from "@blueprint/frontend/components/h2/h2";
-import { getCalDavByIdService } from "services/calDav/calDavService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { AxiosError } from "axios";
 import { ICalDav } from "@blueprint/shared/interfaces/calDavInterface";
 
 /**

@@ -1,16 +1,16 @@
+"use client";
+
+import React, { useContext, useEffect, useState } from "react";
+import { AxiosError } from "axios";
+import { useRouter } from "next/navigation";
+import { Autocomplete } from "@mui/material";
+import { themeColors } from "constants/colorCodes";
+import { AuthContext } from "context/auth.context";
+import { assignTicketOwner, getTicketOwners } from "services/ticket/ticketService";
+import { ITicket } from "@shared/interfaces/ticketInterface";
 import { EditIcon } from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { Autocomplete } from "@mui/material";
-import { ITicket } from "@shared/interfaces/ticketInterface";
-import { AxiosError } from "axios";
-import { themeColors } from "constants/colorCodes";
-import { AuthContext } from "context/auth.context";
-import React, { useContext, useEffect, useState } from "react";
-import {
-  assignTicketOwner,
-  getTicketOwners,
-} from "services/ticket/ticketService";
 
 export default function AssignToBox({
   ticket,
@@ -19,6 +19,7 @@ export default function AssignToBox({
   ticket: Omit<ITicket, "creatorId"> | null;
   fetchData: () => void;
 }) {
+  const router = useRouter();
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null },
   };
@@ -42,7 +43,7 @@ export default function AssignToBox({
         );
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   }
   useEffect(() => {
@@ -60,7 +61,7 @@ export default function AssignToBox({
         getUsers("");
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   };
   return (
@@ -120,8 +121,8 @@ export default function AssignToBox({
               {ticket?.ownerId?.userRole === 1
                 ? "Super Admin"
                 : ticket?.ownerId?.userRole === 2
-                ? "Admin"
-                : "User"}
+                  ? "Admin"
+                  : "User"}
             </p>
           </div>
         </div>

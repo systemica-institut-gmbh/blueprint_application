@@ -1,5 +1,5 @@
-import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
-import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
+"use client";
+
 import React, {
   Dispatch,
   SetStateAction,
@@ -8,13 +8,16 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
+import { useRouter } from "next/navigation";
+import CustomDropdown from "./customDropdown";
 import { AuthContext } from "context/auth.context";
 import { getTickets, mergeTickets } from "services/ticket/ticketService";
-import { ITicket } from "@shared/interfaces/ticketInterface";
-import CustomDropdown from "./customDropdown";
 import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
+import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { ITicket } from "@shared/interfaces/ticketInterface";
 import CustomizedAutocomplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 
@@ -32,6 +35,7 @@ const MergeModal = ({
     timekeepings: any;
   };
 }) => {
+  const router = useRouter()
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [tickets, setTickets] = useState<ITicket[]>([]);
   const { state: AuthState } = useContext(AuthContext) || {
@@ -63,7 +67,7 @@ const MergeModal = ({
         const responseData = response?.data?.data?.list;
         setTickets(responseData);
       } catch (error) {
-        errorResponseApiHandler(error as AxiosError);
+        errorResponseApiHandler(error as AxiosError, router);
       }
     },
     [AuthState?.userData?._id, searchQuery]
@@ -98,7 +102,7 @@ const MergeModal = ({
         refreshData.timekeepings();
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   };
 
@@ -153,15 +157,15 @@ const MergeModal = ({
                           options={
                             searchQuery
                               ? tickets?.map((ticket: ITicket) => ({
+                                label: `${ticket?.ticketId} || ${ticket.title}`,
+                                value: ticket._id,
+                              }))
+                              : [
+                                {
                                   label: `${ticket?.ticketId} || ${ticket.title}`,
                                   value: ticket._id,
-                                }))
-                              : [
-                                  {
-                                    label: `${ticket?.ticketId} || ${ticket.title}`,
-                                    value: ticket._id,
-                                  },
-                                ]
+                                },
+                              ]
                           }
                           onChange={(e, value: any) => {
                             setTicketData(value);

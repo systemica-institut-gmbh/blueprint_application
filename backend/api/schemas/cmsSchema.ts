@@ -4,7 +4,7 @@ import { z } from "@blueprint/shared/config/zodConfig";
  * Schema for validating the request body of the getAllPagesByType API.
  */
 export const getAllPagesByTypeSchema = z.object({
-    kit: z.boolean().optional(), // Optional boolean indicating if a kit is included.
+    kit: z.number().optional(), // Optional boolean indicating if a kit is included.
     pageType: z.number().min(1), // Page type, must be a number greater than or equal to 1.
 });
 

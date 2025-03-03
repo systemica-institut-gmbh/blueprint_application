@@ -1,15 +1,19 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { AxiosError } from "axios";
+import { SubmitHandler, useForm } from "react-hook-form";
+import { themeMessages } from "@shared/constants";
+import { ITicket } from "@shared/interfaces/ticketInterface";
+import { convertToMilliseconds } from "@shared/utils/timeConversion";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { createTicketKeepingService } from "@blueprint/frontend/services/ticket/ticketService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { themeMessages } from "@shared/constants";
-import { ITicket } from "@shared/interfaces/ticketInterface";
-import { AxiosError } from "axios";
-import { SubmitHandler, useForm } from "react-hook-form";
-import { convertToMilliseconds } from "@shared/utils/timeConversion";
 import SingleDatePicker from '@blueprint/frontend/components/datePicker/singleDatePicker';
-import { useState } from "react";
+
 export default function TimeKeepingForm({
   ticket,
   fetchData,
@@ -26,22 +30,15 @@ export default function TimeKeepingForm({
     reset,
     setValue,
     formState: { errors, isLoading },
-  } = useForm<{ description: string; time: string; date:string }>();
+  } = useForm<{ description: string; time: string; date: string }>();
   const [timekeepingDate, setTimekeepingDate] = useState("");
-  const formatDateToDMY = (dateString: string | null): string => {
-    if (!dateString) return ""; // Handle null date
-    const date = new Date(dateString); // Convert the string to a Date object
-    const day = String(date.getDate()).padStart(2, "0");
-    const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are 0-indexed
-    const year = date.getFullYear();
-    return `${day}-${month}-${year}`;
-  };
+  const router = useRouter();
   const handleDateChange = (value: string | null) => {
     const formattedDate = value || ""; // Ensure the value is always a string
     setTimekeepingDate(formattedDate);
     setValue("date", formattedDate); // Manually set the date value in the form
   };
-  const onSubmit: SubmitHandler<{ description: string; time: string, date:string }> = async (
+  const onSubmit: SubmitHandler<{ description: string; time: string, date: string }> = async (
     data
   ) => {
     const inputData: { [key: string]: any } = { ...data };
@@ -68,7 +65,7 @@ export default function TimeKeepingForm({
         return false;
       }
     } catch (error: unknown) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
       return false;
     }
   };

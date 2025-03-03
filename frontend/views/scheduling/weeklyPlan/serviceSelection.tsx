@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { ServiceObject } from "@shared/interfaces/calDavInterface";
 import CheckBox from "@blueprint/frontend/components/checkBox/checkBox";

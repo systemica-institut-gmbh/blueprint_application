@@ -1,17 +1,20 @@
-import { Avatar } from '@mui/material';
+"use client";
+
 import React, { Fragment, useState } from 'react';
+import { Avatar } from '@mui/material';
+import DeleteConfirmation from './deleteConfirmation';
+import TimeKeepingForm from './timeKeepingForm';
+import Box from './box';
 import { themeColors } from "constants/colorCodes";
+import OutsideClickHandler from 'components/outsideClickHandler/outsideClickHandler';
 import { ITicket, TicketDetailsRightSidebarProps } from '@shared/interfaces/ticketInterface';
 import ButtonSecondary from '@blueprint/frontend/components/button/buttonSecondary';
 import ButtonPrimary from '@blueprint/frontend/components/button/buttonPrimary';
 import TextInput from '@blueprint/frontend/components/textInput/textInput';
 import { DeleteIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
-import TimeKeepingForm from './timeKeepingForm';
 import ButtonDashed from '@blueprint/frontend/components/button/buttonDashed';
-import Box from './box';
-import DeleteConfirmation from './DeleteConfirmation';
 import SingleDatePicker from '@blueprint/frontend/components/datePicker/singleDatePicker';
-import OutsideClickHandler from 'components/outsideClickHandler/outsideClickHandler';
+
 const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
   timeKeepings,
   deleteId,
@@ -73,9 +76,9 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
             {timeKeepings?.map((timeKeeping) => (
               <Fragment key={timeKeeping?._id}>
                 {deleteId === timeKeeping?._id &&
-                open &&
-                agreeModel &&
-                closeModel ? (
+                  open &&
+                  agreeModel &&
+                  closeModel ? (
                   <DeleteConfirmation
                     agreeModel={agreeModel}
                     closeModel={closeModel}
@@ -252,7 +255,7 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
             <TimeKeepingForm
               setIsTimeKeeping={setIsTimeKeeping}
               ticket={ticket as ITicket}
-              fetchData={fetchTicketTimeKeepings ?? (() => {})}
+              fetchData={fetchTicketTimeKeepings ?? (() => { })}
             />
           </Box>
         </OutsideClickHandler>

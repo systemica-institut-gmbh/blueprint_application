@@ -1,31 +1,27 @@
-import { themeMessages } from "@shared/constants";
-import TextInput from "../../../blueprint/frontend/components/textInput/textInput";
-import { themeInputSizes } from "../../../blueprint/frontend/constants/inputSizes";
-import { themeColors } from "../../../blueprint/frontend/constants/colorCodes";
-import { SubmitHandler, useForm } from "react-hook-form";
-import ButtonSecondary from "../../../blueprint/frontend/components/button/buttonSecondary";
+"use client";
+
 import { useEffect, useRef, useState } from "react";
-import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
+import { useRouter } from "next/navigation";
 import markdownit from "markdown-it";
-import FileUpload from "../../../blueprint/frontend/components/dragDropFileUpload/dragzoneFileUpload";
-import CircularProgress from "../../../blueprint/frontend/components/circularProgress/circularProgress";
-import { createTicketService } from "../../../blueprint/frontend/services/ticket/ticketService";
-import { PencilIcon } from "../../../blueprint/frontend/components/icons/icons";
-import TextArea from "@blueprint/frontend/components/textArea/textArea";
-import { errorResponseApiHandler } from "../../../blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
-import {
-  getSanitationTokenService,
-  processFileService,
-} from "../../../blueprint/frontend/services/fileSanitation/fileSanitationService";
-import H1 from "../../../blueprint/frontend/components/h1/h1";
+import { SubmitHandler, useForm } from "react-hook-form";
 import { Grid } from "@mui/material";
-import CustomizedAutocomplete from "../../../blueprint/frontend/components/customAutoComplete/customAutoComplete";
-import {
-  TicketFormValues,
-  IOwnerUserDropDown,
-} from "../../../shared/interfaces/ticketInterface";
- 
+import { themeMessages } from "@shared/constants";
+import { IOwnerUserDropDown, TicketFormValues } from "@shared/interfaces/ticketInterface";
+import { themeInputSizes } from "@blueprint/frontend/constants/inputSizes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
+import TextInput from "@blueprint/frontend/components/textInput/textInput";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
+import FileUpload from "@blueprint/frontend/components/dragDropFileUpload/dragzoneFileUpload";
+import CircularProgress from "@blueprint/frontend/components/circularProgress/circularProgress";
+import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
+import TextArea from "@blueprint/frontend/components/textArea/textArea";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import H1 from "@blueprint/frontend/components/h1/h1";
+import CustomizedAutocomplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
+import { getSanitationTokenService, processFileService } from "@blueprint/frontend/services/fileSanitation/fileSanitationService";
+import { createTicketService } from "@blueprint/frontend/services/ticket/ticketService";
 
 const TicketForm = ({
   userData,
@@ -44,6 +40,7 @@ const TicketForm = ({
   ownerData: IOwnerUserDropDown[];
   creatorData: IOwnerUserDropDown[];
 }) => {
+  const router = useRouter();
   // Initialize react-hook-form methods and validation
   const {
     register,
@@ -242,7 +239,7 @@ const TicketForm = ({
       }
     } catch (error: unknown) {
       setErrorOnCreatorEmail("");
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
       return false;
     }
   };

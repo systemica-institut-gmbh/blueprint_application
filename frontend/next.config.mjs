@@ -3,7 +3,7 @@ import path from "path";
 const basePath = process.cwd();
 
 const nextConfig = {
-  reactStrictMode: process.env.NODE_ENV === "development" ? true : false,
+  reactStrictMode: process.env.NODE_ENV === "development",
   webpack: (config, { isServer }) => {
     // Resolve aliases
     config.resolve.alias = {
@@ -12,10 +12,6 @@ const nextConfig = {
       "@blueprint/shared": path.resolve(basePath, "../blueprint/shared"),
       "@maintenance": path.resolve(basePath, "../maintenance"),
       "@/*": path.resolve(basePath, "frontend/*"),
-      // Ensure both projects use the same React instance
-      react: path.resolve(basePath, "node_modules/react"),
-      "react-dom": path.resolve(basePath, "node_modules/react-dom"),
-      // Add more aliases as needed
     };
 
     // Configure TypeScript loader
@@ -33,22 +29,19 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      // ✅ Exact static paths first
+      { source: "/contact", destination: "/contact" },
+      { source: "/manageCookie", destination: "/manage-cookie" },
+      { source: "/aktuelles", destination: "/helpNews" },
+      { source: "/hilfe", destination: "/helpNews" },
+
+      // ✅ Specific password reset route
       {
-        source: "/password-reset",
-        destination: "/passwordReset",
+        source: "/password-reset/:path*",
+        destination: "/passwordReset/:path*",
       },
-      {
-        source: "/aktuelles",
-        destination: "/hilfeAktuelles",
-      },
-      {
-        source: "/hilfe",
-        destination: "/hilfeAktuelles",
-      },
-      {
-        source: "/checkout/:id",
-        destination: "/checkout/:id",
-      },
+
+      // ✅ Appointment routes (more specific)
       {
         source: "/appointment/confirmed/:token",
         destination: "/scheduling/appointment/confirmed/:token",
@@ -61,54 +54,55 @@ const nextConfig = {
         source: "/appointment/cancellation/:id",
         destination: "/scheduling/appointment/cancellation/:id",
       },
-      {
-        source: "/app/user-settings",
-        destination: "/app/userSettings",
-      },
-      {
-        source: "/app/user-settings/kontakDaten",
-        destination: "/app/userSettings/kontakDaten",
-      },
+
+      // ✅ User settings (specific routes before general)
       {
         source: "/app/user-settings/2fa",
-        destination: "/app/userSettings/twoFA",
+        destination: "/admin/userSettings/twoFA",
       },
       {
         source: "/app/user-settings/change-login",
-        destination: "/app/userSettings/changeLogin",
+        destination: "/admin/userSettings/changeLogin",
+      },
+      {
+        source: "/app/user-settings/kontakDaten",
+        destination: "/admin/userSettings/kontakDaten",
+      },
+      { source: "/app/user-settings", destination: "/admin/userSettings" },
+
+      // ✅ CMS editing (more specific first)
+      {
+        source: "/app/cms/edit/settings/:pageId*",
+        destination: "/admin/cms/edit/:pageId*",
       },
       {
         source: "/app/cms/edit/:pageId*",
-        destination: "/app/cms/edit/:pageId*",
+        destination: "/admin/cms/edit/:pageId*",
       },
-      {
-        source: "/app/cms/edit/settings/:pageId*",
-        destination: "/app/cms/edit/:pageId*",
-      },
+
+      // ✅ Scheduling & Services
       {
         source: "/app/scheduling/services/:path*",
-        destination: "/app/scheduling/services/:path*",
+        destination: "/admin/scheduling/services/:path*",
       },
-      {
-        source: "/scheduling/:path*",
-        destination: "/scheduling/:path*",
-      },
-      {
-        source: "/app/tickets/:id",
-        destination: "/app/tickets/:id",
-      },
+      { source: "/scheduling/:path*", destination: "/scheduling/:path*" },
+
+      // ✅ Other specific routes
+      { source: "/app/tickets/:id", destination: "/admin/tickets/:id" },
       {
         source: "/app/products/edit/:id",
-        destination: "/app/products/edit/:id",
+        destination: "/admin/products/edit/:id",
       },
       {
         source: "/app/external-user/:path*",
-        destination: "/app/externalUser/:path*",
+        destination: "/admin/externalUser/:path*",
       },
-      {
-        source: "/:pageType/:id*",
-        destination: "/app/cms/:pageType/:id*",
-      },
+
+      // ✅ Catch-all: `/app/:path*` should always be last
+      { source: "/app/:path*", destination: "/admin/:path*" },
+
+      // ✅ CMS general pages
+      { source: "/:pageType/:id*", destination: "/admin/cms/:pageType/:id*" },
     ];
   },
 };

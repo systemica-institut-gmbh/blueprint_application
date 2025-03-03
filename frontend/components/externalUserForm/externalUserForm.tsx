@@ -1,8 +1,10 @@
+"use client";
+
 import { FocusEvent } from "react";
+import { themeMessages } from "@shared/constants";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import SingleDatePicker from "@blueprint/frontend/components/datePicker/singleDatePicker";
-import { themeMessages } from "@shared/constants";
 
 /**
  * Props for the ExternalUserFormFields component

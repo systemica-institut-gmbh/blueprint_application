@@ -1,16 +1,18 @@
+"use client";
+
 import { useCallback, useContext, useMemo } from "react";
-import { useRouter } from "next/router";
-import { MultiContactBoxProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
+import { useRouter } from "next/navigation";
 import { CMSContext } from "context/cms.context";
-import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { themeMessages } from "@shared/constants";
 import DeleteElement from "views/cms/deleteElement";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
-import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
-import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
-import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import ContactModel from "components/contact/contactModel";
 import { themeColors } from "constants/colorCodes";
+import { themeMessages } from "@shared/constants";
+import { MultiContactBoxProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
+import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
+import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
+import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 
 /**
  * MultiContactBox component displays a list of contact items with edit functionality.
@@ -27,7 +29,7 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
   const router = useRouter();
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   // Get the component array from the item
@@ -158,9 +160,8 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
             {componentArr?.map((row, itemIndex) => (
               <div
                 key={itemIndex}
-                className={`box-shadow-hover min-h-[197px] h-auto border-[1px] bg-white border-AddMoreBtnBorder p-4 relative ${
-                  !isEdit ? "cursor-pointer" : ""
-                }`}
+                className={`box-shadow-hover min-h-[197px] h-auto border-[1px] bg-white border-AddMoreBtnBorder p-4 relative ${!isEdit ? "cursor-pointer" : ""
+                  }`}
                 onClick={() => {
                   if (!isEdit) {
                     CMSDispatch({
@@ -173,7 +174,7 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
                         },
                       },
                     });
-                    router.push("/kontakt");
+                    router.push("/contact");
                   }
                 }}
               >

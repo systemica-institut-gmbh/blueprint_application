@@ -1,21 +1,23 @@
+"use client";
+
 import React, { useCallback, useContext, useEffect, useState } from "react";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { AxiosError } from "axios";
 import { CMSContext } from "context/cms.context";
-import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import TextInput from "@blueprint/frontend/components/textInput/textInput";
+import { SelectChangeEvent } from "@mui/material/Select";
+import { deleteByIdService, getAllService } from "services/cms/cmsService";
 import { themeColors } from "constants/colorCodes";
-import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
+import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { CMSList } from "@shared/interfaces/cmsInterface";
 import { CMSState } from "@shared/interfaces/contextInterface";
+import { TableColumn } from "@shared/interfaces/generalInterface";
+import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
+import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import Table from "@blueprint/frontend/components/table/table";
-import { deleteByIdService, getAllService } from "services/cms/cmsService";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
-import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import DropdownMultiSelect from "@blueprint/frontend/components/dropdown/dropdownMulti";
-import { SelectChangeEvent } from "@mui/material/Select";
-import { TableColumn } from "@shared/interfaces/generalInterface";
 import Confirmation from "@blueprint/frontend/components/confirmation/confirmation";
 
 /**

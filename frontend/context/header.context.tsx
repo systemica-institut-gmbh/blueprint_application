@@ -1,5 +1,7 @@
-import { HeaderAction, HeaderContextType, HeaderProviderProps, HeaderState } from "@shared/interfaces/contextInterface";
+"use client";
+
 import React, { createContext, useReducer } from "react";
+import { HeaderAction, HeaderContextType, HeaderProviderProps, HeaderState } from "@shared/interfaces/contextInterface";
 
 /**
  * Creates a context for header-related state management.

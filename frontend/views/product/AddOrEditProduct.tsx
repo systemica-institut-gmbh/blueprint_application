@@ -1,7 +1,13 @@
-import TextInput from "@blueprint/frontend/components/textInput/textInput";
+"use client";
+
+import { useEffect } from "react";
+import { AxiosError } from "axios";
+import { useParams, useRouter } from "next/navigation";
 import { SubmitHandler, useForm } from "react-hook-form";
-import { ProductFormValues } from "../../../shared/interfaces/productInterface";
 import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
+import { ProductFormValues } from "@shared/interfaces/productInterface";
+import { themeMessages } from "@shared/constants";
+import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import CustomSwitch from "@blueprint/frontend/components/switch/switch";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
@@ -11,10 +17,6 @@ import {
   getProduct,
 } from "@blueprint/frontend/services/product/productService";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { AxiosError } from "axios";
-import { themeMessages } from "@shared/constants";
-import { useRouter } from "next/router";
-import { useEffect } from "react";
 
 const AddOrEditProduct = () => {
   // Initialize react-hook-form methods and validation
@@ -32,16 +34,16 @@ const AddOrEditProduct = () => {
 
   const router = useRouter();
   // Fetch product details if id is provided
-  const { id } = router.query as { id: string };
+  const { id } = useParams()
   useEffect(() => {
     if (!id) return;
     (async () => {
       try {
-        const response = await getProduct(id);
+        const response = await getProduct(id as string);
         const data = response.data.data;
         reset(data);
       } catch (error) {
-        errorResponseApiHandler(error as AxiosError);
+        errorResponseApiHandler(error as AxiosError, router);
       }
     })();
   }, [id]);
@@ -56,7 +58,7 @@ const AddOrEditProduct = () => {
       }
 
       const res = id
-        ? await updateProductService(id, data)
+        ? await updateProductService(id as string, data)
         : await createProductService(data);
 
       if (res.status === 201 || res.status === 200) {
@@ -66,7 +68,7 @@ const AddOrEditProduct = () => {
       reset();
       router.push("/app/products");
     } catch (error: unknown) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
       return false;
     }
   };

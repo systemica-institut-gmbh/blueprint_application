@@ -1,11 +1,13 @@
+"use client";
+
 // AddressDetails.tsx
 import { useContext } from "react";
 import { MenuItem } from "@mui/material";
-import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import { AuthContext } from "context/auth.context";
+import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
-import { themeMessages } from "@shared/constants";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
+import { themeMessages } from "@shared/constants";
 
 /**
  * AddressDetails Component renders a form to input and update address and payment details.

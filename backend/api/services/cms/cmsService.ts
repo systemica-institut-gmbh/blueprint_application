@@ -498,7 +498,7 @@ export const getPageByIdService = async (id: string): Promise<Object> => {
     return {
       status: 200,
       message: themeMessages.DataRetrivedSuccess,
-      data: { ...data, kit: kits },
+      data: { ...data.toObject(), kit: kits },
     };
   } else {
     return {

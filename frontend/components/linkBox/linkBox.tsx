@@ -1,13 +1,15 @@
-import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { themeMessages } from "@shared/constants";
-import { LinkBoxProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
-import { CMSContext } from "context/cms.context";
+"use client";
+
 import { useCallback, useContext, useMemo } from "react";
 import LinkBoxModel from "./linkBoxModel";
 import { themeColors } from "constants/colorCodes";
-import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
+import { CMSContext } from "context/cms.context";
 import DeleteElement from "views/cms/deleteElement";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
+import { themeMessages } from "@shared/constants";
+import { LinkBoxProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
+import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
 
@@ -27,7 +29,7 @@ const LinkBox: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElemen
   // Context for managing CMS state and dispatching actions.
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   // Array of components to display, derived from the item prop.

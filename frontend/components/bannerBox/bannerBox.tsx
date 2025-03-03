@@ -1,12 +1,14 @@
+"use client";
+
 import { useCallback, useContext, useMemo } from "react";
-import { BannerBoxProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
 import { CMSContext } from "context/cms.context";
-import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { themeMessages } from "@shared/constants";
 import DeleteElement from "views/cms/deleteElement";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
+import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import BannerBoxComp from "@blueprint/frontend/components/bannerBox/bannerBox";
+import { BannerBoxProps, PageJsonItem } from "@shared/interfaces/cmsInterface";
+import { themeMessages } from "@shared/constants";
 
 /**
  * BannerBox component for displaying and managing a list of banner components.
@@ -21,7 +23,7 @@ const BannerBox: React.FC<BannerBoxProps> = ({ item, index, isEdit = true, addEl
   // Access CMS context for state and dispatch functions
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   // Memoize updated pageJson state and component array

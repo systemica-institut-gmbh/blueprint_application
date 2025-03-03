@@ -1,19 +1,21 @@
+"use client";
+
 import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { AxiosError } from "axios";
 import ProductItem from "./ProductItem";
 import { IProduct } from "@blueprint/shared/interfaces/productInterface";
 import { getProducts } from "@blueprint/frontend/services/product/productService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { AxiosError } from "axios";
 
 export default function ProductPageView() {
+  const router = useRouter()
   // states
-  const [isLoading, setLoading] = useState(false);
   const [products, setProducts] = useState<IProduct[]>([]);
 
   // fetch data
   const fetchData = useCallback(async () => {
     try {
-      setLoading(true);
       const response = await getProducts();
 
       const responseList = response?.data?.data?.products;
@@ -22,9 +24,7 @@ export default function ProductPageView() {
         setProducts(responseList);
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
-    } finally {
-      setLoading(false);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   }, []);
   useEffect(() => {

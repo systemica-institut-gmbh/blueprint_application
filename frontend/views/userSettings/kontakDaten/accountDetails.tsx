@@ -1,10 +1,12 @@
+"use client";
+
 // AccountDetails.tsx
-import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import { useContext } from "react";
 import zxcvbn from "zxcvbn";
 import { AuthContext } from "context/auth.context";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
+import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import { themeMessages } from "@shared/constants";
 
 /**

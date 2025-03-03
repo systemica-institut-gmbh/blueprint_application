@@ -1,19 +1,21 @@
-import { SubmitHandler } from "react-hook-form";
+"use client";
+
 import { useCallback, useContext, useState } from "react";
+import { SubmitHandler } from "react-hook-form";
 import { AxiosError } from "axios";
-import { useRouter } from "next/router";
+import { useRouter } from "next/navigation";
 import { AuthContext } from "context/auth.context";
-import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
-import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
-import { disable2FAService, updateOtpService, validateOtpService } from "@blueprint/frontend/services/auth/authService";
 import { themeColors } from "constants/colorCodes";
-import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
-import { DeleteIcon, EditIcon } from "@blueprint/frontend/components/icons/icons";
 import TotpForm from "./totpForm";
 import LinkAuthenticator from "./linkAuthenticator";
 import RecoveryCode from "./recoveryCode";
 import UpdateAuthenticator from "./updateAuthenticator";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
+import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
+import { disable2FAService, updateOtpService, validateOtpService } from "@blueprint/frontend/services/auth/authService";
+import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
+import { DeleteIcon, EditIcon } from "@blueprint/frontend/components/icons/icons";
 
 /**
  * `TwoFA` component handles the 2-factor authentication settings for the user.
@@ -53,7 +55,7 @@ const TwoFA = () => {
 
   const { dispatch: AuthDispatch, state: AuthState } = useContext(AuthContext) || {
     state: { userData: { email: "" } },
-    dispatch: () => {},
+    dispatch: () => { },
   };
 
   const tfaEnabled = (AuthState?.userData as { tfaEnabled: boolean })?.tfaEnabled;

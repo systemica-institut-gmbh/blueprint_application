@@ -1,5 +1,7 @@
+"use client";
+
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/router";
+import { useParams, useRouter } from "next/navigation";
 import { AxiosError } from "axios";
 import dayjs, { Dayjs } from "dayjs";
 import InviterInfo from "../user/inviterInfo";
@@ -38,7 +40,7 @@ const AppointmentAction: React.FC<AppointmentActionProps> = ({
     handleSubmit
 }) => {
     const router = useRouter();
-    const { token } = router.query; // token: string | string[] | undefined
+    const { token } = useParams(); // token: string | string[] | undefined
 
     const [date, setDate] = useState<Dayjs | null>(null); // State to store selected date
     const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>(""); // State to store selected time slot

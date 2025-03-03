@@ -1,7 +1,8 @@
+"use client";
+
 import Link from "next/link";
-import BlinkingBulb from "@blueprint/frontend/components/blinkingBulb/blinkingBulb";
-import { useEffect, useState } from "react";
 import { footerPageLinks } from "constants/pageLinks";
+import BlinkingBulb from "@blueprint/frontend/components/blinkingBulb/blinkingBulb";
 
 // Array for page links; can be dynamically populated
 
@@ -38,7 +39,7 @@ const Footer: React.FC<{ authFooter?: boolean }> = ({ authFooter = false }) => {
         </footer>
       )}
       {!authFooter && (
-        <footer className="footer py-8 sm:py-12 interFonts overflow-hidden">
+        <footer className="footer py-8 sm:py-12 interFonts">
           <div className="wrap">
             <div className="footerContents md:flex md:flex-wrap mb-10 items-start justify-between">
               {/* About Section */}

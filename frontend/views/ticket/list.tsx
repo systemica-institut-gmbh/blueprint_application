@@ -1,28 +1,27 @@
-import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { AxiosError } from "axios";
-import { themeColors } from "constants/colorCodes";
-import { useRouter } from "next/router";
+"use client";
+
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { getTicketOwners, getTickets } from "services/ticket/ticketService";
-import { ITicket } from "@shared/interfaces/ticketInterface";
-import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
-import TextInput from "@blueprint/frontend/components/textInput/textInput";
-import { AuthContext } from "context/auth.context";
-import DateRangePicker from "@blueprint/frontend/components/datePicker/dateRangePicker";
-import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
-import { getAllUserAndAnonUsers } from "services/user/userService";
-import { TicketContext } from "context/ticket.context";
-import Chip from "@blueprint/frontend/components/chip/chip";
+import { AxiosError } from "axios";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import CustomDropdown from "./customDropdown";
+import TicketListTable from "./ticketListTable";
+import { getTicketOwners, getTickets } from "services/ticket/ticketService";
+import { getAllUserAndAnonUsers } from "services/user/userService";
+import { AuthContext } from "context/auth.context";
+import { TicketContext } from "context/ticket.context";
+import Breadcrumbs from "components/breadCrumbs/breadCrumbs";
 import OutsideClickHandler from "components/outsideClickHandler/outsideClickHandler";
 import PrimaryDropdownSelect from "components/filterButton/filterButton";
-import {
-  allocationDropdownData,
-  statusDropDownData,
-} from "constants/filterData";
-import { formatDateRange } from "utils/ticketHelpers";
-import TicketListTable from "./ticketListTable";
 import FilterButtonMultiSelect from "components/filterButtonMultiSelect/filterButtonMultiSelect";
+import { allocationDropdownData, statusDropDownData } from "constants/filterData";
+import { themeColors } from "constants/colorCodes";
+import { formatDateRange } from "utils/ticketHelpers";
+import { ITicket } from "@shared/interfaces/ticketInterface";
+import TextInput from "@blueprint/frontend/components/textInput/textInput";
+import DateRangePicker from "@blueprint/frontend/components/datePicker/dateRangePicker";
+import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
+import Chip from "@blueprint/frontend/components/chip/chip";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 
 export default function TicketList() {
   const { state: AuthState } = useContext(AuthContext) || {
@@ -42,12 +41,12 @@ export default function TicketList() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false); // Track loading state
   const [hasMore, setHasMore] = useState(true);
-  const { status } = router.query;
+  const { status } = useParams();
   const [allocation, setAllocation] = useState("");
   const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string, userDetails: any }[]>([]);
   const [users, setUsers] = useState<{ label: string; value: string; userDetails: any }[]>([]);
   const ticketContext = useContext(TicketContext);
-  const { pathname } = useRouter();
+  const pathname = usePathname();
   const [filterOptions, setFilterOptions] = useState<string[]>([]);
   const [searchPerson, setSearchPerson] = useState("");
   const [openPersonSelect, setOpenPersonSelect] = useState(false);
@@ -126,7 +125,7 @@ export default function TicketList() {
         );
       }
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   }
   useEffect(() => {
@@ -183,12 +182,12 @@ export default function TicketList() {
           });
           setHasMore(
             responseData?.totalCount >
-              pagenum *
-                parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
+            pagenum *
+            parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
           ); // Check if more data exists
         }
       } catch (error) {
-        errorResponseApiHandler(error as AxiosError);
+        errorResponseApiHandler(error as AxiosError, router);
       } finally {
         setIsLoading(false);
         scrolled = false;
@@ -241,7 +240,7 @@ export default function TicketList() {
           })) as any[]
         );
       } catch (error) {
-        errorResponseApiHandler(error as AxiosError);
+        errorResponseApiHandler(error as AxiosError, router);
       } finally {
         setIsLoading(false);
       }
@@ -361,8 +360,8 @@ export default function TicketList() {
           {pathname === "/app/tickets/my"
             ? "Meine Tickets"
             : pathname === "/app/tickets"
-            ? "Alle Tickets"
-            : ""}
+              ? "Alle Tickets"
+              : ""}
         </p>
         <div className="flex items-center space-x-4">
           <TextInput
@@ -456,16 +455,16 @@ export default function TicketList() {
                       searchPerson
                         ? userAndAnonUsers
                         : [
-                            {
-                              label: AuthState.userData?.email,
-                              value: AuthState.userData?._id,
-                              userDetails: {
-                                nachname: AuthState.userData?.nachname,
-                                vorname: AuthState.userData?.vorname,
-                                logo: AuthState.userData?.logo,
-                              },
+                          {
+                            label: AuthState.userData?.email,
+                            value: AuthState.userData?._id,
+                            userDetails: {
+                              nachname: AuthState.userData?.nachname,
+                              vorname: AuthState.userData?.vorname,
+                              logo: AuthState.userData?.logo,
                             },
-                          ]
+                          },
+                        ]
                     }
                     onChange={(e, value: any) => {
                       setSearchQueryPerson(value?.label);

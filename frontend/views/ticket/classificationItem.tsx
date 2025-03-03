@@ -1,6 +1,8 @@
+"use client";
+
 import React from 'react';
-import { DeleteIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import { themeColors } from "constants/colorCodes";
+import { DeleteIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
 
 const ClassificationItem = ({
   handleEdit,

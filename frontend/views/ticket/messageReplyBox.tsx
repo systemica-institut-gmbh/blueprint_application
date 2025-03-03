@@ -1,22 +1,25 @@
+"use client";
+
+import { useContext, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AxiosError } from "axios";
-import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
-import MarkdownEditor from "@blueprint/frontend/components/markdownEditor/markdownEditor";
 import { SubmitHandler, useForm } from "react-hook-form";
 import markdownit from "markdown-it";
-import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { ticketDeskReplyService } from "@blueprint/frontend/services/ticket/ticketService";
-import { useContext, useEffect, useRef, useState } from "react";
 import { AuthContext } from "context/auth.context";
-import CustomSwitch from "@blueprint/frontend/components/switch/switch";
-import CircularProgress from "@blueprint/frontend/components/circularProgress/circularProgress";
 import { Grid } from "@mui/material";
 import { themeColors } from "../../constants/colorCodes";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import MarkdownEditor from "@blueprint/frontend/components/markdownEditor/markdownEditor";
+import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+import { ticketDeskReplyService } from "@blueprint/frontend/services/ticket/ticketService";
+import CustomSwitch from "@blueprint/frontend/components/switch/switch";
+import CircularProgress from "@blueprint/frontend/components/circularProgress/circularProgress";
 import FileUploadWrapper from "@blueprint/frontend/components/dragDropFileUpload/fileUploadWrapper";
 import {
   getSanitationTokenService,
   processFileService,
 } from "@blueprint/frontend/services/fileSanitation/fileSanitationService";
- 
+
 
 interface MessageReplyInputs {
   textAsHtml: string;
@@ -31,6 +34,7 @@ export default function MessageReplyBox({
   id?: string;
   fetchData: any;
 }) {
+  const router = useRouter();
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null },
   };
@@ -158,13 +162,13 @@ export default function MessageReplyBox({
         fetchData();
         reset();
         setUploadedFiles([]);
-       // toast.custom(<Toast message="Reply submitted successfully!" />);
+        // toast.custom(<Toast message="Reply submitted successfully!" />);
         return true;
       } else {
         return false;
       }
     } catch (error: unknown) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
       return false;
     }
   };
@@ -196,7 +200,7 @@ export default function MessageReplyBox({
                 }}
                 key={file.name}
               >
-                {loading && <CircularProgress size={5}/>}
+                {loading && <CircularProgress size={5} />}
                 <div className="mr-2">
                   <svg
                     className="attachIcon"
