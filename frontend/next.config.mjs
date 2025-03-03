@@ -3,111 +3,124 @@ import path from "path";
 const basePath = process.cwd();
 
 const nextConfig = {
-  reactStrictMode: process.env.NODE_ENV === "development" ? true : false,
-  webpack: (config, { isServer }) => {
-    // Resolve aliases
+  reactStrictMode: process.env.NODE_ENV === "development",
+  // Enable external directory usage
+  experimental: { externalDir: true },
+
+  webpack: (config) => {
     config.resolve.alias = {
       ...config.resolve.alias,
       "@blueprint/frontend": path.resolve(basePath, "../blueprint/frontend"),
       "@blueprint/shared": path.resolve(basePath, "../blueprint/shared"),
+      "@maintenance": path.resolve(basePath, "../maintenance"),
       "@/*": path.resolve(basePath, "frontend/*"),
-      // Ensure both projects use the same React instance
-      react: path.resolve(basePath, "node_modules/react"),
-      "react-dom": path.resolve(basePath, "node_modules/react-dom"),
-      // Add more aliases as needed
+      "@blueprint/frontend/constants": path.resolve(
+        basePath,
+        "frontend/constants/*"
+      ),
     };
 
     // Configure TypeScript loader
     config.module.rules.push({
       test: /\.(ts|tsx)$/,
-      use: {
-        loader: "babel-loader",
-        options: {
-          presets: ["next/babel"],
-        },
-      },
+      use: { loader: "babel-loader", options: { presets: ["next/babel"] } },
     });
 
     return config;
   },
+
   async rewrites() {
     return [
+      // 🔹 Static & Authentication Routes
       {
-        source: "/password-reset",
-        destination: "/passwordReset",
+        source: "/password-reset/:path*",
+        destination: "/blueprintPages/passwordReset/:path*",
       },
-      {
-        source: "/aktuelles",
-        destination: "/hilfeAktuelles",
-      },
-      {
-        source: "/hilfe",
-        destination: "/hilfeAktuelles",
-      },
-      {
-        source: "/checkout/:id",
-        destination: "/checkout/:id",
-      },
+      { source: "/manage-cookie", destination: "/blueprintPages/manageCookie" },
+      { source: "/aktuelles", destination: "/blueprintPages/helpNews" },
+      { source: "/hilfe", destination: "/blueprintPages/helpNews" },
+
+      // 🔹 Appointment & Scheduling Routes
       {
         source: "/appointment/confirmed/:token",
-        destination: "/scheduling/appointment/confirmed/:token",
+        destination: "/blueprintPages/scheduling/appointment/confirmed/:token",
       },
       {
         source: "/appointment/reschedule/:token",
-        destination: "/scheduling/appointment/reschedule/:token",
+        destination: "/blueprintPages/scheduling/appointment/reschedule/:token",
       },
       {
-        source: "/appointment/cancellation/:id",
-        destination: "/scheduling/appointment/cancellation/:id",
-      },
-      {
-        source: "/app/user-settings",
-        destination: "/app/userSettings",
-      },
-      {
-        source: "/app/user-settings/kontakDaten",
-        destination: "/app/userSettings/kontakDaten",
-      },
-      {
-        source: "/app/user-settings/2fa",
-        destination: "/app/userSettings/twoFA",
-      },
-      {
-        source: "/app/user-settings/change-login",
-        destination: "/app/userSettings/changeLogin",
-      },
-      {
-        source: "/app/cms/edit/:pageId*",
-        destination: "/app/cms/edit/:pageId*",
-      },
-      {
-        source: "/app/cms/edit/settings/:pageId*",
-        destination: "/app/cms/edit/:pageId*",
-      },
-      {
-        source: "/app/scheduling/services/:path*",
-        destination: "/app/scheduling/services/:path*",
+        source: "/appointment/cancellation/:token",
+        destination:
+          "/blueprintPages/scheduling/appointment/cancellation/:token",
       },
       {
         source: "/scheduling/:path*",
-        destination: "/scheduling/:path*",
+        destination: "/blueprintPages/scheduling/:path*",
+      },
+
+      // 🔹 User Settings Routes
+      {
+        source: "/app/user-settings/2fa",
+        destination: "/blueprintPages/admin/userSettings/twoFA",
       },
       {
-        source: "/app/tickets/:id",
-        destination: "/app/tickets/:id",
+        source: "/app/user-settings/change-login",
+        destination: "/blueprintPages/admin/userSettings/changeLogin",
       },
       {
-        source: "/app/products/edit/:id",
-        destination: "/app/products/edit/:id",
+        source: "/app/user-settings/kontakDaten",
+        destination: "/blueprintPages/admin/userSettings/kontakDaten",
       },
+      {
+        source: "/app/user-settings",
+        destination: "/blueprintPages/admin/userSettings",
+      },
+
+      // 🔹 External Users & Admin Settings
       {
         source: "/app/external-user/:path*",
-        destination: "/app/externalUser/:path*",
+        destination: "/blueprintPages/admin/externalUser/:path*",
       },
       {
-        source: "/:pageType/:id*",
-        destination: "/app/cms/:pageType/:id*",
+        source: "/app/scheduling/:path*",
+        destination: "/blueprintPages/admin/scheduling/:path*",
       },
+
+      // 🔹 Ticket Routes
+      {
+        source: "/tickets/:path*",
+        destination: "/blueprintPages/tickets/:path*",
+      },
+      {
+        source: "/tickets/create-ticket/:path*",
+        destination: "/blueprintPages/tickets/createTicket/:path*",
+      },
+      {
+        source: "/tickets/time-evaluation/:path*",
+        destination: "/blueprintPages/tickets/timeEvaluation/:path*",
+      },
+
+      // 🔹 CMS Routes (Specific First)
+      {
+        source: "/app/cms/edit/settings/:pageId*",
+        destination: "/blueprintPages/admin/cms/edit/:pageId*",
+      },
+      {
+        source: "/app/cms/edit/:pageId*",
+        destination: "/blueprintPages/admin/cms/edit/:pageId*",
+      },
+      {
+        source: "/:pageType(blog|help|n)/:id*",
+        destination: "/blueprintPages/admin/cms/:pageType/:id*",
+      },
+      {
+        source: "/:path*",
+        destination: "/blueprintPages/:path*",
+      },
+
+      // 🔹 Catch-All Routes (Always Last)
+      { source: "/app/:path*", destination: "/blueprintPages/admin/:path*" },
     ];
   },
 };

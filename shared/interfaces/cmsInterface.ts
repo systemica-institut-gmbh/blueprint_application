@@ -239,3 +239,9 @@ export interface KitItem {
   componentObj: string | null;
   position: number;
 }
+
+export interface ComponentItem {
+  component: string;
+  componentArr?: any[] | null;
+  componentObj?: Record<string, any> | null;
+}
