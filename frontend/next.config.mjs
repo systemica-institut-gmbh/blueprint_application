@@ -112,7 +112,7 @@ const nextConfig = {
       },
       {
         source: "/:pageType/:id*",
-        destination: "/blueprintPages/:pageType/:id*",
+        destination: "/blueprintPages/admin/cms/:pageType/:id*",
       },
 
       // 🔹 Catch-All Routes (Always Last)

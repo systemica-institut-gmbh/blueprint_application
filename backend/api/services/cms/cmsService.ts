@@ -520,7 +520,7 @@ export const getPageByUrlTxtService = async (
   const data = await Cms.findOne({
     urlTxt: urlTxt,
     isDeleted: 0,
-  }).select("-__v -createdAt -isDeleted");
+  }).select("-__v -createdAt -isDeleted").lean();
 
   if (data !== null) {
     // Find associated kits for the CMS page
