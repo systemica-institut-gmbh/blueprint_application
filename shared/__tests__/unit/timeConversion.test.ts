@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { msToHours, convertToMilliseconds } from "../../utils/timeConversion"; 
+import { msToHours, convertToMilliseconds } from "@blueprint/shared/utils/timeConversion";
 
 describe("Describing msToHours utils function", () => {
   it("should correctly convert milliseconds to HH:mm format", () => {

@@ -29,6 +29,7 @@
       "@maintenance/*": ["../maintenance/*"],
       "@shared/*": ["../shared/*"],
       "@tasks/*": ["../tasks/*"],
+      "@blueprint/frontend/constants/*": ["constants/*"]
     },
     "incremental": true,
     "plugins": [
@@ -42,7 +43,7 @@
     "server.ts",
     "**/*.tsx",
     ".next/types/**/*.ts"
-  ],
+],
   "exclude": [
     "node_modules"
   ]

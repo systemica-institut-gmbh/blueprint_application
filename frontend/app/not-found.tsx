@@ -1,21 +1,8 @@
 "use client";
 
-import React from "react";
-import { Layout } from "components/layout/layout";
-import Error from "@blueprint/frontend/components/error/error";
+import { FC } from "react";
+import DefaultNotFound from "@blueprint/frontend/app/not-found";
 
-/**
- * Custom error page for handling global errors
- *
- * @returns {JSX.Element} The rendered error page
- */
-const GlobalErrorPage: React.FC = () => {
-    return (
-        <Layout>
-            <Error />
-        </Layout>
-    );
-};
+const NotFound: FC = DefaultNotFound;
 
-export default GlobalErrorPage;
-
+export default NotFound;
