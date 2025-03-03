@@ -1,16 +1,16 @@
+import { useContext } from "react";
+import { useRouter } from "next/router";
+import Link from "next/link";
+import { AxiosError } from "axios";
+import { AuthContext } from "context/auth.context";
+import { themeColors } from "constants/colorCodes";
+import PrimaryDropdownSelect from "components/filterButton/filterButton";
+import { TableColumn } from "@shared/interfaces/generalInterface";
 import { EditIcon } from "@blueprint/frontend/components/icons/icons";
 import Table from "@blueprint/frontend/components/table/table";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { IProduct } from "@blueprint/shared/interfaces/productInterface";
-import { TableColumn } from "@shared/interfaces/generalInterface";
-import { AxiosError } from "axios";
-import PrimaryDropdownSelect from "components/filterButton/filterButton";
-import { themeColors } from "constants/colorCodes";
-import { AuthContext } from "context/auth.context";
-import Link from "next/link";
-import { useRouter } from "next/router";
-import { useContext } from "react";
-import { updateProductStatus } from "services/product/productService";
+import { updateProductStatus } from "@blueprint/frontend/services/product/productService";
 
 const ProductTableList = ({
   products,

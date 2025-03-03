@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import ProductTableList from "./ProductTableList";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import type { AxiosError } from "axios";
-import { getProducts } from "services/product/productService";
+import { getProducts } from "@blueprint/frontend/services/product/productService";
 import { IProduct } from "@blueprint/shared/interfaces/productInterface";
 
 export default function ProductList() {
@@ -49,7 +49,7 @@ export default function ProductList() {
           });
           setHasMore(
             responseData?.totalCount >
-              page * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
+            page * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
           ); // Check if more data exists
         }
       } catch (error) {

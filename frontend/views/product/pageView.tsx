@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import ProductItem from "./ProductItem";
 import { IProduct } from "@blueprint/shared/interfaces/productInterface";
-import { getProducts } from "services/product/productService";
+import { getProducts } from "@blueprint/frontend/services/product/productService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
 

@@ -1,6 +1,23 @@
-version: "3.8"
-
 services:
+  maintenance:
+    container_name: blueprint-application-staging-container-maintenance
+    platform: "linux/arm64"
+    build:
+      context: .
+      dockerfile: ./docker/staging/Dockerfile.maintenance.staging
+    ports:
+      - 3001:3001
+    depends_on:
+      - backend
+    networks:
+      - blueprint-application
+    volumes:
+      - ./maintenance/public:/usr/src/app/maintenance/public
+      - /usr/src/app/maintenance/node_modules
+    environment:
+      - WATCHPACK_POLLING=true
+    restart: on-failure
+
   frontend:
     container_name: blueprint-application-staging-container-frontend
     platform: "linux/arm64"

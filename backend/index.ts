@@ -8,28 +8,22 @@ import express from "express";
 import path from "path";
 import cors from "cors";
 import bodyParser from "body-parser";
-import { connectToDatabase } from "@blueprint/shared/config";
-import {
-  apiLimiter,
-  authMiddleware,
-  maintenanceMiddleware,
-} from "@blueprint/shared/middleware";
-import { imapProcessor } from "@blueprint/backend/api/processors/email/imapProcessor";
-import { seedInitialData } from "./api/config/seedInitialDataConfig";
-import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
 import cookieParser from "cookie-parser";
 import { exec } from "child_process";
-import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
 import morgan from "morgan";
+import { connectToDatabase } from "@blueprint/shared/config";
+import { apiLimiter, authMiddleware, maintenanceMiddleware } from "@blueprint/shared/middleware";
+import { imapProcessor } from "@blueprint/backend/api/processors/email/imapProcessor";
+import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
+import { notFoundHandler, globalErrorHandler } from "@blueprint/shared/middleware/error.middleware";
+import { seedInitialData } from "api/config/seedInitialDataConfig";
+import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
 import { router } from "api/routes";
 import { traceMiddleware } from "@blueprint/shared/middleware/requestTracingMiddleware";
-import {
-  notFoundHandler,
-  globalErrorHandler,
-} from "@blueprint/shared/middleware/error.middleware";
 import { initRequestTracing } from "@blueprint/shared/utils/OTelInstrumentation";
 import "./config/pdfConfig";
 import "./config/emailConfig";
+import "./config/pdfConfig";
 
 const app = express();
 
@@ -54,6 +48,9 @@ process.on("SIGUSR1", () => {
     });
   });
 });
+
+// Use the maintenance mode middleware globally
+app.use(maintenanceMiddleware);
 
 // Middleware to parse JSON bodies
 app.use(bodyParser.json());
@@ -96,9 +93,6 @@ app.use(cors(corsOptions));
 
 // Trust proxy setting to handle 'X-Forwarded-For' header correctly
 app.set("trust proxy", 1);
-
-// Use the maintenance mode middleware globally
-app.use(maintenanceMiddleware);
 
 // Serve static files from the "public" directory
 app.use("/uploads", express.static(path.join(__dirname, "public", "uploads")));
@@ -148,7 +142,7 @@ imapProcessor();
 initVault();
 
 // Connect to the database
-connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => {})
+connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => { })
   .then(() => {
     // Use the routes with the "/api" prefix
     app.use("/api", router);

@@ -29,12 +29,12 @@ COPY ../../tasks ./tasks
 COPY ../../shared ./shared
 COPY ../../blueprint/tasks ./blueprint/tasks
 COPY ../../blueprint/shared ./blueprint/shared
+COPY ../../blueprint/backend ./blueprint/backend
 
 # Copy environment variables to the build output directory
 COPY ../../tasks/.env.staging /usr/src/app/tasks/dist/tasks/.env.staging
 COPY ../../shared/.env.staging /usr/src/app/tasks/dist/shared/.env.staging
 COPY ../../blueprint/tasks/.env.staging /usr/src/app/tasks/dist/blueprint/tasks/.env.staging
-COPY ../../blueprint/shared/.env.staging /usr/src/app/tasks/dist/blueprint/shared/.env.staging
 
 # Remove existing node_modules to avoid issues
 RUN rm -rf node_modules
@@ -42,6 +42,7 @@ RUN rm -rf node_modules
 # Install dependencies
 RUN cd ./blueprint/tasks && npm install && npm install tsconfig-paths
 RUN cd ./blueprint/shared && npm install && npm install tsconfig-paths
+RUN cd ./blueprint/backend && npm install && npm install tsconfig-paths
 RUN cd ./tasks && npm install && npm install tsconfig-paths
 RUN cd ./shared && npm install
 

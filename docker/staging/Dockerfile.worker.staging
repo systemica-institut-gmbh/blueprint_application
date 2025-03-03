@@ -66,9 +66,6 @@ RUN npm run build
 # COPY ../../worker/.env.staging /usr/src/app/worker/dist/worker/.env.staging
 COPY ../../shared/.env.staging /usr/src/app/worker/dist/shared/.env.staging
 COPY ../../backend/.env.staging /usr/src/app/worker/dist/backend/.env.staging
-# COPY ../../blueprint/worker/.env.staging /usr/src/app/worker/dist/blueprint/worker/.env.staging
-COPY ../../blueprint/backend/.env.staging /usr/src/app/worker/dist/blueprint/backend/.env.staging
-COPY ../../blueprint/shared/.env.staging /usr/src/app/worker/dist/blueprint/shared/.env.staging
 
 # Set final working directory to backend and start the application
 WORKDIR /usr/src/app/worker

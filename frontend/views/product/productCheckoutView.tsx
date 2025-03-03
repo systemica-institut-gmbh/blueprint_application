@@ -1,13 +1,13 @@
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/router";
+import { AxiosError } from "axios";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import H4 from "@blueprint/frontend/components/h4/h4";
 import RadioButtonGroup from "@blueprint/frontend/components/radioGroup/radioGroup";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { IProduct } from "@blueprint/shared/interfaces/productInterface";
-import { AxiosError } from "axios";
-import { useRouter } from "next/router";
-import { useCallback, useEffect, useState } from "react";
-import { getProduct } from "services/product/productService";
+import { getProduct } from "@blueprint/frontend/services/product/productService";
 
 const paymentMethodOptions = [{ label: "Qonto", value: "Qonto" }];
 
@@ -64,7 +64,7 @@ export default function ProductCheckoutView() {
                     currency: "EUR",
                   }).format(
                     product?.price -
-                      (product?.price * (product?.discount || 0)) / 100
+                    (product?.price * (product?.discount || 0)) / 100
                   )}
                 </div>
                 <div className="text-right">
@@ -79,8 +79,8 @@ export default function ProductCheckoutView() {
                     currency: "EUR",
                   }).format(
                     product?.price -
-                      (product?.price * (product?.discount || 0)) / 100 +
-                      (product?.vat || 0)
+                    (product?.price * (product?.discount || 0)) / 100 +
+                    (product?.vat || 0)
                   )}
                 </div>
               </li>
@@ -94,8 +94,8 @@ export default function ProductCheckoutView() {
                       currency: "EUR",
                     }).format(
                       product?.price -
-                        (product?.price * (product?.discount || 0)) / 100 +
-                        (product?.vat || 0)
+                      (product?.price * (product?.discount || 0)) / 100 +
+                      (product?.vat || 0)
                     )}
                   </div>
                 </div>
@@ -118,8 +118,8 @@ export default function ProductCheckoutView() {
                       currency: "EUR",
                     }).format(
                       product?.price -
-                        (product?.price * (product?.discount || 0)) / 100 +
-                        (product?.vat || 0)
+                      (product?.price * (product?.discount || 0)) / 100 +
+                      (product?.vat || 0)
                     )}
                   </div>
                 </div>

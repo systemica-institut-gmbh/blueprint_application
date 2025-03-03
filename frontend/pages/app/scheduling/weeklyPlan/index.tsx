@@ -260,7 +260,7 @@ const WeeklyPlan = () => {
             dateForDay.setDate(weekStartDate.getDate() + dayIndex); // Set the date based on the day index
 
             const textTitle = servicesList
-                .filter((service) => slot?.services?.includes(service._id)) // Filter services that match the slot
+                .filter((service) => slot?.services?.map(String).includes(service._id.toString())) // Filter services that match the slot
                 .map((service) => service.serviceTitle) // Get the titles of the selected services
                 .join("<br />"); // Join titles with a line break
 
