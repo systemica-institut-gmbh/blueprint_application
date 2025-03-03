@@ -1,7 +1,9 @@
 "use client";
 
-import DefaultLayout from "@blueprint/frontend/app/layout"; // Import blueprint's page.tsx as default
+import DefaultLayout from "@blueprint/frontend/app/layout"; // Import blueprint's layout
 
-const Page = DefaultLayout; // Use custom if available, else fallback
-
-export default Page;
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+    return (
+        <DefaultLayout>{children}</DefaultLayout>
+    );
+}
