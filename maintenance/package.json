@@ -1,0 +1,49 @@
+{
+  "name": "frontend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.11.4",
+    "@emotion/styled": "^11.11.5",
+    "@mdxeditor/editor": "^3.11.0",
+    "@mui/icons-material": "^5.16.0",
+    "@mui/material": "^5.16.1",
+    "@mui/x-date-pickers": "^7.15.0",
+    "@react-oauth/google": "^0.12.1",
+    "@types/react-color": "^3.0.12",
+    "axios": "^1.7.2",
+    "dayjs": "^1.11.13",
+    "express": "^4.21.2",
+    "frontend": "file:",
+    "markdown-it": "^14.1.0",
+    "markdown-it-checkbox": "^1.1.0",
+    "next": "14.2.5",
+    "react": "^18.2.0",
+    "react-color": "^2.19.3",
+    "react-dom": "^18.2.0",
+    "react-drag-drop-files": "^2.3.10",
+    "react-dropzone": "^14.2.3",
+    "react-easy-crop": "^5.0.8",
+    "react-hook-form": "^7.34.0",
+    "react-hot-toast": "^2.4.1",
+    "react-multi-date-picker": "^4.5.2",
+    "zxcvbn": "^4.4.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/markdown-it": "^14.1.2",
+    "@types/node": "^20",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "@types/zxcvbn": "^4.4.4",
+    "postcss": "^8",
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5"
+  }
+}
