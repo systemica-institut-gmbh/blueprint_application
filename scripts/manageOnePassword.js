@@ -5,6 +5,13 @@ import { createClient, ItemCategory, ItemFieldType } from "@1password/sdk";
 const sensitiveEnv = JSON.parse(fs.readFileSync("sensitiveEnv.json", "utf-8"));
 const serviceToken = process.env.ONE_PASSWORD_SERVICE_TOKEN;
 
+/**
+ * Initializes the 1Password client using the provided service token.
+ *
+ * @returns {Promise<Client>} A promise that resolves to a 1Password client instance.
+ *
+ * @throws {Error} If the service token is not properly set or the client initialization fails.
+ */
 export async function initOnePasswordClient() {
   return createClient({
     auth: serviceToken,
@@ -13,6 +20,31 @@ export async function initOnePasswordClient() {
   });
 }
 
+// initialize the client and get the vault id
+const client = await initOnePasswordClient();
+const vaults = await client.vaults.listAll();
+let vaultId = null;
+
+for await (const vault of vaults) {
+  vaultId = vault.id;
+  break;
+}
+
+if (!vaultId) {
+  throw new Error("Vault not found");
+}
+
+/**
+ * Fetches sensitive environment variables from 1Password vault.
+ *
+ * @param {Client} client - 1Password client instance
+ *
+ * @returns {Promise<Record<string, string | null>>} A promise that resolves to an object containing the sensitive environment
+ *   variables as key-value pairs. The keys are the sensitive environment variable
+ *   names, and the values are the corresponding values from 1Password vault.
+ *
+ * @throws {Error} If the vault is not found.
+ */
 export async function fetchSensitiveCredentialsFromOnePassword(client) {
   const vaults = await client.vaults.listAll();
   let vaultId = null;
@@ -57,23 +89,6 @@ export async function fetchSensitiveCredentialsFromOnePassword(client) {
   }
 
   return results;
-}
-
-const client = await initOnePasswordClient();
-const res = await fetchSensitiveCredentialsFromOnePassword(client);
-// console.log(res);
-
-// maybe convert this thing into a function
-const vaults = await client.vaults.listAll();
-let vaultId = null;
-
-for await (const vault of vaults) {
-  vaultId = vault.id;
-  break;
-}
-
-if (!vaultId) {
-  throw new Error("Vault not found");
 }
 
 // Function for managing sensitive environment variables
@@ -256,6 +271,6 @@ async function removeEnvVariableFromOnePassword(client, vaultId) {
 
   console.log("Selected item ID:", itemId);
 
-  //   await client.items.delete(vaultId, itemId);
-  //   console.log(` Variable removed successfully!`);
+  await client.items.delete(vaultId, itemId);
+  console.log(` Variable removed successfully!`);
 }
