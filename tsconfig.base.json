@@ -35,36 +35,17 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@shared/*": [
-        "shared/*"
-      ],
-      "@backend/*": [
-        "blueprint/backend/*"
-      ],
-      "@tasks/*": [
-        "blueprint/tasks/*"
-      ],
-      "@frontend/*": [
-        "blueprint/frontend/*"
-      ],
-      "@worker/*": [
-        "blueprint/worker/*"
-      ],
-      "@blueprint/shared/*": [
-        "blueprint/shared/*"
-      ],
-      "@blueprint/backend/*": [
-        "blueprint/backend/*"
-      ],
-      "@blueprint/tasks/*": [
-        "blueprint/tasks/*"
-      ],
-      "@blueprint/frontend/*": [
-        "blueprint/frontend/*"
-      ],
-      "@blueprint/worker/*": [
-        "blueprint/worker/*"
-      ],
+      "@shared/*": ["shared/*"],
+      "@backend/*": ["backend/*"],
+      "@tasks/*": ["tasks/*"],
+      "@frontend/*": ["frontend/*"],
+      "@worker/*": ["worker/*"],
+      "@blueprint/shared/*": ["blueprint/shared/*"],
+      "@blueprint/backend/*": ["blueprint/backend/*"],
+      "@blueprint/tasks/*": ["blueprint/tasks/*"],
+      "@blueprint/frontend/*": ["blueprint/frontend/*"],
+      "@blueprint/worker/*": ["blueprint/worker/*"],
+      "@maintenance/*": ["maintenance/*"]
     }
   }
 }

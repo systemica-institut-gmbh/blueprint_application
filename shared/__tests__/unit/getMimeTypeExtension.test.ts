@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getMimeTypeFromExtension } from "../../utils/getMimeTypeExtension";
+import { getMimeTypeFromExtension } from "@blueprint/shared/utils/getMimeTypeExtension";
 
 describe("getMimeTypeFromExtension", () => {
   it("should return correct MIME type for known extensions", () => {

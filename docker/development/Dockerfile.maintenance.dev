@@ -1,0 +1,14 @@
+FROM node:20-alpine
+
+# Set the working directory
+WORKDIR /usr/src/app/maintenance
+
+# Install build dependencies and global packages
+RUN apk add --no-cache python3 make g++ && \
+    npm install -g ts-node
+
+# Expose the port the maintenance runs on
+EXPOSE 3001
+
+# The command will be specified in docker-compose.yml
+CMD sh -c "cd /usr/src/app/maintenance && npm install && npm run dev"
