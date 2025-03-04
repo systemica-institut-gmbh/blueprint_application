@@ -8,73 +8,13 @@ import inquirer from "inquirer";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { generateAssymetricKeysAndUpdateEnv } from "./generateKeys.js";
-import { createClient } from "@1password/sdk";
+import {
+  initOnePasswordClient,
+  fetchSensitiveCredentialsFromOnePassword,
+} from "./manageOnePassword.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-
-const serviceToken = process.env.ONE_PASSWORD_SERVICE_TOKEN;
-console.log(serviceToken);
-
-const sensitiveEnv = JSON.parse(fs.readFileSync("sensitiveEnv.json", "utf-8"));
-console.log(sensitiveEnv);
-
-export async function initializeOnePasswordClient() {
-  return createClient({
-    auth: serviceToken,
-    integrationName: "My 1Password Integration",
-    integrationVersion: "v1.0.0",
-  });
-}
-
-async function fetchSecretsFromOnePassword(client) {
-  const vaults = await client.vaults.listAll();
-  let vaultId = null;
-
-  for await (const vault of vaults) {
-    vaultId = vault.id;
-    break;
-  }
-
-  if (!vaultId) {
-    throw new Error("Vault not found");
-  }
-
-  const items = await client.items.listAll(vaultId);
-  let results = {};
-
-  // Convert wildcard entries to regex patterns
-  const regexPatterns = sensitiveEnv.title.map((title) =>
-    title.includes("*") ? new RegExp(`^${title.replace(/\*/g, ".*")}$`) : title
-  );
-
-  for await (const item of items) {
-    let retrievedItem = await client.items.get(item.vaultId, item.id);
-
-    // Extract title
-    const title = retrievedItem.title;
-
-    // Extract credential value
-    const credentialField = retrievedItem.fields.find(
-      (field) => field.id === "credential"
-    );
-    const credentialValue = credentialField ? credentialField.value : null;
-
-    // Check if the title matches any exact or regex-based pattern
-    if (
-      regexPatterns.some((pattern) =>
-        typeof pattern === "string" ? pattern === title : pattern.test(title)
-      )
-    ) {
-      results[title] = credentialValue;
-    }
-  }
-
-  return results;
-}
-const client = await initializeOnePasswordClient();
-const res = await fetchSecretsFromOnePassword(client);
-console.log(res);
 
 // Check if --default flag is provided
 const isDefaultFlagSet = process.argv.includes("--default");
@@ -194,6 +134,11 @@ export const manageEnvironment = async () => {
   //   await processEnvFile(join(__dirname, "..", `${scope}/.env.${envType}`));
   // }
 };
+
+// Initialize 1Password client & get the sensitive secrets
+const client = await initOnePasswordClient();
+const res = await fetchSensitiveCredentialsFromOnePassword(client);
+console.log(res);
 
 // Normalize paths for comparison
 const normalizePath = (path) =>
