@@ -8,6 +8,10 @@ import inquirer from "inquirer";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { generateAssymetricKeysAndUpdateEnv } from "./generateKeys.js";
+import {
+  initOnePasswordClient,
+  fetchSensitiveCredentialsFromOnePassword,
+} from "./manageOnePassword.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -130,6 +134,11 @@ export const manageEnvironment = async () => {
   //   await processEnvFile(join(__dirname, "..", `${scope}/.env.${envType}`));
   // }
 };
+
+// Initialize 1Password client & get the sensitive secrets
+const client = await initOnePasswordClient();
+const res = await fetchSensitiveCredentialsFromOnePassword(client);
+console.log(res);
 
 // Normalize paths for comparison
 const normalizePath = (path) =>
