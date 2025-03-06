@@ -55,11 +55,13 @@ jobs:
             "https://api.github.com/app/installations/$INSTALLATION_ID/access_tokens")
 
           TOKEN=$(echo "$token_response" | jq -r .token)
-          echo "GITHUB_APP_TOKEN=$TOKEN" >> $GITHUB_ENV
+          echo "GH_APP_TOKEN=$TOKEN" >> $GITHUB_ENV
 
       - name: Use GitHub App Token for Fetching Submodules
         run: |
-          git config --global url."https://${GITHUB_APP_TOKEN}@github.com/".insteadOf "git@github.com:"
+          git config --global credential.helper store
+          echo "https://${GH_APP_TOKEN}:x-oauth-basic@github.com" > ~/.git-credentials
+          git config --global url."https://${GH_APP_TOKEN}:x-oauth-basic@github.com/".insteadOf "https://github.com/"
           git submodule update --init --recursive
 
       - name: Set up Docker BuildX
