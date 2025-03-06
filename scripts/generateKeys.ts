@@ -5,9 +5,10 @@ import { fileURLToPath } from "url";
 import chalk from "chalk";
 import forge from "node-forge";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+// const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = process.cwd();
 
-const loadConfig = (envPath) => {
+const loadConfig = (envPath: string): void => {
   const envConfig = fs.readFileSync(envPath, "utf8");
   envConfig.split("\n").forEach((line) => {
     const [key, value] = line.split("=");
@@ -15,7 +16,10 @@ const loadConfig = (envPath) => {
   });
 };
 
-function generateAndSaveKeys() {
+function generateAndSaveKeys(): {
+  privateKeyPem: string;
+  publicKeyPem: string;
+} {
   // Generate RSA key pair
   const { privateKey, publicKey } = forge.pki.rsa.generateKeyPair(2048);
 
@@ -36,7 +40,10 @@ function generateAndSaveKeys() {
   return { privateKeyPem, publicKeyPem };
 }
 
-const updateEnvFile = async (envPath, newValues) => {
+const updateEnvFile = async (
+  envPath: string,
+  newValues: Record<string, string>
+) => {
   const env = fs.readFileSync(envPath, "utf8");
   const envConfig = env
     .split("\n")
@@ -54,8 +61,8 @@ const updateEnvFile = async (envPath, newValues) => {
 };
 
 export const generateAssymetricKeysAndUpdateEnv = async (
-  envType,
-  forceReplaceKeys
+  envType: string,
+  forceReplaceKeys: boolean
 ) => {
   loadConfig(path.join(__dirname, "..", `shared`, `.env.${envType}`));
   loadConfig(path.join(__dirname, "..", `backend`, `.env.${envType}`));
@@ -121,7 +128,7 @@ export const generateAssymetricKeysAndUpdateEnv = async (
 };
 
 // Normalize paths for comparison
-const normalizePath = (path) =>
+const normalizePath = (path: string) =>
   path
     .replace(/\\/g, "/")
     .replace("%20", " ")
@@ -130,8 +137,9 @@ const normalizePath = (path) =>
 
 // Check if the current module is the main module
 
-if (
-  normalizePath(import.meta.url) === normalizePath(`file://${process.argv[1]}`)
-) {
+// if (
+//   normalizePath(import.meta.url) === normalizePath(`file://${process.argv[1]}`)
+// ) {
+if (normalizePath(__dirname) === normalizePath(`file://${process.argv[1]}`)) {
   generateAndSaveKeys();
 }

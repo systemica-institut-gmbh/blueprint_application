@@ -9,10 +9,23 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { generateAssymetricKeysAndUpdateEnv } from "./generateKeys.js";
 
-const __filename = fileURLToPath(import.meta.url);
+interface IManageEnvironmentArgs {
+  scope?: string;
+  envType?: string;
+  forceReplaceEnvFiles?: boolean;
+  forceReplaceKeys?: boolean;
+}
+
+// const __filename = fileURLToPath(import.meta.url);
+// const __dirname = dirname(__filename);
+const __filename = process.cwd();
 const __dirname = dirname(__filename);
 
-const createEnvFile = async (envType, scope, forceReplace) => {
+const createEnvFile = async (
+  envType: string,
+  scope: string,
+  forceReplace?: boolean
+): Promise<void> => {
   const envFilePath = join(__dirname, "..", `${scope}/.env.${envType}`);
   const envExamplePath = join(
     __dirname,
@@ -41,7 +54,7 @@ const createEnvFile = async (envType, scope, forceReplace) => {
   console.log(chalk.green(`Created ${envFilePath} successfully!`));
 };
 
-const processEnvFile = async (envFilePath) => {
+const processEnvFile = async (envFilePath: string): Promise<void> => {
   // Check if the `.env` file exists
   if (fs.existsSync(envFilePath)) {
     // Load the content of the `.env` file
@@ -61,17 +74,17 @@ const processEnvFile = async (envFilePath) => {
   }
 };
 
-export const manageEnvironment = async (args) => {
-  let scope,
-    envType,
+export const manageEnvironment = async (args?: IManageEnvironmentArgs) => {
+  let scope: string,
+    envType: string,
     forceReplaceEnvFiles = false,
     forceReplaceKeys = false;
 
   if (args?.scope && args?.envType) {
     scope = args.scope;
     envType = args.envType;
-    forceReplaceEnvFiles = args.forceReplaceEnvFiles;
-    forceReplaceKeys = args.forceReplaceKeys;
+    forceReplaceEnvFiles = args.forceReplaceEnvFiles ?? false;
+    forceReplaceKeys = args.forceReplaceKeys ?? false;
   } else {
     const responses = await inquirer.prompt([
       {
@@ -103,7 +116,7 @@ export const manageEnvironment = async (args) => {
 };
 
 // Normalize paths for comparison
-const normalizePath = (path) =>
+const normalizePath = (path: string): string =>
   path
     .replace(/\\/g, "/")
     .replace("%20", " ")
@@ -111,8 +124,9 @@ const normalizePath = (path) =>
     .toLowerCase();
 
 // Check if the current module is the main module
-if (
-  normalizePath(import.meta.url) === normalizePath(`file://${process.argv[1]}`)
-) {
+// if (
+//   normalizePath(import.meta.url) === normalizePath(`file://${process.argv[1]}`)
+// ) {
+if (normalizePath(__filename) === normalizePath(`file://${process.argv[1]}`)) {
   manageEnvironment();
 }
