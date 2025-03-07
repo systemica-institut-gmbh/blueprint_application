@@ -6,7 +6,7 @@ import chalk from "chalk";
 import forge from "node-forge";
 
 // const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const __dirname = process.cwd();
+// const __dirname = process.cwd();
 
 const loadConfig = (envPath: string): void => {
   const envConfig = fs.readFileSync(envPath, "utf8");

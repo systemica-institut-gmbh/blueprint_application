@@ -1,5 +1,5 @@
-const chokidar = require("chokidar");
-const { exec } = require("child_process");
+import chokidar from "chokidar";
+import { exec } from "child_process";
 
 const containerName = "blueprint-application-dev-container-backend";
 const dockerComposeFile = "../docker-compose.dev.yml";

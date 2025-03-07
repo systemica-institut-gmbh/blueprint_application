@@ -5,7 +5,7 @@ import { execSync } from "child_process";
 import { fileURLToPath } from "url";
 import chalk from "chalk";
 import { manageNodePackages } from "./manageNodePackages";
-import { manageEnvironment } from "./manageEnv.js";
+import { manageEnvironment } from "./manageEnv";
 
 // Define the type for the arguments passed to functions (will reallocate in the future)
 interface ISetupArgs {
@@ -18,7 +18,7 @@ interface ISetupArgs {
 }
 
 // const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const __dirname = process.cwd();
+// const __dirname = process.cwd();
 
 const deleteMongodbDataFolder = async (args?: ISetupArgs): Promise<void> => {
   const dataFolderPath = path.join(__dirname, "..", "data");
@@ -96,3 +96,5 @@ if (
 } else {
   setupProject();
 }
+
+// console.log("hello world from init.ts");

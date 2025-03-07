@@ -9,8 +9,8 @@ interface ManageNodePackagesArgs {
 }
 
 // const __filename = fileURLToPath(import.meta.url); // get the resolved path to the file
-const __filename = process.cwd();
-const __dirname = dirname(__filename); // get the name of the directory
+// const __filename = process.cwd();
+// const __dirname = dirname(__filename); // get the name of the directory
 
 // Directories to install node packages in
 const directories: string[] = [

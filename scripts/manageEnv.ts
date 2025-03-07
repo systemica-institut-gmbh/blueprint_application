@@ -7,7 +7,7 @@ import { existsSync, readFileSync, writeFileSync } from "fs";
 import inquirer from "inquirer";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
-import { generateAssymetricKeysAndUpdateEnv } from "./generateKeys.js";
+import { generateAssymetricKeysAndUpdateEnv } from "./generateKeys";
 
 interface IManageEnvironmentArgs {
   scope?: string;
@@ -18,8 +18,8 @@ interface IManageEnvironmentArgs {
 
 // const __filename = fileURLToPath(import.meta.url);
 // const __dirname = dirname(__filename);
-const __filename = process.cwd();
-const __dirname = dirname(__filename);
+// const __filename = process.cwd();
+// const __dirname = dirname(__filename);
 
 const createEnvFile = async (
   envType: string,

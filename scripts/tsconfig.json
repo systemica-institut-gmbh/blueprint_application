@@ -6,9 +6,11 @@
     "strict": true,
     "esModuleInterop": true,
     "outDir": "./dist",
+    "rootDir": "./",
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "moduleResolution": "node",
+    "types": ["node", "express"],
     "baseUrl": "./",
     "paths": {
       "@shared/*": ["../shared/*"],
@@ -18,7 +20,7 @@
       "@blueprint/tasks/*": ["../blueprint/tasks/*"]
     }
   },
-  "include": ["**/*.ts", "manageEnv.js"],
+  "include": ["**/*.ts"],
   "exclude": ["node_modules", "dist"],
   "ts-node": {
     "require": ["tsconfig-paths/register"]
