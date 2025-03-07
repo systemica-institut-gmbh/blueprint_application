@@ -1,5 +1,0 @@
-function printHello(): void {
-  console.log("hello world!");
-}
-
-printHello();
