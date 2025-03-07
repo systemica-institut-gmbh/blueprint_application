@@ -320,4 +320,4 @@ async function output() {
   // const res = await fetchSensitiveCredentialsFromOnePassword(client);
   manageOnePasswordSensitiveEnv(client);
 }
-output();
+// output();

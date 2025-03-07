@@ -4,13 +4,10 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import inquirer from "inquirer";
 
+// (will reallocate in the future if needed)
 interface ManageNodePackagesArgs {
   nodePkgInstallationAction?: string;
 }
-
-// const __filename = fileURLToPath(import.meta.url); // get the resolved path to the file
-// const __filename = process.cwd();
-// const __dirname = dirname(__filename); // get the name of the directory
 
 // Directories to install node packages in
 const directories: string[] = [
@@ -93,22 +90,6 @@ async function manageNodePackages(
   } else if (action === "Delete Node Packages") {
     deleteNodePackages(directories);
   }
-}
-
-// Normalize paths for comparison
-const normalizePath = (path: string) =>
-  path
-    .replace(/\\/g, "/")
-    .replace("%20", " ")
-    .replace("///", "//")
-    .toLowerCase();
-
-// Check if the current module is the main module
-// if (
-//   normalizePath(import.meta.url) === normalizePath(`file://${process.argv[1]}`)
-// ) {
-if (normalizePath(__filename) === normalizePath(`file://${process.argv[1]}`)) {
-  manageNodePackages();
 }
 
 export { manageNodePackages };

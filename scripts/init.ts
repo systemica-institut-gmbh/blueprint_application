@@ -7,7 +7,7 @@ import chalk from "chalk";
 import { manageNodePackages } from "./manageNodePackages";
 import { manageEnvironment } from "./manageEnv";
 
-// Define the type for the arguments passed to functions (will reallocate in the future)
+//(will reallocate in the future if needed)
 interface ISetupArgs {
   scope?: string;
   envType?: string;
@@ -16,9 +16,6 @@ interface ISetupArgs {
   nodePkgInstallationAction?: string;
   confirmDeleteMongodbDataFolder?: boolean;
 }
-
-// const __dirname = path.dirname(fileURLToPath(import.meta.url));
-// const __dirname = process.cwd();
 
 const deleteMongodbDataFolder = async (args?: ISetupArgs): Promise<void> => {
   const dataFolderPath = path.join(__dirname, "..", "data");
@@ -74,15 +71,7 @@ const normalizePath = (path: string): string =>
 
 // node init.js backend|shared|both development|staging|production
 // node init.js both development --force-replace-env-files --force-replace-keys
-// if (
-//   normalizePath(import.meta.url) ===
-//     normalizePath(`file://${process.argv[1]}`) &&
-//   process.argv.length > 2
-// ) {
-if (
-  normalizePath(__dirname) === normalizePath(`file://${process.argv[1]}`) &&
-  process.argv.length > 2
-) {
+if (require.main === module && process.argv.length > 2) {
   const args: ISetupArgs = {
     scope: process.argv[2], // e.g., "backend"
     envType: process.argv[3], // e.g., "development"
@@ -92,7 +81,13 @@ if (
     confirmDeleteMongodbDataFolder: true,
   };
   console.log(args);
-  setupProject(args);
+  setupProject(args)
+    .then(() => {
+      console.log("Operation completed.");
+    })
+    .catch((error) => {
+      console.error("Operation failed:", error);
+    });
 } else {
   setupProject();
 }

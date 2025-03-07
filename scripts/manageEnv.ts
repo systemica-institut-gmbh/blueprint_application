@@ -9,17 +9,13 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { generateAssymetricKeysAndUpdateEnv } from "./generateKeys";
 
+// (will reallocate in the future if needed)
 interface IManageEnvironmentArgs {
   scope?: string;
   envType?: string;
   forceReplaceEnvFiles?: boolean;
   forceReplaceKeys?: boolean;
 }
-
-// const __filename = fileURLToPath(import.meta.url);
-// const __dirname = dirname(__filename);
-// const __filename = process.cwd();
-// const __dirname = dirname(__filename);
 
 const createEnvFile = async (
   envType: string,
@@ -114,19 +110,3 @@ export const manageEnvironment = async (args?: IManageEnvironmentArgs) => {
 
   await generateAssymetricKeysAndUpdateEnv(envType, forceReplaceKeys);
 };
-
-// Normalize paths for comparison
-const normalizePath = (path: string): string =>
-  path
-    .replace(/\\/g, "/")
-    .replace("%20", " ")
-    .replace("///", "//")
-    .toLowerCase();
-
-// Check if the current module is the main module
-// if (
-//   normalizePath(import.meta.url) === normalizePath(`file://${process.argv[1]}`)
-// ) {
-if (normalizePath(__filename) === normalizePath(`file://${process.argv[1]}`)) {
-  manageEnvironment();
-}

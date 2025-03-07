@@ -5,9 +5,6 @@ import { fileURLToPath } from "url";
 import chalk from "chalk";
 import forge from "node-forge";
 
-// const __dirname = path.dirname(fileURLToPath(import.meta.url));
-// const __dirname = process.cwd();
-
 const loadConfig = (envPath: string): void => {
   const envConfig = fs.readFileSync(envPath, "utf8");
   envConfig.split("\n").forEach((line) => {
@@ -126,20 +123,3 @@ export const generateAssymetricKeysAndUpdateEnv = async (
     S2S_PUBLIC_KEY: publicKey,
   });
 };
-
-// Normalize paths for comparison
-const normalizePath = (path: string) =>
-  path
-    .replace(/\\/g, "/")
-    .replace("%20", " ")
-    .replace("///", "//")
-    .toLowerCase();
-
-// Check if the current module is the main module
-
-// if (
-//   normalizePath(import.meta.url) === normalizePath(`file://${process.argv[1]}`)
-// ) {
-if (normalizePath(__dirname) === normalizePath(`file://${process.argv[1]}`)) {
-  generateAndSaveKeys();
-}
