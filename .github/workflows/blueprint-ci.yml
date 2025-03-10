@@ -33,13 +33,16 @@ jobs:
       - name: Generate JWT for GitHub App
         env:
           APP_ID: ${{ secrets.GH_APP_ID }}
-          PRIVATE_KEY: ${{ secrets.GH_APP_PRIVATE_KEY }}
+          PRIVATE_KEY: ${{ secrets.GH_APP_PRIVATE_KEY }} ## perhaps the private key is not accessed properly or newline issue
         run: |
           header='{"alg":"RS256","typ":"JWT"}'
           payload="{\"iat\":$(date +%s),\"exp\":$(($(date +%s) + 600)),\"iss\":$APP_ID}"
           header_b64=$(echo -n "$header" | openssl base64 -A | tr -d '=' | tr '/+' '_-')
           payload_b64=$(echo -n "$payload" | openssl base64 -A | tr -d '=' | tr '/+' '_-')
           unsigned_token="$header_b64.$payload_b64"
+
+          printf "%s" "$PRIVATE_KEY" | base64 -d > private_key.pem 
+
           signature=$(echo -n "$unsigned_token" | openssl dgst -sha256 -sign <(echo "$PRIVATE_KEY" | base64 -d) | openssl base64 -A | tr -d '=' | tr '/+' '_-')
           jwt="$unsigned_token.$signature"
           echo "JWT=$jwt" >> $GITHUB_ENV
@@ -59,7 +62,7 @@ jobs:
 
       - name: Use GitHub App Token for Fetching Submodules
         env:
-          GH_APP_TOKEN: ${{ env.GH_APP_TOKEN }}
+          GH_APP_TOKEN: ${{secrets.GH_APP_TOKEN }} ## need to set GH_APP_TOKEN here
         run: |
           git config --global credential.helper store
           echo "https://${GH_APP_TOKEN}:x-oauth-basic@github.com" > ~/.git-credentials
