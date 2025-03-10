@@ -43,7 +43,8 @@ jobs:
 
           unsigned_token="$header_b64.$payload_b64"
 
-          echo "$PRIVATE_KEY" | base64 -d > private_key.pem
+          # Ensure the PRIVATE_KEY is decoded correctly
+          printf '%s' "$PRIVATE_KEY" | base64 -d > private_key.pem
           signature=$(echo -n "$unsigned_token" | openssl dgst -sha256 -sign private_key.pem | openssl base64 -A | tr -d '=/' | tr '+' '-')
 
           jwt="$unsigned_token.$signature"
