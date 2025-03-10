@@ -83,7 +83,7 @@ jobs:
           
       - name: Use GitHub App Token for Fetching Submodules
         env:
-          GH_APP_TOKEN: ${{secrets.GH_APP_TOKEN }} ## need to set GH_APP_TOKEN here
+          GH_APP_TOKEN: ${{env.GH_APP_TOKEN }} ## need to set GH_APP_TOKEN here
         run: |
           git config --global credential.helper store
           echo "https://${GH_APP_TOKEN}:x-oauth-basic@github.com" > ~/.git-credentials
