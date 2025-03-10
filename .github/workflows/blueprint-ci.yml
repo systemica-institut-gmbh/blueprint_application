@@ -91,27 +91,6 @@ jobs:
       - name: List Running Containers
         run: docker ps -a
 
-      - name: Wait for Backend Service Readiness
-        run: |
-          echo "Waiting for backend service to be ready..."
-          for i in {1..30}; do
-            if curl -s http://localhost:4000/health; then
-              echo "Backend service is ready!"
-              exit 0
-            fi
-            echo "Attempt $i: Backend service is not ready yet. Retrying in 5 seconds..."
-            sleep 5
-          done
-          echo "Backend service failed to start! Showing logs for debugging:"
-          docker-compose -f docker-compose.test.ci.yml logs backend
-          exit 1
-
-      # - name: Run Frontend Tests (Vitest) # For unit test
-      #   run: docker exec blueprint-application-test-ci-container-frontend npx vitest run --coverage  # Run unit tests for frontend
-
-      # - name: Run Backend Tests (Vitest) # For unit test
-      #   run: docker exec blueprint-application-test-ci-container-backend npx vitest run --coverage  # Run unit tests for backend
-
       - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
         run: npm run test:ui
 
