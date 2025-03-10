@@ -35,10 +35,6 @@ jobs:
           APP_ID: ${{ secrets.GH_APP_ID }}
           PRIVATE_KEY: ${{ secrets.GH_APP_PRIVATE_KEY }}
         run: |
-          # Debug: Print the length and first few characters of the PRIVATE_KEY
-          echo "PRIVATE_KEY length: ${#PRIVATE_KEY}"
-          echo "PRIVATE_KEY (first 50 chars): ${PRIVATE_KEY:0:50}..."
-
           # Save the PRIVATE_KEY directly to a file (no Base64 decoding needed)
           echo "$PRIVATE_KEY" > private_key.pem
 
@@ -47,10 +43,6 @@ jobs:
             echo "Error: private_key.pem is empty or invalid. Please check the PRIVATE_KEY secret."
             exit 1
           fi
-
-          # Debug: Print the contents of private_key.pem to verify it's in PEM format
-          echo "Contents of private_key.pem:"
-          cat private_key.pem
 
           # Generate JWT header and payload
           header='{"alg":"RS256","typ":"JWT"}'
