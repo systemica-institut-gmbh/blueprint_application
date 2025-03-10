@@ -80,6 +80,11 @@ jobs:
           TOKEN=$(echo "$token_response" | jq -r .token)
           echo "GH_APP_TOKEN=$TOKEN" >> $GITHUB_ENV
 
+      - name: Debug GH_APP_TOKEN ## test pupose just to make sure app_token_is generated
+        run: |
+          echo "GH_APP_TOKEN: ***"
+          echo "GH_APP_TOKEN length: ${#GH_APP_TOKEN}"
+
           
       - name: Use GitHub App Token for Fetching Submodules
         env:
