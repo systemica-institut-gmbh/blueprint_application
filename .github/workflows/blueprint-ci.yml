@@ -30,26 +30,53 @@ jobs:
         run: |
           sudo apt-get install -y jq
 
+
+
+
       - name: Generate JWT for GitHub App
         env:
           APP_ID: ${{ secrets.GH_APP_ID }}
           PRIVATE_KEY: ${{ secrets.GH_APP_PRIVATE_KEY }}
         run: |
+          # Debug: Print the PRIVATE_KEY to verify it's being passed correctly
+          echo "PRIVATE_KEY: $PRIVATE_KEY"
+
+          # Decode the PRIVATE_KEY from Base64 and save it to a file
+          echo -n "$PRIVATE_KEY" | base64 -d > private_key.pem
+
+          # Verify the private_key.pem file is not empty and is valid
+          if [ ! -s private_key.pem ]; then
+            echo "Error: private_key.pem is empty or invalid. Please check the PRIVATE_KEY secret."
+            exit 1
+          fi
+
+          # Debug: Print the contents of private_key.pem to verify it's in PEM format
+          echo "Contents of private_key.pem:"
+          cat private_key.pem
+
+          # Generate JWT header and payload
           header='{"alg":"RS256","typ":"JWT"}'
           payload="{\"iat\":$(date +%s),\"exp\":$(($(date +%s) + 600)),\"iss\":$APP_ID}"
 
+          # Base64 encode the header and payload (URL-safe)
           header_b64=$(echo -n "$header" | openssl base64 -A | tr -d '=/' | tr '+' '-')
           payload_b64=$(echo -n "$payload" | openssl base64 -A | tr -d '=/' | tr '+' '-')
 
+          # Combine header and payload to create the unsigned token
           unsigned_token="$header_b64.$payload_b64"
 
-          # Ensure the PRIVATE_KEY is decoded correctly
-          printf '%s' "$PRIVATE_KEY" | base64 -d > private_key.pem
-          signature=$(echo -n "$unsigned_token" | openssl dgst -sha256 -sign private_key.pem | openssl base64 -A | tr -d '=/' | tr '+' '-')
+          # Sign the unsigned token with the private key
+          signature=$(echo -n "$unsigned_token" | openssl dgst -sha256 -sign private_key.pem | openssl base64 -A | tr -d '=/' | tr  '+' '-')
 
+          # Combine header, payload, and signature to create the JWT
           jwt="$unsigned_token.$signature"
 
+          # Debug: Print the JWT for verification
+          echo "Generated JWT: $jwt"
+
+          # Store the JWT in the GitHub environment for use in subsequent steps
           echo "JWT=$jwt" >> $GITHUB_ENV
+
 
       - name: Fetch Installation Access Token
         env:
