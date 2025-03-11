@@ -116,7 +116,7 @@ jobs:
           npm cache clean --force
 
           echo "Running tests..."
-          sudo npm run test:dev -- --run
+          sudo npm run test:dev -- --run --maxWorkers=1
           echo "Tests completed."
         
 
