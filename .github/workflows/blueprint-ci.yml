@@ -93,7 +93,7 @@ jobs:
         run: |
           cd scripts
           npm install
-          node init.ts both development --force-replace-env-files --force-replace-keys
+          npx ts-node init.ts both development --force-replace-env-files --force-replace-keys
           cd ..
 
       - name: Start Services (Docker Compose)
