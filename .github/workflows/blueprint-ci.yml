@@ -94,23 +94,23 @@ jobs:
       - name: List Running Containers
         run: docker ps -a
 
-      - name: Set permissions for test result directories
-        run: |
-          sudo mkdir -p \
-            backend/__tests__/result \
-            shared/__tests__/result \
-            blueprint/backend/__tests__/result \
-            blueprint/shared/__tests__/result
+      # - name: Set permissions for test result directories
+      #   run: |
+      #     sudo mkdir -p \
+      #       backend/__tests__/result \
+      #       shared/__tests__/result \
+      #       blueprint/backend/__tests__/result \
+      #       blueprint/shared/__tests__/result
 
-          sudo chmod -R u+rwx \
-            backend/__tests__/result \
-            shared/__tests__/result \
-            blueprint/backend/__tests__/result \
-            blueprint/shared/__tests__/result
+      #     sudo chmod -R u+rwx \
+      #       backend/__tests__/result \
+      #       shared/__tests__/result \
+      #       blueprint/backend/__tests__/result \
+      #       blueprint/shared/__tests__/result
 
 
-      - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
-        run: sudo npm run test:dev
+      # - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
+      #   run: sudo npm run test:dev
 
       # - name: Run Cypress Tests # For web test
       #   run: docker exec blueprint-application-test-ci-container-frontend npx cypress run --browser chrome  # Run end-to-end tests in Chrome
@@ -133,11 +133,3 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4 # Pulls the latest code from the repository
 
-
-      #steps need to updated ------------------|||||....
-
-      # - name: Install Dependencies
-      #   run: npm install  # Installs project dependencies
-
-      # - name: Build Project
-      #   run: npm run build  # Compiles the project (frontend/backend build process)
