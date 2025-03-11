@@ -111,7 +111,13 @@ jobs:
 
       - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
         continue-on-error: true
-        run: sudo npm run test:dev -- --run
+        run: |
+          echo "Clearing npm cache..."
+          npm cache clean --force
+
+          echo "Running tests..."
+          sudo npm run test:dev -- --run
+          echo "Tests completed."
         
 
       # - name: Run OWASP ZAP Scan # For backend security check
