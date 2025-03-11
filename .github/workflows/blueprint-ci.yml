@@ -101,11 +101,13 @@ jobs:
             shared/__tests__/result \
             blueprint/backend/__tests__/result \
             blueprint/shared/__tests__/result
-          sudo chmod -R u+rwx
+
+          sudo chmod -R u+rwx \
             backend/__tests__/result \
             shared/__tests__/result \
             blueprint/backend/__tests__/result \
             blueprint/shared/__tests__/result
+
 
       - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
         run: sudo npm run test:dev
