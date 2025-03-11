@@ -112,11 +112,8 @@ jobs:
       # - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
       #   run: sudo npm run test:dev
 
-      # - name: Run Cypress Tests # For web test
-      #   run: docker exec blueprint-application-test-ci-container-frontend npx cypress run --browser chrome  # Run end-to-end tests in Chrome
-
       - name: Run OWASP ZAP Scan # For backend security check
-        run: docker run --rm -t owasp/zap2docker-stable zap-baseline.py -t http://localhost:4000 # Security scan for backend
+        run: docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:4000 # Security scan for backend
 
       - name: Run Trivy Security Scan
         run: docker run --rm aquasec/trivy image blueprint-application-test-ci-container-backend # Scan backend image for vulnerabilities
