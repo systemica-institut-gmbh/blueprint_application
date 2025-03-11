@@ -96,12 +96,12 @@ jobs:
 
       - name: Set permissions for test result directories
         run: |
-          mkdir -p \
+          sudo mkdir -p \
             backend/__tests__/result \
             shared/__tests__/result \
             blueprint/backend/__tests__/result \
             blueprint/shared/__tests__/result
-          chmod -R u+rwx \
+          sudo chmod -R u+rwx
             backend/__tests__/result \
             shared/__tests__/result \
             blueprint/backend/__tests__/result \
