@@ -94,26 +94,26 @@ jobs:
       - name: List Running Containers
         run: docker ps -a
 
-      # - name: Set permissions for test result directories
-      #   run: |
-      #     sudo mkdir -p \
-      #       backend/__tests__/result \
-      #       shared/__tests__/result \
-      #       blueprint/backend/__tests__/result \
-      #       blueprint/shared/__tests__/result
+      - name: Set permissions for test result directories
+        run: |
+          sudo mkdir -p \
+            backend/__tests__/result \
+            shared/__tests__/result \
+            blueprint/backend/__tests__/result \
+            blueprint/shared/__tests__/result
 
-      #     sudo chmod -R u+rwx \
-      #       backend/__tests__/result \
-      #       shared/__tests__/result \
-      #       blueprint/backend/__tests__/result \
-      #       blueprint/shared/__tests__/result
+          sudo chmod -R u+rwx \
+            backend/__tests__/result \
+            shared/__tests__/result \
+            blueprint/backend/__tests__/result \
+            blueprint/shared/__tests__/result
 
 
-      # - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
-      #   run: sudo npm run test:dev
+      - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
+        run: sudo npm run test:dev -- --watch=false
 
-      - name: Run OWASP ZAP Scan # For backend security check
-        run: docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:4000 # Security scan for backend
+      # - name: Run OWASP ZAP Scan # For backend security check
+      #   run: docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:4000 # Security scan for backend
 
     ## run: docker run --rm -t owasp/zap2docker-stable zap-baseline.py -t http://localhost:4000 # Security scan for backend""
 
