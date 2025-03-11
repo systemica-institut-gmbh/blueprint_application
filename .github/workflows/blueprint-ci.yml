@@ -79,16 +79,6 @@ jobs:
           sudo chmod +x /usr/local/bin/docker-compose
           docker-compose version
 
-      # - name: Install Eslint Packages
-      #   run: |
-      #     npm install
-
-      # - name: Run ESLint
-      #   run: npx eslint . --fix  # Checks TypeScript files for linting errors
-
-      # - name: Run Prettier Check
-      #   run: npx prettier --check . --loglevel error # Show error # Checks if the code follows Prettier formatting rules
-
       - name: Initialize Project
         run: |
           cd scripts
@@ -104,8 +94,21 @@ jobs:
       - name: List Running Containers
         run: docker ps -a
 
+      - name: Set permissions for test result directories
+        run: |
+          mkdir -p \
+            backend/__tests__/result \
+            shared/__tests__/result \
+            blueprint/backend/__tests__/result \
+            blueprint/shared/__tests__/result
+          chmod -R 777 \
+            backend/__tests__/result \
+            shared/__tests__/result \
+            blueprint/backend/__tests__/result \
+            blueprint/shared/__tests__/result
+
       - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
-        run: npm run test:dev
+        run: sudo npm run test:dev
 
       # - name: Run Cypress Tests # For web test
       #   run: docker exec blueprint-application-test-ci-container-frontend npx cypress run --browser chrome  # Run end-to-end tests in Chrome
