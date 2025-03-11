@@ -101,7 +101,7 @@ jobs:
             shared/__tests__/result \
             blueprint/backend/__tests__/result \
             blueprint/shared/__tests__/result
-          chmod -R 777 \
+          chmod -R u+rwx \
             backend/__tests__/result \
             shared/__tests__/result \
             blueprint/backend/__tests__/result \
