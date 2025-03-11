@@ -7,16 +7,21 @@ import { existsSync, readFileSync, writeFileSync } from "fs";
 import inquirer from "inquirer";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
-import { generateAssymetricKeysAndUpdateEnv } from "./generateKeys.js";
-import {
-  initOnePasswordClient,
-  fetchSensitiveCredentialsFromOnePassword,
-} from "./manageOnePassword.js";
+import { generateAssymetricKeysAndUpdateEnv } from "./generateKeys";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+// (will reallocate in the future if needed)
+interface IManageEnvironmentArgs {
+  scope?: string;
+  envType?: string;
+  forceReplaceEnvFiles?: boolean;
+  forceReplaceKeys?: boolean;
+}
 
-const createEnvFile = async (envType, scope, forceReplace) => {
+const createEnvFile = async (
+  envType: string,
+  scope: string,
+  forceReplace?: boolean
+): Promise<void> => {
   const envFilePath = join(__dirname, "..", `${scope}/.env.${envType}`);
   const envExamplePath = join(
     __dirname,
@@ -45,7 +50,7 @@ const createEnvFile = async (envType, scope, forceReplace) => {
   console.log(chalk.green(`Created ${envFilePath} successfully!`));
 };
 
-const processEnvFile = async (envFilePath) => {
+const processEnvFile = async (envFilePath: string): Promise<void> => {
   // Check if the `.env` file exists
   if (fs.existsSync(envFilePath)) {
     // Load the content of the `.env` file
@@ -65,17 +70,17 @@ const processEnvFile = async (envFilePath) => {
   }
 };
 
-export const manageEnvironment = async (args) => {
-  let scope,
-    envType,
+export const manageEnvironment = async (args?: IManageEnvironmentArgs) => {
+  let scope: string,
+    envType: string,
     forceReplaceEnvFiles = false,
     forceReplaceKeys = false;
 
   if (args?.scope && args?.envType) {
     scope = args.scope;
     envType = args.envType;
-    forceReplaceEnvFiles = args.forceReplaceEnvFiles;
-    forceReplaceKeys = args.forceReplaceKeys;
+    forceReplaceEnvFiles = args.forceReplaceEnvFiles ?? false;
+    forceReplaceKeys = args.forceReplaceKeys ?? false;
   } else {
     const responses = await inquirer.prompt([
       {
@@ -105,23 +110,3 @@ export const manageEnvironment = async (args) => {
 
   await generateAssymetricKeysAndUpdateEnv(envType, forceReplaceKeys);
 };
-
-// Initialize 1Password client & get the sensitive secrets
-const client = await initOnePasswordClient();
-const res = await fetchSensitiveCredentialsFromOnePassword(client);
-console.log(res);
-
-// Normalize paths for comparison
-const normalizePath = (path) =>
-  path
-    .replace(/\\/g, "/")
-    .replace("%20", " ")
-    .replace("///", "//")
-    .toLowerCase();
-
-// Check if the current module is the main module
-if (
-  normalizePath(import.meta.url) === normalizePath(`file://${process.argv[1]}`)
-) {
-  manageEnvironment();
-}

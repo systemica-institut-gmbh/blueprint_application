@@ -4,11 +4,13 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import inquirer from "inquirer";
 
-const __filename = fileURLToPath(import.meta.url); // get the resolved path to the file
-const __dirname = dirname(__filename); // get the name of the directory
+// (will reallocate in the future if needed)
+interface ManageNodePackagesArgs {
+  nodePkgInstallationAction?: string;
+}
 
 // Directories to install node packages in
-const directories = [
+const directories: string[] = [
   "/",
   "/backend",
   "/frontend",
@@ -26,7 +28,7 @@ const directories = [
 // Base path (relative to the script location)
 const basePath = join(__dirname, "..");
 
-function installNodePackages() {
+function installNodePackages(): void {
   directories.forEach((relativeDir) => {
     const fullPath = join(basePath, relativeDir);
     const packageJsonPath = join(fullPath, "package.json");
@@ -37,7 +39,7 @@ function installNodePackages() {
       } catch (error) {
         console.error(
           `Failed to install packages in ${fullPath}:`,
-          error.message
+          (error as Error).message
         );
       }
     } else {
@@ -46,7 +48,7 @@ function installNodePackages() {
   });
 }
 
-function deleteNodePackages(directories) {
+function deleteNodePackages(directories: string[]): void {
   directories.forEach((dir) => {
     const nodeModulesPath = join(basePath, dir, "node_modules");
     if (existsSync(nodeModulesPath)) {
@@ -56,8 +58,10 @@ function deleteNodePackages(directories) {
   });
 }
 
-async function manageNodePackages(args) {
-  let action;
+async function manageNodePackages(
+  args?: ManageNodePackagesArgs
+): Promise<void> {
+  let action: string;
 
   if (args?.nodePkgInstallationAction) {
     action = args.nodePkgInstallationAction;
@@ -86,21 +90,6 @@ async function manageNodePackages(args) {
   } else if (action === "Delete Node Packages") {
     deleteNodePackages(directories);
   }
-}
-
-// Normalize paths for comparison
-const normalizePath = (path) =>
-  path
-    .replace(/\\/g, "/")
-    .replace("%20", " ")
-    .replace("///", "//")
-    .toLowerCase();
-
-// Check if the current module is the main module
-if (
-  normalizePath(import.meta.url) === normalizePath(`file://${process.argv[1]}`)
-) {
-  manageNodePackages();
 }
 
 export { manageNodePackages };

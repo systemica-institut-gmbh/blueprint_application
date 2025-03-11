@@ -4,12 +4,20 @@ import inquirer from "inquirer";
 import { execSync } from "child_process";
 import { fileURLToPath } from "url";
 import chalk from "chalk";
-import { manageNodePackages } from "./manageNodePackages.js";
-import { manageEnvironment } from "./manageEnv.js";
+import { manageNodePackages } from "./manageNodePackages";
+import { manageEnvironment } from "./manageEnv";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+//(will reallocate in the future if needed)
+interface ISetupArgs {
+  scope?: string;
+  envType?: string;
+  forceReplaceEnvFiles?: boolean;
+  forceReplaceKeys?: boolean;
+  nodePkgInstallationAction?: string;
+  confirmDeleteMongodbDataFolder?: boolean;
+}
 
-const deleteMongodbDataFolder = async (args) => {
+const deleteMongodbDataFolder = async (args?: ISetupArgs): Promise<void> => {
   const dataFolderPath = path.join(__dirname, "..", "data");
 
   let confirmDelete = args?.confirmDeleteMongodbDataFolder;
@@ -40,7 +48,7 @@ const deleteMongodbDataFolder = async (args) => {
   }
 };
 
-const setupProject = async (args) => {
+const setupProject = async (args?: ISetupArgs): Promise<void> => {
   await manageEnvironment(args);
   await manageNodePackages(args);
   await deleteMongodbDataFolder(args);
@@ -54,8 +62,7 @@ const setupProject = async (args) => {
   process.exit(0);
 };
 
-// Normalize paths for comparison
-const normalizePath = (path) =>
+const normalizePath = (path: string): string =>
   path
     .replace(/\\/g, "/")
     .replace("%20", " ")
@@ -64,12 +71,8 @@ const normalizePath = (path) =>
 
 // node init.js backend|shared|both development|staging|production
 // node init.js both development --force-replace-env-files --force-replace-keys
-if (
-  normalizePath(import.meta.url) ===
-    normalizePath(`file://${process.argv[1]}`) &&
-  process.argv.length > 2
-) {
-  const args = {
+if (require.main === module && process.argv.length > 2) {
+  const args: ISetupArgs = {
     scope: process.argv[2], // e.g., "backend"
     envType: process.argv[3], // e.g., "development"
     forceReplaceEnvFiles: process.argv.includes("--force-replace-env-files"),
@@ -78,7 +81,15 @@ if (
     confirmDeleteMongodbDataFolder: true,
   };
   console.log(args);
-  setupProject(args);
+  setupProject(args)
+    .then(() => {
+      console.log("Operation completed.");
+    })
+    .catch((error) => {
+      console.error("Operation failed:", error);
+    });
 } else {
   setupProject();
 }
+
+// console.log("hello world from init.ts");

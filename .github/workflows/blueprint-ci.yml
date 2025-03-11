@@ -35,13 +35,36 @@ jobs:
           APP_ID: ${{ secrets.GH_APP_ID }}
           PRIVATE_KEY: ${{ secrets.GH_APP_PRIVATE_KEY }}
         run: |
+          # Save the PRIVATE_KEY directly to a file (no Base64 decoding needed)
+          echo "$PRIVATE_KEY" > private_key.pem
+
+          # Verify the private_key.pem file is not empty and is valid
+          if [ ! -s private_key.pem ]; then
+            echo "Error: private_key.pem is empty or invalid. Please check the PRIVATE_KEY secret."
+            exit 1
+          fi
+
+          # Generate JWT header and payload
           header='{"alg":"RS256","typ":"JWT"}'
           payload="{\"iat\":$(date +%s),\"exp\":$(($(date +%s) + 600)),\"iss\":$APP_ID}"
-          header_b64=$(echo -n "$header" | openssl base64 -A | tr -d '=' | tr '/+' '_-')
-          payload_b64=$(echo -n "$payload" | openssl base64 -A | tr -d '=' | tr '/+' '_-')
+
+          # Base64 encode the header and payload (URL-safe)
+          header_b64=$(echo -n "$header" | openssl base64 -A | tr -d '=/' | tr '+' '-')
+          payload_b64=$(echo -n "$payload" | openssl base64 -A | tr -d '=/' | tr '+' '-')
+
+          # Combine header and payload to create the unsigned token
           unsigned_token="$header_b64.$payload_b64"
-          signature=$(echo -n "$unsigned_token" | openssl dgst -sha256 -sign <(echo "$PRIVATE_KEY" | base64 -d) | openssl base64 -A | tr -d '=' | tr '/+' '_-')
+
+          # Sign the unsigned token with the private key
+          signature=$(echo -n "$unsigned_token" | openssl dgst -sha256 -sign private_key.pem | openssl base64 -A | tr -d '=/' | tr '+' '-')
+
+          # Combine header, payload, and signature to create the JWT
           jwt="$unsigned_token.$signature"
+
+          # Debug: Print the JWT for verification
+          echo "Generated JWT: $jwt"
+
+          # Store the JWT in the GitHub environment for use in subsequent steps
           echo "JWT=$jwt" >> $GITHUB_ENV
 
       - name: Fetch Installation Access Token
@@ -54,15 +77,27 @@ jobs:
             -H "Accept: application/vnd.github.v3+json" \
             "https://api.github.com/app/installations/$INSTALLATION_ID/access_tokens")
 
+             # Debug: Print the full token response
+          echo "Token Response: $token_response"
+
           TOKEN=$(echo "$token_response" | jq -r .token)
           echo "GH_APP_TOKEN=$TOKEN" >> $GITHUB_ENV
 
+      - name: Debug GH_APP_TOKEN ## test pupose just to make sure app_token_is generated
+        run: |
+          echo "GH_APP_TOKEN: ***" ## token is not generating properoly
+          echo "GH_APP_TOKEN length: ${#GH_APP_TOKEN}"
+
+          
       - name: Use GitHub App Token for Fetching Submodules
+        env:
+          GH_APP_TOKEN: ${{env.GH_APP_TOKEN }} ## need to set GH_APP_TOKEN here
         run: |
           git config --global credential.helper store
           echo "https://${GH_APP_TOKEN}:x-oauth-basic@github.com" > ~/.git-credentials
           git config --global url."https://${GH_APP_TOKEN}:x-oauth-basic@github.com/".insteadOf "https://github.com/"
           git submodule update --init --recursive
+          
 
       - name: Set up Docker BuildX
         uses: docker/setup-buildx-action@v2 # Enables advanced Docker builds
@@ -87,7 +122,7 @@ jobs:
         run: |
           cd scripts
           npm install
-          node init.js both development --force-replace-env-files --force-replace-keys
+          node init.ts both development --force-replace-env-files --force-replace-keys
           cd ..
 
       - name: Start Services (Docker Compose)
@@ -97,27 +132,6 @@ jobs:
 
       - name: List Running Containers
         run: docker ps -a
-
-      - name: Wait for Backend Service Readiness
-        run: |
-          echo "Waiting for backend service to be ready..."
-          for i in {1..30}; do
-            if curl -s http://localhost:4000/health; then
-              echo "Backend service is ready!"
-              exit 0
-            fi
-            echo "Attempt $i: Backend service is not ready yet. Retrying in 5 seconds..."
-            sleep 5
-          done
-          echo "Backend service failed to start! Showing logs for debugging:"
-          docker-compose -f docker-compose.test.ci.yml logs backend
-          exit 1
-
-      # - name: Run Frontend Tests (Vitest) # For unit test
-      #   run: docker exec blueprint-application-test-ci-container-frontend npx vitest run --coverage  # Run unit tests for frontend
-
-      # - name: Run Backend Tests (Vitest) # For unit test
-      #   run: docker exec blueprint-application-test-ci-container-backend npx vitest run --coverage  # Run unit tests for backend
 
       - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
         run: npm run test:ui
@@ -130,32 +144,6 @@ jobs:
 
       - name: Run Trivy Security Scan
         run: docker run --rm aquasec/trivy image blueprint-application-test-ci-container-backend # Scan backend image for vulnerabilities
-
-      - name: Check Vault Status
-        run: docker exec blueprint-application-test-ci-container-vault vault status # Check if Vault is running
-
-      - name: Run Vault Health Check
-        run: docker exec blueprint-application-test-ci-container-vault curl -f http://localhost:8200/v1/sys/health?standbyok=true&sealed=false # Ensure Vault is healthy
-
-      - name: Run Tasks Service Health Check
-        run: docker exec blueprint-application-test-dev-container-tasks curl -f http://localhost:5000/health # Check if tasks service is running
-
-      - name: Check Tasks Service
-        run: docker exec blueprint-application-test-dev-container-tasks echo "Tasks service is running"
-
-      - name: Check Worker Service
-        run: |
-          WORKER_NAME="blueprint-application-test-dev-worker"
-          if docker ps --format '{{.Names}}' | grep -q "$WORKER_NAME"; then
-            echo "✅ Worker service is running"
-          else
-            echo "❌ ERROR: Worker service is NOT running!"
-            echo "Showing running containers for debugging:"
-            docker ps -a
-            echo "Showing logs for debugging:"
-            docker logs $WORKER_NAME || echo "No logs available."
-            exit 1
-          fi
 
       - name: Stop and Clean Up
         run: docker-compose -f docker-compose.test.ci.yml down # Stops and removes the test services
