@@ -105,7 +105,7 @@ jobs:
         run: docker ps -a
 
       - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
-        run: npm run test:ui
+        run: npm run test:dev
 
       # - name: Run Cypress Tests # For web test
       #   run: docker exec blueprint-application-test-ci-container-frontend npx cypress run --browser chrome  # Run end-to-end tests in Chrome
