@@ -110,7 +110,7 @@ jobs:
 
 
       - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
-        run: sudo npm run test:dev -- --watch=false
+        run: sudo npm run test:dev -- --run
         continue-on-error: true
 
       # - name: Run OWASP ZAP Scan # For backend security check
