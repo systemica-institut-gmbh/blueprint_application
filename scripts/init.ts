@@ -39,7 +39,13 @@ const deleteMongodbDataFolder = async (args?: ISetupArgs): Promise<void> => {
       return;
     }
 
-    fs.rmdirSync(dataFolderPath, { recursive: true });
+    fs.rm(dataFolderPath, { recursive: true }, (error) => {
+      if (error) {
+        console.error(chalk.red("Error deleting data folder:"), error);
+        return;
+      }
+    });
+
     console.log(chalk.green("Data folder deleted successfully!"));
   } else {
     console.log(
