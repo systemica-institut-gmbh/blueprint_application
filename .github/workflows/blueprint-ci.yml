@@ -78,7 +78,7 @@ jobs:
             "https://api.github.com/app/installations/$INSTALLATION_ID/access_tokens")
 
              # Debug: Print the full token response
-           echo "Token Response: $token_response"
+          echo "Token Response: $token_response"
 
           TOKEN=$(echo "$token_response" | jq -r .token)
           echo "GH_APP_TOKEN=$TOKEN" >> $GITHUB_ENV
