@@ -77,12 +77,15 @@ jobs:
             -H "Accept: application/vnd.github.v3+json" \
             "https://api.github.com/app/installations/$INSTALLATION_ID/access_tokens")
 
+             # Debug: Print the full token response
+           echo "Token Response: $token_response"
+
           TOKEN=$(echo "$token_response" | jq -r .token)
           echo "GH_APP_TOKEN=$TOKEN" >> $GITHUB_ENV
 
       - name: Debug GH_APP_TOKEN ## test pupose just to make sure app_token_is generated
         run: |
-          echo "GH_APP_TOKEN: ***"
+          echo "GH_APP_TOKEN: ***" ## token is not generating properoly
           echo "GH_APP_TOKEN length: ${#GH_APP_TOKEN}"
 
           
