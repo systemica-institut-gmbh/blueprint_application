@@ -21,83 +21,53 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4 # Pulls the code from the repository
-        # with:
-        # fetch-depth: 1
-        # submodules: "recursive"
-        # token: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          fetch-depth: 1
+          submodules: false
 
-      - name: Install JWT CLI tool
+      - name: Install JWT Tool
+        run: sudo apt-get install -y jq
+
+      - name: Generate GitHub App Token
+        id: generate_token
         run: |
-          sudo apt-get install -y jq
+          GH_APP_INSTALLATION_ID="${{ secrets.GH_APP_INSTALLATION_ID }}"
+          GH_APP_ID="${{ secrets.GH_APP_ID }}"
+          GH_APP_PRIVATE_KEY="${{ secrets.GH_APP_PRIVATE_KEY }}"
 
-      - name: Generate JWT for GitHub App
-        env:
-          APP_ID: ${{ secrets.GH_APP_ID }}
-          PRIVATE_KEY: ${{ secrets.GH_APP_PRIVATE_KEY }}
-        run: |
-          # Save the PRIVATE_KEY directly to a file (no Base64 decoding needed)
-          echo "$PRIVATE_KEY" > private_key.pem
+          # Save private key to a file
+          echo "$GH_APP_PRIVATE_KEY" > private-key.pem
 
-          # Verify the private_key.pem file is not empty and is valid
-          if [ ! -s private_key.pem ]; then
-            echo "Error: private_key.pem is empty or invalid. Please check the PRIVATE_KEY secret."
-            exit 1
-          fi
+          # Generate JWT
+          JWT=$(python3 - <<EOF
+          import jwt
+          import time
+          with open("private-key.pem", "rb") as key_file:
+              signing_key = key_file.read()
+          payload = {
+              "iat": int(time.time()) - 60,  # Issued at (60 sec back)
+              "exp": int(time.time()) + (10 * 60),  # Expiry (10 min)
+              "iss": "$GH_APP_ID"
+          }
+          encoded_jwt = jwt.encode(payload, signing_key, algorithm="RS256")
+          print(encoded_jwt)
+          EOF
+          )
 
-          # Generate JWT header and payload
-          header='{"alg":"RS256","typ":"JWT"}'
-          payload="{\"iat\":$(date +%s),\"exp\":$(($(date +%s) + 600)),\"iss\":$APP_ID}"
-
-          # Base64 encode the header and payload (URL-safe)
-          header_b64=$(echo -n "$header" | openssl base64 -A | tr -d '=/' | tr '+' '-')
-          payload_b64=$(echo -n "$payload" | openssl base64 -A | tr -d '=/' | tr '+' '-')
-
-          # Combine header and payload to create the unsigned token
-          unsigned_token="$header_b64.$payload_b64"
-
-          # Sign the unsigned token with the private key
-          signature=$(echo -n "$unsigned_token" | openssl dgst -sha256 -sign private_key.pem | openssl base64 -A | tr -d '=/' | tr '+' '-')
-
-          # Combine header, payload, and signature to create the JWT
-          jwt="$unsigned_token.$signature"
-
-          # Debug: Print the JWT for verification
-          echo "Generated JWT: $jwt"
-
-          # Store the JWT in the GitHub environment for use in subsequent steps
-          echo "JWT=$jwt" >> $GITHUB_ENV
-
-      - name: Fetch Installation Access Token
-        env:
-          INSTALLATION_ID: ${{ secrets.GH_APP_INSTALLATION_ID }}
-          JWT: ${{ env.JWT }}
-        run: |
-          token_response=$(curl -s -X POST \
+          # Exchange JWT for installation access token
+          TOKEN_RESPONSE=$(curl -s -X POST \
             -H "Authorization: Bearer $JWT" \
-            -H "Accept: application/vnd.github.v3+json" \
-            "https://api.github.com/app/installations/$INSTALLATION_ID/access_tokens")
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/app/installations/$GH_APP_INSTALLATION_ID/access_tokens")
 
-             # Debug: Print the full token response
-          echo "Token Response: $token_response"
+          ACCESS_TOKEN=$(echo "$TOKEN_RESPONSE" | jq -r .token)
+          echo "::add-mask::$ACCESS_TOKEN"
+          echo "GH_APP_ACCESS_TOKEN=$ACCESS_TOKEN" >> $GITHUB_ENV
 
-          TOKEN=$(echo "$token_response" | jq -r .token)
-          echo "GH_APP_TOKEN=$TOKEN" >> $GITHUB_ENV
-
-      - name: Debug GH_APP_TOKEN ## test pupose just to make sure app_token_is generated
+      - name: Checkout Submodules
         run: |
-          echo "GH_APP_TOKEN: ***" ## token is not generating properoly
-          echo "GH_APP_TOKEN length: ${#GH_APP_TOKEN}"
-
-          
-      - name: Use GitHub App Token for Fetching Submodules
-        env:
-          GH_APP_TOKEN: ${{env.GH_APP_TOKEN }} ## need to set GH_APP_TOKEN here
-        run: |
-          git config --global credential.helper store
-          echo "https://${GH_APP_TOKEN}:x-oauth-basic@github.com" > ~/.git-credentials
-          git config --global url."https://${GH_APP_TOKEN}:x-oauth-basic@github.com/".insteadOf "https://github.com/"
-          git submodule update --init --recursive
-          
+          git submodule init
+          git -c http.extraHeader="Authorization: token $GH_APP_ACCESS_TOKEN" submodule update --recursive --remote
 
       - name: Set up Docker BuildX
         uses: docker/setup-buildx-action@v2 # Enables advanced Docker builds
