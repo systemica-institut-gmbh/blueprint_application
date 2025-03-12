@@ -83,7 +83,7 @@ jobs:
         run: |
           cd scripts
           npm install
-          npx ts-node init.ts both staging "Don't Install Node Packages" --force-replace-env-files --force-replace-keys
+          npx ts-node init.ts all staging "Don't Install Node Packages" --force-replace-env-files --force-replace-keys
           cd ..
 
       - name: Start Services (Docker Compose)
