@@ -4,12 +4,18 @@ const basePath = process.cwd();
 
 const nextConfig = {
   reactStrictMode: process.env.NODE_ENV === "development",
-  // Enable external directory usage
   experimental: { externalDir: true },
+
+  // ✅ Ensure proper transpilation of @mdxeditor/editor
+  transpilePackages: ["@mdxeditor/editor"],
 
   webpack: (config) => {
     config.resolve.alias = {
       ...config.resolve.alias,
+      "@mdxeditor/editor": path.resolve(
+        basePath,
+        "node_modules/@mdxeditor/editor"
+      ), // ✅ Ensures correct resolution
       "@blueprint/frontend": path.resolve(basePath, "../blueprint/frontend"),
       "@blueprint/shared": path.resolve(basePath, "../blueprint/shared"),
       "@maintenance": path.resolve(basePath, "../maintenance"),
@@ -114,10 +120,7 @@ const nextConfig = {
         source: "/:pageType(blog|help|n)/:id*",
         destination: "/blueprintPages/admin/cms/:pageType/:id*",
       },
-      {
-        source: "/:path*",
-        destination: "/blueprintPages/:path*",
-      },
+      { source: "/:path*", destination: "/blueprintPages/:path*" },
 
       // 🔹 Catch-All Routes (Always Last)
       { source: "/app/:path*", destination: "/blueprintPages/admin/:path*" },
