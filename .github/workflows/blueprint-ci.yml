@@ -12,7 +12,7 @@ jobs:
   test:
     if: github.event_name == 'pull_request'
     name: Run Tests
-    runs-on: ubuntu-latest # Run tests on the latest Ubuntu Linux environment
+    runs-on: ubuntu-22.04-arm # Run tests on the latest Ubuntu Linux environment
 
     permissions:
       id-token: write # Required for OIDC authentication (not used directly here)
@@ -108,7 +108,6 @@ jobs:
             blueprint/backend/__tests__/result \
             blueprint/shared/__tests__/result
 
-
       - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
         continue-on-error: true
         run: |
@@ -118,13 +117,11 @@ jobs:
           echo "Running tests..."
           sudo npm run test:dev -- --run --maxWorkers=1
           echo "Tests completed."
-        
 
       # - name: Run OWASP ZAP Scan # For backend security check
       #   run: docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:4000 # Security scan for backend
-  
 
-    ## run: docker run --rm -t owasp/zap2docker-stable zap-baseline.py -t http://localhost:4000 # Security scan for backend""
+      ## run: docker run --rm -t owasp/zap2docker-stable zap-baseline.py -t http://localhost:4000 # Security scan for backend""
 
       - name: Run Trivy Security Scan
         run: docker run --rm aquasec/trivy image blueprint-application-test-ci-container-backend # Scan backend image for vulnerabilities
