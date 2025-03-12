@@ -87,8 +87,8 @@ jobs:
           cd ..
 
       - name: Start Services (Docker Compose)
-        run: | # Starts services in detached mode
-          docker-compose -f docker-compose.test.ci.yml up -d 
+        run: | # Starts staging environment services in detached mode
+          docker compose -f docker-compose.staging.yml up -d
           sleep 10  # Wait for services to initialize
 
       - name: List Running Containers
