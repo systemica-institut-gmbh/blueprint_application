@@ -71,23 +71,23 @@ const processEnvFile = async (envFilePath: string): Promise<void> => {
 };
 
 export const manageEnvironment = async (args?: IManageEnvironmentArgs) => {
-  let scope: string,
-    envType: string,
-    forceReplaceEnvFiles = false,
-    forceReplaceKeys = false;
+  let scopes: string[] = [];
+  let envType: string;
+  let forceReplaceEnvFiles = false;
+  let forceReplaceKeys = false;
 
   if (args?.scope && args?.envType) {
-    scope = args.scope;
+    scopes = Array.isArray(args.scope) ? args.scope : [args.scope];
     envType = args.envType;
     forceReplaceEnvFiles = args.forceReplaceEnvFiles ?? false;
     forceReplaceKeys = args.forceReplaceKeys ?? false;
   } else {
     const responses = await inquirer.prompt([
       {
-        type: "list",
-        name: "scope",
+        type: "checkbox",
+        name: "scopes",
         message: "Select the scope:",
-        choices: ["backend", "shared", "both"],
+        choices: ["backend", "shared", "tasks", "worker", "all"],
       },
       {
         type: "list",
@@ -96,15 +96,15 @@ export const manageEnvironment = async (args?: IManageEnvironmentArgs) => {
         choices: ["development", "staging", "production"],
       },
     ]);
-
-    scope = responses.scope;
+    scopes = responses.scopes;
     envType = responses.envType;
   }
 
-  if (scope === "both") {
-    await createEnvFile(envType, "backend", forceReplaceEnvFiles);
-    await createEnvFile(envType, "shared", forceReplaceEnvFiles);
-  } else {
+  if (scopes.includes("all")) {
+    scopes = ["backend", "shared", "tasks", "worker"];
+  }
+
+  for (const scope of scopes) {
     await createEnvFile(envType, scope, forceReplaceEnvFiles);
   }
 
