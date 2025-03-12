@@ -81,9 +81,9 @@ if (require.main === module && process.argv.length > 2) {
   const args: ISetupArgs = {
     scope: process.argv[2], // e.g., "backend"
     envType: process.argv[3], // e.g., "development"
+    nodePkgInstallationAction: process.argv[4] ?? "Install Node Packages",
     forceReplaceEnvFiles: process.argv.includes("--force-replace-env-files"),
     forceReplaceKeys: process.argv.includes("--force-replace-keys"),
-    nodePkgInstallationAction: "Install Node Packages",
     confirmDeleteMongodbDataFolder: true,
   };
   console.log(args);
@@ -97,5 +97,3 @@ if (require.main === module && process.argv.length > 2) {
 } else {
   setupProject();
 }
-
-// console.log("hello world from init.ts");

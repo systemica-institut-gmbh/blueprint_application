@@ -75,7 +75,7 @@ async function manageNodePackages(
         choices: [
           "Install Node Packages",
           "Delete Node Packages",
-          "Skip this step",
+          "Don't Install Node Packages",
         ],
       },
     ]);
