@@ -70,6 +70,17 @@ jobs:
           git config --global url."https://x-access-token:${GH_APP_ACCESS_TOKEN}@github.com/".insteadOf "https://github.com/"
           git submodule update --recursive --remote
 
+           # Ensure submodule is on the latest commit from main
+          cd blueprint
+          git fetch origin main
+          git checkout main
+          git reset --hard origin/main
+          cd ..
+          
+          # Commit the updated submodule reference if needed
+          git add blueprint
+          git diff --cached --quiet || (git commit -m "Updated submodule to latest main" && git push origin HEAD)
+
 
       # - name: Set up Docker BuildX
       #   uses: docker/setup-buildx-action@v2 # Enables advanced Docker builds
