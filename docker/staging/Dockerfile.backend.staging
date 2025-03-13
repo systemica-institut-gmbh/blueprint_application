@@ -49,6 +49,9 @@ RUN npm install -g nodemon ts-node node-gyp tsconfig-paths
 RUN cd ./shared && npm install
 RUN cd ./backend && npm install --build-from-source=re2 
 
+# Force rebuild of re2 from source during installation
+RUN cd ./blueprint/backend && npm install && npm rebuild re2 --build-from-source && npm install tsconfig-paths
+
 # Copy global TypeScript configuration file
 ADD ../../tsconfig.base.json .
 
