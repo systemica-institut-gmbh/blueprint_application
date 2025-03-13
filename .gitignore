@@ -17,5 +17,3 @@ node_modules
 
 public_key.pem
 private_key.pem
-
-.env.example.staging

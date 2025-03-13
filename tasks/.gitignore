@@ -77,7 +77,6 @@ web_modules/
 .env.development
 .env.production
 .env.staging
-.env.example.staging
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
