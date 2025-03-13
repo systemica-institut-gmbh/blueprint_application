@@ -29,6 +29,15 @@ const createEnvFile = async (
     `${scope}/.env.example.${envType}`
   );
 
+  // Check if the .env.example file exists
+  if (!existsSync(envExamplePath)) {
+    console.error(chalk.red(`Error: Missing ${envExamplePath}.`));
+    console.error(
+      chalk.yellow(`Please create the file or check the file name.`)
+    );
+    process.exit(1);
+  }
+
   // Check if the .env file already exists to prevent overriding
   if (existsSync(envFilePath) && !forceReplace) {
     const { shouldContinue } = await inquirer.prompt([
@@ -41,6 +50,7 @@ const createEnvFile = async (
     ]);
 
     if (!shouldContinue) {
+      console.log(chalk.yellow(`Skipped ${envFilePath} creation.`));
       return;
     }
   }

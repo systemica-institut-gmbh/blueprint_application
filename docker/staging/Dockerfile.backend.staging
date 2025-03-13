@@ -63,18 +63,16 @@ WORKDIR /usr/src/app/backend
 RUN npm run build
 
 # Copy environment variables to the build output directory
-# COPY ../../shared/.env.staging /usr/src/app/backend/dist/shared/.env.staging
-# COPY ../../backend/.env.staging /usr/src/app/backend/dist/backend/.env.staging
-# COPY ../../tasks/.env.staging /usr/src/app/backend/dist/tasks/.env.staging
-# COPY ../../worker/.env.staging /usr/src/app/backend/dist/worker/.env.staging
+COPY ../../shared/.env.staging /usr/src/app/backend/dist/shared/.env.staging
+COPY ../../backend/.env.staging /usr/src/app/backend/dist/backend/.env.staging
+COPY ../../tasks/.env.staging /usr/src/app/backend/dist/tasks/.env.staging
+COPY ../../worker/.env.staging /usr/src/app/backend/dist/worker/.env.staging
 
-COPY /shared/.env.staging /usr/src/app/backend/dist/shared/.env.staging
-COPY /backend/.env.staging /usr/src/app/backend/dist/backend/.env.staging
-COPY /tasks/.env.staging /usr/src/app/backend/dist/tasks/.env.staging
-COPY /worker/.env.staging /usr/src/app/backend/dist/worker/.env.staging
+COPY ../../blueprint/tasks/.env /usr/src/app/backend/dist/blueprint/tasks/.env
 
 
-# remove it later
+
+# will remove it later
 # COPY ../../backend/.env.staging /usr/src/app/backend/dist/blueprint/backend/.env.staging
 # COPY ../../shared/.env.staging /usr/src/app/backend/dist/blueprint/shared/.env.staging
 # COPY ../../blueprint/tasks/.env.staging /usr/src/app/backend/dist/blueprint/tasks/.env.staging
