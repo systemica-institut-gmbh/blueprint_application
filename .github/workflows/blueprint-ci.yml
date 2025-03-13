@@ -132,8 +132,8 @@ jobs:
   #     - name: Run Trivy Security Scan
   #       run: docker run --rm aquasec/trivy image blueprint-application-test-ci-container-backend # Scan backend image for vulnerabilities
 
-  #     - name: Stop and Clean Up
-  #       run: docker-compose -f docker-compose.test.ci.yml down # Stops and removes the test services
+      - name: Stop and Clean Up
+        run:  docker compose -f docker-compose.staging.yml down # Stops and removes the test services
 
   # build:
   #   if: github.event_name == 'push'
