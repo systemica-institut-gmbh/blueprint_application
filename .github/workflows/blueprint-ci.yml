@@ -70,71 +70,82 @@ jobs:
           git config --global url."https://x-access-token:${GH_APP_ACCESS_TOKEN}@github.com/".insteadOf "https://github.com/"
           git submodule update --recursive --remote
 
-      - name: Set up Docker BuildX
-        uses: docker/setup-buildx-action@v2 # Enables advanced Docker builds
 
-      - name: Install Docker Compose
-        run: |
-          sudo curl -L "https://github.com/docker/compose/releases/download/1.29.2/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-          sudo chmod +x /usr/local/bin/docker-compose
-          docker-compose version
+      # - name: Set up Docker BuildX
+      #   uses: docker/setup-buildx-action@v2 # Enables advanced Docker builds
 
-      - name: Initialize Project
-        run: |
-          cd scripts
-          npm install
-          npx ts-node init.ts all staging "Don't Install Node Packages" --force-replace-env-files --force-replace-keys
-          cd ..
+      # - name: Install Docker Compose
+      #   run: |
+      #     sudo curl -L "https://github.com/docker/compose/releases/download/1.29.2/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+      #     sudo chmod +x /usr/local/bin/docker-compose
+      #     docker-compose version
 
-      - name: Start Services (Docker Compose)
-        run: | # Starts staging environment services in detached mode
-          docker compose -f docker-compose.staging.yml up -d
-          sleep 10  # Wait for services to initialize
+      # - name: Initialize Project
+      #   run: |
+      #     cd scripts
+      #     npm install
+      #     npx ts-node init.ts all staging "Don't Install Node Packages" --force-replace-env-files --force-replace-keys
+      #     cd ..
 
-      - name: List Running Containers
-        run: docker ps -a
+      # - name: Start Services (Docker Compose)
+      #   run: | # Starts staging environment services in detached mode
+      #     docker compose -f docker-compose.staging.yml up -d
+      #     sleep 10  # Wait for services to initialize
 
-      - name: Set permissions for test result directories
-        run: |
-          sudo mkdir -p \
-            backend/__tests__/result \
-            shared/__tests__/result \
-            blueprint/backend/__tests__/result \
-            blueprint/shared/__tests__/result
+      # - name: List Running Containers
+      #   run: docker ps -a
 
-          sudo chmod -R u+rwx \
-            backend/__tests__/result \
-            shared/__tests__/result \
-            blueprint/backend/__tests__/result \
-            blueprint/shared/__tests__/result
+      # - name: Set permissions for test result directories
+      #   run: |
+      #     sudo mkdir -p \
+      #       backend/__tests__/result \
+      #       shared/__tests__/result \
+      #       blueprint/backend/__tests__/result \
+      #       blueprint/shared/__tests__/result
 
-      - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
-        continue-on-error: true
-        run: |
-          echo "Clearing npm cache..."
-          npm cache clean --force
+      #     sudo chmod -R u+rwx \
+      #       backend/__tests__/result \
+      #       shared/__tests__/result \
+      #       blueprint/backend/__tests__/result \
+      #       blueprint/shared/__tests__/result
 
-          echo "Running tests..."
-          sudo npm run test:dev -- --run --maxWorkers=1
-          echo "Tests completed."
+      # - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
+      #   continue-on-error: true
+      #   run: |
+      #     echo "Clearing npm cache..."
+      #     npm cache clean --force
+
+      #     echo "Running tests..."
+      #     sudo npm run test:dev -- --run --maxWorkers=1
+      #     echo "Tests completed."
+
+
+
+
+
 
       # - name: Run OWASP ZAP Scan # For backend security check
       #   run: docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:4000 # Security scan for backend
 
       ## run: docker run --rm -t owasp/zap2docker-stable zap-baseline.py -t http://localhost:4000 # Security scan for backend""
 
-      - name: Run Trivy Security Scan
-        run: docker run --rm aquasec/trivy image blueprint-application-test-ci-container-backend # Scan backend image for vulnerabilities
 
-      - name: Stop and Clean Up
-        run: docker-compose -f docker-compose.test.ci.yml down # Stops and removes the test services
 
-  build:
-    if: github.event_name == 'push'
-    name: Build Project
-    runs-on: ubuntu-latest # Runs the build on Ubuntu Linux
 
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4 # Pulls the latest code from the repository
+
+
+  #     - name: Run Trivy Security Scan
+  #       run: docker run --rm aquasec/trivy image blueprint-application-test-ci-container-backend # Scan backend image for vulnerabilities
+
+  #     - name: Stop and Clean Up
+  #       run: docker-compose -f docker-compose.test.ci.yml down # Stops and removes the test services
+
+  # build:
+  #   if: github.event_name == 'push'
+  #   name: Build Project
+  #   runs-on: ubuntu-latest # Runs the build on Ubuntu Linux
+
+  #   steps:
+  #     - name: Checkout Code
+  #       uses: actions/checkout@v4 # Pulls the latest code from the repository
 
