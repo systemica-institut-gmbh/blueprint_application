@@ -22,12 +22,9 @@ const createEnvFile = async (
   scope: string,
   forceReplace?: boolean
 ): Promise<void> => {
-  const envFilePath = join(__dirname, "..", `${scope}/.env.${envType}`);
-  const envExamplePath = join(
-    __dirname,
-    "..",
-    `${scope}/.env.example.${envType}`
-  );
+  const projectRoot = join(__dirname, "..", ".."); 
+  const envFilePath = join(projectRoot, scope, `.env.${envType}`);
+  const envExamplePath = join(projectRoot, scope, `.env.example.${envType}`);;
 
   // Check if the .env.example file exists
   if (!existsSync(envExamplePath)) {

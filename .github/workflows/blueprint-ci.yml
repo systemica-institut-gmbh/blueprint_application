@@ -78,11 +78,8 @@ jobs:
           git submodule update --init --recursive --remote
 
 
-
-
-
-      # - name: Set up Docker BuildX
-      #   uses: docker/setup-buildx-action@v2 # Enables advanced Docker builds
+      - name: Set up Docker BuildX
+        uses: docker/setup-buildx-action@v2 # Enables advanced Docker builds
 
       - name: Install Docker Compose
         run: |
@@ -90,20 +87,20 @@ jobs:
           sudo chmod +x /usr/local/bin/docker-compose
           docker-compose version
 
-      # - name: Initialize Project
-      #   run: |
-      #     cd scripts
-      #     npm install
-      #     npx ts-node init.ts all staging "Don't Install Node Packages" --force-replace-env-files --force-replace-keys
-      #     cd ..
+      - name: Initialize Project
+        run: |
+          cd scripts
+          npm install
+          npx ts-node init.ts all staging "Don't Install Node Packages" --force-replace-env-files --force-replace-keys
+          cd ..
 
       - name: Start Services (Docker Compose)
         run: | # Starts staging environment services in detached mode
-            docker compose -f docker-compose.dev.yml up -d
+            docker compose -f docker-compose.staging.yml up -d
       #     sleep 10  # Wait for services to initialize
 
-      # - name: List Running Containers
-      #   run: docker ps -a
+      - name: List Running Containers
+        run: docker ps -a
 
       - name: Set permissions for test result directories
         run: |
