@@ -68,7 +68,7 @@ COPY ../../backend/.env.staging /usr/src/app/backend/dist/backend/.env.staging
 COPY ../../tasks/.env.staging /usr/src/app/backend/dist/tasks/.env.staging
 COPY ../../worker/.env.staging /usr/src/app/backend/dist/worker/.env.staging
 
-COPY ../../blueprint/tasks/.env /usr/src/app/backend/dist/blueprint/tasks/.env
+COPY ../../blueprint/tasks/.env.staging /usr/src/app/backend/dist/blueprint/tasks/.env.staging
 
 
 
