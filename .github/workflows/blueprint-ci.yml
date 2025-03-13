@@ -73,7 +73,7 @@ jobs:
       - name: Checkout Submodules
         run: |
           git submodule init
-          git config --global url."https://x-access-token:${GH_APP_ACCESS_TOKEN}@github.com/".insteadOf "https://github.com/"
+          git config --global url."https://${GH_APP_ACCESS_TOKEN}@github.com/".insteadOf "https://github.com/"
           git submodule sync --recursive
           git submodule update --init --recursive --remote
 
