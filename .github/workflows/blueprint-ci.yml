@@ -74,7 +74,6 @@ jobs:
         run: |
           git submodule init
           git config --global url."https://x-access-token:${GH_APP_ACCESS_TOKEN}@github.com/".insteadOf "https://github.com/"
-          git submodule sync --recursive
           git submodule update --init --recursive --remote
 
 
@@ -94,10 +93,12 @@ jobs:
           npx ts-node init.ts all staging "Don't Install Node Packages" --force-replace-env-files --force-replace-keys
           cd ..
 
-      - name: Start Services (Docker Compose)
-        run: | # Starts staging environment services in detached mode
-            docker compose -f docker-compose.staging.yml up -d
-      #     sleep 10  # Wait for services to initialize
+      # Temporary keeping this commented out
+      # - name: Build and Push Docker Images
+      # - name: Start Services (Docker Compose)
+      #   run: | # Starts staging environment services in detached mode
+      #       docker compose -f docker-compose.staging.yml up -d
+      # #     sleep 10  # Wait for services to initialize
 
       - name: List Running Containers
         run: docker ps -a
