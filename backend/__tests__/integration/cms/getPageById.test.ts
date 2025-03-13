@@ -1,8 +1,8 @@
 import request from "supertest";
 import { describe, it, expect, beforeAll } from "vitest";
 import app from "index";
-import Cms from "../../../api/models/cmsModel";
 import { login } from "__tests__/common/login";
+import Cms from "@blueprint/backend/api/models/cmsModel";
 
 describe("getPageById Controller", () => {
     let token: string;

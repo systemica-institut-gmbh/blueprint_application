@@ -1,11 +1,10 @@
 FROM node:20-alpine
 
 # Set the working directory
-WORKDIR /usr/src/app/blueprint
+WORKDIR /usr/src/app
 
 # Install build dependencies and global packages
-RUN apk update && \
-    apk add --no-cache \
+RUN apk update && apk add --no-cache \
     ttf-freefont \
     chromium \
     git \
@@ -22,13 +21,21 @@ RUN apk update && \
 # Install global npm packages
 RUN npm install -g nodemon ts-node node-gyp
 
-# Expose the port for the backend service
+# Copy package.json files and install dependencies
+COPY tasks/package.json tasks/
+COPY blueprint/shared/package.json blueprint/shared/
+COPY blueprint/backend/package.json blueprint/backend/
+
+RUN cd tasks && npm install \
+    && cd ../blueprint/backend && npm install \
+    && npm rebuild re2 --build-from-source \
+    && cd ../shared && npm install
+
+# Set working directory for tasks
+WORKDIR /usr/src/app/tasks
+
+# Expose the service port
 EXPOSE 5000
 
-# Command to run the backend service
-CMD sh -c "cd /usr/src/app/tasks && npm install \
-    cd /usr/src/app/blueprint/backend && npm install && \
-    npm rebuild re2 --build-from-source && \
-    cd /usr/src/app/blueprint/shared && npm install && \
-    cd /usr/src/app/blueprint/tasks && npm install && \
-    cd /usr/src/app/tasks && npm run dev";
+# Start the task service
+CMD ["npm", "run", "dev"]

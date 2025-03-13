@@ -6,6 +6,7 @@ import { ticketCategoriesSeeder } from "../../seeders/ticketCategorySeeder";
 import { ticketClassificationSeeder } from "../../seeders/ticketClassificationSeeder";
 import { ticketIDFieldSeeder } from "../../seeders/ticketIDFieldSeeder";
 import logger from "@blueprint/shared/utils/logger";
+
 // Seed initial data
 export const seedInitialData = async () => {
   try {
