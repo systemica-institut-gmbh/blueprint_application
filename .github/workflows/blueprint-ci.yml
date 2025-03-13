@@ -64,22 +64,21 @@ jobs:
           echo "::add-mask::$ACCESS_TOKEN"
           echo "GH_APP_ACCESS_TOKEN=$ACCESS_TOKEN" >> $GITHUB_ENV
 
+      # - name: Checkout Submodules
+      #   run: |
+      #     git submodule init
+      #     git config --global url."https://x-access-token:${GH_APP_ACCESS_TOKEN}@github.com/".insteadOf "https://github.com/"
+      #     git submodule update --recursive --remote
+
       - name: Checkout Submodules
         run: |
           git submodule init
           git config --global url."https://x-access-token:${GH_APP_ACCESS_TOKEN}@github.com/".insteadOf "https://github.com/"
-          git submodule update --recursive --remote
+          git submodule sync --recursive
+          git submodule update --init --recursive --remote
 
-           # Ensure submodule is on the latest commit from main
-          cd blueprint
-          git fetch origin main
-          git checkout main
-          git reset --hard origin/main
-          cd ..
-          
-          # Commit the updated submodule reference if needed
-          git add blueprint
-          git diff --cached --quiet || (git commit -m "Updated submodule to latest main" && git push origin HEAD)
+
+
 
 
       # - name: Set up Docker BuildX
