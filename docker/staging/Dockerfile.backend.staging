@@ -39,6 +39,10 @@ COPY ./shared/package.json /usr/src/app/shared/package.json
 # Clean any existing re2 binaries to avoid architecture conflicts
 RUN rm -rf ./blueprint/backend/node_modules/re2/build/Release/re2.node
 
+# Install dependencies for each part of the project, ensuring re2 is built from source
+RUN cd ./blueprint/tasks && npm install && npm install tsconfig-paths
+RUN cd ./blueprint/shared && npm install && npm install tsconfig-paths
+
 # Install global npm packages
 RUN npm install -g nodemon ts-node node-gyp tsconfig-paths
 
