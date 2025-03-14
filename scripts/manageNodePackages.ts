@@ -26,11 +26,12 @@ const directories: string[] = [
 ];
 
 // Base path (relative to the script location)
-const basePath = join(__dirname, "..");
+const projectRoot = join(process.cwd(), "..");
+// const basePath = join(__dirname, "..");
 
 function installNodePackages(): void {
   directories.forEach((relativeDir) => {
-    const fullPath = join(basePath, relativeDir);
+    const fullPath = join(projectRoot, relativeDir);
     const packageJsonPath = join(fullPath, "package.json");
     if (existsSync(packageJsonPath)) {
       console.log("\x1b[36m%s\x1b[0m", `\nInstalling packages in: ${fullPath}`);
@@ -50,7 +51,7 @@ function installNodePackages(): void {
 
 function deleteNodePackages(directories: string[]): void {
   directories.forEach((dir) => {
-    const nodeModulesPath = join(basePath, dir, "node_modules");
+    const nodeModulesPath = join(projectRoot, dir, "node_modules");
     if (existsSync(nodeModulesPath)) {
       console.log(`Deleting ${nodeModulesPath}`);
       rmSync(nodeModulesPath, { recursive: true, force: true });
