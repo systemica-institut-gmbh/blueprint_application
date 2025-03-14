@@ -114,6 +114,13 @@ jobs:
             blueprint/backend/__tests__/result \
             blueprint/shared/__tests__/result
 
+      - name: Fix directory permissions
+        run: |
+          sudo chown -R $USER:$USER backend
+          sudo chown -R $USER:$USER shared
+          sudo chown -R $USER:$USER blueprint/backend
+          sudo chown -R $USER:$USER blueprint/shared
+
       - name: Install npm dependencies
         run: |
           npm install -g concurrently
