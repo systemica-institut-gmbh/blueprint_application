@@ -64,12 +64,6 @@ jobs:
           echo "::add-mask::$ACCESS_TOKEN"
           echo "GH_APP_ACCESS_TOKEN=$ACCESS_TOKEN" >> $GITHUB_ENV
 
-      # - name: Checkout Submodules
-      #   run: |
-      #     git submodule init
-      #     git config --global url."https://x-access-token:${GH_APP_ACCESS_TOKEN}@github.com/".insteadOf "https://github.com/"
-      #     git submodule update --recursive --remote
-
       - name: Checkout Submodules
         run: |
           git submodule init
