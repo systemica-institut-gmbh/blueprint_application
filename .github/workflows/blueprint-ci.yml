@@ -131,7 +131,6 @@ jobs:
       - name: Stop and Clean Up
         run: docker compose -f docker-compose.dev.yml down # Stops and removes the test services
 
-
   # build:
   #   if: github.event_name == 'push'
   #   name: Build Project
