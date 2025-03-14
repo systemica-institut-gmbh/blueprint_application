@@ -117,9 +117,6 @@ jobs:
       - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
         continue-on-error: true
         run: |
-          echo "Clearing npm cache..."
-          npm cache clean --force
-
           echo "Running tests..."
           sudo npm run test:dev -- --run --maxWorkers=1
           echo "Tests completed."
@@ -133,7 +130,7 @@ jobs:
   #       run: docker run --rm aquasec/trivy image blueprint-application-test-ci-container-backend # Scan backend image for vulnerabilities
 
       - name: Stop and Clean Up
-        run:  docker compose -f docker-compose.staging.yml down # Stops and removes the test services
+        run:  docker compose -f docker-compose.dev.yml down # Stops and removes the test services
 
   # build:
   #   if: github.event_name == 'push'
