@@ -98,13 +98,11 @@ jobs:
         run: |
           sudo mkdir -p \
             backend/__tests__/result \
-            shared/__tests__/result \
             blueprint/backend/__tests__/result \
             blueprint/shared/__tests__/result
 
           sudo chmod -R u+rwx \
             backend/__tests__/result \
-            shared/__tests__/result \
             blueprint/backend/__tests__/result \
             blueprint/shared/__tests__/result
 

@@ -14,7 +14,7 @@
     "staging:docker:build-up": "docker compose -f docker-compose.staging.yml up --build",
     "format": "prettier --write . '!data/**'",
     "format:check": "prettier --check . '!data/**'",
-    "test:dev": "concurrently \"npm run test:dev --prefix backend\" \"npm run test:dev --prefix shared\" \"npm run test:dev --prefix blueprint/backend\" \"npm run test:dev --prefix blueprint/shared\"",
+    "test:dev": "concurrently \"npm run test:dev --prefix backend\"\"npm run test:dev --prefix blueprint/backend\" \"npm run test:dev --prefix blueprint/shared\"",
     "test:ui": "concurrently \"npm run test:ui --prefix backend\" \"npm run test:ui --prefix shared\" \"npm run test:ui --prefix blueprint/backend\" \"npm run test:ui --prefix blueprint/shared\"",
     "lint": "eslint 'src/**/*.ts' --fix"
   },
