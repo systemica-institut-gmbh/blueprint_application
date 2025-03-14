@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import path from "path";
 
 export default defineConfig({
@@ -19,7 +19,7 @@ export default defineConfig({
       ['junit', { outputFile: './__tests__/result/junit-report.xml' }],
     ],
     setupFiles: [path.resolve(__dirname, "__tests__/setup.ts")],
-    // globalSetup: [path.resolve(__dirname, "__tests__/globalSetup.ts")],
+    globalSetup: [path.resolve(__dirname, "__tests__/globalSetup.ts")],
     include: [
       "./__tests__/unit/**/*.{test,spec}.{ts,tsx}",
     ],
