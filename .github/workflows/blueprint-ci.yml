@@ -89,12 +89,12 @@ jobs:
         run: |
           cd scripts
           npm install
-          npx ts-node init.ts all staging "Don't Install Node Packages" --force-replace-env-files --force-replace-keys
+          npx ts-node init.ts all development "Don't Install Node Packages" --force-replace-env-files --force-replace-keys
           cd ..
 
       - name: Start Services (Docker Compose)
         run: | # Starts staging environment services in detached mode
-          docker compose -f docker-compose.staging.yml up -d
+          docker compose -f docker-compose.dev.yml up -d
           sleep 10  # Wait for services to initialize
 
       - name: List Running Containers
