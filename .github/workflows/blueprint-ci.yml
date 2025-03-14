@@ -71,6 +71,12 @@ jobs:
           git submodule update --init --recursive --remote
           git submodule foreach --recursive git checkout `git config -f .gitmodules --get submodule.blueprint.commit`
 
+      - name: Checkout Exact Submodule Commit
+        run: |
+          cd blueprint
+          git checkout $(git rev-parse HEAD)
+          cd ..
+
       - name: Set up Docker BuildX
         uses: docker/setup-buildx-action@v2 # Enables advanced Docker builds
 
