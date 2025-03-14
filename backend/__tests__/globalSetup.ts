@@ -1,6 +1,6 @@
 import { connectToDatabase } from "@blueprint/shared/config";
 import { loadConfig } from "@blueprint/shared/utils";
-import { seedInitialData } from "api/config/seedInitialDataConfig";
+import { seedInitialData } from "../api/config/seedInitialDataConfig";
 import logger from "@blueprint/shared/utils/logger";
 
 // Load .env files in the desired order
