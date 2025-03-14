@@ -7,7 +7,7 @@ import logger from "@blueprint/shared/utils/logger";
 loadConfig(process.cwd()); // Load backend/.env last
 loadConfig(process.cwd(), "..", "shared"); // Load shared/.env second
 
-process.env.NODE_ENV = "test";
+process.env.NODE_ENV = "development";
 
 export default async () => {
   try {
