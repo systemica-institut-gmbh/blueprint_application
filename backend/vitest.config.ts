@@ -1,9 +1,7 @@
 import { defineConfig } from "vite";
 import path from "path";
-import tsconfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
-  plugins: [tsconfigPaths()],
   resolve: {
     alias: {
       "@blueprint": path.resolve(__dirname, "../blueprint"),
