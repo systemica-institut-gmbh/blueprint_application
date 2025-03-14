@@ -68,14 +68,14 @@ jobs:
         run: |
           git submodule init
           git config --global url."https://x-access-token:${GH_APP_ACCESS_TOKEN}@github.com/".insteadOf "https://github.com/"
-          git submodule update --init --recursive --remote
-          git submodule foreach --recursive git checkout `git config -f .gitmodules --get submodule.blueprint.commit`
-
-      - name: Checkout Exact Submodule Commit
-        run: |
+          git submodule update --init --recursive --no-fetch
           cd blueprint
-          git checkout $(git rev-parse HEAD)
-          cd ..
+          TARGET_COMMIT=$(git rev-parse HEAD)
+          RECORDED_COMMIT=$(git ls-tree HEAD | grep blueprint | awk '{print $3}')
+          if [ "$TARGET_COMMIT" != "$RECORDED_COMMIT" ]; then
+            git fetch origin $RECORDED_COMMIT
+            git checkout $RECORDED_COMMIT
+          fi
 
       - name: Set up Docker BuildX
         uses: docker/setup-buildx-action@v2 # Enables advanced Docker builds
