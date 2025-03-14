@@ -108,22 +108,6 @@ jobs:
             blueprint/backend/__tests__/result \
             blueprint/shared/__tests__/result
 
-      # for testing purpose will remove it later
-      # - name: Fix directory permissions
-      #   run: |
-      #     sudo chown -R $USER:$USER backend
-      #     sudo chown -R $USER:$USER shared
-      #     sudo chown -R $USER:$USER blueprint/backend
-      #     sudo chown -R $USER:$USER blueprint/shared
-
-      # - name: Install npm dependencies
-      #   run: |
-      #     npm install -g concurrently
-      #     npm install --prefix backend
-      #     npm install --prefix shared
-      #     npm install --prefix blueprint/backend
-      #     npm install --prefix blueprint/shared
-
       - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
         continue-on-error: true
         run: |
