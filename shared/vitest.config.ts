@@ -1,6 +1,6 @@
-import { defineConfig } from "vitest/config";
 import path from "path";
-import tsconfigPaths from "vite-tsconfig-paths";
+const { defineConfig } = require("vite");
+const tsconfigPaths = require("vite-tsconfig-paths");
 
 export default defineConfig({
   plugins: [tsconfigPaths()],

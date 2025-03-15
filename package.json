@@ -1,7 +1,6 @@
 {
   "name": "blueprint_application",
   "version": "1.0.0",
-  "type": "module",
   "scripts": {
     "dev:docker:build": "concurrently \"docker compose -f docker-compose.dev.yml down && docker compose -f docker-compose.dev.yml up\" \"docker-compose logs --no-log-prefix mongodb1 > /dev/null 2>&1\" \"docker-compose logs --no-log-prefix mongodb2 > /dev/null 2>&1\" \"docker-compose logs --no-log-prefix mongodb3 > /dev/null 2>&1\"",
     "dev:docker:up": "docker compose -f docker-compose.dev.yml up",
