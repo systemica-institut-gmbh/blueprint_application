@@ -93,4 +93,8 @@ async function manageNodePackages(
   }
 }
 
+if (require.main === module) {
+  manageNodePackages();
+}
+
 export { manageNodePackages };
