@@ -1,6 +1,6 @@
 import path from "path";
-const { defineConfig } = require("vite");
-const tsconfigPaths = require("vite-tsconfig-paths");
+import { defineConfig } from "vite";
+import tsconfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
   plugins: [tsconfigPaths()],
@@ -17,14 +17,12 @@ export default defineConfig({
     globals: true,
     environment: "node",
     reporters: [
-      'default',
-      ['junit', { outputFile: './__tests__/result/junit-report.xml' }],
+      "default",
+      ["junit", { outputFile: "./__tests__/result/junit-report.xml" }],
     ],
     setupFiles: [path.resolve(__dirname, "__tests__/setup.ts")],
     globalSetup: [path.resolve(__dirname, "__tests__/globalSetup.ts")],
-    include: [
-      "./__tests__/unit/**/*.{test,spec}.{ts,tsx}",
-    ],
+    include: ["./__tests__/unit/**/*.{test,spec}.{ts,tsx}"],
     exclude: ["node_modules", "dist", ".idea", ".git", ".cache"],
   },
 });

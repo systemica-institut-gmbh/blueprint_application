@@ -1,6 +1,6 @@
 import path from "path";
-const { defineConfig } = require("vite");
-const tsconfigPaths = require("vite-tsconfig-paths");
+import { defineConfig } from "vite";
+import tsconfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
   plugins: [tsconfigPaths()],
