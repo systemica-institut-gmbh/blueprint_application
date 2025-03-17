@@ -9,7 +9,7 @@ export default defineConfig({
       "@blueprint": path.resolve(__dirname, "../blueprint"),
       "@blueprint/shared": path.resolve(__dirname, "../blueprint/shared"),
       "@blueprint/backend": path.resolve(__dirname, "../blueprint/backend"),
-      "@shared": path.resolve(__dirname, "../shared"),
+      "@shared": path.resolve(__dirname, "../backend"),
       "@backend": path.resolve(__dirname, "./"),
     },
   },
