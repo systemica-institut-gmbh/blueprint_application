@@ -105,20 +105,71 @@ jobs:
         run: |
           sudo mkdir -p \
             backend/__tests__/result \
+            shared/__tests__/result \
+            tasks/__tests__/result \
+            worker/__tests__/result \
             blueprint/backend/__tests__/result \
-            blueprint/shared/__tests__/result
+            blueprint/shared/__tests__/result \
+            blueprint/tasks/__tests__/result \
+            blueprint/worker/__tests__/result
 
           sudo chmod -R u+rwx \
             backend/__tests__/result \
+            shared/__tests__/result \
+            tasks/__tests__/result \
+            worker/__tests__/result \
             blueprint/backend/__tests__/result \
-            blueprint/shared/__tests__/result
+            blueprint/shared/__tests__/result \
+            blueprint/tasks/__tests__/result \
+            blueprint/worker/__tests__/result
 
-      - name: Running test in /backend, /shared, /blueprint/backend, /blueprint/shared
-        continue-on-error: true
+      - name: Running Test in /backend
         run: |
-          echo "Running tests..."
-          sudo npm run test:dev -- --run --maxWorkers=1
-          echo "Tests completed."
+          cd backend
+          vitest run
+          cd ..
+
+      - name: Running Test in /shared
+        run: |
+          cd shared
+          vitest run
+          cd ..
+
+      - name: Running Test in /tasks
+        run: |
+          cd tasks
+          vitest run
+          cd ..
+
+      - name: Running Test in /worker
+        run: |
+          cd worker
+          vitest run
+          cd ..
+
+      - name: Running Test in /blueprint/backend
+        run: |
+          cd blueprint/backend
+          vitest run
+          cd ../..
+
+      - name: Running Test in /blueprint/shared
+        run: |
+          cd blueprint/shared
+          vitest run
+          cd ../..
+
+      - name: Running Test in /blueprint/tasks
+        run: |
+          cd blueprint/tasks
+          vitest run
+          cd ../..
+
+      - name: Running Test in /blueprint/worker
+        run: |
+          cd blueprint/worker
+          vitest run
+          cd ../..
 
       # - name: Run OWASP ZAP Scan # For backend security check
       #   run: docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:4000 # Security scan for backend
@@ -130,6 +181,7 @@ jobs:
 
       - name: Stop and Clean Up
         run: docker compose -f docker-compose.dev.yml down # Stops and removes the test services
+
 
   # build:
   #   if: github.event_name == 'push'
