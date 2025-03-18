@@ -126,49 +126,49 @@ jobs:
       - name: Running Test in /backend
         run: |
           cd backend
-          vitest run
+          npx vitest run
           cd ..
 
       - name: Running Test in /shared
         run: |
           cd shared
-          vitest run
+          npx vitest run
           cd ..
 
       - name: Running Test in /tasks
         run: |
           cd tasks
-          vitest run
+          npx vitest run
           cd ..
 
       - name: Running Test in /worker
         run: |
           cd worker
-          vitest run
+          npx vitest run
           cd ..
 
       - name: Running Test in /blueprint/backend
         run: |
           cd blueprint/backend
-          vitest run
+          npx vitest run
           cd ../..
 
       - name: Running Test in /blueprint/shared
         run: |
           cd blueprint/shared
-          vitest run
+          npx vitest run
           cd ../..
 
       - name: Running Test in /blueprint/tasks
         run: |
           cd blueprint/tasks
-          vitest run
+          npx vitest run
           cd ../..
 
       - name: Running Test in /blueprint/worker
         run: |
           cd blueprint/worker
-          vitest run
+          npx vitest run
           cd ../..
 
       # - name: Run OWASP ZAP Scan # For backend security check
