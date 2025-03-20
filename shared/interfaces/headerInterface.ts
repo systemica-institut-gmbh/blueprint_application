@@ -1,7 +1,9 @@
 import React, { ReactNode } from "react";
 
 export interface SubMenuContent {
-  items?: { href: string; text: string; subText?: string; img?: string }[] | null;
+  items?:
+    | { href: string; text: string; subText?: string; img?: string }[]
+    | null;
   customMenu?: ReactNode | null;
 }
 

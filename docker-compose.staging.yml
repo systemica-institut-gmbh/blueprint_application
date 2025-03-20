@@ -101,7 +101,7 @@ services:
       - ./tsconfig.base.json:/usr/src/app/tsconfig.base.json
       - ./blueprint/backend:/usr/src/app/blueprint/backend
       - ./blueprint/shared:/usr/src/app/blueprint/shared
-       - ./blueprint/tasks:/usr/src/app/blueprint/tasks
+        - ./blueprint/tasks:/usr/src/app/blueprint/tasks
       - ./backend:/usr/src/app/backend
       - ./shared:/usr/src/app/shared
       - ./tasks:/usr/src/app/tasks
@@ -144,7 +144,6 @@ services:
       - REDIS_HOST=redis
       - VAULT_ADDR=http://vault:8200
     restart: on-failure
-
 
   mongodb1:
     container_name: mongodb1

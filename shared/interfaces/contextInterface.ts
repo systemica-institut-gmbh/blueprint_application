@@ -1,5 +1,9 @@
 import React, { ReactNode } from "react";
-import { headerListProps, PageJsonItem, PageSettingValues } from "./cmsInterface";
+import {
+  headerListProps,
+  PageJsonItem,
+  PageSettingValues,
+} from "./cmsInterface";
 import { SubMenuContent } from "./headerInterface";
 import { UserAll } from "@blueprint/shared/interfaces/userInterface";
 import { ICalDav } from "@blueprint/shared/interfaces/calDavInterface";
@@ -77,9 +81,9 @@ export interface HeaderProviderProps {
 export interface SchedulingState {
   service?: ICalDav | null;
   user?: UserAll | null;
-  client?: IExternalUser | null
-  slot?: { date: Date | null, startTime: string, endTime: string, } | null
-  newOrExistUser?: boolean | null
+  client?: IExternalUser | null;
+  slot?: { date: Date | null; startTime: string; endTime: string } | null;
+  newOrExistUser?: boolean | null;
 }
 export interface SchedulingAction {
   type: string;
