@@ -1,0 +1,19 @@
+# os based file
+.DS_Store
+
+# ide based folder
+/.idea
+
+# build
+/dist
+/build
+
+# docker volume
+/data
+
+scripts/node_modules
+
+node_modules
+
+public_key.pem
+private_key.pem

@@ -5,9 +5,7 @@ import { fileURLToPath } from "url";
 import chalk from "chalk";
 import forge from "node-forge";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
-const loadConfig = (envPath) => {
+const loadConfig = (envPath: string): void => {
   const envConfig = fs.readFileSync(envPath, "utf8");
   envConfig.split("\n").forEach((line) => {
     const [key, value] = line.split("=");
@@ -15,7 +13,10 @@ const loadConfig = (envPath) => {
   });
 };
 
-function generateAndSaveKeys() {
+function generateAndSaveKeys(): {
+  privateKeyPem: string;
+  publicKeyPem: string;
+} {
   // Generate RSA key pair
   const { privateKey, publicKey } = forge.pki.rsa.generateKeyPair(2048);
 
@@ -36,7 +37,10 @@ function generateAndSaveKeys() {
   return { privateKeyPem, publicKeyPem };
 }
 
-const updateEnvFile = async (envPath, newValues) => {
+const updateEnvFile = async (
+  envPath: string,
+  newValues: Record<string, string>
+) => {
   const env = fs.readFileSync(envPath, "utf8");
   const envConfig = env
     .split("\n")
@@ -49,17 +53,22 @@ const updateEnvFile = async (envPath, newValues) => {
     })
     .join("\n");
 
-  console.log(envConfig);
-
   fs.writeFileSync(envPath, envConfig);
   console.log(chalk.green(`${envPath} updated successfully!`));
 };
 
-export const generateAssymetricKeysAndUpdateEnv = async (envType) => {
+export const generateAssymetricKeysAndUpdateEnv = async (
+  envType: string,
+  forceReplaceKeys: boolean
+) => {
   loadConfig(path.join(__dirname, "..", `shared`, `.env.${envType}`));
   loadConfig(path.join(__dirname, "..", `backend`, `.env.${envType}`));
 
-  if (process.env.S2S_PUBLIC_KEY && process.env.S2S_PRIVATE_KEY) {
+  if (
+    process.env.S2S_PUBLIC_KEY &&
+    process.env.S2S_PRIVATE_KEY &&
+    !forceReplaceKeys
+  ) {
     const { confirm } = await inquirer.prompt([
       {
         type: "confirm",
@@ -77,7 +86,8 @@ export const generateAssymetricKeysAndUpdateEnv = async (envType) => {
 
   if (
     fs.existsSync(path.join(__dirname, "..", "private_key.pem")) &&
-    fs.existsSync(path.join(__dirname, "..", "public_key.pem"))
+    fs.existsSync(path.join(__dirname, "..", "public_key.pem")) &&
+    !forceReplaceKeys
   ) {
     const { confirm } = await inquirer.prompt([
       {
@@ -113,19 +123,3 @@ export const generateAssymetricKeysAndUpdateEnv = async (envType) => {
     S2S_PUBLIC_KEY: publicKey,
   });
 };
-
-// Normalize paths for comparison
-const normalizePath = (path) =>
-  path
-    .replace(/\\/g, "/")
-    .replace("%20", " ")
-    .replace("///", "//")
-    .toLowerCase();
-
-// Check if the current module is the main module
-
-if (
-  normalizePath(import.meta.url) === normalizePath(`file://${process.argv[1]}`)
-) {
-  generateAndSaveKeys();
-}

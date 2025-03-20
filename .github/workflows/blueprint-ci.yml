@@ -1,0 +1,193 @@
+name: Blueprint CI Pipeline
+
+on:
+  pull_request:
+    branches:
+      - main # Run tests when a PR is opened against main
+  push:
+    branches:
+      - main # Run build when code is merged into main
+
+jobs:
+  test:
+    if: github.event_name == 'pull_request'
+    name: Run Tests
+    runs-on: ubuntu-latest # Run tests on the latest Ubuntu Linux environment
+
+    permissions:
+      id-token: write # Required for OIDC authentication (not used directly here)
+      contents: read # Needed for repository access
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4 # Pulls the code from the repository
+        with:
+          fetch-depth: 1
+          submodules: false
+
+      - name: Install JWT Tool
+        run: sudo apt-get install -y jq
+
+      - name: Generate GitHub App Token
+        id: generate_token
+        run: |
+          GH_APP_INSTALLATION_ID="${{ secrets.GH_APP_INSTALLATION_ID }}"
+          GH_APP_ID="${{ secrets.GH_APP_ID }}"
+          GH_APP_PRIVATE_KEY="${{ secrets.GH_APP_PRIVATE_KEY }}"
+
+          # Save private key to a file
+          echo "$GH_APP_PRIVATE_KEY" > private-key.pem
+
+          # Generate JWT
+          JWT=$(python3 - <<EOF
+          import jwt
+          import time
+          with open("private-key.pem", "rb") as key_file:
+              signing_key = key_file.read()
+          payload = {
+              "iat": int(time.time()) - 60,  # Issued at (60 sec back)
+              "exp": int(time.time()) + (10 * 60),  # Expiry (10 min)
+              "iss": "$GH_APP_ID"
+          }
+          encoded_jwt = jwt.encode(payload, signing_key, algorithm="RS256")
+          print(encoded_jwt)
+          EOF
+          )
+
+          # Exchange JWT for installation access token
+          TOKEN_RESPONSE=$(curl -s -X POST \
+            -H "Authorization: Bearer $JWT" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/app/installations/$GH_APP_INSTALLATION_ID/access_tokens")
+
+          ACCESS_TOKEN=$(echo "$TOKEN_RESPONSE" | jq -r .token)
+          echo "::add-mask::$ACCESS_TOKEN"
+          echo "GH_APP_ACCESS_TOKEN=$ACCESS_TOKEN" >> $GITHUB_ENV
+
+      - name: Checkout Submodules
+        run: |
+          git submodule init
+          git config --global url."https://x-access-token:${GH_APP_ACCESS_TOKEN}@github.com/".insteadOf "https://github.com/"
+          git submodule update --init --recursive --no-fetch
+          cd blueprint
+          TARGET_COMMIT=$(git rev-parse HEAD)
+          RECORDED_COMMIT=$(git ls-tree HEAD | grep blueprint | awk '{print $3}')
+          if [ "$TARGET_COMMIT" != "$RECORDED_COMMIT" ]; then
+            git fetch origin $RECORDED_COMMIT
+            git checkout $RECORDED_COMMIT
+          fi
+
+      # - name: Set up Docker BuildX
+      #   uses: docker/setup-buildx-action@v2 # Enables advanced Docker builds
+
+      # - name: Install Docker Compose
+      #   run: |
+      #     sudo curl -L "https://github.com/docker/compose/releases/download/1.29.2/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+      #     sudo chmod +x /usr/local/bin/docker-compose
+      #     docker-compose version
+
+      - name: Initialize Project
+        run: |
+          cd scripts
+          npm install
+          npx ts-node init.ts all development "Install Node Packages" --force-replace-env-files --force-replace-keys
+          cd ..
+
+      # - name: Start Services (Docker Compose)
+      #   run: | # Starts staging environment services in detached mode
+      #     docker compose -f docker-compose.dev.yml up -d
+      #     sleep 10  # Wait for services to initialize
+
+      # - name: List Running Containers
+      #   run: docker ps -a
+
+      - name: Set permissions for test result directories
+        run: |
+          sudo mkdir -p \
+            backend/__tests__/result \
+            shared/__tests__/result \
+            tasks/__tests__/result \
+            worker/__tests__/result \
+            blueprint/backend/__tests__/result \
+            blueprint/shared/__tests__/result \
+            blueprint/tasks/__tests__/result \
+            blueprint/worker/__tests__/result
+
+          sudo chmod -R u+rwx \
+            backend/__tests__/result \
+            shared/__tests__/result \
+            tasks/__tests__/result \
+            worker/__tests__/result \
+            blueprint/backend/__tests__/result \
+            blueprint/shared/__tests__/result \
+            blueprint/tasks/__tests__/result \
+            blueprint/worker/__tests__/result
+
+      - name: Running Test in /backend
+        run: |
+          cd backend
+          sudo npx vitest run
+          cd ..
+
+      - name: Running Test in /shared
+        run: |
+          cd shared
+          sudo npx vitest run
+          cd ..
+
+      - name: Running Test in /tasks
+        run: |
+          cd tasks
+          sudo npx vitest run
+          cd ..
+
+      - name: Running Test in /worker
+        run: |
+          cd worker
+          sudo npx vitest run
+          cd ..
+
+      - name: Running Test in /blueprint/backend
+        run: |
+          cd blueprint/backend
+          sudo npx vitest run
+          cd ../..
+
+      - name: Running Test in /blueprint/shared
+        run: |
+          cd blueprint/shared
+          sudo npx vitest run
+          cd ../..
+
+      - name: Running Test in /blueprint/tasks
+        run: |
+          cd blueprint/tasks
+          sudo npx vitest run
+          cd ../..
+
+      - name: Running Test in /blueprint/worker
+        run: |
+          cd blueprint/worker
+          sudo npx vitest run
+          cd ../..
+
+      # - name: Run OWASP ZAP Scan # For backend security check
+      #   run: docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:4000 # Security scan for backend
+
+      ## run: docker run --rm -t owasp/zap2docker-stable zap-baseline.py -t http://localhost:4000 # Security scan for backend""
+
+      #     - name: Run Trivy Security Scan
+      #       run: docker run --rm aquasec/trivy image blueprint-application-test-ci-container-backend # Scan backend image for vulnerabilities
+
+      - name: Stop and Clean Up
+        run: docker compose -f docker-compose.dev.yml down # Stops and removes the test services
+
+
+  # build:
+  #   if: github.event_name == 'push'
+  #   name: Build Project
+  #   runs-on: ubuntu-latest # Runs the build on Ubuntu Linux
+
+  #   steps:
+  #     - name: Checkout Code
+  #       uses: actions/checkout@v4 # Pulls the latest code from the repository
