@@ -9,7 +9,7 @@ import { Layout } from "components/layout/layout";
  *
  * @returns {JSX.Element} The rendered error page
  */
-const GlobalErrorPage: React.FC = () => {
+const NotFound: React.FC = () => {
     return (
         <Layout>
             <Error />
@@ -17,5 +17,4 @@ const GlobalErrorPage: React.FC = () => {
     );
 };
 
-export default GlobalErrorPage;
-
+export default NotFound;

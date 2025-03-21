@@ -11,7 +11,5 @@ import UnderConstruction from "@blueprint/frontend/components/underConstruction/
  * @returns {JSX.Element} The rendered landing page with the Layout component and various sections.
  */
 export default function Landing(): JSX.Element {
-  return (
-    <UnderConstruction />
-  );
+  return <UnderConstruction />;
 }

@@ -20,7 +20,7 @@
   },
   "include": [
     "**/*.ts",
-    "../blueprint/shared/**/*.ts"  // Ensure this includes the other shared directory
+    "../blueprint/shared/**/*.ts" // Ensure this includes the other shared directory
   ],
   "exclude": ["node_modules"]
 }

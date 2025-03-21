@@ -2,4 +2,4 @@ import logger from "@blueprint/shared/utils/logger";
 
 logger.info("Test setup initialized From Blueprint Application Shared!");
 
-process.env.NODE_ENV = "test";
+process.env.NODE_ENV = "development";

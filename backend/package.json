@@ -9,7 +9,6 @@
     "dev": "nodemon --legacy-watch --watch . --legacy-watch --watch ../blueprint/backend --ext ts,json --exec ts-node ./index.ts",
     "test:ui": "vitest --ui",
     "test:dev": "vitest",
-    "test:watch": "vitest --watch",
     "test:coverage": "vitest --coverage"
   },
   "keywords": [

@@ -1,6 +1,8 @@
+name: blueprint-application-dev
+
 services:
   maintenance:
-    container_name: blueprint-application-dev-container-maintenance
+    container_name: maintenance
     build:
       context: .
       dockerfile: ./docker/development/Dockerfile.maintenance.dev
@@ -19,7 +21,7 @@ services:
     restart: always
 
   frontend:
-    container_name: blueprint-application-dev-container-frontend
+    container_name: frontend
     build:
       context: .
       dockerfile: ./docker/development/Dockerfile.frontend.dev
@@ -38,7 +40,7 @@ services:
     restart: on-failure
 
   backend:
-    container_name: blueprint-application-dev-container-backend
+    container_name: backend
     build:
       context: .
       dockerfile: ./docker/development/Dockerfile.backend.dev
@@ -70,7 +72,7 @@ services:
     restart: on-failure
 
   tasks:
-    container_name: blueprint-application-dev-container-tasks
+    container_name: tasks
     volumes:
       - ./tsconfig.base.json:/usr/src/app/tsconfig.base.json
       - ./blueprint/backend:/usr/src/app/blueprint/backend
@@ -97,7 +99,7 @@ services:
       - blueprint-application-dev
 
   worker:
-    image: blueprint-application-dev-image-worker
+    image: worker
     deploy:
       mode: replicated
       replicas: 1 # one for development
@@ -131,7 +133,7 @@ services:
     restart: on-failure
 
   mongodb1:
-    container_name: blueprint-application-dev-container-mongodb1
+    container_name: mongodb1
     image: mongo:7.0.0
     command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
     ports:
@@ -150,7 +152,7 @@ services:
       - ./data/mongodb1_config:/data/configdb
 
   mongodb2:
-    container_name: blueprint-application-dev-container-mongodb2
+    container_name: mongodb2
     image: mongo:7.0.0
     command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27018"]
     ports:
@@ -162,7 +164,7 @@ services:
       - ./data/mongodb2_config:/data/configdb
 
   mongodb3:
-    container_name: blueprint-application-dev-container-mongodb3
+    container_name: mongodb3
     image: mongo:7.0.0
     command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27019"]
     ports:
@@ -174,7 +176,7 @@ services:
       - ./data/mongodb3_data:/data/configdb
 
   redis:
-    container_name: blueprint-application-dev-container-redis
+    container_name: redis
     image: redis:7.2.5-alpine
     restart: always
     ports:
@@ -186,7 +188,7 @@ services:
       - ./shared/config/redis.dev.conf:/usr/local/etc/redis/redis.conf
 
   vault:
-    container_name: blueprint-application-dev-container-vault
+    container_name: vault
     build:
       context: .
       dockerfile: ./docker/development/Dockerfile.vault.dev
@@ -218,7 +220,7 @@ services:
       retries: 5
 
   swagger:
-    container_name: blueprint-application-dev-container-swagger
+    container_name: swagger
     image: swaggerapi/swagger-ui
     ports:
       - 4444:8080

@@ -1,15 +1,28 @@
 import { PageLinks } from "@blueprint/shared/interfaces/headerInterface";
-import { headerPageLinks as bluePrintHeaderPageLinks, footerPageLinks as bluePrintFooterPageLinks } from "../../blueprint/frontend/constants/pageLinks"
+import {
+  headerPageLinks as bluePrintHeaderPageLinks,
+  footerPageLinks as bluePrintFooterPageLinks,
+} from "../../blueprint/frontend/constants/pageLinks";
 
 export const headerPageLinks: PageLinks[] = [
-  ...(bluePrintHeaderPageLinks || []) as PageLinks[],
+  ...((bluePrintHeaderPageLinks || []) as PageLinks[]),
   {
     text: "subMenu",
     href: "/n/subMenu",
     subMenuContent: {
       items: [
-        { href: "/", text: "Model A", subText: "Order", img: "/testsubmenu1.png" },
-        { href: "/", text: "Model B", subText: "Learn", img: "/testsubmenu2.png" },
+        {
+          href: "/",
+          text: "Model A",
+          subText: "Order",
+          img: "/testsubmenu1.png",
+        },
+        {
+          href: "/",
+          text: "Model B",
+          subText: "Learn",
+          img: "/testsubmenu2.png",
+        },
       ],
     },
   },
@@ -19,8 +32,12 @@ export const headerPageLinks: PageLinks[] = [
     subMenuContent: {
       customMenu: (
         <div className="relative group">
-          <div className="py-2 outline-none text-xl text-color0E0E0E font-semibold">Custom HTML Menu</div>
-          <div className="py-2 outline-none text-lg text-color3C3C3C font-medium">Menu Item</div>
+          <div className="py-2 outline-none text-xl text-color0E0E0E font-semibold">
+            Custom HTML Menu
+          </div>
+          <div className="py-2 outline-none text-lg text-color3C3C3C font-medium">
+            Menu Item
+          </div>
 
           <div className="w-48 bg-white group-hover:block text-color707070 font-normal">
             <ul className="flex flex-col">
@@ -68,5 +85,5 @@ export const headerPageLinks: PageLinks[] = [
 ];
 
 export const footerPageLinks: { text: string; href: string }[] = [
-  ...(bluePrintFooterPageLinks || []) as { text: string; href: string }[]
+  ...((bluePrintFooterPageLinks || []) as { text: string; href: string }[]),
 ];

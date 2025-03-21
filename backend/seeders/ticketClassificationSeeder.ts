@@ -9,17 +9,26 @@ import logger from "@blueprint/shared/utils/logger";
  * @param {string} classification - Classification path.
  * @returns {Promise<void>} Promise indicating the completion of the seeding process.
  */
-const classificationSeeder = async (classificationNumber: number, classificationName: string, parent: string, classification: string): Promise<void> => {
-  const classificationExists = await TicketClassification.findOne({ category: classification });
+const classificationSeeder = async (
+  classificationNumber: number,
+  classificationName: string,
+  parent: string,
+  classification: string
+): Promise<void> => {
+  const classificationExists = await TicketClassification.findOne({
+    category: classification,
+  });
   if (!classificationExists) {
     const classificationObj = new TicketClassification({
       classificationNumber: classificationNumber,
       name: classificationName,
       parent: parent,
-      category: classification
+      category: classification,
     });
     await classificationObj.save();
-    logger.info(`${classification} classification${classificationNumber} created`);
+    logger.info(
+      `${classification} classification${classificationNumber} created`
+    );
   }
 };
 
@@ -35,7 +44,12 @@ export const ticketClassificationSeeder = async (): Promise<void> => {
       classificationSeeder(1, "Janitor", "/Defect", "/Defect/Janitor"),
       classificationSeeder(1, "Eletrician", "/Defect", "/Defect/Electrician"),
       classificationSeeder(1, "Plumber", "/Defect", "/Defect/Plumber"),
-      classificationSeeder(1, "Pipe Cleaner", "/Defect", "/Defect/Pipe Cleaner"),
+      classificationSeeder(
+        1,
+        "Pipe Cleaner",
+        "/Defect",
+        "/Defect/Pipe Cleaner"
+      ),
       classificationSeeder(1, "Roofer", "/Defect", "/Defect/Roofer"),
     ]);
 
@@ -43,7 +57,12 @@ export const ticketClassificationSeeder = async (): Promise<void> => {
     await Promise.all([
       // complaint
       classificationSeeder(2, "Complaint", "/", "/Complaint"),
-      classificationSeeder(2, "Administration", "/Complaint", "/Complaint/Administration"),
+      classificationSeeder(
+        2,
+        "Administration",
+        "/Complaint",
+        "/Complaint/Administration"
+      ),
       classificationSeeder(2, "Tenant", "/Complaint", "/Complaint/Tenant"),
     ]);
 
@@ -62,7 +81,6 @@ export const ticketClassificationSeeder = async (): Promise<void> => {
     await Promise.all([
       classificationSeeder(5, "Termination", "/", "/Termination"),
     ]);
-
   } catch (error) {
     // Handle any errors that occur during the seeding process
     logger.error(themeMessages.InternalServerError);

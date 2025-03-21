@@ -1,6 +1,8 @@
+name: blueprint-application-staging
+
 services:
   maintenance:
-    container_name: blueprint-application-staging-container-maintenance
+    container_name: maintenance
     platform: "linux/arm64"
     build:
       context: .
@@ -19,7 +21,7 @@ services:
     restart: on-failure
 
   frontend:
-    container_name: blueprint-application-staging-container-frontend
+    container_name: frontend
     platform: "linux/arm64"
     build:
       context: .
@@ -31,14 +33,15 @@ services:
     networks:
       - blueprint-application
     volumes:
-      - ./frontend/public:/usr/src/app/frontend/public
+      - ./:/usr/src/app
       - /usr/src/app/frontend/node_modules
+      - ./frontend/public:/usr/src/app/frontend/public
     environment:
       - WATCHPACK_POLLING=true
     restart: on-failure
 
   backend:
-    container_name: blueprint-application-staging-container-backend
+    container_name: backend
     platform: "linux/arm64"
     build:
       context: .
@@ -48,7 +51,7 @@ services:
     depends_on:
       vault:
         condition: service_healthy # Only start backend when Vault is healthy
-      mongodb:
+      mongodb1:
         condition: service_started
       redis:
         condition: service_started
@@ -74,7 +77,7 @@ services:
     restart: on-failure
 
   tasks:
-    container_name: blueprint-application-staging-container-tasks
+    container_name: tasks
     platform: "linux/arm64"
     build:
       context: .
@@ -84,7 +87,7 @@ services:
     depends_on:
       vault:
         condition: service_healthy # Only start backend when Vault is healthy
-      mongodb:
+      mongodb1:
         condition: service_started
       redis:
         condition: service_started
@@ -95,58 +98,98 @@ services:
     networks:
       - blueprint-application
     volumes:
+      - ./tsconfig.base.json:/usr/src/app/tsconfig.base.json
+      - ./blueprint/backend:/usr/src/app/blueprint/backend
+      - ./blueprint/shared:/usr/src/app/blueprint/shared
+        - ./blueprint/tasks:/usr/src/app/blueprint/tasks
+      - ./backend:/usr/src/app/backend
+      - ./shared:/usr/src/app/shared
+      - ./tasks:/usr/src/app/tasks
+      - /usr/src/app/backend/node_modules
       - /usr/src/app/tasks/node_modules
       - /usr/src/app/shared/node_modules
-      - /usr/src/app/blueprint/node_modules
-      - /usr/src/app/blueprint/shared/node_modules
-      - /usr/src/app/blueprint/tasks/node_modules
     restart: on-failure
 
   worker:
-    image: blueprint-application-staging-image-worker
+    image: worker
     platform: "linux/arm64"
     deploy:
       mode: replicated
-      replicas: 3
+      replicas: 1
     build:
       context: .
       dockerfile: ./docker/staging/Dockerfile.worker.staging
     depends_on:
       vault:
         condition: service_healthy # Only start backend when Vault is healthy
-      mongodb:
+      mongodb1:
         condition: service_started
       redis:
         condition: service_started
     networks:
       - blueprint-application
     volumes:
+      - ./tsconfig.base.json:/usr/src/app/tsconfig.base.json
+      - ./blueprint/backend:/usr/src/app/blueprint/backend
+      - ./blueprint/shared:/usr/src/app/blueprint/shared
+      - ./blueprint/worker:/usr/src/app/blueprint/worker
+      - ./backend:/usr/src/app/backend
+      - ./shared:/usr/src/app/shared
+      - ./worker:/usr/src/app/worker
       - /usr/src/app/backend/node_modules
       - /usr/src/app/shared/node_modules
       - /usr/src/app/worker/node_modules
-      - /usr/src/app/blueprint/node_modules
-      - /usr/src/app/blueprint/backend/node_modules
-      - /usr/src/app/blueprint/shared/node_modules
-      - /usr/src/app/blueprint/worker/node_modules
     environment:
       - NODE_ENV=staging
       - REDIS_HOST=redis
       - VAULT_ADDR=http://vault:8200
     restart: on-failure
 
-  mongodb:
-    container_name: blueprint-application-staging-container-mongodb
-    platform: "linux/arm64"
-    image: arm64v8/mongo:7.0.0
+  mongodb1:
+    container_name: mongodb1
+    image: mongo:7.0.0
+    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
     ports:
       - 27017:27017
     networks:
       - blueprint-application
+    healthcheck:
+      test: echo "try { rs.status() } catch (err) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongodb1:27017',priority:1},{_id:1,host:'mongodb2:27018',priority:0.5},{_id:2,host:'mongodb3:27019',priority:0.5}]}) }" | mongosh --port 27017 --quiet
+      interval: 5s
+      timeout: 30s
+      start_period: 0s
+      start_interval: 1s
+      retries: 30
     volumes:
-      - ./data/mongodb:/data/db
+      - ./data/mongodb1_data:/data/db
+      - ./data/mongodb1_config:/data/configdb
+
+  mongodb2:
+    container_name: mongodb2
+    image: mongo:7.0.0
+    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27018"]
+    ports:
+      - 27018:27018
+    networks:
+      - blueprint-application
+    volumes:
+      - ./data/mongodb2_data:/data/db
+      - ./data/mongodb2_config:/data/configdb
+
+  mongodb3:
+    container_name: mongodb3
+    image: mongo:7.0.0
+    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27019"]
+    ports:
+      - 27019:27019
+    networks:
+      - blueprint-application
+    volumes:
+      - ./data/mongodb3_data:/data/db
+      - ./data/mongodb3_data:/data/configdb
 
   redis:
-    container_name: blueprint-application-staging-container-redis
+    container_name: redis
     platform: "linux/arm64"
     image: arm64v8/redis:7.2.5-alpine
     restart: always
@@ -159,7 +202,7 @@ services:
       - ./shared/config/redis.staging.conf:/usr/local/etc/redis/redis.conf
 
   vault:
-    container_name: blueprint-application-staging-container-vault
+    container_name: vault
     build:
       context: .
       dockerfile: ./docker/staging/Dockerfile.vault.staging

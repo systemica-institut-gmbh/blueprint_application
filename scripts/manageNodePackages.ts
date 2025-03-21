@@ -4,11 +4,13 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import inquirer from "inquirer";
 
-const __filename = fileURLToPath(import.meta.url); // get the resolved path to the file
-const __dirname = dirname(__filename); // get the name of the directory
+// (will reallocate in the future if needed)
+interface ManageNodePackagesArgs {
+  nodePkgInstallationAction?: string;
+}
 
 // Directories to install node packages in
-const directories = [
+const directories: string[] = [
   "/",
   "/backend",
   "/frontend",
@@ -24,11 +26,12 @@ const directories = [
 ];
 
 // Base path (relative to the script location)
-const basePath = join(__dirname, "..");
+const projectRoot = join(process.cwd(), "..");
+// const basePath = join(__dirname, "..");
 
-function installNodePackages() {
+function installNodePackages(): void {
   directories.forEach((relativeDir) => {
-    const fullPath = join(basePath, relativeDir);
+    const fullPath = join(projectRoot, relativeDir);
     const packageJsonPath = join(fullPath, "package.json");
     if (existsSync(packageJsonPath)) {
       console.log("\x1b[36m%s\x1b[0m", `\nInstalling packages in: ${fullPath}`);
@@ -37,7 +40,7 @@ function installNodePackages() {
       } catch (error) {
         console.error(
           `Failed to install packages in ${fullPath}:`,
-          error.message
+          (error as Error).message
         );
       }
     } else {
@@ -46,9 +49,9 @@ function installNodePackages() {
   });
 }
 
-function deleteNodePackages(directories) {
+function deleteNodePackages(directories: string[]): void {
   directories.forEach((dir) => {
-    const nodeModulesPath = join(basePath, dir, "node_modules");
+    const nodeModulesPath = join(projectRoot, dir, "node_modules");
     if (existsSync(nodeModulesPath)) {
       console.log(`Deleting ${nodeModulesPath}`);
       rmSync(nodeModulesPath, { recursive: true, force: true });
@@ -56,41 +59,41 @@ function deleteNodePackages(directories) {
   });
 }
 
-async function manageNodePackages() {
-  const answers = await inquirer.prompt([
-    {
-      type: "list",
-      name: "action",
-      message: "Manage node modules in all work scope. What do you want to do?",
-      choices: [
-        "Install Node Packages",
-        "Delete Node Packages",
-        "Skip this step",
-      ],
-    },
-  ]);
+async function manageNodePackages(
+  args?: ManageNodePackagesArgs
+): Promise<void> {
+  let action: string;
 
-  if (answers.action === "Skip this step") {
+  if (args?.nodePkgInstallationAction) {
+    action = args.nodePkgInstallationAction;
+  } else {
+    const answers = await inquirer.prompt([
+      {
+        type: "list",
+        name: "action",
+        message:
+          "Manage node modules in all work scope. What do you want to do?",
+        choices: [
+          "Install Node Packages",
+          "Delete Node Packages",
+          "Don't Install Node Packages",
+        ],
+      },
+    ]);
+
+    action = answers.action;
+  }
+
+  if (action === "Skip this step") {
     return;
-  } else if (answers.action === "Install Node Packages") {
+  } else if (action === "Install Node Packages") {
     installNodePackages();
-  } else if (answers.action === "Delete Node Packages") {
+  } else if (action === "Delete Node Packages") {
     deleteNodePackages(directories);
   }
 }
 
-// Normalize paths for comparison
-const normalizePath = (path) =>
-  path
-    .replace(/\\/g, "/")
-    .replace("%20", " ")
-    .replace("///", "//")
-    .toLowerCase();
-
-// Check if the current module is the main module
-if (
-  normalizePath(import.meta.url) === normalizePath(`file://${process.argv[1]}`)
-) {
+if (require.main === module) {
   manageNodePackages();
 }
 

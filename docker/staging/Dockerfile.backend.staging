@@ -19,7 +19,7 @@ RUN apk add --no-cache \
     libc6-compat
 
 # Set environment variable for Chromium path
-ENV CHROMIUM_PATH /usr/bin/chromium-browser
+ENV CHROMIUM_PATH=/usr/bin/chromium-browser
 
 # Ensure Python is available in PATH
 ENV PYTHON /usr/bin/python3
@@ -29,9 +29,6 @@ COPY ../../ .
 
 # Initialize and update submodules
 RUN git submodule update --init --recursive
-
-# Set environment variable for Chromium path
-ENV CHROMIUM_PATH=/usr/bin/chromium-browser
 
 # Remove existing node_modules to avoid issues
 RUN rm -rf node_modules
@@ -49,11 +46,11 @@ RUN cd ./blueprint/shared && npm install && npm install tsconfig-paths
 # Install global npm packages
 RUN npm install -g nodemon ts-node node-gyp tsconfig-paths
 
-# Force rebuild of re2 from source during installation
-RUN cd ./blueprint/backend && npm install && npm rebuild re2 --build-from-source && npm install tsconfig-paths
-
 RUN cd ./shared && npm install
 RUN cd ./backend && npm install --build-from-source=re2 
+
+# Force rebuild of re2 from source during installation
+RUN cd ./blueprint/backend && npm install && npm rebuild re2 --build-from-source && npm install tsconfig-paths
 
 # Copy global TypeScript configuration file
 ADD ../../tsconfig.base.json .
@@ -65,10 +62,8 @@ RUN npm run build
 # Copy environment variables to the build output directory
 COPY ../../shared/.env.staging /usr/src/app/backend/dist/shared/.env.staging
 COPY ../../backend/.env.staging /usr/src/app/backend/dist/backend/.env.staging
-COPY ../../backend/.env.staging /usr/src/app/backend/dist/blueprint/backend/.env.staging
-COPY ../../shared/.env.staging /usr/src/app/backend/dist/blueprint/shared/.env.staging
-
-COPY ../../blueprint/tasks/.env.staging /usr/src/app/backend/dist/blueprint/tasks/.env.staging
+COPY ../../tasks/.env.staging /usr/src/app/backend/dist/tasks/.env.staging
+COPY ../../worker/.env.staging /usr/src/app/backend/dist/worker/.env.staging
 
 # Expose port 4000 for the application
 EXPOSE 4000

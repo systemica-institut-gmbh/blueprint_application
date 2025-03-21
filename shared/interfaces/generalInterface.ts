@@ -31,7 +31,9 @@ export interface TableColumn {
   editable?: boolean;
   customInput?: (props: {
     value: string;
-    onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
+    onChange: (
+      e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+    ) => void;
     onBlur: () => void;
     rowIndex: number;
     colKey: string | undefined;
@@ -46,4 +48,4 @@ export interface TableColumn {
   };
 }
 
-export interface OAuthSuccess extends CredentialResponse{}
+export interface OAuthSuccess extends CredentialResponse {}
