@@ -84,7 +84,7 @@ const PracticalDetails: React.FC<{
             error={!!errors.praxistitel}
             errorMessage={errors?.praxistitel?.message as string}
             InputLabelProps={{
-              shrink: authStateUserData?.praxistitel ? true : undefined,
+              shrink: authStateUserData?.practiceTitle ? true : undefined,
             }}
             multiline
           />
@@ -97,7 +97,7 @@ const PracticalDetails: React.FC<{
             error={!!errors.praxisbezeichnung}
             errorMessage={errors?.praxisbezeichnung?.message as string}
             InputLabelProps={{
-              shrink: authStateUserData?.praxisbezeichnung ? true : undefined,
+              shrink: authStateUserData?.practiceName ? true : undefined,
             }}
             multiline
           />

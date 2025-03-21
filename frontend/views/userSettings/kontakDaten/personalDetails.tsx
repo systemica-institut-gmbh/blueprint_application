@@ -39,7 +39,7 @@ const PersonalDetails = () => {
             error={!!errors?.titel}
             errorMessage={errors?.titel?.message as string}
             InputLabelProps={{
-              shrink: authStateUserData?.titel ? true : undefined,
+              shrink: authStateUserData?.title ? true : undefined,
             }}
             multiline
           />
@@ -56,7 +56,7 @@ const PersonalDetails = () => {
             error={!!errors?.vorname}
             errorMessage={errors?.vorname?.message as string}
             InputLabelProps={{
-              shrink: authStateUserData?.vorname ? true : undefined,
+              shrink: authStateUserData?.firstName ? true : undefined,
             }}
             multiline
           />
@@ -71,7 +71,7 @@ const PersonalDetails = () => {
             error={!!errors?.nachname}
             errorMessage={errors?.nachname?.message as string}
             InputLabelProps={{
-              shrink: authStateUserData?.nachname ? true : undefined,
+              shrink: authStateUserData?.lastName ? true : undefined,
             }}
             multiline
           />
@@ -92,7 +92,7 @@ const PersonalDetails = () => {
             error={!!errors?.telefonnummer}
             errorMessage={errors?.telefonnummer?.message as string}
             InputLabelProps={{
-              shrink: authStateUserData?.telefonnummer ? true : undefined,
+              shrink: authStateUserData?.contactNumber ? true : undefined,
             }}
             multiline
           />
@@ -138,7 +138,7 @@ const PersonalDetails = () => {
             error={!!errors?.berufsbezeichnung}
             errorMessage={errors?.berufsbezeichnung?.message as string}
             InputLabelProps={{
-              shrink: authStateUserData?.berufsbezeichnung ? true : undefined,
+              shrink: authStateUserData?.jobTitle ? true : undefined,
             }}
             multiline
           />

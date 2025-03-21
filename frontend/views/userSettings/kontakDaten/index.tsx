@@ -100,18 +100,18 @@ const KontakDatenForm: React.FC<{
      */
     useEffect(() => {
       const fieldsToUpdate = {
-        titel: userData.titel,
-        vorname: userData.vorname,
-        nachname: userData.nachname,
-        telefonnummer: userData.telefonnummer,
+        titel: userData.title,
+        vorname: userData.firstName,
+        nachname: userData.lastName,
+        telefonnummer: userData.contactNumber,
         website: userData.website,
-        berufsbezeichnung: userData.berufsbezeichnung,
-        praxistitel: userData.praxistitel,
-        praxisbezeichnung: userData.praxisbezeichnung,
-        strasse_und_hausnummer: userData.strasse_und_hausnummer,
-        plz: userData.plz,
-        ort: userData.ort,
-        land: userData.land,
+        berufsbezeichnung: userData.jobTitle,
+        praxistitel: userData.practiceTitle,
+        praxisbezeichnung: userData.practiceName,
+        strasse_und_hausnummer: userData.streetAndHouseNumber,
+        plz: userData.postcode,
+        ort: userData.location,
+        land: userData.country,
         zahlungsmethode: userData.zahlungsmethode,
         email: userData.email,
         tfaEnabled: userData.tfaEnabled,
@@ -156,9 +156,9 @@ const KontakDatenForm: React.FC<{
     const roleData = AuthState?.roleData;
 
     const getInitials = () => {
-      return userData?.vorname && userData?.nachname
-        ? (userData?.vorname?.charAt(0).toUpperCase() || "") +
-        (userData?.nachname.charAt(0).toUpperCase() || "")
+      return userData?.firstName && userData?.lastName
+        ? (userData?.firstName?.charAt(0).toUpperCase() || "") +
+        (userData?.lastName.charAt(0).toUpperCase() || "")
         : roleData?.roleName?.charAt(0)?.toUpperCase() || "";
     };
 
@@ -185,8 +185,8 @@ const KontakDatenForm: React.FC<{
               <div className="flex flex-grow space-y-2 flex-col">
                 <div className="flex justify-between">
                   <div className="text-color3C3C3C text-sm font-bold">
-                    {userData?.vorname || userData?.nachname
-                      ? `${userData?.vorname || ""} ${userData?.nachname || ""}`.trim()
+                    {userData?.firstName || userData?.lastName
+                      ? `${userData?.firstName || ""} ${userData?.lastName || ""}`.trim()
                       : "No Name"}
                   </div>
                   <div className="text-color3C3C3C text-sm font-bold">
