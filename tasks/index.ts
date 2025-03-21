@@ -1,5 +1,8 @@
 import { loadConfig } from "@blueprint/shared/utils";
-import { notFoundHandler, globalErrorHandler } from "@blueprint/shared/middleware/error.middleware";
+import {
+  notFoundHandler,
+  globalErrorHandler,
+} from "@blueprint/shared/middleware/error.middleware";
 // Load environment variables from .env file
 loadConfig(__dirname, "..", "shared");
 loadConfig(__dirname);

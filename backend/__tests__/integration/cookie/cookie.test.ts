@@ -62,7 +62,7 @@ describe("API Integration test for cookie endpoints", async () => {
   it("Set cookie", async () => {
     const response = await request(app)
       .post("/api/cookie/set")
-    //   .set("x-access-token", token)
+      //   .set("x-access-token", token)
       .send({
         name: "cookie-1",
         value: "cookie-1-value",

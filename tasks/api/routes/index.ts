@@ -5,4 +5,4 @@ const router: Router = Router();
 
 router.use(blueprintRoutes);
 
-export {router};
+export { router };

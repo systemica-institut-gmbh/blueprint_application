@@ -12,10 +12,17 @@ import cookieParser from "cookie-parser";
 import { exec } from "child_process";
 import morgan from "morgan";
 import { connectToDatabase } from "@blueprint/shared/config";
-import { apiLimiter, authMiddleware, maintenanceMiddleware } from "@blueprint/shared/middleware";
+import {
+  apiLimiter,
+  authMiddleware,
+  maintenanceMiddleware,
+} from "@blueprint/shared/middleware";
 import { imapProcessor } from "@blueprint/backend/api/processors/email/imapProcessor";
 import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
-import { notFoundHandler, globalErrorHandler } from "@blueprint/shared/middleware/error.middleware";
+import {
+  notFoundHandler,
+  globalErrorHandler,
+} from "@blueprint/shared/middleware/error.middleware";
 import { seedInitialData } from "api/config/seedInitialDataConfig";
 import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
 import { router } from "api/routes";
@@ -141,7 +148,7 @@ imapProcessor();
 initVault();
 
 // Connect to the database
-connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => { })
+connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => {})
   .then(() => {
     // Use the routes with the "/api" prefix
     app.use("/api", router);

@@ -137,7 +137,7 @@ export interface TicketForCsv {
   idField3?: string;
   idField4?: string;
   idField5?: string;
-  classification1Id?: string,
+  classification1Id?: string;
   timeKeepings?: TimeKeepingForCsv[];
 }
 export interface INote {
@@ -174,9 +174,9 @@ export interface TicketCountState {
 
 export interface TicketCountAction {
   type:
-  | "FETCH_TICKET_STATS_SUCCESS"
-  | "FETCH_TICKET_STATS_ERROR"
-  | "RESET_TICKET_STATS";
+    | "FETCH_TICKET_STATS_SUCCESS"
+    | "FETCH_TICKET_STATS_ERROR"
+    | "RESET_TICKET_STATS";
   payload?: {
     totalTicketsByStatus?: TicketCountByStatus;
     ownersTicketsByStatus?: TicketCountByStatus;

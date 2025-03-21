@@ -12,7 +12,7 @@ describe("getAllPages Controller", () => {
       page: 1,
       limit: 10,
       type: "1,2",
-      search: "Impressum"
+      search: "Impressum",
     };
 
     const getAllResponse = await request(app)

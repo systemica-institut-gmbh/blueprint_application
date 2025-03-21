@@ -1,5 +1,5 @@
 import { themeMessages } from "@shared/constants";
-import TicketIDField from "@blueprint/backend/api/models/ticketIDModel";
+import TicketIDField from "@blueprint/shared/models/ticketIDModel";
 import logger from "@blueprint/shared/utils/logger";
 
 /**
@@ -18,7 +18,9 @@ export const ticketIDFieldSeeder = async (): Promise<void> => {
 
     // Loop through each entry and check if it exists before inserting
     for (const entry of entries) {
-      const existingEntry = await TicketIDField.findOne({ idName: entry.idName });
+      const existingEntry = await TicketIDField.findOne({
+        idName: entry.idName,
+      });
       if (!existingEntry) {
         const ticketIDField = new TicketIDField(entry);
         await ticketIDField.save();

@@ -1,5 +1,5 @@
 import { themeMessages } from "@shared/constants";
-import Category from "@blueprint/backend/api/models/ticketCategory";
+import Category from "@blueprint/shared/models/ticketCategory";
 import logger from "@blueprint/shared/utils/logger";
 
 /**
@@ -9,10 +9,18 @@ import logger from "@blueprint/shared/utils/logger";
  * @param {string} category - Category path.
  * @returns {Promise<void>} Promise indicating the completion of the seeding process.
  */
-const categorySeeder = async (categoryName: string, parent: string, category: string): Promise<void> => {
+const categorySeeder = async (
+  categoryName: string,
+  parent: string,
+  category: string
+): Promise<void> => {
   const categoryExists = await Category.findOne({ category: category });
   if (!categoryExists) {
-    const categoryObj = new Category({ name: categoryName, parent: parent, category: category });
+    const categoryObj = new Category({
+      name: categoryName,
+      parent: parent,
+      category: category,
+    });
     await categoryObj.save();
     logger.info(`${category} category created`);
   }
@@ -35,7 +43,11 @@ export const ticketCategoriesSeeder = async (): Promise<void> => {
 
       // complaint
       categorySeeder("Complaint", "/", "/Complaint"),
-      categorySeeder("Administration", "/Complaint", "/Complaint/Administration"),
+      categorySeeder(
+        "Administration",
+        "/Complaint",
+        "/Complaint/Administration"
+      ),
       categorySeeder("Tenant", "/Complaint", "/Complaint/Tenant"),
 
       // tenant inquiry

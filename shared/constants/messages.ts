@@ -7,7 +7,6 @@ import { themeMessages as blueprintMessages } from "@blueprint/shared/constants/
  * @type {Object}
  */
 
-
 /**
  * Merged object of theme messages, combining blueprint messages.
  * This allows you to extend or override existing messages with new values.

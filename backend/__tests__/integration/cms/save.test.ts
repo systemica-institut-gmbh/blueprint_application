@@ -27,7 +27,7 @@ describe("API Integration test for /save endpoint", () => {
             componentObj: { text: "Header Text" },
           },
         ]),
-      })
+      });
     // logger.info(response.body);
 
     expect(response.status).toBe(200);

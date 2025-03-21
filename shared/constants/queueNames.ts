@@ -1,11 +1,9 @@
-
 const dataRetentionSchema = {
-  name: 'dataRetention',
+  name: "dataRetention",
   jobs: {
     cms: "CMS",
     cmsKit: "CMS_Kit",
-  }
-}
+  },
+};
 
 export const queueNames = { dataRetentionSchema };
-
