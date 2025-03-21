@@ -1,16 +1,4 @@
 {
-  "name": "worker",
-  "version": "1.0.0",
-  "main": "dist/worker/index.js",
-  "scripts": {
-    "dev": "nodemon --watch . --watch ../blueprint --exec ts-node ./index.ts",
-    "build": "tsc --project tsconfig.json && tsc-alias -p tsconfig.json",
-    "start": "NODE_ENV=staging ts-node  ./dist/worker/index.js"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
   "dependencies": {
     "blueprint": "file:../blueprint/backend",
     "bullmq": "^5.30.1",

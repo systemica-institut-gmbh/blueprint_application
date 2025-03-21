@@ -1,7 +1,7 @@
 import app from "index";
 import request from "supertest";
 import { login } from "./login";
-import TicketClassification from "@blueprint/backend/api/models/ticketClassification";
+import TicketClassification from "@blueprint/shared/models/ticketClassification";
 
 export const ticket = async (request: request.SuperTestStatic) => {
   const token = (await login(request))?.data?.token;
