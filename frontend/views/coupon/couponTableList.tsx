@@ -6,11 +6,11 @@ import { TableColumn } from "@blueprint/shared/interfaces/generalInterface";
 import { AxiosError } from "axios";
 import PrimaryDropdownSelect from "@blueprint/frontend/components/filterButton/filterButton";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
-import { AuthContext } from "@blueprint/frontend/context/auth.context";
 import { useRouter } from "next/navigation";
 import { useContext } from "react";
 import { updateCouponService } from "@blueprint/frontend/services/coupon/couponService";
 import { ICoupon } from "@blueprint/shared/interfaces/couponInterface";
+import { AuthContext } from "context/auth.context";
 
 const CouponTableList = ({
   coupons,
