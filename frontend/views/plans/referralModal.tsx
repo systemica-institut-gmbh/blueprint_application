@@ -1,12 +1,13 @@
+import React, { useState, useEffect } from "react";
+import { AxiosError } from "axios";
+import { useRouter } from "next/navigation";
+import { Box, Modal, IconButton } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import H2 from "@blueprint/frontend/components/h2/h2";
 import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autocomplete";
 import { ProductTypeEnum } from "@blueprint/shared/interfaces/productInterface";
-import { Box, Modal, IconButton } from "@mui/material";
-import CloseIcon from "@mui/icons-material/Close";
-import React, { useState, useEffect } from "react";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { AxiosError } from "axios";
 import { getAllUsers } from "@blueprint/frontend/services/user/userService";
 
 const style = {
@@ -34,6 +35,7 @@ export default function ReferralModal({
   productId,
   onSuccess,
 }: IReferralModalProps) {
+  const router = useRouter();
   const [selectedUserEmail, setSelectedUserEmail] = useState<{
     value: string;
     label: string;
@@ -52,7 +54,7 @@ export default function ReferralModal({
         const response = await getAllUsers();
         setUsers(response.data.data?.users);
       } catch (error) {
-        errorResponseApiHandler(error as AxiosError);
+        errorResponseApiHandler(error as AxiosError, router);
       }
     };
     fetchAllUsers();
@@ -67,7 +69,7 @@ export default function ReferralModal({
       console.log("object");
       handleClose();
     } catch (error) {
-      errorResponseApiHandler(error as AxiosError);
+      errorResponseApiHandler(error as AxiosError, router);
     }
   };
   console.log(selectedUserEmail);
