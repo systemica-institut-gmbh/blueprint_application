@@ -18,10 +18,10 @@ import { useEffect, useState } from "react";
 import { ICoupon } from "@blueprint/shared/interfaces/couponInterface";
 import { IProduct } from "@blueprint/shared/interfaces/productInterface";
 import { getProducts } from "@blueprint/frontend/services/product/productService";
-import { getAllUsers } from "../../../../frontend/services/user/userService";
 import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autocomplete";
 import SingleDatePicker from "@blueprint/frontend/components/datePicker/singleDatePicker";
 import { themeMessages } from "@blueprint/shared/constants";
+import { getAllUsers } from "@blueprint/frontend/services/user/userService";
 
 const AddOrEditCoupons = () => {
   const { id } = useParams();
