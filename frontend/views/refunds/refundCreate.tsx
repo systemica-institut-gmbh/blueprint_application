@@ -1,3 +1,5 @@
+"use client";
+
 import Breadcrumbs from "@blueprint/frontend/components/breadCrumbs/breadCrumbs";
 import { SubmitHandler, useForm, Controller } from "react-hook-form";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";

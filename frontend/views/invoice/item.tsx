@@ -1,3 +1,5 @@
+"use client";
+
 import { useRouter } from "next/navigation";
 import { useContext } from "react";
 import TableRow from "@mui/material/TableRow";

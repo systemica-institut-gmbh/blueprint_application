@@ -1,3 +1,5 @@
+"use client";
+
 import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import Billings from "views/billing/billings";

@@ -1,3 +1,5 @@
+"use client";
+
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
 import Breadcrumbs from "@blueprint/frontend/components/breadCrumbs/breadCrumbs";

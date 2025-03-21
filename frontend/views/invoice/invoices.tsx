@@ -1,3 +1,5 @@
+"use client";
+
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Breadcrumbs from "@blueprint/frontend/components/breadCrumbs/breadCrumbs";
 import { useCallback, useEffect, useState } from "react";

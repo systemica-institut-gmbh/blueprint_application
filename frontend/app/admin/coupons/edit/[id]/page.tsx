@@ -1,8 +1,10 @@
+"use client";
+
 import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import AddOrEditCoupons from "views/coupon/addOrEditCoupons";
 
-function Edit({ params }: { params: { id: string } }) {
+function Edit() {
   return (
     <PrivateRoute
       allowedRoles={
@@ -10,7 +12,7 @@ function Edit({ params }: { params: { id: string } }) {
       }
     >
       <AdminLayout>
-        <AddOrEditCoupons id={params.id} />
+        <AddOrEditCoupons />
       </AdminLayout>
     </PrivateRoute>
   );

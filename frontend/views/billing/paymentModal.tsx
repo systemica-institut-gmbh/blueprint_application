@@ -1,3 +1,5 @@
+"use client";
+
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import H2 from "@blueprint/frontend/components/h2/h2";
@@ -110,16 +112,16 @@ export default function PaymentModal({
         </div>
         {paymentDetails.paymentMethod ===
           InvoicePaymentMethodEnum.WIRE_TRANSFER && (
-          <div>
-            <TextInput
-              label="Reference"
-              fullWidth
-              value={paymentDetails.reference}
-              onChange={(e) => handleInputChange("reference", e.target.value)}
-              className="mt-4"
-            />
-          </div>
-        )}
+            <div>
+              <TextInput
+                label="Reference"
+                fullWidth
+                value={paymentDetails.reference}
+                onChange={(e) => handleInputChange("reference", e.target.value)}
+                className="mt-4"
+              />
+            </div>
+          )}
         <div>
           <TextInput
             label="Note"

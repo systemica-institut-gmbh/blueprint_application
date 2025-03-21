@@ -1,3 +1,5 @@
+"use client";
+
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { Controller, useForm } from "react-hook-form";
 import Breadcrumbs from "@blueprint/frontend/components/breadCrumbs/breadCrumbs";
@@ -11,7 +13,7 @@ import {
 } from "@blueprint/frontend/services/coupon/couponService";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { AxiosError } from "axios";
-import { useRouter } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ICoupon } from "@blueprint/shared/interfaces/couponInterface";
 import { IProduct } from "@blueprint/shared/interfaces/productInterface";
@@ -21,7 +23,8 @@ import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autoc
 import SingleDatePicker from "@blueprint/frontend/components/datePicker/singleDatePicker";
 import { themeMessages } from "@blueprint/shared/constants";
 
-const AddOrEditCoupons = ({ id }: { id?: string }) => {
+const AddOrEditCoupons = () => {
+  const { id } = useParams();
   const [products, setProducts] = useState<(IProduct & { _id: string })[]>([]);
   const [users, setUsers] = useState<
     {

@@ -1,3 +1,5 @@
+"use client";
+
 import { ISubscription } from "./billings";
 import Link from "next/link";
 
@@ -92,8 +94,8 @@ export default function SubscriptionCard({
               <span className="text-gray-600">Status</span>
               <span
                 className={`px-3 py-1 rounded-full text-sm ${currentPlan?.subscription?.status === "Active"
-                    ? "bg-green-100 text-green-800 border border-green-300"
-                    : "bg-red-100 text-red-800 border border-red-300"
+                  ? "bg-green-100 text-green-800 border border-green-300"
+                  : "bg-red-100 text-red-800 border border-red-300"
                   }`}
               >
                 {currentPlan?.subscription?.status}

@@ -1,3 +1,5 @@
+"use client";
+
 import { getAvailableSubscriptionPlans } from "@blueprint/frontend/services/subscriptionPlan/subscriptionPlanService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";

@@ -1,3 +1,5 @@
+"use client";
+
 import Table from "@blueprint/frontend/components/table/table";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { TableColumn } from "@blueprint/shared/interfaces/generalInterface";

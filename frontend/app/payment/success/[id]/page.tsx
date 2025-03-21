@@ -1,26 +1,29 @@
+"use client";
+
 import React, { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { IInvoiceData } from "@blueprint/shared/interfaces/invoiceInterface";
 import { getInvoice } from "@blueprint/frontend/services/invoice/invoiceService";
 
-export default function PaymentSuccess({ params }: { params: { id: string } }) {
+export default function PaymentSuccess() {
   const [invoiceData, setInvoiceData] = useState<IInvoiceData | null>(null);
   const router = useRouter();
+  const { id } = useParams();
 
   const fetchData = useCallback(async () => {
     try {
-      const response = await getInvoice(params.id as string);
+      const response = await getInvoice(id as string);
       setInvoiceData(response.data.data.invoice);
     } catch (error) {
       console.log(error);
     }
-  }, [params.id]);
+  }, [id]);
 
   useEffect(() => {
-    if (params.id) {
+    if (id) {
       fetchData();
     }
-  }, [fetchData, params.id]);
+  }, [fetchData, id]);
   return (
     <div className="min-h-screen flex items-center justify-center">
       <div className="max-w-md w-full p-10 bg-white border border-dashed border-indigo-100">

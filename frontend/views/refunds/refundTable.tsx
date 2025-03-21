@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import { RefundStatusEnum } from "@blueprint/shared/interfaces/refundInterface";
 import Table from "@blueprint/frontend/components/table/table";
@@ -139,10 +141,10 @@ const RefundTable: React.FC<RefundTableProps> = ({ refunds, fetchData }) => {
           >
             <span
               className={`px-2 py-1 rounded-full text-xs font-medium ${item.status === RefundStatusEnum.REFUNDED
-                  ? "bg-green-100 text-green-800"
-                  : item.status === RefundStatusEnum.PENDING
-                    ? "bg-yellow-100 text-yellow-800"
-                    : "bg-red-100 text-red-800"
+                ? "bg-green-100 text-green-800"
+                : item.status === RefundStatusEnum.PENDING
+                  ? "bg-yellow-100 text-yellow-800"
+                  : "bg-red-100 text-red-800"
                 }`}
             >
               {item.status}

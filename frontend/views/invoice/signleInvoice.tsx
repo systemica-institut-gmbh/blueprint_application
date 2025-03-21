@@ -1,3 +1,5 @@
+"use client";
+
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
@@ -7,7 +9,7 @@ import {
 } from "@blueprint/frontend/services/invoice/invoiceService";
 import { InputAdornment } from "@mui/material";
 import Breadcrumbs from "@blueprint/frontend/components/breadCrumbs/breadCrumbs";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useCallback, useContext, useEffect, useState } from "react";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import {
@@ -23,7 +25,8 @@ import CancelInvoice from "views/billing/cancelInvoice";
 
 // TODO: Move to interfaces
 
-export default function Invoice({ id }: { id: string }) {
+export default function Invoice() {
+  const { id } = useParams();
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null },
   };

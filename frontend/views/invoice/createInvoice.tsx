@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useEffect, useState } from "react";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";

@@ -1,8 +1,10 @@
+"use client";
+
 import { AdminLayout } from "components/layout/layout";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import Invoice from "views/invoice/signleInvoice";
 
-export default function InvoicePage({ params }: { params: { id: string } }) {
+export default function InvoicePage() {
   return (
     <PrivateRoute
       allowedRoles={
@@ -10,7 +12,7 @@ export default function InvoicePage({ params }: { params: { id: string } }) {
       }
     >
       <AdminLayout>
-        <Invoice id={params?.id} />
+        <Invoice />
       </AdminLayout>
     </PrivateRoute>
   );
