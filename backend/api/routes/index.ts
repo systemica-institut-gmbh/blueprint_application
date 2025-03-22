@@ -11,6 +11,7 @@ const router = express.Router();
 
 // Mount routes from blueprint submodule
 router.use(blueprintRoutes);
+
 router.use(taskSchedulerRoutes);
 
 // Export the router configured with merged routes
