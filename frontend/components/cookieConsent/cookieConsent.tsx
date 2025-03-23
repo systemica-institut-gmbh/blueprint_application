@@ -116,10 +116,7 @@ const CookieConsent: React.FC = (): JSX.Element => {
             setIsVisible(false); // Hide cookie box if cookie is still valid
           }
         } catch (error) {
-          console.log(
-            "Error parsing cookie or invalid data structure:",
-            error
-          );
+          console.log("Error parsing cookie or invalid data structure:", error);
           setTimeout(() => setIsVisible(true), 1000); // Show box after 1 second
         }
       } else {
