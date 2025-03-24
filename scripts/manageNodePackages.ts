@@ -15,13 +15,11 @@ const directories: string[] = [
   "/backend",
   "/frontend",
   "/shared",
-  "/tasks",
   "/worker",
   "/swagger",
   "/blueprint/backend",
   "/blueprint/frontend",
   "/blueprint/shared",
-  "/blueprint/tasks",
   "/blueprint/worker",
 ];
 

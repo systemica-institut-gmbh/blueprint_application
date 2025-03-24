@@ -71,33 +71,6 @@ services:
       - VAULT_ADDR=http://vault:8200
     restart: on-failure
 
-  tasks:
-    container_name: tasks
-    volumes:
-      - ./tsconfig.base.json:/usr/src/app/tsconfig.base.json
-      - ./blueprint/backend:/usr/src/app/blueprint/backend
-      - ./blueprint/shared:/usr/src/app/blueprint/shared
-      - ./blueprint/tasks:/usr/src/app/blueprint/tasks
-      - ./backend:/usr/src/app/backend
-      - ./shared:/usr/src/app/shared
-      - ./tasks:/usr/src/app/tasks
-      - /usr/src/app/backend/node_modules
-      - /usr/src/app/tasks/node_modules
-      - /usr/src/app/shared/node_modules
-    build:
-      context: .
-      dockerfile: ./docker/development/Dockerfile.tasks.dev
-    ports:
-      - "5000:5000"
-    environment:
-      - PORT=5000
-      - REDIS_HOST=redis
-      - NODE_ENV=development
-    depends_on:
-      - redis
-    networks:
-      - blueprint-application-dev
-
   worker:
     image: worker
     deploy:
@@ -162,6 +135,8 @@ services:
     volumes:
       - ./data/mongodb2_data:/data/db
       - ./data/mongodb2_config:/data/configdb
+    depends_on:
+      - mongodb1
 
   mongodb3:
     container_name: mongodb3
@@ -174,6 +149,8 @@ services:
     volumes:
       - ./data/mongodb3_data:/data/db
       - ./data/mongodb3_data:/data/configdb
+    depends_on:
+      - mongodb1
 
   redis:
     container_name: redis

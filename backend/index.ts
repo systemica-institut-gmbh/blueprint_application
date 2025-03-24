@@ -23,7 +23,7 @@ import {
   notFoundHandler,
   globalErrorHandler,
 } from "@blueprint/shared/middleware/error.middleware";
-import { seedInitialData } from "api/config/seedInitialDataConfig";
+import { seedInitialDataProcessor } from "api/processor/seeders/seedInitialDataProcessor";
 import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
 import { router } from "api/routes";
 import { traceMiddleware } from "@blueprint/shared/middleware/requestTracingMiddleware";
@@ -148,7 +148,9 @@ imapProcessor();
 initVault();
 
 // Connect to the database
-connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => {})
+connectToDatabase(
+  process.env.NODE_ENV !== "test" ? seedInitialDataProcessor : () => {}
+)
   .then(() => {
     // Use the routes with the "/api" prefix
     app.use("/api", router);

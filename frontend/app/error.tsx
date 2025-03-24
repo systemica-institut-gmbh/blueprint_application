@@ -1,8 +1,20 @@
 "use client";
 
-import { FC } from "react";
-import GlobalErrorPage from "@blueprint/frontend/app/error";
+import React from "react";
+import Error from "@blueprint/frontend/components/error/error";
+import { Layout } from "components/layout/layout";
 
-const Error: FC = GlobalErrorPage;
+/**
+ * Custom error page for handling global errors
+ *
+ * @returns {JSX.Element} The rendered error page
+ */
+const GlobalErrorPage: React.FC = () => {
+    return (
+        <Layout>
+            <Error />
+        </Layout>
+    );
+};
 
-export default Error;
+export default GlobalErrorPage;

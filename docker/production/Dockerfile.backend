@@ -40,7 +40,6 @@ RUN rm -rf node_modules
 RUN rm -rf ./blueprint/backend/node_modules/re2/build/Release/re2.node
 
 # Install dependencies for each part of the project, ensuring re2 is built from source
-RUN cd ./blueprint/tasks && npm install
 RUN cd ./blueprint/shared && npm install
 
 # Force rebuild of re2 from source during installation
@@ -61,7 +60,6 @@ COPY ../../shared/.env /usr/src/app/backend/dist/shared/.env
 COPY ../../backend/.env /usr/src/app/backend/dist/backend/.env
 COPY ../../blueprint/backend/.env /usr/src/app/backend/dist/blueprint/backend/.env
 COPY ../../blueprint/shared/.env /usr/src/app/backend/dist/blueprint/shared/.env
-COPY ../../blueprint/tasks/.env /usr/src/app/backend/dist/blueprint/tasks/.env
 
 # Expose port 4000 for the application
 EXPOSE 4000

@@ -13,10 +13,8 @@
     "baseUrl": "./",
     "paths": {
       "@shared/*": ["../shared/*"],
-      "@tasks/*": ["../tasks/*"],
       "@blueprint/shared/*": ["../blueprint/shared/*"],
       "@blueprint/backend/*": ["../blueprint/backend/*"],
-      "@blueprint/tasks/*": ["../blueprint/tasks/*"]
     }
   },
   "include": ["**/*.ts"],

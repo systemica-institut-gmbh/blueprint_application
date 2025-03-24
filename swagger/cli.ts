@@ -25,15 +25,7 @@ const definitionsDirMap: {
     "backend",
     "definitions"
   ),
-  BLUEPRINT_TASKS: path.join(
-    process.cwd(),
-    "..",
-    "blueprint",
-    "tasks",
-    "definitions"
-  ),
   APPLICATION_BACKEND: path.join(process.cwd(), "..", "backend", "definitions"),
-  APPLICATION_TASKS: path.join(process.cwd(), "..", "tasks", "definitions"),
 };
 
 /**
@@ -108,9 +100,7 @@ const scanAndGenerateDefinitions = async () => {
   } = {
     UNSPECIFIED: {},
     BLUEPRINT_BACKEND: {},
-    BLUEPRINT_TASKS: {},
     APPLICATION_BACKEND: {},
-    APPLICATION_TASKS: {},
   };
 
   for (const entity in groupedRoutes) {
