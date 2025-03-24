@@ -101,7 +101,7 @@ const CookieConsent: React.FC = (): JSX.Element => {
             console.log("Cookie has expired, resetting cookies.");
             // If the cookie is expired, delete all cookies
             await axiosInstance.post(
-              "/cookie/set-necessary",
+              "/cookies/set-necessary",
               {
                 cookies: [
                   { name: "cookieConsent", value: null, maxAge: -1 },
@@ -141,7 +141,7 @@ const CookieConsent: React.FC = (): JSX.Element => {
       if (buttonId === "accept") {
         // set necessary cookies, including expiration date
         await axiosInstance.post(
-          "/cookie/set-necessary",
+          "/cookies/set-necessary",
           {
             cookies: [
               {
