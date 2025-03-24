@@ -136,17 +136,6 @@ const scanAndGenerateDefinitions = async () => {
           routesByScope["BLUEPRINT_BACKEND"][entity].routes.push(routes[i]);
         }
       } else if (
-        entityRoutes[i].schemaFilePath.includes("blueprint/tasks/api/schemas")
-      ) {
-        if (!routesByScope["BLUEPRINT_TASKS"][entity]) {
-          routesByScope["BLUEPRINT_TASKS"][entity] = {
-            routes: [routes[i]],
-            definitionsDir: definitionsDirMap["BLUEPRINT_TASKS"],
-          };
-        } else {
-          routesByScope["BLUEPRINT_TASKS"][entity].routes.push(routes[i]);
-        }
-      } else if (
         entityRoutes[i].schemaFilePath.includes("backend/api/schemas")
       ) {
         if (!routesByScope["APPLICATION_BACKEND"][entity]) {
@@ -156,15 +145,6 @@ const scanAndGenerateDefinitions = async () => {
           };
         } else {
           routesByScope["APPLICATION_BACKEND"][entity].routes.push(routes[i]);
-        }
-      } else if (entityRoutes[i].schemaFilePath.includes("tasks/api/schemas")) {
-        if (!routesByScope["APPLICATION_TASKS"][entity]) {
-          routesByScope["APPLICATION_TASKS"][entity] = {
-            routes: [routes[i]],
-            definitionsDir: definitionsDirMap["APPLICATION_TASKS"],
-          };
-        } else {
-          routesByScope["APPLICATION_TASKS"][entity].routes.push(routes[i]);
         }
       }
     }
