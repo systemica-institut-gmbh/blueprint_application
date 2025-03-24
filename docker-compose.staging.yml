@@ -172,7 +172,7 @@ services:
       context: .
       dockerfile: ./docker/staging/Dockerfile.vault.staging
     volumes:
-      - ./backend/.env.staging:/blueprint/dist/shared/.env.staging
+      - ./shared/.env.staging:/blueprint/dist/shared/.env.staging
       - ./shared/config/vault/secrets:/blueprint/dist/shared/config/vault/secrets/
       - ./shared/config/vault/vault.hcl:/vault/config/vault.hcl
       - ./shared/config/vault/db:/vault/file
