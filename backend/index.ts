@@ -25,7 +25,7 @@ import {
 } from "@blueprint/shared/middleware/error.middleware";
 import { seedInitialDataProcessor } from "api/processor/seeders/seedInitialDataProcessor";
 import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
-import { router } from "api/routes";
+import { router } from "./api/routes";
 import { traceMiddleware } from "@blueprint/shared/middleware/requestTracingMiddleware";
 import { initRequestTracing } from "@blueprint/shared/utils/OTelInstrumentation";
 import "./config/pdfConfig";
