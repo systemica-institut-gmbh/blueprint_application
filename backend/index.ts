@@ -22,7 +22,7 @@ import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor
 import {
   notFoundHandler,
   globalErrorHandler,
-} from "@blueprint/shared/middleware/error.middleware";
+} from "@blueprint/shared/middleware/errorMiddleware";
 import { seedInitialDataProcessor } from "api/processor/seeders/seedInitialDataProcessor";
 import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
 import { router } from "./api/routes";
