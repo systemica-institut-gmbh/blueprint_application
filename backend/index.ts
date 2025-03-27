@@ -136,6 +136,7 @@ const excludedRoutes = [
   "/api/calDav/getBookingDataByToken/:token",
   "/api/calDav/updateAppointmentBooking",
   "/api/calDav/deleteAppointmentBooking/:token",
+  "/api/auth/auth-options"
 ];
 
 // Use middleware to validate token and pass
@@ -150,7 +151,7 @@ initVault();
 
 // Connect to the database
 connectToDatabase(
-  process.env.NODE_ENV !== "test" ? seedInitialDataProcessor : () => {}
+  process.env.NODE_ENV !== "test" ? seedInitialDataProcessor : () => { }
 )
   .then(() => {
     // Use the routes with the "/api" prefix
