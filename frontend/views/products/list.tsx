@@ -22,7 +22,7 @@ export default function ProductList() {
   const [hasMore, setHasMore] = useState(true);
   const [filter, setFilter] = useState({
     search: "",
-    isPublic: [true, false],
+    status: [true, false],
   });
 
   // handle filter change
@@ -104,10 +104,10 @@ export default function ProductList() {
               },
             }}
             label="Status"
-            value={filter.isPublic} // Ensure value is an array
+            value={filter.status} // Ensure value is an array
             onChange={(e) => {
               const { value } = e.target;
-              handleFilterChange("isPublic", value);
+              handleFilterChange("status", value);
             }}
             options={productStatusDropdownData}
           />
