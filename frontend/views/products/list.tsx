@@ -4,14 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import type { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import FilterButtonMultiSelect from "@blueprint/frontend/components/filterButtonMultiSelect/filterButtonMultiSelect";
-import AppBreadcrumbs from "components/breadCrumbs/breadCrumbs";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { getProducts } from "@blueprint/frontend/services/product/productService";
 import { IProduct } from "@blueprint/shared/interfaces/productInterface";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
+import { productStatusDropdownData } from "@blueprint/frontend/constants/filterData";
+import AppBreadcrumbs from "components/breadCrumbs/breadCrumbs";
 import ProductTableList from "./productTableList";
-import { productStatusDropdownData } from "../../constants/filterData";
 
 export default function ProductList() {
   const router = useRouter()

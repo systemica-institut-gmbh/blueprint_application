@@ -8,11 +8,11 @@ import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import { CMSContext } from "context/cms.context";
 import ContactModel from "views/cms/contact/contactModel";
 import DeleteElement from "views/cms/deleteElement";
-import { themeColors } from "constants/colorCodes";
 
 /**
  * MultiContactBox component displays a list of contact items with edit functionality.

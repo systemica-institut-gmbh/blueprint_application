@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { DeleteIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 
 const ClassificationItem = ({
   handleEdit,

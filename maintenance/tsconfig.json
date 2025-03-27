@@ -16,6 +16,7 @@
     "baseUrl": ".",
     "paths": {
       "@blueprint/frontend/*": ["../blueprint/frontend/*"],
+      "@blueprint/frontend/constants/*": ["../frontend/constants/*"],
       "@frontend/*": ["../frontend/*"]
     },
     "plugins": [

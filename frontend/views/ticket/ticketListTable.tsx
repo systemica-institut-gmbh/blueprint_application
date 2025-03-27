@@ -10,7 +10,7 @@ import { assignTicketOwner, updateTicketCreator, updateTicketStatus } from "@blu
 import { ITicket, TableColumn, TicketListTableProps } from "@blueprint/shared/interfaces/ticketInterface";
 import Table from "@blueprint/frontend/components/table/table";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 
 const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAnonUsers, users, fetchData, getUsers }) => {

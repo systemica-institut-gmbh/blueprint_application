@@ -15,7 +15,7 @@ import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import ToogleMenu from "@blueprint/frontend/components/toogleMenu/toogleMenu";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { IMessage, ITicket } from "@blueprint/shared/interfaces/ticketInterface";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import PrivateRoute from "components/privateRoute/privateRoute";
 
 import {

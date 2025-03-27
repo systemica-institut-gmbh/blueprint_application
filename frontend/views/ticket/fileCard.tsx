@@ -2,7 +2,7 @@
 
 import Box from "./box";
 import { DownloadIcon } from "@blueprint/frontend/components/icons/icons";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 
 type FileCardType = {
   fileType: string;

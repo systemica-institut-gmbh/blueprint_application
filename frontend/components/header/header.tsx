@@ -6,12 +6,12 @@ import jwt from "jsonwebtoken";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { HeaderContext } from "context/header.context";
-import { themeColors } from "constants/colorCodes";
-import { headerPageLinks } from "constants/pageLinks";
-import FlyoutMenus from "components/flyoutMenus/flyoutMenus";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
+import { headerPageLinks } from "@blueprint/frontend/constants/pageLinks";
 import { TokenPayload } from "@blueprint/shared/interfaces/contextInterface";
 import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import { LoginIcon, SearchIcon } from "@blueprint/frontend/components/icons/icons";
+import FlyoutMenus from "components/flyoutMenus/flyoutMenus";
 
 /**
  * Header component renders the site's header, including navigation links and action buttons.

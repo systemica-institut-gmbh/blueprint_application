@@ -8,7 +8,7 @@ import { getMimeTypeFromExtension } from "@blueprint/shared/utils/getMimeTypeExt
 import { DeleteIcon, SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import PictureComp from "@blueprint/frontend/components/picture/picture";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 import DeleteElement from "../deleteElement";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";

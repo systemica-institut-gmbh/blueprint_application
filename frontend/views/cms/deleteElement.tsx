@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { CancelIcon } from "@blueprint/frontend/components/icons/icons";
 import { DeleteElementProps, fileToBeDeleteItem } from "@blueprint/shared/interfaces/cmsInterface";
 import { CMSState } from "@blueprint/shared/interfaces/contextInterface";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { deleteFileService } from "services/cms/cmsService";
 import { CMSContext } from "context/cms.context";
 

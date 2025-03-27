@@ -5,7 +5,7 @@ import ContactModel from "./contactModel";
 import { ContactProps, PageJsonItem } from "@blueprint/shared/interfaces/cmsInterface";
 import { ContactForm } from "@blueprint/frontend/components/contactForm/contactForm";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 import DeleteElement from "../deleteElement";
 

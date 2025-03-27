@@ -36,6 +36,7 @@
       "@blueprint/shared/*": ["blueprint/shared/*"],
       "@blueprint/backend/*": ["blueprint/backend/*"],
       "@blueprint/frontend/*": ["blueprint/frontend/*"],
+      "@blueprint/frontend/constants/*": ["frontend/constants/*"],
       "@blueprint/worker/*": ["blueprint/worker/*"],
       "@maintenance/*": ["maintenance/*"]
     }

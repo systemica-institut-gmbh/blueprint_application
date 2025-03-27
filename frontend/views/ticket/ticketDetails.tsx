@@ -19,7 +19,7 @@ import ButtonSecondary from "@blueprint/frontend/components/button/buttonSeconda
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { ITicket, TicketDetailsRightSidebarProps, TicketProperty } from "@blueprint/shared/interfaces/ticketInterface";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 
 const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({

@@ -18,10 +18,10 @@ import DateRangePicker from "@blueprint/frontend/components/datePicker/dateRange
 import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 import Chip from "@blueprint/frontend/components/chip/chip";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
+import { allocationDropdownData, statusDropDownData } from "@blueprint/frontend/constants/filterData";
 import { AuthContext } from "context/auth.context";
 import { TicketContext } from "context/ticket.context";
-import { allocationDropdownData, statusDropDownData } from "../../constants/filterData";
 
 export default function TicketList() {
   const { state: AuthState } = useContext(AuthContext) || {

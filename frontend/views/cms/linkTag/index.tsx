@@ -4,8 +4,8 @@ import { useContext } from "react";
 import { ComponentObject, LinkTagProps, PageJsonItem } from "@blueprint/shared/interfaces/cmsInterface";
 import { SettingsIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import LinkTagComp from "@blueprint/frontend/components/linkTag/linkTag";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { CMSContext } from "context/cms.context";
-import { themeColors } from "constants/colorCodes";
 import LinkTagModel from "./linkTagModel";
 import DeleteElement from "../deleteElement";
 

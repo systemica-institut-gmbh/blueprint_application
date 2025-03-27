@@ -17,8 +17,8 @@ import {
   getSanitationTokenService,
   processFileService,
 } from "@blueprint/frontend/services/fileSanitation/fileSanitationService";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { AuthContext } from "context/auth.context";
-import { themeColors } from "constants/colorCodes";
 
 interface MessageReplyInputs {
   textAsHtml: string;

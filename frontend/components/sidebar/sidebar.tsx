@@ -8,7 +8,7 @@ import { AppBar, Box, Drawer, Toolbar } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import SidebarDrawer from "./drawer";
 import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 
 /**

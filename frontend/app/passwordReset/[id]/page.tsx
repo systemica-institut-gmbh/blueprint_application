@@ -11,7 +11,7 @@ import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { resetPasswordService } from "@blueprint/frontend/services/auth/authService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { themeMessages } from "@blueprint/shared/constants";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { Layout } from "components/layout/layout";
 
 /**
