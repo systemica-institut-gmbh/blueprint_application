@@ -1,4 +1,5 @@
 import { seedInitialDataProcessor as blueprintSeedInitialDataProcessor } from "@blueprint/backend/api/processors/seeders/seedInitialDataProcessor";
+import { rolesSeeder } from "../../../seeders/rolesSeeder";
 import { generalTermsConditionSeeder } from "../../../seeders/generalTermsConditionSeeder";
 import { InfoDataProtectionSeeder } from "../../../seeders/infoDataProtectionSeeder";
 import { contactSeeder } from "../../../seeders/contactSeeder";
@@ -10,6 +11,7 @@ import logger from "@blueprint/shared/utils/logger";
 // Seed initial data
 export const seedInitialDataProcessor = async () => {
   try {
+    await rolesSeeder();
     await blueprintSeedInitialDataProcessor();
     await InfoDataProtectionSeeder();
     await generalTermsConditionSeeder();

@@ -27,9 +27,9 @@ const ProductTableList = ({
     state: { userData: null, roleData: null }, // Initialize roleData with null
   };
 
-  const handleProductStatus = async (productId: string, isPublic: string) => {
+  const handleProductStatus = async (productId: string, status: string) => {
     try {
-      const response = await updateProductStatus(productId, isPublic);
+      const response = await updateProductStatus(productId, status);
       if (response?.status === 200) {
         fetchData();
       }
@@ -129,7 +129,7 @@ const ProductTableList = ({
     },
     {
       header: "Status",
-      key: "isPublic",
+      key: "status",
       thClassName: "!px-2",
       tdClassName: "!px-2",
       render: (item) =>
@@ -145,7 +145,7 @@ const ProductTableList = ({
         ) : (
           <PrimaryDropdownSelect
             label="Status"
-            value={item?.isPublic ? "Public" : "Private"}
+            value={item?.status ? "Public" : "Private"}
             bgColor={themeColors.SecondaryBtnColor}
             textColor={themeColors.color0E0E0E}
             filterButtonDesignProps={{
