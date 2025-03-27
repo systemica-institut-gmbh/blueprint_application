@@ -1,5 +1,5 @@
 import { themeMessages } from "@shared/constants";
-import Category from "@blueprint/shared/models/ticketCategory";
+import { TicketCategory } from "@blueprint/shared/models/ticket/ticketCategory";
 import logger from "@blueprint/shared/utils/logger";
 
 /**
@@ -14,9 +14,9 @@ const categorySeeder = async (
   parent: string,
   category: string
 ): Promise<void> => {
-  const categoryExists = await Category.findOne({ category: category });
+  const categoryExists = await TicketCategory.findOne({ category: category });
   if (!categoryExists) {
-    const categoryObj = new Category({
+    const categoryObj = new TicketCategory({
       name: categoryName,
       parent: parent,
       category: category,

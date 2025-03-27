@@ -8,7 +8,7 @@ describe("API Integration test for cookie endpoints", async () => {
 
   it("Set necessary cookies", async () => {
     const response = await request(app)
-      .post("/api/cookie/set-necessary")
+      .post("/api/cookies/set-necessary")
       .set("x-access-token", token)
       .send({
         cookies: [
@@ -30,7 +30,7 @@ describe("API Integration test for cookie endpoints", async () => {
 
   it("Set necessary cookies (without name)", async () => {
     const response = await request(app)
-      .post("/api/cookie/set-necessary")
+      .post("/api/cookies/set-necessary")
       .set("x-access-token", token)
       .send({
         cookies: [

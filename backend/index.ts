@@ -6,7 +6,7 @@ loadConfig(__dirname, "..", "shared"); // Load shared/.env second
 
 import express from "express";
 import path from "path";
-import cors from "cors";
+import cors, { CorsOptions } from "cors";
 import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
 import { exec } from "child_process";
@@ -17,15 +17,15 @@ import {
   authMiddleware,
   maintenanceMiddleware,
 } from "@blueprint/shared/middleware";
-import { imapProcessor } from "@blueprint/backend/api/processors/email/imapProcessor";
+import { listenTicketReplyProcessor } from "@blueprint/backend/api/processors/email/listenTicketReplyProcessor";
 import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
 import {
   notFoundHandler,
   globalErrorHandler,
 } from "@blueprint/shared/middleware/error.middleware";
-import { seedInitialData } from "api/config/seedInitialDataConfig";
+import { seedInitialDataProcessor } from "api/processor/seeders/seedInitialDataProcessor";
 import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
-import { router } from "api/routes";
+import { router } from "./api/routes";
 import { traceMiddleware } from "@blueprint/shared/middleware/requestTracingMiddleware";
 import { initRequestTracing } from "@blueprint/shared/utils/OTelInstrumentation";
 import "./config/pdfConfig";
@@ -80,18 +80,19 @@ const allowUrls = process.env.ALLOW_ORIGINS || "[]"; // Ensure allowUrls is alwa
 // Parse the ALLOW_ORIGINS string from the .env file
 const allowedOrigins: string[] = JSON.parse(allowUrls);
 
-const corsOptions = {
-  origin: (
-    origin: string | undefined,
-    callback: (err: Error | null, allow?: boolean) => void
-  ) => {
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true); // Allow the request
-    } else {
-      callback(new Error("Not allowed by CORS")); // Reject the request
-    }
-  },
-  methods: "GET,HEAD,PUT,PATCH,POST,DELETE", // Allow these HTTP methods
+const corsOptions: CorsOptions = {
+  // origin: (
+  //   origin: string | undefined,
+  //   callback: (err: Error | null, allow?: boolean) => void
+  // ) => {
+  //   if (!origin || allowedOrigins.includes(origin)) {
+  //     callback(null, true); // Allow the request
+  //   } else {
+  //     callback(new Error("Not allowed by CORS")); // Reject the request
+  //   }
+  // },
+  // methods: "GET,HEAD,PUT,PATCH,POST,DELETE", // Allow these HTTP methods
+  origin: ["http://localhost:3000"],
   credentials: true, // Enable passing cookies, authorization headers, etc.
 };
 
@@ -119,11 +120,11 @@ const excludedRoutes = [
   "/api/cms/getAllByPageType",
   "/api/cms/getByUrlTxt",
   "/api/cms/getHomePage",
-  "/api/cookie/delete-all",
-  "/api/cookie/set-necessary",
+  "/api/cookies/delete-all",
+  "/api/cookies/set-necessary",
   "/api/ticket/createNewTicket",
   "/api/fileSanitation/getSanitationToken",
-  "/api/cookie/set",
+  "/api/cookies/set",
   "/api/contact/create",
   "/api/user/getById",
   "/api/calDav/getEvents/creator/:creatorId",
@@ -143,12 +144,14 @@ app.use(authMiddleware(excludedRoutes));
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
 }
-imapProcessor();
+listenTicketReplyProcessor();
 // Initializing vault
 initVault();
 
 // Connect to the database
-connectToDatabase(process.env.NODE_ENV !== "test" ? seedInitialData : () => {})
+connectToDatabase(
+  process.env.NODE_ENV !== "test" ? seedInitialDataProcessor : () => {}
+)
   .then(() => {
     // Use the routes with the "/api" prefix
     app.use("/api", router);

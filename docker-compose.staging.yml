@@ -70,44 +70,9 @@ services:
       - /usr/src/app/blueprint/node_modules
       - /usr/src/app/blueprint/backend/node_modules
       - /usr/src/app/blueprint/shared/node_modules
-      - /usr/src/app/blueprint/tasks/node_modules
       - ./frontend/public:/usr/src/app/frontend/public
       - ./backend/.env.staging:/usr/src/app/backend/dist/backend/.env.staging
       - ./shared/.env.staging:/usr/src/app/backend/dist/shared/.env.staging
-    restart: on-failure
-
-  tasks:
-    container_name: tasks
-    platform: "linux/arm64"
-    build:
-      context: .
-      dockerfile: ./docker/staging/Dockerfile.tasks.staging
-    ports:
-      - "5000:5000"
-    depends_on:
-      vault:
-        condition: service_healthy # Only start backend when Vault is healthy
-      mongodb1:
-        condition: service_started
-      redis:
-        condition: service_started
-    environment:
-      - PORT=5000
-      - REDIS_HOST=redis
-      - NODE_ENV=staging
-    networks:
-      - blueprint-application
-    volumes:
-      - ./tsconfig.base.json:/usr/src/app/tsconfig.base.json
-      - ./blueprint/backend:/usr/src/app/blueprint/backend
-      - ./blueprint/shared:/usr/src/app/blueprint/shared
-        - ./blueprint/tasks:/usr/src/app/blueprint/tasks
-      - ./backend:/usr/src/app/backend
-      - ./shared:/usr/src/app/shared
-      - ./tasks:/usr/src/app/tasks
-      - /usr/src/app/backend/node_modules
-      - /usr/src/app/tasks/node_modules
-      - /usr/src/app/shared/node_modules
     restart: on-failure
 
   worker:
@@ -207,7 +172,7 @@ services:
       context: .
       dockerfile: ./docker/staging/Dockerfile.vault.staging
     volumes:
-      - ./backend/.env.staging:/blueprint/dist/shared/.env.staging
+      - ./shared/.env.staging:/blueprint/dist/shared/.env.staging
       - ./shared/config/vault/secrets:/blueprint/dist/shared/config/vault/secrets/
       - ./shared/config/vault/vault.hcl:/vault/config/vault.hcl
       - ./shared/config/vault/db:/vault/file

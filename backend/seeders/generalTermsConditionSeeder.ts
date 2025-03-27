@@ -1,7 +1,7 @@
 import { themeMessages } from "@shared/constants";
 import logger from "@blueprint/shared/utils/logger";
-import Cms from "@blueprint/shared/models/cmsModel";
-import CmsKit from "@blueprint/shared/models/cmskitModel";
+import { Cms } from "@blueprint/shared/models/cms/cmsModel";
+import { CmsKit } from "@blueprint/shared/models/cms/cmskitModel";
 
 /**
  * Seeds the page into the database if it doesn't already exist.

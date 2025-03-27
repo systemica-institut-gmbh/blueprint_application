@@ -8,6 +8,9 @@
 /dist
 /build
 
+# previous tasks folder, post removal issue
+/tasks
+
 # docker volume
 /data
 

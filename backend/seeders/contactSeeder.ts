@@ -1,6 +1,6 @@
 import { themeMessages } from "@shared/constants";
-import CmsKit from "@blueprint/shared/models/cmskitModel";
-import Cms from "@blueprint/shared/models/cmsModel";
+import { CmsKit } from "@blueprint/shared/models/cms/cmskitModel";
+import { Cms } from "@blueprint/shared/models/cms/cmsModel";
 import logger from "@blueprint/shared/utils/logger";
 
 /**

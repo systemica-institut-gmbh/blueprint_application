@@ -6,21 +6,36 @@
     "strict": true,
     "esModuleInterop": true,
     "outDir": "./dist",
-    // "rootDir": "./",
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "moduleResolution": "node",
-    "types": ["node", "@types/multer"],
+    "types": [
+      "node",
+      "@types/multer"
+    ],
     "baseUrl": "./",
     "paths": {
-      "@blueprint/shared/*": ["../blueprint/shared/*"],
-      "@blueprint/backend/*": ["../blueprint/backend/*"],
-      "@blueprint/worker/*": ["../blueprint/worker/*"]
+      "@shared/*": [
+        "../shared/*"
+      ],
+      "@blueprint/shared/*": [
+        "../blueprint/shared/*"
+      ],
+      "@blueprint/worker/*": [
+        "../blueprint/worker/*"
+      ]
     }
   },
-  "include": ["**/*.ts"],
-  "exclude": ["node_modules", "dist"],
+  "include": [
+    "**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ],
   "ts-node": {
-    "require": ["tsconfig-paths/register"]
+    "require": [
+      "tsconfig-paths/register"
+    ]
   }
 }

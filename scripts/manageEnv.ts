@@ -94,7 +94,7 @@ export const manageEnvironment = async (args?: IManageEnvironmentArgs) => {
         type: "checkbox",
         name: "scopes",
         message: "Select the scope:",
-        choices: ["backend", "shared", "tasks", "worker", "all"],
+        choices: ["backend", "shared", "worker", "all"],
       },
       {
         type: "list",
@@ -108,7 +108,7 @@ export const manageEnvironment = async (args?: IManageEnvironmentArgs) => {
   }
 
   if (scopes.includes("all")) {
-    scopes = ["backend", "shared", "tasks", "worker"];
+    scopes = ["backend", "shared", "worker"];
   }
 
   for (const scope of scopes) {

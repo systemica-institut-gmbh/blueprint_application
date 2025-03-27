@@ -14,9 +14,7 @@ extendZodWithOpenApi(z);
     // Directories to scan for definitions.
     [
       path.join(process.cwd(), "..", "backend", "definitions"),
-      path.join(process.cwd(), "..", "tasks", "definitions"),
       path.join(process.cwd(), "..", "blueprint", "backend", "definitions"),
-      path.join(process.cwd(), "..", "blueprint", "tasks", "definitions"),
     ],
     registry, // Registry of all definitions.
     path.join(__dirname, "output") // Output directory for the generated Swagger documentation.

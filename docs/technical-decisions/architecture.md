@@ -5,7 +5,6 @@
 - **Controller**: Handles HTTP requests, validates input, and invokes the appropriate service methods. Sends responses back to the client.
 - **Service**: Orchestrates the operations and may call multiple processors to perform tasks.
 - **Processor**: Performs a specific task.
-- **Subprocessor**: Performs a specific task for a processor.
 
 ---
 
@@ -43,7 +42,7 @@
 - A service is named after the subject it processes and initialized once to facilitate tasks end-to-end.
 - Each task represents a single method calling a processor with required functionality.
 
-### Correct Examples
+### Correct Service Examples
 
 - `.../services/userService.ts` ✅: Handles all user-related business logic.
 - `.../services/pdfService.ts` ✅: Handles all PDF-related business logic.
@@ -52,7 +51,7 @@
 - `.../services/user/userService.ts` ✅: Same as before, but in a subdir.
 - `.../services/pdf/pdfService.ts` ✅: Same as before, but in a subdir
 
-### Incorrect Examples
+### Incorrect Service Examples
 
 - `.../services/auth/passwordService.ts` ✘: Should be part of `authService`.
 - `.../services/auth/totpService.ts` ✘: Should be part of `authService`.
@@ -64,29 +63,22 @@
 ## Processors
 
 - Named after the service method calling the processor, aiming for 150-250 lines of code.
-- Each processor gets a verb-based name and may have multiple subprocessors.
+- Each processor gets a verb-based name.
+- Processors should not call other processors directly; instead, the service should orchestrate the calls.
+- Processors should be stateless and not store any data between calls. Also, no side effects should be present.
+- Processors should be easily testable and have a single responsibility.
+- Documentations should be present for each processor, explaining the purpose and usage.
+  - Keep documentations in blueprint_guide/processors
 
-### Correct Examples
+### Correct Processor Examples
 
 - `…/processors/pdf/createPdfProcessor` ✅
 - `…/processors/email/createEmailProcessor` ✅
 - `…/processors/auth/authenticateSessionProcessor` ✅
 
-### Incorrect Examples
+### Incorrect Processor Examples
 
 - `…/processors/createPDFProcessor` ✘: Incorrect name and directory.
 - `…/processors/pdfProcessorCreate` ✘: Incorrect name and directory.
 
 ---
-
-## Subprocessors
-
-- Placed in a subdirectory, based on the processor's name, with an additional verb.
-- No subsubprocessor exists.
-
-### Examples
-
-- `…/processors/pdf/subprocessors/createPdfRenderProcessor` ◐ (Optional): Handles templating and renders final HTML if `pdfCreateProcessor` is too large.
-- Incorrect Examples:
-  - `…/processors/email/emailtemplateProcessor` ✘: Incorrect name and directory.
-  - `…/processors/email/subprocessor/subprocessor/emailRenderProcessor` ✘: Incorrect name; subsubprocessors are not allowed.
