@@ -90,7 +90,7 @@ export default function Billings() {
             </p>
             <button
               onClick={() => router.push("/plans")}
-              className="bg-[#D91A32] text-white py-2 px-6 hover:bg-[#c11729] transition duration-200"
+              className="bg-PrimaryBtnColor text-white py-2 px-6 hover:bg-PrimaryHoverBtnColor transition duration-200"
             >
               View Plans
             </button>

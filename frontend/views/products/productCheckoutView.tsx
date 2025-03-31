@@ -242,9 +242,9 @@ export default function ProductCheckoutView({
             </svg>
             <span className="font-medium text-slate-700">
               {`You are invited to enjoy ${referralData?.referral?.product.name || "a trial product"} for ${referralData?.user?.userRole == 1 ||
-                  referralData?.user?.userRole == 2
-                  ? "3 billing cycles"
-                  : "1 billing cycle"
+                referralData?.user?.userRole == 2
+                ? "3 billing cycles"
+                : "1 billing cycle"
                 } at no cost.`}
             </span>
           </div>
@@ -253,11 +253,11 @@ export default function ProductCheckoutView({
       {/* if product is currently subscribed */}
       {product && product?.currentlySubscribed ? (
         <div className="flex justify-center items-center max-h-[500px]">
-          <div className="p-6 shadow-lg border border-[#d91a32]">
+          <div className="p-6 shadow-lg border border-PrimaryBtnColor">
             <div className="flex items-center justify-center space-x-3">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
-                className="h-8 w-8 text-[#d91a32]"
+                className="h-8 w-8 text-colorD91A32"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -271,7 +271,7 @@ export default function ProductCheckoutView({
               </svg>
               <H4
                 text="You have already purchased this product"
-                className="font-bold text-[#d91a32]"
+                className="font-bold text-colorD91A32"
               />
             </div>
             <p className="text-center mt-3 opacity-80">
@@ -435,7 +435,7 @@ export default function ProductCheckoutView({
                       type="button"
                       onClick={handleCoupon}
                       disabled={couponCode.length === 0}
-                      className="bg-primary-500 w-[20%] disabled:bg-neutral-400 flex items-center justify-center h-full text-white bg-[#d91a32] px-4 py-3"
+                      className="bg-primary-500 w-[20%] disabled:bg-neutral-400 flex items-center justify-center h-full text-white bg-PrimaryBtnColor px-4 py-3"
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"

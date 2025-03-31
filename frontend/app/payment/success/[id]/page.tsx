@@ -33,7 +33,7 @@ export default function PaymentSuccess() {
             <div className="absolute inset-0 bg-[#d91a3431] rounded-full"></div>
             <div className="absolute inset-0 flex items-center justify-center">
               <svg
-                className="w-12 h-12 text-[#D91A32]"
+                className="w-12 h-12 text-colorD91A32"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -108,7 +108,7 @@ export default function PaymentSuccess() {
           <div className="flex gap-4 w-full">
             <button
               onClick={() => router.push("/admin/user-settings/subscription")}
-              className="flex-1 bg-[#D91A32] hover:bg-[#c01729] text-white font-medium py-3 px-6 transition-all duration-200"
+              className="flex-1 bg-PrimaryBtnColor hover:bg-PrimaryHoverBtnColor text-white font-medium py-3 px-6 transition-all duration-200"
             >
               View Subscription
             </button>

@@ -93,7 +93,7 @@ export default function CancelInvoice({
               Yes
             </ButtonPrimary>
             <ButtonPrimary
-              classes="w-full bg-transparent border border-PrimaryBtnColor text-[#D91A32] hover:bg-[#D91A32] hover:text-white"
+              classes="w-full bg-transparent border border-PrimaryBtnColor text-colorD91A32 hover:bg-PrimaryBtnColor hover:text-white"
               onClick={handleClose}
             >
               No

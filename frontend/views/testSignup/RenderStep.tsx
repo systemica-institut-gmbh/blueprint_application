@@ -250,7 +250,7 @@ const RenderStep = ({
                   <div className="bg-gray-50 p-6 rounded-lg text-center">
                     <div className="w-16 h-16 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
                       <svg
-                        className="w-8 h-8 text-[#D91A32]"
+                        className="w-8 h-8 text-colorD91A32"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -284,7 +284,7 @@ const RenderStep = ({
                   <div className="bg-gray-50 p-6 rounded-lg text-center">
                     <div className="w-16 h-16 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
                       <svg
-                        className="w-8 h-8 text-[#D91A32]"
+                        className="w-8 h-8 text-colorD91A32"
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -333,11 +333,10 @@ const RenderStep = ({
                     key={method.id}
                     type="button"
                     className={`relative w-full flex items-center justify-center gap-2 px-4 py-3 border rounded-md transition-all
-                        ${
-                          selectedAuthMethod === method.id
-                            ? "border-[#D91A32] bg-red-50 text-[#D91A32]"
-                            : "border-gray-300 hover:bg-gray-100"
-                        }`}
+                        ${selectedAuthMethod === method.id
+                        ? "border-PrimaryBtnColor bg-red-50 text-colorD91A32"
+                        : "border-gray-300 hover:bg-gray-100"
+                      }`}
                     onClick={() => {
                       setSelectedAuthMethod(
                         method.id as "password" | "passkey" | "totp"
@@ -351,7 +350,7 @@ const RenderStep = ({
                   >
                     <span className="font-medium">{method.label}</span>
                     {selectedAuthMethod === method.id && (
-                      <span className="absolute top-2 right-2 text-[#D91A32]">
+                      <span className="absolute top-2 right-2 text-colorD91A32">
                         <CheckIcon />
                       </span>
                     )}
@@ -359,7 +358,7 @@ const RenderStep = ({
                 ))}
               </div>
               {errors.authMethodError && (
-                <p className="mt-2 text-sm text-[#D91A32]">
+                <p className="mt-2 text-sm text-colorD91A32">
                   {errors.authMethodError.message}
                 </p>
               )}
@@ -419,11 +418,10 @@ const RenderStep = ({
                     key={option.value}
                     type="button"
                     className={`relative w-full flex items-center justify-center gap-2 px-3 py-2 border rounded-md transition-all
-                        ${
-                          getValues("recoveryPhraseLength") === option.value
-                            ? "border-[#D91A32] bg-red-50 text-[#D91A32]"
-                            : "border-gray-300 hover:bg-gray-100"
-                        }`}
+                        ${getValues("recoveryPhraseLength") === option.value
+                        ? "border-PrimaryBtnColor bg-red-50 text-colorD91A32"
+                        : "border-gray-300 hover:bg-gray-100"
+                      }`}
                     onClick={() => {
                       setValue("recoveryPhraseLength", option.value);
                       trigger("recoveryPhraseLength");
@@ -453,7 +451,7 @@ const RenderStep = ({
 
             <ButtonSecondary
               text="Generate Recovery Phrase"
-              onClick={() => {}}
+              onClick={() => { }}
               classes="w-full mb-4"
             />
 
@@ -509,7 +507,7 @@ const RenderStep = ({
                       </span>
                     </div>
                     {errors.termsAccepted && (
-                      <p className="mt-1 text-sm text-[#D91A32]">
+                      <p className="mt-1 text-sm text-colorD91A32">
                         {errors.termsAccepted.message}
                       </p>
                     )}
@@ -533,7 +531,7 @@ const RenderStep = ({
                       </span>
                     </div>
                     {errors.privacyAccepted && (
-                      <p className="mt-1 text-sm text-[#D91A32]">
+                      <p className="mt-1 text-sm text-colorD91A32">
                         {errors.privacyAccepted.message}
                       </p>
                     )}

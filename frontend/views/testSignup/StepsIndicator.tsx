@@ -14,20 +14,18 @@ const StepsIndicator = ({ currentStep }: { currentStep: number }) => {
         {steps.map((step) => (
           <div
             key={step.number}
-            className={`relative flex flex-col ${
-              step.title === "Personal"
-                ? "items-start"
-                : step.title === "Complete"
-                  ? "items-end"
-                  : "items-center"
-            }`}
+            className={`relative flex flex-col ${step.title === "Personal"
+              ? "items-start"
+              : step.title === "Complete"
+                ? "items-end"
+                : "items-center"
+              }`}
           >
             <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${
-                currentStep >= step.number
-                  ? "bg-[#D91A32] text-white"
-                  : "bg-white border-2 border-gray-200 text-gray-400"
-              }`}
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 ${currentStep >= step.number
+                ? "bg-PrimaryBtnColor text-white"
+                : "bg-white border-2 border-gray-200 text-gray-400"
+                }`}
             >
               {currentStep > step.number ? (
                 <svg
@@ -48,9 +46,8 @@ const StepsIndicator = ({ currentStep }: { currentStep: number }) => {
               )}
             </div>
             <span
-              className={`mt-2 text-xs font-medium transition-colors duration-300 ${
-                currentStep >= step.number ? "text-[#D91A32]" : "text-gray-400"
-              }`}
+              className={`mt-2 text-xs font-medium transition-colors duration-300 ${currentStep >= step.number ? "text-colorD91A32" : "text-gray-400"
+                }`}
             >
               {step.title}
             </span>
