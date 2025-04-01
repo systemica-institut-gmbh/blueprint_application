@@ -11,6 +11,8 @@ import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
 import { exec } from "child_process";
 import morgan from "morgan";
+import session from "express-session";
+
 import { connectToDatabase } from "@blueprint/shared/config";
 import {
   apiLimiter,
@@ -63,6 +65,19 @@ app.use(bodyParser.json());
 
 // Middleware to parse URL-encoded bodies
 app.use(bodyParser.urlencoded({ extended: true }));
+
+// Middleware to parse sessions
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || "your-secret-key",
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      secure: process.env.NODE_ENV === "production", // Use secure cookies in production
+      httpOnly: true, // Prevent client-side JavaScript from accessing the cookie
+    },
+  })
+);
 
 // Middleware to parse cookies
 app.use(cookieParser());
