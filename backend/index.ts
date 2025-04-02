@@ -16,9 +16,10 @@ import session from "express-session";
 import { connectToDatabase } from "@blueprint/shared/config";
 import {
   apiLimiter,
+  // authMiddleware,
   authMiddleware,
   maintenanceMiddleware,
-  refreshMiddleware,
+  // refreshMiddleware,
 } from "@blueprint/shared/middleware";
 import { listenTicketReplyProcessor } from "@blueprint/backend/api/processors/email/listenTicketReplyProcessor";
 import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
@@ -156,7 +157,7 @@ const excludedRoutes = [
 
 // Use middleware to validate token and pass
 app.use(authMiddleware(excludedRoutes));
-app.use(refreshMiddleware(excludedRoutes));
+// app.use(refreshMiddleware(excludedRoutes));
 
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
