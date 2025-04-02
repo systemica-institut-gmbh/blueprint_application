@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import { registerService } from "@blueprint/frontend/services/auth/authService";
@@ -11,7 +11,7 @@ import { themeMessages } from "@shared/constants";
 import { AuthLayout } from "components/layout/layout";
 import { HeaderContext } from "context/header.context";
 import { AuthContext } from "context/auth.context";
-import RegisterSteps from "views/register/steps";
+import RegisterSteps from "views/auth/steps";
 
 /**
  * RegisterPage component handles the user registration process.
@@ -26,6 +26,7 @@ const RegisterPage = () => {
   const [step, setStep] = useState(0);
   const [passKey, setPassKey] = useState(false);
   const [registrationData, setRegistrationData] = useState<{ [key: string]: string | number }>({});
+  const [isCodeDownloaded, setIscodeDownloaded] = useState(0);
   const [setErrorFn, setSetErrorFn] = useState<((name: string, error: { type: string; message: string }) => void) | null>(null);
 
   // Contexts
@@ -71,7 +72,7 @@ const RegisterPage = () => {
     const updatedData = { ...registrationData, ...data };
     setRegistrationData(updatedData);
 
-    if (step < 4) {
+    if (step < 5) {
       handleNext();
       return;
     }
@@ -118,8 +119,9 @@ const RegisterPage = () => {
   /** Moves to the next step in the registration process. */
   const handleNext = () => {
     if (step === 0) setStep(1);
-    else if (step === 1) setStep(passKey ? 2 : 3);
-    else if (step === 2) {
+    else if (step === 1) setStep(2);
+    else if (step === 2) setStep(passKey ? 3 : 4);
+    else if (step === 3) {
       if (!passKey) {
         setErrorFn?.("passKey", {
           type: "required",
@@ -129,7 +131,13 @@ const RegisterPage = () => {
       }
       setStep((prev) => prev + 1);
     }
-    else if (step === 3) setStep(4);
+    else if (step === 4) {
+      if (isCodeDownloaded === 0) {
+        setIscodeDownloaded(1);
+        return;
+      }
+      setStep(5)
+    };
   };
 
   /** Moves to the previous step in the registration process. */
@@ -139,23 +147,32 @@ const RegisterPage = () => {
     else if (step === 4) setStep(3);
   };
 
+  useEffect(() => {
+    if (isCodeDownloaded === 2) {
+      handleNext();
+      return
+    }
+    // setIscodeDownloaded();
+  }, [isCodeDownloaded]);
+
   // Props to pass to step components
   const stepProps = {
     step,
     setStep,
     passKey,
-    handlePrev,
     setPassKey,
     handleRegisterSuccess,
     registrationData,
     setRegistrationData,
     registerFormHandlers,
+    isCodeDownloaded,
+    setIscodeDownloaded
   };
 
   return (
     <AuthLayout>
       <div className="flex items-center justify-center transition-opacity duration-500 opacity-1 animate-fade-in">
-        <div className="w-full sm:w-[365px] px-[15px] sm:px-0">
+        <div className="w-full sm:w-[348px] px-[15px] sm:px-0">
           <HookFormProvider onSubmit={handleRegister} defaultValues={registrationData} mode="onChange">
             <RegisterSteps {...stepProps} />
           </HookFormProvider>

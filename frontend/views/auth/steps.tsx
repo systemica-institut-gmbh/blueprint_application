@@ -5,26 +5,32 @@ import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import GoogleButton from "@blueprint/frontend/components/googleButton/googleButton";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
-import PassKeyStep from "@blueprint/frontend/components/register/passkeyStep";
-import PasswordStep from "@blueprint/frontend/components/register/passwordStep";
-import PersonalInfoStep from "@blueprint/frontend/components/register/personalInfoStep";
-import RecoveryPhraseStep from "@blueprint/frontend/components/register/recoveryPhraseStep";
-import TermsAndPrivacyStep from "@blueprint/frontend/components/register/termsAndPrivacyStep";
+import AuthEmailStep from "@blueprint/frontend/components/auth/authEmailStep";
+import PassKeyStep from "@blueprint/frontend/components/auth/passkeyStep";
+import PasswordStep from "@blueprint/frontend/components/auth/passwordStep";
+import PersonalInfoStep from "@blueprint/frontend/components/auth/personalInfoStep";
+import RecoveryPhraseStep from "@blueprint/frontend/components/auth/recoveryPhraseStep";
+import TermsAndPrivacyStep from "@blueprint/frontend/components/auth/termsAndPrivacyStep";
 import { generateAuthOptionService } from "@blueprint/frontend/services/auth/authService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { OAuthSuccess } from "@blueprint/shared/interfaces/generalInterface";
 import { themeMessages } from "@shared/constants";
+import { themeInputSizes } from "@blueprint/frontend/constants/inputSizes";
+import { Box, Typography } from "@mui/material";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
+import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
 
 interface RegisterStepsProps {
     step: number;
     setStep: Dispatch<SetStateAction<number>>;
     passKey: boolean;
-    handlePrev: () => void;
     setPassKey: Dispatch<SetStateAction<boolean>>;
     handleRegisterSuccess: (response: OAuthSuccess) => Promise<boolean | undefined>;
     registrationData: { [key: string]: string | number };
     setRegistrationData: Dispatch<SetStateAction<{ [key: string]: string | number }>>;
     registerFormHandlers: (setError: (name: string, error: { type: string; message: string }) => void) => void;
+    isCodeDownloaded: number;
+    setIscodeDownloaded: Dispatch<SetStateAction<number>>;
 }
 
 /**
@@ -36,12 +42,13 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
     step,
     setStep,
     passKey,
-    handlePrev,
     setPassKey,
     handleRegisterSuccess,
     registrationData,
     setRegistrationData,
     registerFormHandlers,
+    isCodeDownloaded,
+    setIscodeDownloaded
 }) => {
     const router = useRouter(); // Initialize Next.js router for navigation
 
@@ -74,19 +81,8 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
      */
     const handlePassKeyStep = async () => {
         // Get the email from the form state
-        const email = watch("email") || getValues("email");
-
-        // If email is missing, set an error and return early
-        if (!email) {
-            setError("email", {
-                type: "required",
-                message: themeMessages.RequiredField,
-            });
-            return;
-        }
-
-        // Clear email errors if email is present
-        clearErrors("email");
+        const email = getValues("email");
+        console.log('email', email)
 
         // Retrieve password and confirm_password fields from the form state
         const password = watch("password") || getValues("password") || "";
@@ -96,11 +92,10 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
         const additionalData = { email, password: confirm_password ? password : "" };
         const updatedData = { ...registrationData, ...additionalData };
 
-
         // Update registration data with the new values
         setRegistrationData(updatedData);
         // Proceed to the next step in the registration process
-        setStep(2);
+        setStep(3);
     };
 
     /**
@@ -132,35 +127,44 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
 
     return (
         <>
-            {step === 0 && <PersonalInfoStep />}
+            {step === 0 && <AuthEmailStep />}
 
-            {step === 1 && (
+            {step === 1 && <PersonalInfoStep />}
+
+            {step === 2 && (
+                <PasswordStep
+                    requiredPassword={!passKey}
+                    passKeyOptions={{
+                        text: "Sie möchten anstelle eines Passworts einen Passkey benutzen?",
+                        onClick: handlePassKeyStep,
+                    }}
+                />
+            )}
+
+            {step === 3 && <PassKeyStep setupPassKey={handleSetPassKey} passKey={passKey} removePassKey={handleRemovePassKey} />}
+
+            {step === 4 && <RecoveryPhraseStep recoveryCodes={recoveryCodes} isCodeDownloaded={isCodeDownloaded} setIscodeDownloaded={setIscodeDownloaded} />}
+
+            {step === 5 && <TermsAndPrivacyStep />}
+
+            <div className="row w-full mt-5">
+                <ButtonPrimary type="submit" text={step === 5 ? `Registrieren` : `Weiter`} classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
+            </div>
+
+            {step === 0 &&
                 <>
-                    <PasswordStep
-                        requiredPassword={!passKey}
-                        passKeyOptions={{
-                            text: "Sie möchten anstelle eines Passworts einen Passkey benutzen?",
-                            onClick: handlePassKeyStep,
-                        }}
-                    />
+                    <div className="flex items-center gap-2 mt-5">
+                        <div className="flex-1 h-px bg-color989898"></div>
+                        <div className="whitespace-nowrap text-color989898">oder</div>
+                        <div className="flex-1 h-px bg-color989898"></div>
+                    </div>
                     <div className="row w-full">
-                        <div className="col col-12 mt-6">
-                            <GoogleButton onRegisterSuccess={handleRegisterSuccess} text="Mit Google Registrieren" />
+                        <div className="col col-12 mt-5">
+                            <GoogleButton onRegisterSuccess={handleRegisterSuccess} text="Weiter mit Google" classes={`${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
                         </div>
                     </div>
                 </>
-            )}
-
-            {step === 2 && <PassKeyStep setupPassKey={handleSetPassKey} passKey={passKey} removePassKey={handleRemovePassKey} />}
-
-            {step === 3 && <RecoveryPhraseStep recoveryCodes={recoveryCodes} />}
-
-            {step === 4 && <TermsAndPrivacyStep />}
-
-            <div className={`flex w-full mt-6 ${step > 0 ? "justify-between" : "justify-end"}`}>
-                {step > 0 && <ButtonSecondary type="button" text="Zurück" onClick={handlePrev} />}
-                <ButtonPrimary type="submit" text={step === 4 ? `Registrieren` : `Weiter`} />
-            </div>
+            }
         </>
     );
 };
