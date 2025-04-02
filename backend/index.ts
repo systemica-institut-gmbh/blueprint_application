@@ -19,6 +19,7 @@ import {
   // authMiddleware,
   authMiddleware,
   maintenanceMiddleware,
+  cookieMiddleware,
   // refreshMiddleware,
 } from "@blueprint/shared/middleware";
 import { listenTicketReplyProcessor } from "@blueprint/backend/api/processors/email/listenTicketReplyProcessor";
@@ -84,6 +85,8 @@ app.use(
 // Middleware to parse cookies
 app.use(cookieParser());
 
+app.use(cookieMiddleware);
+
 // Middleware to use the logger stream
 app.use(morgan("combined", { stream: new LoggerStream() }));
 
@@ -130,7 +133,9 @@ app.use("*", (req, res, next) => {
 // routes params which you want to exclude
 const excludedRoutes = [
   "/api/auth/register",
-  "/api/auth/login",
+  "/api/auth/email-signin",
+  "/api/auth/signin/first-factor",
+  "/api/auth/signin/second-factor",
   "/api/password/forgotPassword",
   "/api/password/resetPassword",
   "/api/totp/validateOtp",
