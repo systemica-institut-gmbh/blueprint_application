@@ -18,6 +18,7 @@ import {
   apiLimiter,
   authMiddleware,
   maintenanceMiddleware,
+  refreshMiddleware,
 } from "@blueprint/shared/middleware";
 import { listenTicketReplyProcessor } from "@blueprint/backend/api/processors/email/listenTicketReplyProcessor";
 import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
@@ -155,6 +156,7 @@ const excludedRoutes = [
 
 // Use middleware to validate token and pass
 app.use(authMiddleware(excludedRoutes));
+app.use(refreshMiddleware(excludedRoutes));
 
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
