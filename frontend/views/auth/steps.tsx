@@ -2,7 +2,7 @@ import { Dispatch, SetStateAction, useEffect, useState } from "react";
 import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
-import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import ButtonPrimaryDisabled from "@blueprint/frontend/components/button/buttonPrimaryDisabled";
 import GoogleButton from "@blueprint/frontend/components/googleButton/googleButton";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import AuthEmailStep from "@blueprint/frontend/components/auth/authEmailStep";
@@ -11,14 +11,9 @@ import PasswordStep from "@blueprint/frontend/components/auth/passwordStep";
 import PersonalInfoStep from "@blueprint/frontend/components/auth/personalInfoStep";
 import RecoveryPhraseStep from "@blueprint/frontend/components/auth/recoveryPhraseStep";
 import TermsAndPrivacyStep from "@blueprint/frontend/components/auth/termsAndPrivacyStep";
-import { generateAuthOptionService } from "@blueprint/frontend/services/auth/authService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { OAuthSuccess } from "@blueprint/shared/interfaces/generalInterface";
-import { themeMessages } from "@shared/constants";
 import { themeInputSizes } from "@blueprint/frontend/constants/inputSizes";
-import { Box, Typography } from "@mui/material";
-import { themeColors } from "@blueprint/frontend/constants/colorCodes";
-import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
 
 interface RegisterStepsProps {
     step: number;
@@ -52,6 +47,8 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
 }) => {
     const router = useRouter(); // Initialize Next.js router for navigation
 
+    const baseUrl = window.location.origin
+
     // Extract functions from useFormContext to manage form state and validation
     const { reset, watch, getValues, setError, clearErrors } = useFormContext();
 
@@ -82,7 +79,6 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
     const handlePassKeyStep = async () => {
         // Get the email from the form state
         const email = getValues("email");
-        console.log('email', email)
 
         // Retrieve password and confirm_password fields from the form state
         const password = watch("password") || getValues("password") || "";
@@ -125,6 +121,10 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
         setPassKey(false);
     };
 
+    const handlePassKeyBackStep = () => {
+        setStep(2);
+    }
+
     return (
         <>
             {step === 0 && <AuthEmailStep />}
@@ -141,25 +141,40 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
                 />
             )}
 
-            {step === 3 && <PassKeyStep setupPassKey={handleSetPassKey} passKey={passKey} removePassKey={handleRemovePassKey} />}
+            {step === 3 &&
+                <PassKeyStep
+                    setupPassKey={handleSetPassKey}
+                    passKey={passKey}
+                    removePassKey={handleRemovePassKey}
+                    passwordOptions={{
+                        text: "Sie möchten anstelle eines Passkey einen Passworts benutzen?",
+                        onClick: handlePassKeyBackStep,
+                    }}
+                />
+            }
 
             {step === 4 && <RecoveryPhraseStep recoveryCodes={recoveryCodes} isCodeDownloaded={isCodeDownloaded} setIscodeDownloaded={setIscodeDownloaded} />}
 
-            {step === 5 && <TermsAndPrivacyStep />}
+            {step === 5 && <TermsAndPrivacyStep termsLink={`${baseUrl}/n/Allgemeine-Geschaeftsbedingungen`} privacyLink={`${baseUrl}/n/Impressum-und-Datenschutz`} />}
 
-            <div className="row w-full mt-5">
-                <ButtonPrimary type="submit" text={step === 5 ? `Registrieren` : `Weiter`} classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
+            <div className="row w-full mt-6">
+                {((step !== 3) || (step === 3 && passKey)) &&
+                    <ButtonPrimary type="submit" text={step === 5 ? `Registrieren` : `Weiter`} classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
+                }
+                {step === 3 && !passKey &&
+                    <ButtonPrimaryDisabled type="submit" text="Weiter" classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
+                }
             </div>
 
             {step === 0 &&
                 <>
-                    <div className="flex items-center gap-2 mt-5">
+                    <div className="flex items-center gap-2 mt-4">
                         <div className="flex-1 h-px bg-color989898"></div>
                         <div className="whitespace-nowrap text-color989898">oder</div>
                         <div className="flex-1 h-px bg-color989898"></div>
                     </div>
                     <div className="row w-full">
-                        <div className="col col-12 mt-5">
+                        <div className="col col-12 mt-4">
                             <GoogleButton onRegisterSuccess={handleRegisterSuccess} text="Weiter mit Google" classes={`${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
                         </div>
                     </div>
