@@ -269,10 +269,7 @@ export default function ProductCheckoutView({
                   d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              <H4
-                text="You have already purchased this product"
-                className="font-bold text-colorD91A32"
-              />
+              <H4 className="font-bold text-colorD91A32">You have already purchased this product</H4>
             </div>
             <p className="text-center mt-3 opacity-80">
               You can manage your plans in your account settings
@@ -333,7 +330,7 @@ export default function ProductCheckoutView({
                       <li className="p-4 grid grid-cols-6">
                         {/* Product Name */}
                         <div className="col-span-2">
-                          <H4 text={product?.name} />
+                          <H4>{product?.name}</H4>
                         </div>
                         <div className="text-left">
                           {product?.description?.length &&
@@ -347,7 +344,7 @@ export default function ProductCheckoutView({
                       <li className="p-4 grid grid-cols-6">
                         {/* Product Name */}
                         <div className="col-span-2">
-                          <H4 text={product?.name} />
+                          <H4>{product?.name}</H4>
                         </div>
                         {/* Price */}
                         <div className="text-right">
@@ -409,7 +406,7 @@ export default function ProductCheckoutView({
             <div className="max-w-sm w-full">
               <div className="p-4 bg-slate-50 border ml-8 rounded">
                 <div className="mb-4">
-                  <H4 text="Payment Method" className="mb-2" />
+                  <H4 className="mb-2">Payment Method</H4>
                   {/* Payment Method Radio Button */}
                   <RadioButtonGroup
                     label=""

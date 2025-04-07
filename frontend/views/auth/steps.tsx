@@ -6,6 +6,7 @@ import ButtonPrimaryDisabled from "@blueprint/frontend/components/button/buttonP
 import GoogleButton from "@blueprint/frontend/components/googleButton/googleButton";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import AuthEmailStep from "@blueprint/frontend/components/auth/authEmailStep";
+import VerifyEmailStep from "@blueprint/frontend/components/auth/verifyEmailStep";
 import PassKeyStep from "@blueprint/frontend/components/auth/passkeyStep";
 import PasswordStep from "@blueprint/frontend/components/auth/passwordStep";
 import PersonalInfoStep from "@blueprint/frontend/components/auth/personalInfoStep";
@@ -26,6 +27,7 @@ interface RegisterStepsProps {
     registerFormHandlers: (setError: (name: string, error: { type: string; message: string }) => void) => void;
     isCodeDownloaded: number;
     setIscodeDownloaded: Dispatch<SetStateAction<number>>;
+    isSignup: boolean;
 }
 
 /**
@@ -43,7 +45,8 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
     setRegistrationData,
     registerFormHandlers,
     isCodeDownloaded,
-    setIscodeDownloaded
+    setIscodeDownloaded,
+    isSignup,
 }) => {
     const router = useRouter(); // Initialize Next.js router for navigation
 
@@ -91,7 +94,7 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
         // Update registration data with the new values
         setRegistrationData(updatedData);
         // Proceed to the next step in the registration process
-        setStep(3);
+        setStep(4);
     };
 
     /**
@@ -122,16 +125,26 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
     };
 
     const handlePassKeyBackStep = () => {
-        setStep(2);
+        setStep(3);
+    }
+
+    const handleOtpBack = () => {
+        clearErrors();
+        setStep(0);
+    }
+    const handleResendOtp = () => {
+
     }
 
     return (
         <>
             {step === 0 && <AuthEmailStep />}
 
-            {step === 1 && <PersonalInfoStep />}
+            {step === 1 && isSignup && <VerifyEmailStep onBack={handleOtpBack} onResend={handleResendOtp} />}
 
-            {step === 2 && (
+            {step === 2 && isSignup && <PersonalInfoStep />}
+
+            {step === 3 && isSignup && (
                 <PasswordStep
                     requiredPassword={!passKey}
                     passKeyOptions={{
@@ -141,7 +154,7 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
                 />
             )}
 
-            {step === 3 &&
+            {step === 4 && isSignup &&
                 <PassKeyStep
                     setupPassKey={handleSetPassKey}
                     passKey={passKey}
@@ -153,18 +166,24 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
                 />
             }
 
-            {step === 4 && <RecoveryPhraseStep recoveryCodes={recoveryCodes} isCodeDownloaded={isCodeDownloaded} setIscodeDownloaded={setIscodeDownloaded} />}
+            {step === 5 && isSignup && <RecoveryPhraseStep recoveryCodes={recoveryCodes} isCodeDownloaded={isCodeDownloaded} setIscodeDownloaded={setIscodeDownloaded} />}
 
-            {step === 5 && <TermsAndPrivacyStep termsLink={`${baseUrl}/n/Allgemeine-Geschaeftsbedingungen`} privacyLink={`${baseUrl}/n/Impressum-und-Datenschutz`} />}
+            {step === 6 && isSignup && <TermsAndPrivacyStep termsLink={`${baseUrl}/n/Allgemeine-Geschaeftsbedingungen`} privacyLink={`${baseUrl}/n/Impressum-und-Datenschutz`} />}
 
-            <div className="row w-full mt-6">
-                {((step !== 3) || (step === 3 && passKey)) &&
-                    <ButtonPrimary type="submit" text={step === 5 ? `Registrieren` : `Weiter`} classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
-                }
-                {step === 3 && !passKey &&
-                    <ButtonPrimaryDisabled type="submit" text="Weiter" classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
-                }
-            </div>
+            {isSignup &&
+                <div className="row w-full mt-6">
+                    {((step !== 4) || (step === 4 && passKey)) &&
+                        <ButtonPrimary type="submit" text={step === 5 ? `Registrieren` : `Weiter`} classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
+                    }
+                    {step === 4 && !passKey &&
+                        <ButtonPrimaryDisabled type="submit" text="Weiter" classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
+                    }
+                </div>
+            }
+
+            {!isSignup &&
+                <ButtonPrimary type="submit" text={step === 6 ? `Registrieren` : `Weiter`} classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
+            }
 
             {step === 0 &&
                 <>

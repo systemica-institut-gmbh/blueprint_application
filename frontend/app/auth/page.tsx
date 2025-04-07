@@ -28,6 +28,7 @@ const RegisterPage = () => {
   const [registrationData, setRegistrationData] = useState<{ [key: string]: string | number }>({});
   const [isCodeDownloaded, setIscodeDownloaded] = useState(0);
   const [setErrorFn, setSetErrorFn] = useState<((name: string, error: { type: string; message: string }) => void) | null>(null);
+  const [isSignup, setIsSignup] = useState(true)
 
   // Contexts
   const { dispatch: HeaderDispatch } = useContext(HeaderContext) || { dispatch: () => { } };
@@ -70,6 +71,8 @@ const RegisterPage = () => {
    */
   const handleRegister = async (data: { [key: string]: string | number }) => {
     const updatedData = { ...registrationData, ...data };
+
+    console.log('updatedData', updatedData)
     setRegistrationData(updatedData);
 
     if (step < 5) {
@@ -120,8 +123,9 @@ const RegisterPage = () => {
   const handleNext = () => {
     if (step === 0) setStep(1);
     else if (step === 1) setStep(2);
-    else if (step === 2) setStep(passKey ? 3 : 4);
-    else if (step === 3) {
+    else if (step === 2) setStep(3);
+    else if (step === 3) setStep(passKey ? 4 : 5);
+    else if (step === 4) {
       if (!passKey) {
         setErrorFn?.("passKey", {
           type: "required",
@@ -131,20 +135,13 @@ const RegisterPage = () => {
       }
       setStep((prev) => prev + 1);
     }
-    else if (step === 4) {
+    else if (step === 5) {
       if (isCodeDownloaded === 0) {
         setIscodeDownloaded(1);
         return;
       }
-      setStep(5)
+      setStep(6)
     };
-  };
-
-  /** Moves to the previous step in the registration process. */
-  const handlePrev = () => {
-    if (step === 3) setStep(passKey ? 2 : 1);
-    else if (step === 2 || step === 1) setStep(step - 1);
-    else if (step === 4) setStep(3);
   };
 
   useEffect(() => {
@@ -152,21 +149,11 @@ const RegisterPage = () => {
       handleNext();
       return
     }
-    // setIscodeDownloaded();
   }, [isCodeDownloaded]);
 
   // Props to pass to step components
   const stepProps = {
-    step,
-    setStep,
-    passKey,
-    setPassKey,
-    handleRegisterSuccess,
-    registrationData,
-    setRegistrationData,
-    registerFormHandlers,
-    isCodeDownloaded,
-    setIscodeDownloaded
+    step, setStep, passKey, setPassKey, handleRegisterSuccess, registrationData, setRegistrationData, registerFormHandlers, isCodeDownloaded, setIscodeDownloaded, isSignup
   };
 
   return (

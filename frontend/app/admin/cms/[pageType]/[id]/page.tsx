@@ -116,16 +116,10 @@ export default async function PageView({ params }: PageViewProps) {
                 />
               )}
               {item?.component === "H4" && (
-                <H4
-                  text={item?.componentObj?.title || ""}
-                  className="sm:w-1/2"
-                />
+                <H4 className="sm:w-1/2">{item?.componentObj?.title || ""}</H4>
               )}
               {item?.component === "bodyText" && (
-                <H4
-                  text={item?.componentObj?.title || ""}
-                  className="sm:w-1/2 text-color707070 font-normal leading-normal"
-                />
+                <H4 className="sm:w-1/2 text-color707070 font-normal leading-normal">{item?.componentObj?.title || ""}</H4>
               )}
               {item?.component === "linkBox" && (
                 <LinkBox item={item as PageJsonItem} index={index} isEdit={false} />
