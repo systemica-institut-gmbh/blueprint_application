@@ -1,5 +1,5 @@
 import { themeMessages } from "@shared/constants";
-import TicketClassification from "@blueprint/shared/models/ticketClassification";
+import { TicketClassification } from "@blueprint/shared/models/ticket/ticketClassification";
 import logger from "@blueprint/shared/utils/logger";
 
 /**

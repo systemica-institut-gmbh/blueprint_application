@@ -2,8 +2,8 @@ import request from "supertest";
 import { describe, it, expect, beforeAll } from "vitest";
 import app from "index";
 import { login } from "__tests__/common/login";
-import Cms from "@blueprint/shared/models/cmsModel";
-import CmsKit from "@blueprint/shared/models/cmskitModel";
+import { Cms } from "@blueprint/shared/models/cms/cmsModel";
+import { CmsKit } from "@blueprint/shared/models/cms/cmskitModel";
 
 describe("deleteById Controller", () => {
   let token: string;

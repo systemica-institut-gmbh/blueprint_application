@@ -11,21 +11,26 @@ import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
 import { exec } from "child_process";
 import morgan from "morgan";
+import session from "express-session";
+
 import { connectToDatabase } from "@blueprint/shared/config";
 import {
   apiLimiter,
+  // authMiddleware,
   authMiddleware,
   maintenanceMiddleware,
+  cookieMiddleware,
+  // refreshMiddleware,
 } from "@blueprint/shared/middleware";
 import { listenTicketReplyProcessor } from "@blueprint/backend/api/processors/email/listenTicketReplyProcessor";
 import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
 import {
   notFoundHandler,
   globalErrorHandler,
-} from "@blueprint/shared/middleware/error.middleware";
+} from "@blueprint/shared/middleware/errorMiddleware";
 import { seedInitialDataProcessor } from "api/processor/seeders/seedInitialDataProcessor";
 import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
-import { router } from "api/routes";
+import { router } from "./api/routes";
 import { traceMiddleware } from "@blueprint/shared/middleware/requestTracingMiddleware";
 import { initRequestTracing } from "@blueprint/shared/utils/OTelInstrumentation";
 import "./config/pdfConfig";
@@ -64,8 +69,23 @@ app.use(bodyParser.json());
 // Middleware to parse URL-encoded bodies
 app.use(bodyParser.urlencoded({ extended: true }));
 
+// Middleware to parse sessions
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || "your-secret-key",
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      secure: process.env.NODE_ENV === "production", // Use secure cookies in production
+      httpOnly: true, // Prevent client-side JavaScript from accessing the cookie
+    },
+  })
+);
+
 // Middleware to parse cookies
 app.use(cookieParser());
+
+app.use(cookieMiddleware);
 
 // Middleware to use the logger stream
 app.use(morgan("combined", { stream: new LoggerStream() }));
@@ -112,8 +132,12 @@ app.use("*", (req, res, next) => {
 
 // routes params which you want to exclude
 const excludedRoutes = [
-  "/api/auth/register",
-  "/api/auth/login",
+  "/api/auth/signup/email",
+  "/api/auth/signup/google",
+  "/api/auth/google",
+  "/api/auth/signin/email",
+  "/api/auth/signin/first-factor",
+  "/api/auth/signin/second-factor",
   "/api/password/forgotPassword",
   "/api/password/resetPassword",
   "/api/totp/validateOtp",
@@ -141,6 +165,7 @@ const excludedRoutes = [
 
 // Use middleware to validate token and pass
 app.use(authMiddleware(excludedRoutes));
+// app.use(refreshMiddleware(excludedRoutes));
 
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {

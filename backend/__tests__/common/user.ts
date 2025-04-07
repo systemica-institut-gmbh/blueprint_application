@@ -1,7 +1,7 @@
 import app from "index";
 import request from "supertest";
 import { login } from "./login";
-import AnonUser from "@blueprint/shared/models/anonUserModel";
+import { AnonUser } from "@blueprint/shared/models/anonUser/anonUserModel";
 
 export const user = async (request: request.SuperTestStatic) => {
   const token = (await login(request))?.data?.token;
