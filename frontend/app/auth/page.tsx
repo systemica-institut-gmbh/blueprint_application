@@ -3,7 +3,7 @@
 import { useContext, useEffect, useState } from "react";
 import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
-import { registerService } from "@blueprint/frontend/services/auth/authService";
+import { emailSigninService, registerService } from "@blueprint/frontend/services/auth/authService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { OAuthSuccess } from "@blueprint/shared/interfaces/generalInterface";
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
@@ -29,6 +29,8 @@ const RegisterPage = () => {
   const [isCodeDownloaded, setIscodeDownloaded] = useState(0);
   const [setErrorFn, setSetErrorFn] = useState<((name: string, error: { type: string; message: string }) => void) | null>(null);
   const [isSignup, setIsSignup] = useState(true)
+  const [isPasswordPassKey, setIsPasswordPassKey] = useState<"password" | "passkey">("password")
+  console.log('isPasswordPassKey', isPasswordPassKey)
 
   // Contexts
   const { dispatch: HeaderDispatch } = useContext(HeaderContext) || { dispatch: () => { } };
@@ -60,7 +62,6 @@ const RegisterPage = () => {
     });
 
     HeaderDispatch({ type: "INITIAL_STATE" });
-
     return router.push("/app/dashboard");
   };
 
@@ -71,29 +72,93 @@ const RegisterPage = () => {
    */
   const handleRegister = async (data: { [key: string]: string | number }) => {
     const updatedData = { ...registrationData, ...data };
-
-    console.log('updatedData', updatedData)
+    console.log('updatedData', updatedData);
     setRegistrationData(updatedData);
 
-    if (step < 5) {
-      handleNext();
-      return;
-    }
+    switch (step) {
+      case 0: {
+        if (updatedData.email !== registrationData.email) {
+          try {
+            await emailSigninService({
+              email: updatedData.email.toString(),
+            });
+            return false;
+          } catch (error) {
+            const errorResponse = error as AxiosError<{ nextScreen?: string }>;
+            const status = errorResponse.response?.status;
+            const nextScreen = errorResponse.response?.data?.nextScreen;
 
-    try {
-      const response = await registerService({
-        email: updatedData.email,
-        password: updatedData.password,
-      });
+            if (status === 400 && nextScreen === "/auth/signup/") {
+              setIsSignup(true);
+              handleNext();
+              return;
+            }
 
-      if (response.status === 200) {
-        setAuthandRedirects(response.data.data);
-        return true;
+            errorResponseApiHandler(errorResponse, router);
+            return false;
+          }
+        }
+
+        handleNext();
+        return;
       }
-      return false;
-    } catch (error) {
-      errorResponseApiHandler(error as AxiosError, router);
-      return false;
+
+      case 1:
+        // Validate OTP
+        // You can insert OTP validation API call here before proceeding
+        handleNext();
+        return;
+
+      case 2:
+        handleNext();
+        return;
+
+      case 3:
+      case 4: {
+        if (!passKey && step === 4) {
+          setErrorFn?.("passKey", {
+            type: "required",
+            message: themeMessages.PassKeyOrPasswordRequired,
+          });
+          return;
+        }
+
+        setIsPasswordPassKey(step === 4 && passKey ? "passkey" : "password");
+        handleNext();
+        return;
+      }
+
+      case 5: {
+        if (isCodeDownloaded === 0) {
+          setIscodeDownloaded(1);
+          return;
+        }
+
+        handleNext();
+        return;
+      }
+
+      case 6: {
+        try {
+          const response = await registerService({
+            email: updatedData.email,
+            password: updatedData.password,
+          });
+
+          if (response.status === 200) {
+            setAuthandRedirects(response.data.data);
+            return true;
+          }
+          return false;
+        } catch (error) {
+          errorResponseApiHandler(error as AxiosError, router);
+          return false;
+        }
+      }
+
+      default: {
+        return;
+      }
     }
   };
 
@@ -121,27 +186,7 @@ const RegisterPage = () => {
 
   /** Moves to the next step in the registration process. */
   const handleNext = () => {
-    if (step === 0) setStep(1);
-    else if (step === 1) setStep(2);
-    else if (step === 2) setStep(3);
-    else if (step === 3) setStep(passKey ? 4 : 5);
-    else if (step === 4) {
-      if (!passKey) {
-        setErrorFn?.("passKey", {
-          type: "required",
-          message: themeMessages.PassKeyOrPasswordRequired,
-        });
-        return;
-      }
-      setStep((prev) => prev + 1);
-    }
-    else if (step === 5) {
-      if (isCodeDownloaded === 0) {
-        setIscodeDownloaded(1);
-        return;
-      }
-      setStep(6)
-    };
+    setStep((prevStep) => (prevStep === 3 || prevStep === 4 ? 5 : prevStep + 1));
   };
 
   useEffect(() => {

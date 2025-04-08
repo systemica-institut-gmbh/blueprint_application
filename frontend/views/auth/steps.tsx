@@ -15,6 +15,8 @@ import TermsAndPrivacyStep from "@blueprint/frontend/components/auth/termsAndPri
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { OAuthSuccess } from "@blueprint/shared/interfaces/generalInterface";
 import { themeInputSizes } from "@blueprint/frontend/constants/inputSizes";
+import { generateAuthOptionService } from "@blueprint/frontend/services/auth/passkeyService";
+import { startRegistration } from '@simplewebauthn/browser';
 
 interface RegisterStepsProps {
     step: number;
@@ -53,7 +55,9 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
     const baseUrl = window.location.origin
 
     // Extract functions from useFormContext to manage form state and validation
-    const { reset, watch, getValues, setError, clearErrors } = useFormContext();
+    const { reset, watch, getValues, setError, clearErrors, unregister } = useFormContext();
+
+    const username = getValues("email") || "";
 
     const [recoveryCodes, setRecoveryCodes] = useState([134124, 564532, 576745, 132455, 675674, 986723])
 
@@ -64,9 +68,17 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
 
     /** Resets form when registration data changes to match stored values. */
     useEffect(() => {
-        if (Object.keys(registrationData).length > 0 && getValues() !== registrationData) {
-            reset(registrationData, { keepErrors: true });
+        reset(registrationData, {
+            keepValues: true,
+            keepDirty: true,
+        });
+
+        // Unregister otp when not on step 1
+        if (step !== 1) {
+            unregister("otp");
         }
+
+        clearErrors();
     }, [step]);
 
     /** Clears passKey-related validation errors when passKey is set. */
@@ -102,13 +114,26 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
      */
     const handleSetPassKey = async () => {
         try {
-            /* Uncomment when integrating authentication service
-            const response = await generateAuthOptionService({ email: watch("email") as string });
+            /* Uncomment when integrating authentication service */
+            /* const response = await generateAuthOptionService({ email: username as string });
             if (response?.status === 200) {
-              setPassKey(true);
-            }
-            */
+                console.log('response', response)
+                const options = response.data?.data
 
+                // Step 2: Start browser registration
+                const attResp = await startRegistration(options);
+
+                // Step 3: Send the attestation response to the server
+                const verifyResp = await fetch('/api/verify-registration', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, attestationResponse: attResp }),
+                });
+
+                const result = await verifyResp.json();
+                console.log(result);
+                // setPassKey(true);
+            } */
             // For now, simply enable passkey authentication
             setPassKey(true);
         } catch (error) {
@@ -129,8 +154,8 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
     }
 
     const handleOtpBack = () => {
-        clearErrors();
         setStep(0);
+        clearErrors();
     }
     const handleResendOtp = () => {
 
@@ -140,13 +165,15 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
         <>
             {step === 0 && <AuthEmailStep />}
 
+            {step === 1 && !isSignup && <>Input flow for password</>}
+
+            {/* signup flow */}
             {step === 1 && isSignup && <VerifyEmailStep onBack={handleOtpBack} onResend={handleResendOtp} />}
 
             {step === 2 && isSignup && <PersonalInfoStep />}
 
             {step === 3 && isSignup && (
                 <PasswordStep
-                    requiredPassword={!passKey}
                     passKeyOptions={{
                         text: "Sie möchten anstelle eines Passworts einen Passkey benutzen?",
                         onClick: handlePassKeyStep,
@@ -173,7 +200,7 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
             {isSignup &&
                 <div className="row w-full mt-6">
                     {((step !== 4) || (step === 4 && passKey)) &&
-                        <ButtonPrimary type="submit" text={step === 5 ? `Registrieren` : `Weiter`} classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
+                        <ButtonPrimary type="submit" text={step === 6 ? `Registrieren` : `Weiter`} classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
                     }
                     {step === 4 && !passKey &&
                         <ButtonPrimaryDisabled type="submit" text="Weiter" classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
