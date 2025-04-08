@@ -111,29 +111,36 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
      */
     const handleSetPassKey = async () => {
         try {
-            const email = "shweta.sangani30@gmail.com";
+            /* Uncomment when integrating authentication service */
+            /* const email = "shweta.sangani30@gmail.com";
             const firstName = getValues("firstName") || "shweta";
             const lastName = getValues("lastName") || "sangani";
-            /* Uncomment when integrating authentication service */
+            
             const response = await generateAuthOptionService({ email: email as string, firstName: firstName, lastName: lastName });
             if (response?.status === 201) {
-                console.log('response', response)
                 const options = response.data?.data
+                console.log('options', options)
+                if (!options) throw new Error("Missing passkey registration options");
 
                 // Step 2: Start browser registration
-                const attResp = await startRegistration(options?.challenge);
+                const attResp = await startRegistration(options);
 
-                // Step 3: Send the attestation response to the server
-                const verifyResp = await axios.post('/api/verify-registration', {
-                    email,
+                // 3. Send the response back to your backend to verify and save
+                const { data: verificationResult } = await axios.post('/api/verify-registration', {
+                    username: email,
                     attestationResponse: attResp,
                 });
 
-                const result = verifyResp.data;
-                console.log(result);
+                if (verificationResult.success) {
+                    console.log('✅ Passkey registered successfully');
+                    // Optionally: setPassKey(true) or show success UI
+                } else {
+                    console.warn('❌ Passkey registration failed', verificationResult);
+                }
                 setPassKey(true);
-            }
+            } */
             // For now, simply enable passkey authentication
+            setPassKey(true);
         } catch (error) {
             console.log('error', error)
             // Handle API errors gracefully and redirect if needed
@@ -162,7 +169,7 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
 
     return (
         <>
-            {/* {step === 0 && <AuthEmailStep />} */}
+            {step === 0 && <AuthEmailStep />}
 
             {step === 1 && !isSignup && <>Input flow for password</>}
 
@@ -180,7 +187,7 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
                 />
             )}
 
-            {step === 0 && isSignup &&
+            {step === 4 && isSignup &&
                 <PassKeyStep
                     setupPassKey={handleSetPassKey}
                     passKey={passKey}
