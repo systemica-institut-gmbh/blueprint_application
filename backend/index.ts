@@ -136,6 +136,7 @@ const excludedRoutes = [
   "/api/auth/signup/google",
   "/api/auth/google",
   "/api/auth/signin/email",
+  "/api/auth/recovery/codes",
   "/api/auth/signin/first-factor",
   "/api/auth/signin/second-factor",
   "/api/password/forgotPassword",
