@@ -12,6 +12,8 @@ import { AuthLayout } from "components/layout/layout";
 import { HeaderContext } from "context/header.context";
 import { AuthContext } from "context/auth.context";
 import RegisterSteps from "views/auth/steps";
+import { RegistrationResponseJSON } from "@simplewebauthn/browser";
+import { RegistrationData } from "@blueprint/shared/interfaces/authInterface";
 
 /**
  * RegisterPage component handles the user registration process.
@@ -30,7 +32,7 @@ const RegisterPage = () => {
   const [setErrorFn, setSetErrorFn] = useState<((name: string, error: { type: string; message: string }) => void) | null>(null);
   const [isSignup, setIsSignup] = useState(true)
   const [isPasswordPassKey, setIsPasswordPassKey] = useState<"password" | "passkey">("password")
-  console.log('isPasswordPassKey', isPasswordPassKey)
+  const [passkeyResponse, setPasskeyResponse] = useState<RegistrationResponseJSON | undefined>(undefined);
 
   // Contexts
   const { dispatch: HeaderDispatch } = useContext(HeaderContext) || { dispatch: () => { } };
@@ -140,10 +142,26 @@ const RegisterPage = () => {
 
       case 6: {
         try {
-          const response = await registerService({
-            email: updatedData.email,
-            password: updatedData.password,
-          });
+          const payload: RegistrationData = {
+            email: updatedData.email as string,
+            firstName: updatedData.firstName as string,
+            lastName: updatedData.lastName as string,
+            dob: new Date(updatedData.dob)
+          };
+
+          if (updatedData.title) {
+            payload.title = updatedData.title as string;
+          }
+
+          if (updatedData.password) {
+            payload.password = updatedData.password as string;
+          }
+
+          if (passkeyResponse) {
+            payload.passkeyResponse = passkeyResponse;
+          }
+
+          const response = await registerService(payload);
 
           if (response.status === 200) {
             setAuthandRedirects(response.data.data);
@@ -169,14 +187,14 @@ const RegisterPage = () => {
    */
   const handleRegisterSuccess = async (response: OAuthSuccess) => {
     try {
-      const registerRes = await registerService({
-        googleCode: response.credential,
-      });
-
-      if (registerRes.status === 200) {
-        setAuthandRedirects(registerRes?.data?.data);
-        return true;
-      }
+      /*  const registerRes = await registerService({
+         googleCode: response.credential,
+       });
+ 
+       if (registerRes.status === 200) {
+         setAuthandRedirects(registerRes?.data?.data);
+         return true;
+       } */
       return false;
     } catch (error) {
       errorResponseApiHandler(error as AxiosError, router);
@@ -198,7 +216,7 @@ const RegisterPage = () => {
 
   // Props to pass to step components
   const stepProps = {
-    step, setStep, passKey, setPassKey, handleRegisterSuccess, registrationData, setRegistrationData, registerFormHandlers, isCodeDownloaded, setIscodeDownloaded, isSignup
+    step, setStep, passKey, setPassKey, handleRegisterSuccess, registrationData, setRegistrationData, registerFormHandlers, isCodeDownloaded, setIscodeDownloaded, isSignup, setPasskeyResponse
   };
 
   return (

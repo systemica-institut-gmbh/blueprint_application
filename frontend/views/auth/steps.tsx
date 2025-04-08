@@ -16,7 +16,7 @@ import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponse
 import { OAuthSuccess } from "@blueprint/shared/interfaces/generalInterface";
 import { themeInputSizes } from "@blueprint/frontend/constants/inputSizes";
 import { generateAuthOptionService } from "@blueprint/frontend/services/auth/passkeyService";
-import { startRegistration } from '@simplewebauthn/browser';
+import { RegistrationResponseJSON, startRegistration } from '@simplewebauthn/browser';
 
 interface RegisterStepsProps {
     step: number;
@@ -30,6 +30,7 @@ interface RegisterStepsProps {
     isCodeDownloaded: number;
     setIscodeDownloaded: Dispatch<SetStateAction<number>>;
     isSignup: boolean;
+    setPasskeyResponse: React.Dispatch<React.SetStateAction<RegistrationResponseJSON | undefined>>;
 }
 
 /**
@@ -49,6 +50,7 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
     isCodeDownloaded,
     setIscodeDownloaded,
     isSignup,
+    setPasskeyResponse
 }) => {
     const router = useRouter(); // Initialize Next.js router for navigation
 
@@ -111,36 +113,21 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
      */
     const handleSetPassKey = async () => {
         try {
-            /* Uncomment when integrating authentication service */
-            /* const email = "shweta.sangani30@gmail.com";
-            const firstName = getValues("firstName") || "shweta";
-            const lastName = getValues("lastName") || "sangani";
-            
+            const firstName = getValues("firstName") || "";
+            const lastName = getValues("lastName") || "";
+
             const response = await generateAuthOptionService({ email: email as string, firstName: firstName, lastName: lastName });
             if (response?.status === 201) {
                 const options = response.data?.data
-                console.log('options', options)
                 if (!options) throw new Error("Missing passkey registration options");
 
                 // Step 2: Start browser registration
                 const attResp = await startRegistration(options);
-
-                // 3. Send the response back to your backend to verify and save
-                const { data: verificationResult } = await axios.post('/api/verify-registration', {
-                    username: email,
-                    attestationResponse: attResp,
-                });
-
-                if (verificationResult.success) {
-                    console.log('✅ Passkey registered successfully');
-                    // Optionally: setPassKey(true) or show success UI
-                } else {
-                    console.warn('❌ Passkey registration failed', verificationResult);
+                if (attResp?.id) {
+                    setPasskeyResponse(attResp);
+                    setPassKey(true);
                 }
-                setPassKey(true);
-            } */
-            // For now, simply enable passkey authentication
-            setPassKey(true);
+            }
         } catch (error) {
             console.log('error', error)
             // Handle API errors gracefully and redirect if needed
@@ -157,6 +144,17 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
 
     const handlePassKeyBackStep = () => {
         setStep(3);
+        const password = registrationData.password || "";
+        const confirm_password = registrationData.confirm_password || "";
+
+        reset({
+            ...getValues(),
+            password,
+            confirm_password,
+        }, {
+            keepDirty: true,
+            keepValues: true,
+        });
     }
 
     const handleOtpBack = () => {

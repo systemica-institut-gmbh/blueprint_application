@@ -171,7 +171,7 @@ const Header: React.FC<{ showLinks?: boolean; showSearch?: boolean }> = ({ showL
             <div className="title flex">
               <ButtonIcon
                 aria-label="menu"
-                className={`p-0 mr-3 ${pathname === "/login" || pathname === "/register" || pathname === "/password-reset" ? "hidden" : "block lg:hidden"
+                className={`p-0 mr-3 ${pathname === "/auth" || pathname === "/register" || pathname === "/password-reset" ? "hidden" : "block lg:hidden"
                   } `}
                 onClick={() => {
                   // Dispatch action to open mobile menu
@@ -237,7 +237,7 @@ const Header: React.FC<{ showLinks?: boolean; showSearch?: boolean }> = ({ showL
                     onMouseEnter={() => setHoveredBtn({ hilfe: false, login: true })}
                     onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}
                     onClick={() => {
-                      router.push(isLoggedin ? "/app/dashboard" : "/login");
+                      router.push(isLoggedin ? "/app/dashboard" : "/auth");
                     }}>
                     <LoginIcon color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" width="16" height="16" />
                     <p className={`text-base ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>
