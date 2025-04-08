@@ -24,7 +24,11 @@
     ],
     "paths": {
       "@/*": [
-        "./src/*"
+        "./src/*",
+        "../blueprint/frontend-shadcn/src/*"
+      ],
+      "@components/*": [
+        "../blueprint/frontend-shadcn/src/components/*"
       ],
       "@blueprint/frontend/ui/*": [
         "../blueprint/frontend-shadcn/src/components/ui/*"
