@@ -148,7 +148,7 @@ const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ visibleIndex, isAnimating, is
                           type: "HEADER",
                           payload: { mobileMenu: false, isMobile: false },
                         });
-                        router.push("/login");
+                        router.push("/auth");
                       }}>
                       Anmelden
                     </li>

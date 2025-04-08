@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
-import { AxiosError } from "axios";
+import axios, { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonPrimaryDisabled from "@blueprint/frontend/components/button/buttonPrimaryDisabled";
@@ -57,7 +57,7 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
     // Extract functions from useFormContext to manage form state and validation
     const { reset, watch, getValues, setError, clearErrors, unregister } = useFormContext();
 
-    const username = getValues("email") || "";
+    const email = getValues("email") || "";
 
     const [recoveryCodes, setRecoveryCodes] = useState([134124, 564532, 576745, 132455, 675674, 986723])
 
@@ -92,9 +92,6 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
      * Handles moving to the passkey step, validating email before proceeding.
      */
     const handlePassKeyStep = async () => {
-        // Get the email from the form state
-        const email = getValues("email");
-
         // Retrieve password and confirm_password fields from the form state
         const password = watch("password") || getValues("password") || "";
         const confirm_password = watch("confirm_password") || getValues("confirm_password") || "";
@@ -114,29 +111,31 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
      */
     const handleSetPassKey = async () => {
         try {
+            const email = "shweta.sangani30@gmail.com";
+            const firstName = getValues("firstName") || "shweta";
+            const lastName = getValues("lastName") || "sangani";
             /* Uncomment when integrating authentication service */
-            /* const response = await generateAuthOptionService({ email: username as string });
-            if (response?.status === 200) {
+            const response = await generateAuthOptionService({ email: email as string, firstName: firstName, lastName: lastName });
+            if (response?.status === 201) {
                 console.log('response', response)
                 const options = response.data?.data
 
                 // Step 2: Start browser registration
-                const attResp = await startRegistration(options);
+                const attResp = await startRegistration(options?.challenge);
 
                 // Step 3: Send the attestation response to the server
-                const verifyResp = await fetch('/api/verify-registration', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, attestationResponse: attResp }),
+                const verifyResp = await axios.post('/api/verify-registration', {
+                    email,
+                    attestationResponse: attResp,
                 });
 
-                const result = await verifyResp.json();
+                const result = verifyResp.data;
                 console.log(result);
-                // setPassKey(true);
-            } */
+                setPassKey(true);
+            }
             // For now, simply enable passkey authentication
-            setPassKey(true);
         } catch (error) {
+            console.log('error', error)
             // Handle API errors gracefully and redirect if needed
             errorResponseApiHandler(error as AxiosError, router);
         }
@@ -163,7 +162,7 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
 
     return (
         <>
-            {step === 0 && <AuthEmailStep />}
+            {/* {step === 0 && <AuthEmailStep />} */}
 
             {step === 1 && !isSignup && <>Input flow for password</>}
 
@@ -181,7 +180,7 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
                 />
             )}
 
-            {step === 4 && isSignup &&
+            {step === 0 && isSignup &&
                 <PassKeyStep
                     setupPassKey={handleSetPassKey}
                     passKey={passKey}

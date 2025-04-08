@@ -59,7 +59,7 @@ const PasswordReset: React.FC = () => {
             loginOption={{
               text: "Sie haben bereits ein Konto bei uns? Jetzt anmelden.", // Text for login option
               onLogin: () => {
-                router.push("/login");
+                router.push("/auth");
               },
             }}
           />

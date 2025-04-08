@@ -272,7 +272,7 @@ const Header: React.FC<{ showLinks?: boolean; showSearch?: boolean }> = ({ showL
                   className="flex"
                   onClick={() => {
                     if (!isLoggedin) {
-                      router.push("/login");
+                      router.push("/auth");
                     } else if (isLoggedin) {
                       router.push("/app/dashboard");
                     }
