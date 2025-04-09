@@ -1,8 +1,7 @@
 import { Dispatch, SetStateAction, useEffect, useState } from "react";
-import axios, { AxiosError } from "axios";
+import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
-import ButtonPrimaryDisabled from "@blueprint/frontend/components/button/buttonPrimaryDisabled";
 import GoogleButton from "@blueprint/frontend/components/googleButton/googleButton";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import AuthEmailStep from "@blueprint/frontend/components/auth/authEmailStep";
@@ -18,7 +17,7 @@ import { themeInputSizes } from "@blueprint/frontend/constants/inputSizes";
 import { generateAuthOptionService } from "@blueprint/frontend/services/auth/passkeyService";
 import { RegistrationResponseJSON, startRegistration } from '@simplewebauthn/browser';
 
-interface RegisterStepsProps {
+interface SignInStepsProps {
     step: number;
     setStep: Dispatch<SetStateAction<number>>;
     passKey: boolean;
@@ -29,16 +28,15 @@ interface RegisterStepsProps {
     registerFormHandlers: (setError: (name: string, error: { type: string; message: string }) => void) => void;
     isCodeDownloaded: number;
     setIscodeDownloaded: Dispatch<SetStateAction<number>>;
-    isSignup: boolean;
     setPasskeyResponse: React.Dispatch<React.SetStateAction<RegistrationResponseJSON | undefined>>;
 }
 
 /**
  * Handles rendering the registration steps based on the current step.
- * @param {RegisterStepsProps} props - Component props.
+ * @param {SignInStepsProps} props - Component props.
  * @returns {JSX.Element} The rendered step component.
  */
-const RegisterSteps: React.FC<RegisterStepsProps> = ({
+const SignInSteps: React.FC<SignInStepsProps> = ({
     step,
     setStep,
     passKey,
@@ -49,7 +47,6 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
     registerFormHandlers,
     isCodeDownloaded,
     setIscodeDownloaded,
-    isSignup,
     setPasskeyResponse
 }) => {
     const router = useRouter(); // Initialize Next.js router for navigation
@@ -169,52 +166,11 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
         <>
             {step === 0 && <AuthEmailStep />}
 
-            {step === 1 && !isSignup && <>Input flow for password</>}
+            {step === 1 && <span>Input flow for password</span>}
 
-            {/* signup flow */}
-            {step === 1 && isSignup && <VerifyEmailStep onBack={handleOtpBack} onResend={handleResendOtp} />}
-
-            {step === 2 && isSignup && <PersonalInfoStep />}
-
-            {step === 3 && isSignup && (
-                <PasswordStep
-                    passKeyOptions={{
-                        text: "Sie möchten anstelle eines Passworts einen Passkey benutzen?",
-                        onClick: handlePassKeyStep,
-                    }}
-                />
-            )}
-
-            {step === 4 && isSignup &&
-                <PassKeyStep
-                    setupPassKey={handleSetPassKey}
-                    passKey={passKey}
-                    removePassKey={handleRemovePassKey}
-                    passwordOptions={{
-                        text: "Sie möchten anstelle eines Passkey einen Passworts benutzen?",
-                        onClick: handlePassKeyBackStep,
-                    }}
-                />
-            }
-
-            {step === 5 && isSignup && <RecoveryPhraseStep recoveryCodes={recoveryCodes} isCodeDownloaded={isCodeDownloaded} setIscodeDownloaded={setIscodeDownloaded} />}
-
-            {step === 6 && isSignup && <TermsAndPrivacyStep termsLink={`${baseUrl}/n/Allgemeine-Geschaeftsbedingungen`} privacyLink={`${baseUrl}/n/Impressum-und-Datenschutz`} />}
-
-            {isSignup &&
-                <div className="row w-full mt-6">
-                    {((step !== 4) || (step === 4 && passKey)) &&
-                        <ButtonPrimary type="submit" text={step === 6 ? `Registrieren` : `Weiter`} classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
-                    }
-                    {step === 4 && !passKey &&
-                        <ButtonPrimaryDisabled type="submit" text="Weiter" classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
-                    }
-                </div>
-            }
-
-            {!isSignup &&
+            <div className="row w-full mt-6">
                 <ButtonPrimary type="submit" text={step === 6 ? `Registrieren` : `Weiter`} classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
-            }
+            </div>
 
             {step === 0 &&
                 <>
@@ -234,4 +190,4 @@ const RegisterSteps: React.FC<RegisterStepsProps> = ({
     );
 };
 
-export default RegisterSteps;
+export default SignInSteps;

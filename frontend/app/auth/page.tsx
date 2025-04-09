@@ -11,9 +11,11 @@ import { themeMessages } from "@shared/constants";
 import { AuthLayout } from "components/layout/layout";
 import { HeaderContext } from "context/header.context";
 import { AuthContext } from "context/auth.context";
-import RegisterSteps from "views/auth/steps";
+import RegisterSteps from "views/auth/signup";
 import { RegistrationResponseJSON } from "@simplewebauthn/browser";
 import { RegistrationData } from "@blueprint/shared/interfaces/authInterface";
+import LoginSteps from "views/auth/signin";
+import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 
 /**
  * RegisterPage component handles the user registration process.
@@ -28,9 +30,10 @@ const RegisterPage = () => {
   const [step, setStep] = useState(0);
   const [passKey, setPassKey] = useState(false);
   const [registrationData, setRegistrationData] = useState<{ [key: string]: string | number }>({});
+  const [loginData, setLoginData] = useState<{ [key: string]: string | number }>({});
   const [isCodeDownloaded, setIscodeDownloaded] = useState(0);
   const [setErrorFn, setSetErrorFn] = useState<((name: string, error: { type: string; message: string }) => void) | null>(null);
-  const [isSignup, setIsSignup] = useState(true)
+  const [isSignup, setIsSignup] = useState(false)
   const [isPasswordPassKey, setIsPasswordPassKey] = useState<"password" | "passkey">("password")
   const [passkeyResponse, setPasskeyResponse] = useState<RegistrationResponseJSON | undefined>(undefined);
 
@@ -67,6 +70,43 @@ const RegisterPage = () => {
     return router.push("/app/dashboard");
   };
 
+  const handleStepZero = async (
+    email: string,
+    setIsSignup: (value: boolean) => void,
+    handleNext: () => void,
+    errorHandler: (error: AxiosError, router: AppRouterInstance) => void,
+    router: AppRouterInstance,
+  ): Promise<boolean | void> => {
+    try {
+      const response = await emailSigninService({ email });
+      if (response?.status === 200) {
+        setIsSignup(false);
+        const availableMethods = response?.data?.availableMethods;
+        console.log("availableMethods", availableMethods);
+        if (availableMethods[0] === "email-pass") {
+          console.log("true", true);
+          handleNext();
+          return;
+        }
+      }
+      return false;
+    } catch (error) {
+      const errorResponse = error as AxiosError<{ nextScreen?: string }>;
+      const status = errorResponse.response?.status;
+      const nextScreen = errorResponse.response?.data?.nextScreen;
+
+      if (status === 400 && nextScreen === "/auth/signup/") {
+        setIsSignup(true);
+        handleNext();
+        return;
+      }
+
+      errorHandler(errorResponse, router);
+      return false;
+    }
+
+  };
+
   /** 
    * Handles the user registration process.
    * @param data - User-provided registration details.
@@ -80,25 +120,13 @@ const RegisterPage = () => {
     switch (step) {
       case 0: {
         if (updatedData.email !== registrationData.email) {
-          try {
-            await emailSigninService({
-              email: updatedData.email.toString(),
-            });
-            return false;
-          } catch (error) {
-            const errorResponse = error as AxiosError<{ nextScreen?: string }>;
-            const status = errorResponse.response?.status;
-            const nextScreen = errorResponse.response?.data?.nextScreen;
-
-            if (status === 400 && nextScreen === "/auth/signup/") {
-              setIsSignup(true);
-              handleNext();
-              return;
-            }
-
-            errorResponseApiHandler(errorResponse, router);
-            return false;
-          }
+          await handleStepZero(
+            updatedData.email.toString(),
+            setIsSignup,
+            handleNext,
+            errorResponseApiHandler,
+            router,
+          );
         }
 
         handleNext();
@@ -180,6 +208,32 @@ const RegisterPage = () => {
     }
   };
 
+  const handleLogin = async (data: { [key: string]: string | number }) => {
+    const updatedData = { ...loginData, ...data };
+    console.log('updatedData', updatedData);
+    setLoginData(updatedData);
+    switch (step) {
+      case 0: {
+        if (updatedData.email !== registrationData.email) {
+          await handleStepZero(
+            updatedData.email.toString(),
+            setIsSignup,
+            handleNext,
+            errorResponseApiHandler,
+            router,
+          );
+        }
+
+        handleNext();
+        return;
+      }
+
+      default: {
+        return;
+      }
+    }
+  }
+
   /** 
    * Handles successful OAuth registration.
    * @param response - OAuth success response.
@@ -204,7 +258,11 @@ const RegisterPage = () => {
 
   /** Moves to the next step in the registration process. */
   const handleNext = () => {
-    setStep((prevStep) => (prevStep === 3 || prevStep === 4 ? 5 : prevStep + 1));
+    if (isSignup) {
+      setStep((prevStep) => (prevStep === 3 || prevStep === 4 ? 5 : prevStep + 1));
+    } else {
+      setStep((prevStep) => prevStep + 1);
+    }
   };
 
   useEffect(() => {
@@ -215,17 +273,28 @@ const RegisterPage = () => {
   }, [isCodeDownloaded]);
 
   // Props to pass to step components
-  const stepProps = {
-    step, setStep, passKey, setPassKey, handleRegisterSuccess, registrationData, setRegistrationData, registerFormHandlers, isCodeDownloaded, setIscodeDownloaded, isSignup, setPasskeyResponse
+  const registerStepProps = {
+    step, setStep, passKey, setPassKey, handleRegisterSuccess, registrationData, setRegistrationData, registerFormHandlers, isCodeDownloaded, setIscodeDownloaded, setPasskeyResponse
+  };
+
+  const loginStepProps = {
+    step, setStep, passKey, setPassKey, handleRegisterSuccess, registrationData, setRegistrationData, registerFormHandlers, isCodeDownloaded, setIscodeDownloaded, setPasskeyResponse
   };
 
   return (
     <AuthLayout>
       <div className="flex items-center justify-center transition-opacity duration-500 opacity-1 animate-fade-in">
         <div className="w-full sm:w-[348px] px-[15px] sm:px-0">
-          <HookFormProvider onSubmit={handleRegister} defaultValues={registrationData} mode="onChange">
-            <RegisterSteps {...stepProps} />
-          </HookFormProvider>
+          {isSignup &&
+            <HookFormProvider onSubmit={handleRegister} defaultValues={registrationData} mode="onChange">
+              <RegisterSteps {...registerStepProps} />
+            </HookFormProvider>
+          }
+          {!isSignup &&
+            <HookFormProvider onSubmit={handleLogin} defaultValues={loginData} mode="onChange">
+              <LoginSteps {...loginStepProps} />
+            </HookFormProvider>
+          }
         </div>
       </div>
     </AuthLayout>
