@@ -1,6 +1,16 @@
+@import "tailwindcss";
 @source "../../../blueprint/frontend-shadcn/src";
+
+@theme inline {
+  --color-primary-hover: var(--primary-hover);
+}
 
 :root {
   --primary: #2b86fc;
-  --primary-hover: red !important; /* Add your desired hover color here */
+  --primary-hover: #1f6ad9;
+}
+
+.dark {
+  --primary: #2b86fc;
+  --primary-hover: #1f6ad9;
 }
