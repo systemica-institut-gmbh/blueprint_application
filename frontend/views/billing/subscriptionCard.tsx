@@ -63,7 +63,7 @@ export default function SubscriptionCard({
               <span className="text-gray-600">Running Invoice</span>
               <Link
                 href={`/admin/invoices/${currentPlan?._id}`}
-                className="font-semibold text-[#D91A32]"
+                className="font-semibold text-colorD91A32"
               >
                 {currentPlan?.invoiceId}
               </Link>
@@ -106,7 +106,7 @@ export default function SubscriptionCard({
             {currentPlan.product.type !== "Ad Hoc" && (
               <div className="p-4 bg-gray-50 mt-4">
                 <div className="flex items-center">
-                  <div className="w-2 h-2 bg-[#D91A32] rounded-full mr-2"></div>
+                  <div className="w-2 h-2 bg-PrimaryBtnColor rounded-full mr-2"></div>
                   <p className="text-sm text-gray-600">
                     {calculateDaysRemaining(currentPlan?.endedAt)
                       ? `Your next billing cycle starts in ${calculateDaysRemaining(currentPlan?.endedAt)} day${calculateDaysRemaining(currentPlan?.endedAt) > 1

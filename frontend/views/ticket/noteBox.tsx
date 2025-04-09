@@ -9,7 +9,7 @@ import { DeleteIcon } from "@blueprint/frontend/components/icons/icons";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { INote } from "@blueprint/shared/interfaces/ticketInterface";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 
 export default function NoteBox({

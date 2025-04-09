@@ -42,7 +42,7 @@ const Index = () => {
       <div className="h-10"></div>
       <H2 text={CMSState?.kontaktPage?.title || ""} className="sm:w-1/2" />
       <div className="h-6"></div>
-      <H4 text={CMSState?.kontaktPage?.bodyTxt || ""} className="sm:w-1/2 text-color707070 font-normal leading-normal" />
+      <H4 className="sm:w-1/2 text-color707070 font-normal leading-normal">{CMSState?.kontaktPage?.bodyTxt || ""}</H4>
       <div className="h-4"></div>
       <div className="relative xs:w-full sm:w-full md:w-full lg:w-[50%] pt-0 mt-6">
         <ContactForm toEmail={CMSState?.kontaktPage?.email || ""} />

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { getCookie } from "cookies-next";
 import CookieBoxComp from "@blueprint/frontend/components/cookie/cookieBox";
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 
 const cookieConsentData = {
   title: "Cookie Consent",

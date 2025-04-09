@@ -53,13 +53,13 @@ const PasswordReset: React.FC = () => {
   return (
     <AuthLayout>
       <div className="flex items-center justify-center  transition-opacity duration-500 opacity-1 animate-fade-in">
-        <div className="w-full sm:w-[365px] px-[15px] sm:px-0">
+        <div className="w-full sm:w-[348px] px-[15px] sm:px-0">
           <ForgotPassword
             onSubmit={handlePasswordReset} // Function to handle form submission
             loginOption={{
               text: "Sie haben bereits ein Konto bei uns? Jetzt anmelden.", // Text for login option
               onLogin: () => {
-                router.push("/login");
+                router.push("/auth");
               },
             }}
           />

@@ -99,7 +99,7 @@ const SearchPage: React.FC = () => {
   return (
     <AuthLayout>
       <div className="flex items-center justify-center transition-opacity duration-500 opacity-1 animate-fade-in">
-        <div className="w-full sm:w-[365px] px-[15px] sm:px-0">
+        <div className="w-full sm:w-[348px] px-[15px] sm:px-0">
           <Search
             isMobile={HeaderState?.isMobile || false}
             searchTerm={searchTerm}

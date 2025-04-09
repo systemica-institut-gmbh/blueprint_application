@@ -9,8 +9,8 @@ import OutsideClickHandler from "@blueprint/frontend/components/outsideClickHand
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import SingleDatePicker from "@blueprint/frontend/components/datePicker/singleDatePicker";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { AuthContext } from "context/auth.context";
-import { themeColors } from "constants/colorCodes";
 
 interface FollowUpProps {
   ticket: {

@@ -4,7 +4,7 @@ import { useContext } from "react";
 import Image from "next/image";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 
 /**

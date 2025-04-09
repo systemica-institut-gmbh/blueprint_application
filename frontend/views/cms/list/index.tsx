@@ -4,7 +4,7 @@ import { useContext } from "react";
 import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { ListProps, PageJsonItem } from "@blueprint/shared/interfaces/cmsInterface";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 import DeleteElement from "../deleteElement";
 

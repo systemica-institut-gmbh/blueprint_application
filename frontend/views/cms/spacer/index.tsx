@@ -3,7 +3,7 @@
 import { useContext } from "react";
 import { SpacerProps } from "@blueprint/shared/interfaces/cmsInterface";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 import SpacerModel from "./spacerModel";
 import DeleteElement from "../deleteElement";

@@ -14,7 +14,7 @@ import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import H2 from "@blueprint/frontend/components/h2/h2";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { ICalDav } from "@blueprint/shared/interfaces/calDavInterface";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 
 /**
  * Service Add Form component.

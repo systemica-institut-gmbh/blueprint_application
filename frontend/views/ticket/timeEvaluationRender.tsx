@@ -14,8 +14,8 @@ import {
   TimeEvaluationRenderProps,
   FilterOptions,
 } from "@blueprint/shared/interfaces/ticketInterface";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import PrivateRoute from "components/privateRoute/privateRoute";
-import { themeColors } from "constants/colorCodes";
 import { AdminLayout } from "components/layout/layout";
 import CustomDropdown from "views/ticket/customDropdown";
 

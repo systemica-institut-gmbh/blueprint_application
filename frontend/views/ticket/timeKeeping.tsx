@@ -13,7 +13,7 @@ import TextInput from '@blueprint/frontend/components/textInput/textInput';
 import { DeleteIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import ButtonDashed from '@blueprint/frontend/components/button/buttonDashed';
 import SingleDatePicker from '@blueprint/frontend/components/datePicker/singleDatePicker';
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 
 const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
   timeKeepings,

@@ -14,10 +14,10 @@ import H1 from "@blueprint/frontend/components/h1/h1";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { DeleteIcon, SortASC, SortDESC } from "@blueprint/frontend/components/icons/icons";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import PrivateRoute from "components/privateRoute/privateRoute"
 import { AdminLayout } from "components/layout/layout"
 import ExternalUserList from "views/externalUser/list";
-import { themeColors } from "constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 
 /**

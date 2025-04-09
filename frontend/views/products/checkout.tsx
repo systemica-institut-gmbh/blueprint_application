@@ -51,7 +51,7 @@ const ProductCheckout = () => {
             <>
               <li className="p-4 grid grid-cols-5">
                 <div className="col-span-2">
-                  <H4 text={product?.name} />
+                  <H4>{product?.name}</H4>
                   <p className="text-color707070 line-clamp-2">
                     {product?.description}
                   </p>
@@ -128,7 +128,7 @@ const ProductCheckout = () => {
       </div>
       <div className="max-w-sm w-full">
         <div className="p-4 bg-slate-50 border ml-8 rounded">
-          <H4 text="Payment Method" className="mb-4" />
+          <H4 className="mb-4">Payment Method</H4>
           <RadioButtonGroup
             label=""
             options={paymentMethodOptions}

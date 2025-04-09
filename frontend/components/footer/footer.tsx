@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { footerPageLinks } from "../../constants/pageLinks";
+import { footerPageLinks } from "@blueprint/frontend/constants/pageLinks";
 import BlinkingBulb from "@blueprint/frontend/components/blinkingBulb/blinkingBulb";
 
 // Array for page links; can be dynamically populated

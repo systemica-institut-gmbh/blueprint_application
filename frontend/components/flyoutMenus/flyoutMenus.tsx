@@ -6,8 +6,8 @@ import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import { CancelIcon, ChevronIcon } from "@blueprint/frontend/components/icons/icons";
 import { FlyoutMenusProps, SubMenuItem } from "@blueprint/shared/interfaces/headerInterface";
 import { HeaderContext } from "context/header.context";
-import { headerPageLinks } from "constants/pageLinks";
-import { themeColors } from "constants/colorCodes";
+import { headerPageLinks } from "@blueprint/frontend/constants/pageLinks";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 
 /**
  * FlyoutMenus component displays various flyout menus based on the selected menu state.
@@ -148,7 +148,7 @@ const FlyoutMenus: React.FC<FlyoutMenusProps> = ({ visibleIndex, isAnimating, is
                           type: "HEADER",
                           payload: { mobileMenu: false, isMobile: false },
                         });
-                        router.push("/login");
+                        router.push("/auth");
                       }}>
                       Anmelden
                     </li>

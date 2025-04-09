@@ -8,7 +8,7 @@ import { AppBar, Box, Drawer, Toolbar } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import SidebarDrawer from "./drawer";
 import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 
 /**
@@ -52,7 +52,7 @@ const Sidebar = () => {
           <Toolbar>
             {/* Button to open the drawer on mobile */}
             <ButtonIcon aria-label="open drawer" onClick={handleDrawerToggle} className="mr-3 sm:hidden pt-1 text-color3C3C3C">
-              <MenuIcon />
+              <MenuIcon color={themeColors.colorD91A32} />
             </ButtonIcon>
             {/* Logo link */}
             <Link href={"/"} className="sm:hidden">

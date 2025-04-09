@@ -17,6 +17,7 @@
     "baseUrl": "./",
     "paths": {
       "@blueprint/frontend/*": ["../blueprint/frontend/*"],
+      "@blueprint/frontend/constants/*": ["../frontend/constants/*"],
       "@blueprint/shared/*": ["../blueprint/shared/*"],
       "@maintenance/*": ["../maintenance/*"],
       "@shared/*": ["../shared/*"],
