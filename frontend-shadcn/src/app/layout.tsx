@@ -3,17 +3,13 @@ import { ThemeProvider } from "@blueprint/frontend/theme/theme-provider";
 import TanStackProvider from "@blueprint/frontend/contexts/Tanstack.context";
 import { ProfileProvider } from "@blueprint/frontend/contexts/Profile.context";
 import { Toaster } from "@blueprint/frontend/ui/sonner";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter_Tight } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const interTightSans = Inter_Tight({
+  variable: "--font-inter-tight-sans",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800", "900"],
 });
 
 export const metadata: Metadata = {
@@ -28,9 +24,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${interTightSans.variable} antialiased`}>
         <TanStackProvider>
           <ThemeProvider
             attribute="class"

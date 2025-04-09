@@ -18,19 +18,67 @@ export default function ClientLayout({
           },
           {
             name: "Submenu",
-            items: [
+            groups: [
               {
-                name: "Link 1",
-                href: "/",
+                title: "Group 1",
+                items: [
+                  {
+                    name: "Link 1",
+                    href: "/",
+                  },
+                  {
+                    name: "Link 2",
+                    href: "/",
+                  },
+                ],
+              },
+              {
+                title: "Group 2",
+                items: [
+                  {
+                    name: "Link 1",
+                    href: "/",
+                  },
+                  {
+                    name: "Link 2",
+                    href: "/",
+                  },
+                ],
+              },
+              {
+                title: "Group 3",
+                items: [
+                  {
+                    name: "Link 1",
+                    href: "/",
+                  },
+                  {
+                    name: "Link 2",
+                    href: "/",
+                  },
+                ],
+              },
+              {
+                title: "Group 4",
+                items: [
+                  {
+                    name: "Link 1",
+                    href: "/",
+                  },
+                  {
+                    name: "Link 2",
+                    href: "/",
+                  },
+                ],
               },
             ],
           },
           {
             name: "Custom Submenu",
             content: (
-              <div className="w-40">
+              <div>
                 Lorem ipsum dolor sit amet consectetur adipisicing elit.
-                Explicabo, at!
+                Explicabo, at!dfgdfg
               </div>
             ),
           },
@@ -39,9 +87,8 @@ export default function ClientLayout({
       {children}
       <ClientFooter
         links={[
-          { name: "Link 1", href: "/" },
-          { name: "Link 2", href: "/" },
-          { name: "Link 3", href: "/" },
+          { name: "General Terms and Conditions", href: "/" },
+          { name: "Imprint", href: "/" },
         ]}
       />
     </>
