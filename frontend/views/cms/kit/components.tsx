@@ -7,6 +7,7 @@ import { CMSState } from "@blueprint/shared/interfaces/contextInterface";
 import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import MultiContactBox from "components/multiContactBox/multiContactbox";
 import LinkBox from "views/cms/linkBox";
 import BannerBox from "views/cms/bannerBox";
@@ -25,7 +26,6 @@ import PictureModel from "views/cms/picture/pictureModel";
 import SpacerModel from "views/cms/spacer/spacerModel";
 import WidgetModel from "views/cms/widget/widgetModel";
 import { CMSContext } from "context/cms.context";
-import { themeColors } from "constants/colorCodes";
 import DeleteElement from "../deleteElement";
 
 /**

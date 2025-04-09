@@ -90,7 +90,7 @@ export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }
           <div className="auth-content">{children}</div>
         </div>
       )}
-      <Footer authFooter={true} />
+      {/* <Footer authFooter={true} /> */}
     </>
   );
 };

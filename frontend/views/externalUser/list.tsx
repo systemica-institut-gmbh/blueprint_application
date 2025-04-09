@@ -7,7 +7,7 @@ import { TableColumn } from "@blueprint/shared/interfaces/generalInterface";
 import Table from "@blueprint/frontend/components/table/table";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import CheckBox from "@blueprint/frontend/components/checkBox/checkBox";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 
 /**
  * Props for ExternalUserList component

@@ -54,7 +54,7 @@ export default function PlanCard({ plan }: { plan: PlanCardInterface }) {
   return (
     <>
       <div
-        className={`bg-white border-[1px] border-[#D91A32] hover:border-color707070 p-6 flex flex-col relative`}
+        className={`bg-white border-[1px] border-colorD91A32 hover:border-color707070 p-6 flex flex-col relative`}
       >
         <div className="mb-6">
           <div className="flex items-center justify-between">
@@ -91,7 +91,7 @@ export default function PlanCard({ plan }: { plan: PlanCardInterface }) {
               (feature: { name: string }, featureIndex: number) => (
                 <div key={featureIndex} className="flex items-center">
                   <svg
-                    className={`w-5 h-5 bg-[#D91A32] text-white rounded-full p-1 mr-2`}
+                    className={`w-5 h-5 bg-PrimaryBtnColor text-white rounded-full p-1 mr-2`}
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -133,14 +133,14 @@ export default function PlanCard({ plan }: { plan: PlanCardInterface }) {
 
         <div className="flex gap-4 mt-4">
           <button
-            className={`w-full disabled:bg-neutral-200 bg-[#D91A32] ${plan.currentlySubscribed ? "text-black cursor-not-allowed" : "text-white"} hover:bg-[#c11729] py-2 px-4 transition duration-200`}
+            className={`w-full disabled:bg-neutral-200 bg-PrimaryBtnColor ${plan.currentlySubscribed ? "text-black cursor-not-allowed" : "text-white"} hover:bg-[#c11729] py-2 px-4 transition duration-200`}
             disabled={plan.currentlySubscribed}
             onClick={() => router.push(`/checkout/${plan._id}`)}
           >
             {plan.currentlySubscribed ? "Active" : "Subscribe"}
           </button>
           <button
-            className={`w-full border-[1px] border-[#D91A32] hover:text-white text-[#D91A32] hover:bg-[#c11729] py-2 px-4 transition duration-200`}
+            className={`w-full border-[1px] border-Primbg-PrimaryBtnColor hover:text-white text-colorD91A32 hover:bg-[#c11729] py-2 px-4 transition duration-200`}
             onClick={handleReferralClick}
           >
             {referralButtonText}

@@ -2,7 +2,7 @@
 
 import { useContext } from "react"
 import { useRouter } from "next/navigation"
-import { themeColors } from "constants/colorCodes"
+import { themeColors } from "@blueprint/frontend/constants/colorCodes"
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary"
 import H1 from "@blueprint/frontend/components/h1/h1"
 import { AddressBookIcon, BrowsersIcon, CalendarIcon, IdentificationBadgeIcon, IntersectIcon } from "@blueprint/frontend/components/icons/icons"

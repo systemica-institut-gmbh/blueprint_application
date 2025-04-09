@@ -13,7 +13,7 @@ import ButtonSecondary from "@blueprint/frontend/components/button/buttonSeconda
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 
 export default function MessageBox({
   ticket,

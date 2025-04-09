@@ -2,7 +2,6 @@
 
 import { ReactNode, useEffect, useState } from "react";
 import { ThemeProvider, createTheme, Theme } from "@mui/material";
-import { themeColors } from "constants/colorCodes";
 
 import "../../blueprint/frontend/styles/globals.css";
 import "../../blueprint/frontend/styles/custom.css";
@@ -10,6 +9,7 @@ import "@mdxeditor/editor/dist/style.css";
 import "react-multi-date-picker/styles/colors/red.css";
 import "../styles/custom.css";
 import { Toaster } from "@blueprint/frontend/components/toast/toast";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { HeaderProvider } from "context/header.context";
 import { AuthProvider } from "context/auth.context";
 import { CMSProvider } from "context/cms.context";

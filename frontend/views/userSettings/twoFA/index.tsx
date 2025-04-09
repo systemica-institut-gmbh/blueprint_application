@@ -14,7 +14,7 @@ import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDia
 import { disable2FAService, updateOtpService, validateOtpService } from "@blueprint/frontend/services/auth/authService";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import { DeleteIcon, EditIcon } from "@blueprint/frontend/components/icons/icons";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 
 /**

@@ -13,7 +13,7 @@ import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 
 

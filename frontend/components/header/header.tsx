@@ -6,12 +6,12 @@ import jwt from "jsonwebtoken";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { HeaderContext } from "context/header.context";
-import { themeColors } from "constants/colorCodes";
-import { headerPageLinks } from "constants/pageLinks";
-import FlyoutMenus from "components/flyoutMenus/flyoutMenus";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
+import { headerPageLinks } from "@blueprint/frontend/constants/pageLinks";
 import { TokenPayload } from "@blueprint/shared/interfaces/contextInterface";
 import ButtonIcon from "@blueprint/frontend/components/button/buttonIcon";
 import { LoginIcon, SearchIcon } from "@blueprint/frontend/components/icons/icons";
+import FlyoutMenus from "components/flyoutMenus/flyoutMenus";
 
 /**
  * Header component renders the site's header, including navigation links and action buttons.
@@ -171,7 +171,7 @@ const Header: React.FC<{ showLinks?: boolean; showSearch?: boolean }> = ({ showL
             <div className="title flex">
               <ButtonIcon
                 aria-label="menu"
-                className={`p-0 mr-3 ${pathname === "/login" || pathname === "/register" || pathname === "/password-reset" ? "hidden" : "block lg:hidden"
+                className={`p-0 mr-3 ${pathname === "/auth" || pathname === "/register" || pathname === "/password-reset" ? "hidden" : "block lg:hidden"
                   } `}
                 onClick={() => {
                   // Dispatch action to open mobile menu
@@ -237,7 +237,7 @@ const Header: React.FC<{ showLinks?: boolean; showSearch?: boolean }> = ({ showL
                     onMouseEnter={() => setHoveredBtn({ hilfe: false, login: true })}
                     onMouseLeave={() => setHoveredBtn({ hilfe: false, login: false })}
                     onClick={() => {
-                      router.push(isLoggedin ? "/app/dashboard" : "/login");
+                      router.push(isLoggedin ? "/app/dashboard" : "/auth");
                     }}>
                     <LoginIcon color={hoveredBtn.login ? themeColors.colorD91A32 : themeColors.color707070} className="mr-1" width="16" height="16" />
                     <p className={`text-base ${hoveredBtn.login ? "text-colorD91A32" : "text-color707070 hover:text-colorD91A32"} font-medium`}>
@@ -272,7 +272,7 @@ const Header: React.FC<{ showLinks?: boolean; showSearch?: boolean }> = ({ showL
                   className="flex"
                   onClick={() => {
                     if (!isLoggedin) {
-                      router.push("/login");
+                      router.push("/auth");
                     } else if (isLoggedin) {
                       router.push("/app/dashboard");
                     }

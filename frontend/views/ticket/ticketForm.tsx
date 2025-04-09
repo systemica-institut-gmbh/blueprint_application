@@ -21,7 +21,7 @@ import H1 from "@blueprint/frontend/components/h1/h1";
 import CustomizedAutocomplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 import { getSanitationTokenService, processFileService } from "@blueprint/frontend/services/fileSanitation/fileSanitationService";
 import { createTicketService } from "@blueprint/frontend/services/ticket/ticketService";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 
 const TicketForm = ({
   userData,

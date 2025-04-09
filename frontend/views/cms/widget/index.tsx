@@ -4,7 +4,7 @@ import { useContext, useEffect, useRef } from "react";
 import DOMPurify from "dompurify";
 import { ComponentObject, WidgetProps } from "@blueprint/shared/interfaces/cmsInterface";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 import WidgetModel from "./widgetModel";
 import DeleteElement from "../deleteElement";

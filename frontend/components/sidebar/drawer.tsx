@@ -11,7 +11,7 @@ import {
   SettingsIcon,
   UserIcon,
 } from "@blueprint/frontend/components/icons/icons";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 import { TicketContext } from "context/ticket.context";
 import { AuthContext } from "context/auth.context";

@@ -16,8 +16,8 @@ import Table from "@blueprint/frontend/components/table/table";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import DropdownMultiSelect from "@blueprint/frontend/components/dropdown/dropdownMulti";
 import Confirmation from "@blueprint/frontend/components/confirmation/confirmation";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { deleteByIdService, getAllService } from "services/cms/cmsService";
-import { themeColors } from "constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 
 /**

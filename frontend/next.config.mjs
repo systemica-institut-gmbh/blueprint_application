@@ -16,6 +16,10 @@ const nextConfig = {
         basePath,
         "node_modules/@mdxeditor/editor"
       ), // ✅ Ensures correct resolution
+      "@blueprint/frontend/constants": path.resolve(
+        basePath,
+        "../frontend/constants"
+      ),
       "@blueprint/frontend": path.resolve(basePath, "../blueprint/frontend"),
       "@blueprint/shared": path.resolve(basePath, "../blueprint/shared"),
       "@maintenance": path.resolve(basePath, "../maintenance"),

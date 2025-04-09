@@ -8,7 +8,7 @@ import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
-import { themeColors } from "constants/colorCodes";
+import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 import DeleteElement from "../deleteElement";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
