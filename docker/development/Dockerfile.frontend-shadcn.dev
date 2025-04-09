@@ -1,0 +1,15 @@
+# Use the latest Node.js (v23) Alpine image
+FROM node:23-alpine
+
+# Set the working directory
+WORKDIR /usr/src/app/frontend-shadcn
+
+# Install build dependencies and global packages
+RUN apk add --no-cache python3 make g++ && \
+    npm install -g ts-node
+
+# Expose the port the frontend runs on
+EXPOSE 3002
+
+# Install dependencies and run the dev server
+CMD sh -c "cd /usr/src/app/frontend-shadcn && npm install && npm run dev"
