@@ -51,6 +51,9 @@
       "@blueprint/frontend/theme/*": [
         "../blueprint/frontend-shadcn/src/components/theme/*"
       ],
+      "@blueprint/frontend/others/*": [
+        "../blueprint/frontend-shadcn/src/components/others/*"
+      ],
       "@blueprint/frontend/hooks/*": [
         "../blueprint/frontend-shadcn/src/hooks/*"
       ],
