@@ -1,0 +1,6 @@
+@source "../../../blueprint/frontend-shadcn/src";
+
+:root {
+  --primary: #2b86fc;
+  --primary-hover: red !important; /* Add your desired hover color here */
+}
