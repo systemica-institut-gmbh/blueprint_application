@@ -2,8 +2,6 @@
 module.exports = {
   content: [
     "./src/**/*.{js,ts,jsx,tsx,mdx}",
-    "../blueprint/frontend/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "../blueprint/frontend/app/**/*.{js,ts,jsx,tsx,mdx}",
     "../blueprint/frontend-shadcn/src/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
