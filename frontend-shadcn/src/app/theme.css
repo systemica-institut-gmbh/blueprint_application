@@ -14,3 +14,12 @@
   --primary: #2b86fc;
   --primary-hover: #1f6ad9;
 }
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

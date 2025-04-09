@@ -1,12 +1,4 @@
-/* frontend-shadcn/src/app/globals.css */
-
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "../../../blueprint/frontend-shadcn/src/app/globals.css";
 @import "./theme.css";
-
-@utility container {
-  margin-inline: auto;
-  padding-left: 1rem;
-  padding-right: 1rem;
-}
