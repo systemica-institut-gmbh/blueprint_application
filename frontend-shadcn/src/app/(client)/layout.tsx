@@ -58,7 +58,7 @@ export default function ClientLayout({
   return (
     <>
       <ClientHeader
-        logo={<H4>Blueprint</H4>}
+        logo={<H4 className="text-black dark:text-white">Blueprint</H4>}
         menus={[
           {
             name: "Home",
