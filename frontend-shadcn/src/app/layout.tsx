@@ -3,11 +3,11 @@ import { ThemeProvider } from "@blueprint/frontend/theme/theme-provider";
 import TanStackProvider from "@blueprint/frontend/contexts/Tanstack.context";
 import { ProfileProvider } from "@blueprint/frontend/contexts/Profile.context";
 import { Toaster } from "@blueprint/frontend/ui/sonner";
-import { Inter_Tight } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-const interTightSans = Inter_Tight({
-  variable: "--font-inter-tight-sans",
+const interSans = Inter({
+  variable: "--font-inter-sans",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800", "900"],
 });
@@ -24,7 +24,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${interTightSans.variable} antialiased`}>
+      <body className={`${interSans.variable} antialiased`}>
         <TanStackProvider>
           <ThemeProvider
             attribute="class"

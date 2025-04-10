@@ -1,4 +1,4 @@
-import Home from "@blueprint/frontend/pages/home";
+import Home from "@/components/pages/home";
 import CookieConsent from "@/components/others/cookie-consent";
 
 export default function HomePage() {

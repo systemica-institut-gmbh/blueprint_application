@@ -1,6 +1,6 @@
-import ClientHeader from "@blueprint/frontend/header/client-header";
-import H4 from "@blueprint/frontend/typography/h4";
-import ClientFooter from "@blueprint/frontend/footer/client-footer";
+import ClientHeader from "@/components/header/client-header";
+import H4 from "@/components/typography/h4";
+import ClientFooter from "@/components/footer/client-footer";
 
 export default function ClientLayout({
   children,

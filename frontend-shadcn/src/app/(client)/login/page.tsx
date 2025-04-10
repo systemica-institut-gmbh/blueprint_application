@@ -1,4 +1,4 @@
-import { LoginForm } from "@blueprint/frontend/pages/auth/login-form";
+import { LoginForm } from "@/components/pages/auth/login-form";
 
 export default function LoginPage() {
   return (
