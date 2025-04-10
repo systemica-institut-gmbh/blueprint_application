@@ -1,5 +1,9 @@
-import React from "react";
+import Product from "@/components/pages/dashboard/product";
 
 export default function ProductPage() {
-  return <div>ProductPage</div>;
+  return (
+    <>
+      <Product />
+    </>
+  );
 }

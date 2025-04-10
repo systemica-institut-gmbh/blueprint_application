@@ -1,5 +1,5 @@
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import AppNavbar from "@/components/sidebar/app-navbar";
+import AppNavbar from "@/components/header/app-navbar";
 import Sidebar from "./sidebar";
 
 export default function DashboardLayout({

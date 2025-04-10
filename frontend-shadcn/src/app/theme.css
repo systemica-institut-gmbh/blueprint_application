@@ -7,11 +7,17 @@
 
 :root {
   --primary: #2b86fc;
+  --ring: var(--primary);
+  --sidebar-primary: var(--primary);
+  --sidebar-ring: var(--primary);
   --primary-hover: #1f6ad9;
 }
 
 .dark {
   --primary: #2b86fc;
+  --ring: var(--primary);
+  --sidebar-primary: var(--primary);
+  --sidebar-ring: var(--primary);
   --primary-hover: #1f6ad9;
 }
 
