@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ThemeProvider } from "@blueprint/frontend/theme/theme-provider";
-import TanStackProvider from "@blueprint/frontend/contexts/Tanstack.context";
-import { ProfileProvider } from "@blueprint/frontend/contexts/Profile.context";
-import { Toaster } from "@blueprint/frontend/ui/sonner";
+import { ThemeProvider } from "@/components/theme/theme-provider";
+import TanStackProvider from "@/contexts/Tanstack.context";
+import { ProfileProvider } from "@/contexts/Profile.context";
+import { Toaster } from "@/components/ui/sonner";
 import { Inter } from "next/font/google";
 import "./globals.css";
 
