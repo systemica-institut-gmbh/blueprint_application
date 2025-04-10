@@ -3,6 +3,16 @@
 
 @theme inline {
   --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-foreground: var(--foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-ring: var(--ring);
+
+  --color-heading: var(--heading);
+  --color-heading-secondary: var(--heading-secondary);
+  --color-body: var(--body);
+  --color-subtext: var(--subtext);
 }
 
 :root {
@@ -11,6 +21,16 @@
   --sidebar-primary: var(--primary);
   --sidebar-ring: var(--primary);
   --primary-hover: #1f6ad9;
+  --primary-foreground: #fff;
+  --destructive: #fa003f;
+  --foreground: #3c3c3c;
+  --ring: #2b86fc;
+  --sidebar-ring: #2b86fc;
+
+  --heading: #0e0e0e;
+  --heading-secondary: #3c3c3c;
+  --body: #707070;
+  --subtext: #989898;
 }
 
 .dark {
@@ -19,6 +39,15 @@
   --sidebar-primary: var(--primary);
   --sidebar-ring: var(--primary);
   --primary-hover: #1f6ad9;
+  --primary-foreground: #fff;
+  --destructive: #fa003f;
+  --ring: #2b86fc;
+  --sidebar-ring: #2b86fc;
+
+  --heading: #fff;
+  --heading-secondary: #fff;
+  --body: #707070;
+  --subtext: #989898;
 }
 
 @layer base {
