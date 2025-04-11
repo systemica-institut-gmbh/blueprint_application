@@ -23,6 +23,9 @@
       }
     ],
     "paths": {
+      "@tanstack/react-query": [
+        "../blueprint/frontend-shadcn/node_modules/@tanstack/react-query"
+      ],
       "@/*": [
         "./src/*",
         "../blueprint/frontend-shadcn/src/*"
