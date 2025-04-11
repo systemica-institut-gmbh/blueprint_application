@@ -1,7 +1,6 @@
 import ClientHeader from "@/components/header/client-header";
 import H4 from "@/components/typography/h4";
 import ClientFooter from "@/components/footer/client-footer";
-import { Facebook, Instagram, Twitter } from "lucide-react";
 
 export default function ClientLayout({
   children,
@@ -50,11 +49,6 @@ export default function ClientLayout({
     },
   ];
 
-  const socialLinks = [
-    { icon: <Facebook />, href: "https://www.facebook.com/blueprintapp" },
-    { icon: <Instagram />, href: "https://www.instagram.com/blueprintapp" },
-    { icon: <Twitter />, href: "https://www.twitter.com/blueprintapp" },
-  ];
   return (
     <>
       <ClientHeader
@@ -133,7 +127,7 @@ export default function ClientLayout({
         ]}
       />
       {children}
-      <ClientFooter footerLinks={footerLinks} socialLinks={socialLinks} />
+      <ClientFooter footerLinks={footerLinks} />
     </>
   );
 }
