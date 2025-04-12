@@ -7,20 +7,20 @@
 
 :root {
   --primary: #2b86fc;
+  --primary-hover: #1f6ad9;
   --ring: var(--primary);
   --sidebar-primary: var(--primary);
   --sidebar-ring: var(--primary);
-  --primary-hover: #1f6ad9;
   --ring: var(--primary);
   --sidebar-ring: var(--primary);
 }
 
 .dark {
   --primary: #2b86fc;
+  --primary-hover: #1f6ad9;
   --ring: var(--primary);
   --sidebar-primary: var(--primary);
   --sidebar-ring: var(--primary);
-  --primary-hover: #1f6ad9;
   --ring: var(--primary);
   --sidebar-ring: var(--primary);
   --chart-5: var(--primary);
