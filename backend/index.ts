@@ -132,8 +132,10 @@ app.use("*", (req, res, next) => {
 
 // routes params which you want to exclude
 const excludedRoutes = [
-  "/api/auth/signup/email",
-  "/api/auth/signup/google",
+  "/api/auth/signup",
+  "/api/auth/signup/otp",
+  "/api/auth/signup/verify-otp",
+  "/api/auth/google/redirect",
   "/api/auth/google",
   "/api/auth/signin/email",
   "/api/auth/recovery/codes",
@@ -161,7 +163,7 @@ const excludedRoutes = [
   "/api/calDav/getBookingDataByToken/:token",
   "/api/calDav/updateAppointmentBooking",
   "/api/calDav/deleteAppointmentBooking/:token",
-  "/api/auth/auth-options"
+  "/api/auth/auth-options",
 ];
 
 // Use middleware to validate token and pass
@@ -177,7 +179,7 @@ initVault();
 
 // Connect to the database
 connectToDatabase(
-  process.env.NODE_ENV !== "test" ? seedInitialDataProcessor : () => { }
+  process.env.NODE_ENV !== "test" ? seedInitialDataProcessor : () => {}
 )
   .then(() => {
     // Use the routes with the "/api" prefix
