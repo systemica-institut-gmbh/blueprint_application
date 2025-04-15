@@ -178,9 +178,7 @@ listenTicketReplyProcessor();
 initVault();
 
 // Connect to the database
-connectToDatabase(
-  process.env.NODE_ENV !== "test" ? seedInitialDataProcessor : () => {}
-)
+connectToDatabase(seedInitialDataProcessor)
   .then(() => {
     // Use the routes with the "/api" prefix
     app.use("/api", router);
