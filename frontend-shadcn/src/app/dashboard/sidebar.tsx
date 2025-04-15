@@ -45,12 +45,12 @@ const groups = [
         subItems: [
           {
             title: "Add",
-            url: "/dashboard/appointments/add",
+            url: "/add",
             paths: ["/dashboard/appointments/add"],
           },
           {
             title: "List",
-            url: "/dashboard/appointments",
+            url: "",
             paths: ["/dashboard/appointments"],
           },
         ],
