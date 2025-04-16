@@ -164,7 +164,7 @@ const excludedRoutes = [
   "/api/auth/auth-options",
   "/api/auth/signup/otp",
   "/api/auth/signup/verify-otp",
-  "/api/auth/passkey/options"
+  "/api/auth/passkey/options",
 ];
 
 // Use middleware to validate token and pass
@@ -175,31 +175,29 @@ app.use(authMiddleware(excludedRoutes));
 if (process.env.NODE_ENV === "production") {
 }
 listenTicketReplyProcessor();
-// Initializing vault
-initVault();
 
-// Connect to the database
-connectToDatabase(
-  process.env.NODE_ENV !== "test" ? seedInitialDataProcessor : () => { }
-)
-  .then(() => {
-    // Use the routes with the "/api" prefix
-    app.use("/api", router);
+(async () => {
+  // Initializing vault
+  await initVault();
 
-    app.get("/health", (req, res) => {
-      res.send("OK");
-    });
+  // Connect to the database
+  await connectToDatabase(
+    process.env.NODE_ENV !== "test" ? seedInitialDataProcessor : () => {}
+  );
+  // Use the routes with the "/api" prefix
+  app.use("/api", router);
 
-    app.use(notFoundHandler);
-    app.use(globalErrorHandler);
-
-    // Start the server
-    if (process.env.NODE_ENV !== "test") {
-      app.listen(4000, () => logger.info(`Listening on port 4000`));
-    }
-  })
-  .catch((error) => {
-    logger.error("Failed to connect to the database:", error);
+  app.get("/health", (req, res) => {
+    res.send("OK");
   });
+
+  app.use(notFoundHandler);
+  app.use(globalErrorHandler);
+
+  // Start the server
+  if (process.env.NODE_ENV !== "test") {
+    app.listen(4000, () => logger.info(`Listening on port 4000`));
+  }
+})();
 
 export default app;
