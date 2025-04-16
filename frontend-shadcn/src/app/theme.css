@@ -3,27 +3,51 @@
 
 @theme inline {
   --color-primary-hover: var(--primary-hover);
+  --color-muted-strong: var(--muted-strong);
+
+  --color-heading: var(--heading);
 }
 
 :root {
   --primary: #2b86fc;
   --primary-hover: #1f6ad9;
+  --primary-foreground: #ffffff;
   --ring: var(--primary);
   --sidebar-primary: var(--primary);
   --sidebar-ring: var(--primary);
   --ring: var(--primary);
   --sidebar-ring: var(--primary);
+  --muted: #f6f6f7;
+  --muted-foreground: #707070;
+  --accent: var(--muted);
+  --sidebar-accent: var(--muted);
+  --foreground: #0e0e0e;
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --sidebar-foreground: var(--foreground);
+
+  --heading: #0e0e0e;
+  --muted-strong: #3c3c3c;
 }
 
 .dark {
   --primary: #2b86fc;
   --primary-hover: #1f6ad9;
+  --primary-foreground: #ffffff;
   --ring: var(--primary);
   --sidebar-primary: var(--primary);
   --sidebar-ring: var(--primary);
   --ring: var(--primary);
   --sidebar-ring: var(--primary);
   --chart-5: var(--primary);
+  --muted: #f6f6f7;
+  --muted-foreground: #b0b0b0;
+  --accent: var(--muted);
+  --sidebar-accent: var(--muted);
+  --background: #0e0e0e;
+
+  --heading: #f1f1f1;
+  --muted-strong: #f1f1f1;
 }
 
 @layer base {
