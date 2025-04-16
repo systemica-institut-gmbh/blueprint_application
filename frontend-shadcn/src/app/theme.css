@@ -3,9 +3,9 @@
 
 @theme inline {
   --color-primary-hover: var(--primary-hover);
-  --color-muted-strong: var(--muted-strong);
 
   --color-heading: var(--heading);
+  --color-muted-strong: var(--muted-strong);
 }
 
 :root {
@@ -17,6 +17,7 @@
   --sidebar-ring: var(--primary);
   --ring: var(--primary);
   --sidebar-ring: var(--primary);
+
   --muted: #f6f6f7;
   --muted-foreground: #707070;
   --accent: var(--muted);
@@ -39,12 +40,18 @@
   --sidebar-ring: var(--primary);
   --ring: var(--primary);
   --sidebar-ring: var(--primary);
-  --chart-5: var(--primary);
-  --muted: #f6f6f7;
-  --muted-foreground: #b0b0b0;
+
+  /* START */
+  /* This is converted hex from shadcn globals.css to just override */
+  --muted: #27272a;
+  --muted-foreground: #9f9fa9;
   --accent: var(--muted);
   --sidebar-accent: var(--muted);
-  --background: #0e0e0e;
+  --foreground: #fafafa;
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --sidebar-foreground: var(--foreground);
+  /* END */
 
   --heading: #f1f1f1;
   --muted-strong: #f1f1f1;
