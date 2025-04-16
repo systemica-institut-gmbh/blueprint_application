@@ -162,7 +162,8 @@ const excludedRoutes = [
   "/api/calDav/updateAppointmentBooking",
   "/api/calDav/deleteAppointmentBooking/:token",
   "/api/auth/auth-options",
-  "/api/auth/signup/email"
+  "/api/auth/signup/otp",
+  "/api/auth/signup/verify-otp"
 ];
 
 // Use middleware to validate token and pass

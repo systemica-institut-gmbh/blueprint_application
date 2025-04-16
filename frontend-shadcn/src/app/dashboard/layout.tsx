@@ -14,7 +14,7 @@ export default function DashboardLayout({
         <SidebarInset>
           <main className="flex flex-col flex-1">
             <AppNavbar />
-            <div className="flex-1 p-6 m-2 lg:m-0">{children}</div>
+            <div className="flex-1 py-6 m-2 lg:m-0">{children}</div>
           </main>
         </SidebarInset>
       </SidebarProvider>

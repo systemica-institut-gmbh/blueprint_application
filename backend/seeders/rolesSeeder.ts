@@ -29,7 +29,7 @@ export const rolesSeeder = async (): Promise<void> => {
   try {
     // Use Promise.all to seed the roles dynamically from the parsed array
     await Promise.all(
-      roles?.map((role) => roleSeeder(role.roleName, role.roleType))
+      roles?.map((role) => roleSeeder(role.name, Number(role.type)))
     );
   } catch (error) {
     // Handle any errors that occur during the seeding process
