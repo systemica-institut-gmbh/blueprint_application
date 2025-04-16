@@ -3,13 +3,15 @@ import { ThemeProvider } from "@/components/theme/theme-provider";
 import TanStackProvider from "@/contexts/Tanstack.context";
 import { ProfileProvider } from "@/contexts/Profile.context";
 import { Toaster } from "@/components/ui/sonner";
-import { Inter } from "next/font/google";
 import "./globals.css";
 
-const interSans = Inter({
-  variable: "--font-inter-sans",
+import { Inter_Tight } from "next/font/google";
+
+const interTight = Inter_Tight({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-inter-tight",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -23,8 +25,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={`${interSans.variable} antialiased`}>
+    <html lang="en" suppressHydrationWarning className={interTight.variable}>
+      <body className="font-sans antialiased">
         <TanStackProvider>
           <ThemeProvider
             attribute="class"
