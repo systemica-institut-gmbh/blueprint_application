@@ -133,6 +133,7 @@ app.use("*", (req, res, next) => {
 // routes params which you want to exclude
 const excludedRoutes = [
   "/api/auth/signup",
+  "/api/auth/passkey/options",
   "/api/auth/signup/otp",
   "/api/auth/signup/verify-otp",
   "/api/auth/google/redirect",
