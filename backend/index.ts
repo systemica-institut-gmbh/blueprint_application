@@ -132,9 +132,14 @@ app.use("*", (req, res, next) => {
 
 // routes params which you want to exclude
 const excludedRoutes = [
+  "/api/auth/signup/otp",
+  "/api/auth/signup/verify-otp",
+  "/api/auth/passkey/options",
+  "/api/auth/signup",
   "/api/auth/signup/email",
   "/api/auth/signup/google",
   "/api/auth/google",
+  "/api/auth/auth-options",
   "/api/auth/signin/email",
   "/api/auth/recovery/codes",
   "/api/auth/signin/first-factor",
@@ -161,11 +166,6 @@ const excludedRoutes = [
   "/api/calDav/getBookingDataByToken/:token",
   "/api/calDav/updateAppointmentBooking",
   "/api/calDav/deleteAppointmentBooking/:token",
-  "/api/auth/auth-options",
-  "/api/auth/signup/otp",
-  "/api/auth/signup/verify-otp",
-  "/api/auth/passkey/options",
-  "/api/auth/signup"
 ];
 
 // Use middleware to validate token and pass
