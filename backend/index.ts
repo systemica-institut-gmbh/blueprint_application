@@ -164,7 +164,8 @@ const excludedRoutes = [
   "/api/auth/auth-options",
   "/api/auth/signup/otp",
   "/api/auth/signup/verify-otp",
-  "/api/auth/passkey/options"
+  "/api/auth/passkey/options",
+  "/api/auth/signup"
 ];
 
 // Use middleware to validate token and pass
