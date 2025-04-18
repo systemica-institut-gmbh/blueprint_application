@@ -38,6 +38,19 @@ const groups = [
         paths: ["/dashboard/coupon"],
       },
       {
+        title: "Billing",
+        icon: Package,
+        url: "/dashboard/billing",
+        paths: ["/dashboard/billing"],
+      },
+      {
+        title: "Plans",
+        icon: Package,
+        url: "/dashboard/plans",
+        paths: ["/dashboard/plans"],
+      },
+
+      {
         title: "Tickets",
         icon: ReceiptText,
         url: "/dashboard/tickets",
