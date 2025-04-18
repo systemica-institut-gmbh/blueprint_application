@@ -101,19 +101,20 @@ const allowUrls = process.env.ALLOW_ORIGINS || "[]"; // Ensure allowUrls is alwa
 const allowedOrigins: string[] = JSON.parse(allowUrls);
 
 const corsOptions: CorsOptions = {
-  // origin: (
-  //   origin: string | undefined,
-  //   callback: (err: Error | null, allow?: boolean) => void
-  // ) => {
-  //   if (!origin || allowedOrigins.includes(origin)) {
-  //     callback(null, true); // Allow the request
-  //   } else {
-  //     callback(new Error("Not allowed by CORS")); // Reject the request
-  //   }
-  // },
-  // methods: "GET,HEAD,PUT,PATCH,POST,DELETE", // Allow these HTTP methods
-  origin: ["http://localhost:3000"],
+  origin: (
+    origin: string | undefined,
+    callback: (err: Error | null, allow?: boolean) => void
+  ) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true); // Allow the request
+    } else {
+      callback(new Error("Not allowed by CORS")); // Reject the request
+    }
+  },
+  methods: "GET,HEAD,PUT,PATCH,POST,DELETE", // Allow these HTTP methods
   credentials: true, // Enable passing cookies, authorization headers, etc.
+  allowedHeaders: ["Content-Type", "x-access-token", "Authorization"],
+  exposedHeaders: ["x-access-token"],
 };
 
 app.use(cors(corsOptions));
