@@ -101,19 +101,20 @@ const allowUrls = process.env.ALLOW_ORIGINS || "[]"; // Ensure allowUrls is alwa
 const allowedOrigins: string[] = JSON.parse(allowUrls);
 
 const corsOptions: CorsOptions = {
-  // origin: (
-  //   origin: string | undefined,
-  //   callback: (err: Error | null, allow?: boolean) => void
-  // ) => {
-  //   if (!origin || allowedOrigins.includes(origin)) {
-  //     callback(null, true); // Allow the request
-  //   } else {
-  //     callback(new Error("Not allowed by CORS")); // Reject the request
-  //   }
-  // },
-  // methods: "GET,HEAD,PUT,PATCH,POST,DELETE", // Allow these HTTP methods
-  origin: ["http://localhost:3000"],
+  origin: (
+    origin: string | undefined,
+    callback: (err: Error | null, allow?: boolean) => void
+  ) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true); // Allow the request
+    } else {
+      callback(new Error("Not allowed by CORS")); // Reject the request
+    }
+  },
+  methods: "GET,HEAD,PUT,PATCH,POST,DELETE", // Allow these HTTP methods
   credentials: true, // Enable passing cookies, authorization headers, etc.
+  allowedHeaders: ["Content-Type", "x-access-token", "Authorization"],
+  exposedHeaders: ["x-access-token"],
 };
 
 app.use(cors(corsOptions));
@@ -132,9 +133,14 @@ app.use("*", (req, res, next) => {
 
 // routes params which you want to exclude
 const excludedRoutes = [
+  "/api/auth/signup/otp",
+  "/api/auth/signup/verify-otp",
+  "/api/auth/passkey/options",
+  "/api/auth/signup",
   "/api/auth/signup/email",
   "/api/auth/signup/google",
   "/api/auth/google",
+  "/api/auth/auth-options",
   "/api/auth/signin/email",
   "/api/auth/recovery/codes",
   "/api/auth/signin/first-factor",
@@ -161,10 +167,6 @@ const excludedRoutes = [
   "/api/calDav/getBookingDataByToken/:token",
   "/api/calDav/updateAppointmentBooking",
   "/api/calDav/deleteAppointmentBooking/:token",
-  "/api/auth/auth-options",
-  "/api/auth/signup/otp",
-  "/api/auth/signup/verify-otp",
-  "/api/auth/passkey/options",
 ];
 
 // Use middleware to validate token and pass

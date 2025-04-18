@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import TanStackProvider from "@/contexts/Tanstack.context";
-import { ProfileProvider } from "@/contexts/Profile.context";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 import { Inter_Tight } from "next/font/google";
+import { AuthProvider } from "@/contexts/Auth.context";
 
 const interTight = Inter_Tight({
   subsets: ["latin"],
@@ -35,7 +35,9 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <Toaster />
-            <ProfileProvider>{children}</ProfileProvider>
+            <AuthProvider>
+              {children}
+            </AuthProvider>
           </ThemeProvider>
         </TanStackProvider>
       </body>

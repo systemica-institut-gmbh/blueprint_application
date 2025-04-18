@@ -1,3 +1,5 @@
+"use client";
+
 import AuthenticationSteps from "@/components/pages/auth";
 
 export default function AuthPage() {

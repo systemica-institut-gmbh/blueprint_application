@@ -16,3 +16,19 @@ html {
 body {
   font-family: var(--font-sans);
 }
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.02);
+    opacity: 0.95;
+  }
+}
+
+.breathing {
+  animation: breathe 2.5s ease-in-out infinite;
+}
