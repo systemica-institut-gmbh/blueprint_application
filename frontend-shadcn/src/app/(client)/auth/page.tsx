@@ -1,6 +1,6 @@
 "use client";
 
-import AuthenticationSteps from "@/components/pages/auth";
+import AuthenticationSteps from "@/components/pages/auth/signup";
 
 export default function AuthPage() {
   return (
