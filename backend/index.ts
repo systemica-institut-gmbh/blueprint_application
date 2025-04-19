@@ -135,7 +135,8 @@ app.use("*", (req, res, next) => {
 const excludedRoutes = [
   "/api/auth/signup/otp",
   "/api/auth/signup/verify-otp",
-  "/api/auth/passkey/options",
+  "/api/auth/passkey/signup-options",
+  "/api/auth/passkey/signin-options",
   "/api/auth/signup",
   "/api/auth/signup/email",
   "/api/auth/signup/google",
