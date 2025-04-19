@@ -35,6 +35,7 @@ import { traceMiddleware } from "@blueprint/shared/middleware/requestTracingMidd
 import { initRequestTracing } from "@blueprint/shared/utils/OTelInstrumentation";
 import "./config/pdfConfig";
 import "./config/emailConfig";
+import { excludedRoutes } from "api/routes/excludedRoutes";
 
 const app = express();
 
@@ -130,46 +131,6 @@ app.use("*", (req, res, next) => {
   logger.info("blueprint API.");
   next();
 });
-
-// routes params which you want to exclude
-const excludedRoutes = [
-  "/api/auth/signup/otp",
-  "/api/auth/signup/verify-otp",
-  "/api/auth/passkey/signup-options",
-  "/api/auth/passkey/signin-options",
-  "/api/auth/signup",
-  "/api/auth/signup/email",
-  "/api/auth/signup/google",
-  "/api/auth/google/redirect",
-  "/api/auth/google",
-  "/api/auth/auth-options",
-  "/api/auth/signin/email",
-  "/api/auth/recovery/codes",
-  "/api/auth/signin/first-factor",
-  "/api/auth/signin/second-factor",
-  "/api/password/forgotPassword",
-  "/api/password/resetPassword",
-  "/api/totp/validateOtp",
-  "/api/cms/getAllByPageType",
-  "/api/cms/getByUrlTxt",
-  "/api/cms/getHomePage",
-  "/api/cookies/delete-all",
-  "/api/cookies/set-necessary",
-  "/api/ticket/createNewTicket",
-  "/api/fileSanitation/getSanitationToken",
-  "/api/cookies/set",
-  "/api/contact/create",
-  "/api/user/getById",
-  "/api/calDav/getEvents/creator/:creatorId",
-  "/api/calDav/getEvent/:calDavId",
-  "/api/externalUser/getCipher",
-  "/api/externalUser/getDataByCipher",
-  "/api/calDav/createAppointmentBooking",
-  "/api/calDav/getAvailableSlotsByDate",
-  "/api/calDav/getBookingDataByToken/:token",
-  "/api/calDav/updateAppointmentBooking",
-  "/api/calDav/deleteAppointmentBooking/:token",
-];
 
 // Use middleware to validate token and pass
 app.use(authMiddleware(excludedRoutes));
