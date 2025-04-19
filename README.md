@@ -250,51 +250,44 @@ docker-compose -f docker-compose.dev.yml down --rmi all -v --remove-orphans
 docker compose -f docker-compose.dev.yml up --build
 ```
 
-## Data Retention Policy
+## Data Retention Policy Middleware
 
-Data Retention Policy in our ecosystem ensures a secure and efficient approach to data retention and deletion, balancing user control with system integrity.In our ecosystem Data Deletion Process involves in two phases.
+Data Retention Policy Middleware in our ecosystem allows us to attach a soft deletion and automated data retention policy to any Mongoose schema. Once applied, the plugin schedules retention email notifications and ultimately performs permanent deletion (cascade supported) after the configured retention period.In our ecosystem Data Deletion Process involves in two phases.
 
 1. **Soft Delete** :
 
-   - **Trigger** : Initiated by the user's delete action.
-   - **Recovery** : Users can restore their account within a 30-day grace period by:
+   - **Trigger** : Initiated from the `backend api` level using the `softDelete()` method.
+   - **Behavior** : During this period,data remains in the trash for a specific period of time and
+      - user's will receive schedule customizable retention emails (e.g., 30, 14, 7, 3, 0 days before deletion).
+      - Automatically delete data after the retention period.
+      - We can Override email templates for different models.
+      - Retention Policy can be Apply to any schema: User, Ticket, Invoice, etc.
+
+   - **Recovery** : Users can restore their account or specific data (e.g. ticket or invoice) if they want via
      - Recovering through the dashboard.
      - Contacting customer support.
-   - **Behavior** : During this period, the user's data remains in the trash and can be recovered anytime within 30 days.
 
 2. **Hard Delete** :
-   - **Trigger** : Automatic after the 30-day grace period ends.
+   - **Trigger** : Automatic after the retention period ends.
    - **Effect** : Permanent data deletion with no backup.
-   - **Responsibility** : Managed by the DevOps team.
 
-### Extensibility
+### How it Works
 
-Currently, the data retention policy is implemented for the following entities:
+- Plugin Attachment: Applied to any schema via `applyDataRetentionPlugin(schema, options)`.
+- Soft Deletion Trigger: When `.softDelete()`is called on a document:
+   - Marks `isDeleted = true`
+   - Sets `deletedAt` and calculates `expireAt` based on `retentionDays`
 
-- User
-- Ticket
-- Invoice
+- Initiates Retention Process:
+   - Schedules retention emails at defined intervals
+   - Each email includes dynamic content (e.g., days remaining,template message)
+   - Schedules a final deletion job (optionally with cascade support)
 
-This can be extended to additional entities if required in the future.
-
-### Notification Schedule
-
-If a user deletes their data, it will remain in the trash for 30 days. During this period, the user can recover their data at any time. If the data is not recovered, the system will send email notifications on the following days:
-
-- **7 Days After Soft Delete** : First email reminder sent.
-- **15 Days After Soft Delete** : Second email reminder sent.
-- **29 Days After Soft Delete** : Final email reminder sent.
-
-If the user recovers their data within this period, no further email notifications will be sent.
+- Cascade Deletion: When final deletion time hits, related data (e.g., tickets, invoices) can be removed via a model-specific function.
 
 ## File Retention Policy
 
 The data retention policy also ensures that any associated files (e.g., ticket attachments) are securely deleted during the hard delete phase.
-
-### File Deletion
-
-- When a Ticket or User is deleted, all associated files (e.g., ticket attachments) are removed using the `deleteFileProcessor`.
-- **Implementation**: The `deleteFileProcessor` communicates with BunnyCDN API to delete files from the storage zone.
 
 ## API Testing
 

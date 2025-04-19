@@ -13,7 +13,7 @@ import { exec } from "child_process";
 import morgan from "morgan";
 import session from "express-session";
 
-import { connectToDatabase } from "@blueprint/shared/config";
+import { connectToDatabase, initBullMQ } from "@blueprint/shared/config";
 import {
   apiLimiter,
   // authMiddleware,
@@ -22,7 +22,7 @@ import {
   cookieMiddleware,
   // refreshMiddleware,
 } from "@blueprint/shared/middleware";
-import { listenTicketReplyProcessor } from "@blueprint/backend/api/processors/email/listenTicketReplyProcessor";
+import { listenTicketReplyProcessor } from "@blueprint/backend/api/processors/ticket/listenTicketReplyProcessor";
 import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
 import {
   notFoundHandler,
@@ -139,6 +139,7 @@ const excludedRoutes = [
   "/api/auth/signup",
   "/api/auth/signup/email",
   "/api/auth/signup/google",
+  "/api/auth/google/redirect",
   "/api/auth/google",
   "/api/auth/auth-options",
   "/api/auth/signin/email",
@@ -176,32 +177,33 @@ app.use(authMiddleware(excludedRoutes));
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
 }
-listenTicketReplyProcessor();
-// Initializing vault
-initVault();
+(async () => {
+  // initialize BullMQ
+  const bull = initBullMQ();
 
-// Connect to the database
-connectToDatabase(
-  process.env.NODE_ENV !== "test" ? seedInitialDataProcessor : () => { }
-)
-  .then(() => {
-    // Use the routes with the "/api" prefix
-    app.use("/api", router);
+  // fetching all queues
+  await bull.fetchQueuesFromRedis();
 
-    app.get("/health", (req, res) => {
-      res.send("OK");
-    });
+  listenTicketReplyProcessor();
+  // Initializing vault
+  await initVault();
 
-    app.use(notFoundHandler);
-    app.use(globalErrorHandler);
+  // Connect to the database
+  await connectToDatabase(seedInitialDataProcessor);
+  // Use the routes with the "/api" prefix
+  app.use("/api", router);
 
-    // Start the server
-    if (process.env.NODE_ENV !== "test") {
-      app.listen(4000, () => logger.info(`Listening on port 4000`));
-    }
-  })
-  .catch((error) => {
-    logger.error("Failed to connect to the database:", error);
+  app.get("/health", (req, res) => {
+    res.send("OK");
   });
+
+  app.use(notFoundHandler);
+  app.use(globalErrorHandler);
+
+  // Start the server
+  if (process.env.NODE_ENV !== "test") {
+    app.listen(4000, () => logger.info(`Listening on port 4000`));
+  }
+})();
 
 export default app;
