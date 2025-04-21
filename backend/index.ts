@@ -139,6 +139,7 @@ app.use(authMiddleware(excludedRoutes));
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
 }
+
 (async () => {
   // initialize BullMQ
   const bull = initBullMQ();
