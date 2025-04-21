@@ -16,12 +16,12 @@ export function middleware(request: NextRequest) {
     const refreshToken = request.cookies.get('refreshToken')?.value;
 
     // If protected route and no refresh token
-    if (!refreshToken) {
-        const url = request.nextUrl.clone();
-        url.pathname = '/auth';
-        url.searchParams.set('next', pathname);
-        return NextResponse.redirect(url);
-    }
+    // if (!refreshToken) {
+    //     const url = request.nextUrl.clone();
+    //     url.pathname = '/auth';
+    //     url.searchParams.set('next', pathname);
+    //     return NextResponse.redirect(url);
+    // }
 
     return NextResponse.next();
 }

@@ -3,9 +3,9 @@ import { TicketStatusEnum } from "@blueprint/shared/interfaces/ticketInterface";
 
 export interface ITicket {
   _id: string;
-  ticketId: string;
+  ticket: string;
   title: string;
-  creatorId: {
+  creator: {
     email: string;
     _id: string;
   };
@@ -14,34 +14,34 @@ export interface ITicket {
   subject: string;
   status: TicketStatusEnum;
   followUpDate: string;
-  ownerId?: {
+  owner?: {
     _id: string;
     email: string;
     userRole: number;
   };
-  deviatedCreatorId?: {
+  deviatedCreator?: {
     _id: string;
     email: string;
     tel: string;
   };
-  categoryId: {
+  category: {
     _id: string;
     name: string;
   };
   [key: `idField${number}`]: string | undefined;
-  classification1Id?: {
+  classification1?: {
     name: string;
   };
-  classification2Id?: {
+  classification2?: {
     name: string;
   };
-  classification3Id?: {
+  classification3?: {
     name: string;
   };
-  classification4Id?: {
+  classification4?: {
     name: string;
   };
-  classification5Id?: {
+  classification5?: {
     name: string;
   };
   creatorUserDetails: {
@@ -198,11 +198,11 @@ export interface TimeKeeping {
   description: string;
   timeMs: string;
   date: string;
-  userId: {
+  user: {
     _id: string;
     email: string;
     userRole: number;
-    roleId: string;
+    role: string;
   };
   updatedAt: string;
   userDetails: {
