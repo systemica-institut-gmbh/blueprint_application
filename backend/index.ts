@@ -13,7 +13,7 @@ import { exec } from "child_process";
 import morgan from "morgan";
 import session from "express-session";
 
-import { connectToDatabase } from "@blueprint/shared/config";
+import { connectToDatabase, initBullMQ } from "@blueprint/shared/config";
 import {
   apiLimiter,
   // authMiddleware,
@@ -22,7 +22,7 @@ import {
   cookieMiddleware,
   // refreshMiddleware,
 } from "@blueprint/shared/middleware";
-import { listenTicketReplyProcessor } from "@blueprint/backend/api/processors/email/listenTicketReplyProcessor";
+import { listenTicketReplyProcessor } from "@blueprint/backend/api/processors/ticket/listenTicketReplyProcessor";
 import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
 import {
   notFoundHandler,
@@ -35,6 +35,7 @@ import { traceMiddleware } from "@blueprint/shared/middleware/requestTracingMidd
 import { initRequestTracing } from "@blueprint/shared/utils/OTelInstrumentation";
 import "./config/pdfConfig";
 import "./config/emailConfig";
+import { excludedRoutes } from "api/routes/excludedRoutes";
 
 const app = express();
 
@@ -131,44 +132,6 @@ app.use("*", (req, res, next) => {
   next();
 });
 
-// routes params which you want to exclude
-const excludedRoutes = [
-  "/api/auth/signup/otp",
-  "/api/auth/signup/verify-otp",
-  "/api/auth/passkey/options",
-  "/api/auth/signup",
-  "/api/auth/signup/email",
-  "/api/auth/signup/google",
-  "/api/auth/google",
-  "/api/auth/auth-options",
-  "/api/auth/signin/email",
-  "/api/auth/recovery/codes",
-  "/api/auth/signin/first-factor",
-  "/api/auth/signin/second-factor",
-  "/api/password/forgotPassword",
-  "/api/password/resetPassword",
-  "/api/totp/validateOtp",
-  "/api/cms/getAllByPageType",
-  "/api/cms/getByUrlTxt",
-  "/api/cms/getHomePage",
-  "/api/cookies/delete-all",
-  "/api/cookies/set-necessary",
-  "/api/ticket/createNewTicket",
-  "/api/fileSanitation/getSanitationToken",
-  "/api/cookies/set",
-  "/api/contact/create",
-  "/api/user/getById",
-  "/api/calDav/getEvents/creator/:creatorId",
-  "/api/calDav/getEvent/:calDavId",
-  "/api/externalUser/getCipher",
-  "/api/externalUser/getDataByCipher",
-  "/api/calDav/createAppointmentBooking",
-  "/api/calDav/getAvailableSlotsByDate",
-  "/api/calDav/getBookingDataByToken/:token",
-  "/api/calDav/updateAppointmentBooking",
-  "/api/calDav/deleteAppointmentBooking/:token",
-];
-
 // Use middleware to validate token and pass
 app.use(authMiddleware(excludedRoutes));
 // app.use(refreshMiddleware(excludedRoutes));
@@ -176,32 +139,34 @@ app.use(authMiddleware(excludedRoutes));
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
 }
-listenTicketReplyProcessor();
-// Initializing vault
-initVault();
 
-// Connect to the database
-connectToDatabase(
-  process.env.NODE_ENV !== "test" ? seedInitialDataProcessor : () => { }
-)
-  .then(() => {
-    // Use the routes with the "/api" prefix
-    app.use("/api", router);
+(async () => {
+  // initialize BullMQ
+  const bull = initBullMQ();
 
-    app.get("/health", (req, res) => {
-      res.send("OK");
-    });
+  // fetching all queues
+  await bull.fetchQueuesFromRedis();
 
-    app.use(notFoundHandler);
-    app.use(globalErrorHandler);
+  listenTicketReplyProcessor();
+  // Initializing vault
+  await initVault();
 
-    // Start the server
-    if (process.env.NODE_ENV !== "test") {
-      app.listen(4000, () => logger.info(`Listening on port 4000`));
-    }
-  })
-  .catch((error) => {
-    logger.error("Failed to connect to the database:", error);
+  // Connect to the database
+  await connectToDatabase(seedInitialDataProcessor);
+  // Use the routes with the "/api" prefix
+  app.use("/api", router);
+
+  app.get("/health", (req, res) => {
+    res.send("OK");
   });
+
+  app.use(notFoundHandler);
+  app.use(globalErrorHandler);
+
+  // Start the server
+  if (process.env.NODE_ENV !== "test") {
+    app.listen(4000, () => logger.info(`Listening on port 4000`));
+  }
+})();
 
 export default app;

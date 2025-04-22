@@ -104,7 +104,7 @@ export const contactSeeder = async (): Promise<void> => {
       await Promise.all(
         cmsKit.map(async (itemKit, i: number) => {
           const kitData = new CmsKit({
-            cmsId: cmsId,
+            cms: cmsId,
             componentName: itemKit.component,
             componentArr: JSON.stringify(itemKit.componentArr) || null,
             componentObj: JSON.stringify(itemKit.componentObj) || null,
