@@ -83,7 +83,7 @@ app.use(
 );
 
 // Middleware to parse cookies
-app.use(cookieParser());
+app.use(cookieParser(process.env.COOKIE_SECRET || "your-cookie-secret"));
 
 app.use(cookieMiddleware);
 
