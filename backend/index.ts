@@ -22,7 +22,7 @@ import {
   cookieMiddleware,
   // refreshMiddleware,
 } from "@blueprint/shared/middleware";
-import { listenTicketReplyProcessor } from "@blueprint/backend/api/processors/email/listenTicketReplyProcessor";
+import { listenTicketReplyProcessor } from "@blueprint/backend/api/processors/ticket/listenTicketReplyProcessor";
 import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
 import {
   notFoundHandler,
