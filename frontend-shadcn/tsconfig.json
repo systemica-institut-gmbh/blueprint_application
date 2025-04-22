@@ -1,0 +1,80 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "paths": {
+      "@tanstack/react-query": [
+        "../blueprint/frontend-shadcn/node_modules/@tanstack/react-query"
+      ],
+      "@/*": [
+        "./src/*",
+        "../blueprint/frontend-shadcn/src/*"
+      ],
+      "@components/*": [
+        "../blueprint/frontend-shadcn/src/components/*"
+      ],
+      "@blueprint/frontend/ui/*": [
+        "../blueprint/frontend-shadcn/src/components/ui/*"
+      ],
+      "@blueprint/frontend/typography/*": [
+        "../blueprint/frontend-shadcn/src/components/typography/*"
+      ],
+      "@blueprint/frontend/pages/*": [
+        "../blueprint/frontend-shadcn/src/components/pages/*"
+      ],
+      "@blueprint/frontend/header/*": [
+        "../blueprint/frontend-shadcn/src/components/header/*"
+      ],
+      "@blueprint/frontend/footer/*": [
+        "../blueprint/frontend-shadcn/src/components/footer/*"
+      ],
+      "@blueprint/frontend/sidebar/*": [
+        "../blueprint/frontend-shadcn/src/components/sidebar/*"
+      ],
+      "@blueprint/frontend/theme/*": [
+        "../blueprint/frontend-shadcn/src/components/theme/*"
+      ],
+      "@blueprint/frontend/others/*": [
+        "../blueprint/frontend-shadcn/src/components/others/*"
+      ],
+      "@blueprint/frontend/hooks/*": [
+        "../blueprint/frontend-shadcn/src/hooks/*"
+      ],
+      "@blueprint/frontend/lib/*": [
+        "../blueprint/frontend-shadcn/src/lib/*"
+      ],
+      "@blueprint/frontend/contexts/*": [
+        "../blueprint/frontend-shadcn/src/contexts/*"
+      ],
+    }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
+}

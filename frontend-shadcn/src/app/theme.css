@@ -1,0 +1,67 @@
+@import "tailwindcss";
+@source "../../../blueprint/frontend-shadcn/src";
+
+@theme inline {
+  --color-primary-hover: var(--primary-hover);
+
+  --color-heading: var(--heading);
+  --color-muted-strong: var(--muted-strong);
+}
+
+:root {
+  --primary: #2b86fc;
+  --primary-hover: #1f6ad9;
+  --primary-foreground: #ffffff;
+  --ring: var(--primary);
+  --sidebar-primary: var(--primary);
+  --sidebar-ring: var(--primary);
+  --ring: var(--primary);
+  --sidebar-ring: var(--primary);
+
+  --muted: #f6f6f7;
+  --muted-foreground: #707070;
+  --accent: var(--muted);
+  --sidebar-accent: var(--muted);
+  --foreground: #0e0e0e;
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --sidebar-foreground: var(--foreground);
+
+  --heading: #0e0e0e;
+  --muted-strong: #3c3c3c;
+}
+
+.dark {
+  --primary: #2b86fc;
+  --primary-hover: #1f6ad9;
+  --primary-foreground: #ffffff;
+  --ring: var(--primary);
+  --sidebar-primary: var(--primary);
+  --sidebar-ring: var(--primary);
+  --ring: var(--primary);
+  --sidebar-ring: var(--primary);
+
+  /* START */
+  /* This is converted hex from shadcn globals.css to just override */
+  --muted: #27272a;
+  --muted-foreground: #9f9fa9;
+  --accent: var(--muted);
+  --sidebar-accent: var(--muted);
+  --foreground: #fafafa;
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --sidebar-foreground: var(--foreground);
+  /* END */
+
+  --heading: #f1f1f1;
+  --muted-strong: #f1f1f1;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}

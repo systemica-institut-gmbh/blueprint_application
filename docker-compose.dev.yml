@@ -39,6 +39,26 @@ services:
       - WATCHPACK_POLLING=true
     restart: on-failure
 
+  frontend-shadcn:
+    container_name: frontend-shadcn
+    build:
+      context: .
+      dockerfile: ./docker/development/Dockerfile.frontend-shadcn.dev
+    ports:
+      - 3002:3002
+    depends_on:
+      - backend
+    networks:
+      - blueprint-application-dev
+    volumes:
+      - ./:/usr/src/app
+      - /usr/src/app/frontend-shadcn/node_modules
+      - ./frontend-shadcn/public:/usr/src/app/frontend-shadcn/public
+    environment:
+      - WATCHPACK_POLLING=true
+      - PORT=3002
+    restart: on-failure
+
   backend:
     container_name: backend
     build:

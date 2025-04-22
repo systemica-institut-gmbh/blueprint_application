@@ -35,6 +35,7 @@ import { traceMiddleware } from "@blueprint/shared/middleware/requestTracingMidd
 import { initRequestTracing } from "@blueprint/shared/utils/OTelInstrumentation";
 import "./config/pdfConfig";
 import "./config/emailConfig";
+import { excludedRoutes } from "api/routes/excludedRoutes";
 
 const app = express();
 
@@ -101,19 +102,20 @@ const allowUrls = process.env.ALLOW_ORIGINS || "[]"; // Ensure allowUrls is alwa
 const allowedOrigins: string[] = JSON.parse(allowUrls);
 
 const corsOptions: CorsOptions = {
-  // origin: (
-  //   origin: string | undefined,
-  //   callback: (err: Error | null, allow?: boolean) => void
-  // ) => {
-  //   if (!origin || allowedOrigins.includes(origin)) {
-  //     callback(null, true); // Allow the request
-  //   } else {
-  //     callback(new Error("Not allowed by CORS")); // Reject the request
-  //   }
-  // },
-  // methods: "GET,HEAD,PUT,PATCH,POST,DELETE", // Allow these HTTP methods
-  origin: ["http://localhost:3000"],
+  origin: (
+    origin: string | undefined,
+    callback: (err: Error | null, allow?: boolean) => void
+  ) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true); // Allow the request
+    } else {
+      callback(new Error("Not allowed by CORS")); // Reject the request
+    }
+  },
+  methods: "GET,HEAD,PUT,PATCH,POST,DELETE", // Allow these HTTP methods
   credentials: true, // Enable passing cookies, authorization headers, etc.
+  allowedHeaders: ["Content-Type", "x-access-token", "Authorization"],
+  exposedHeaders: ["x-access-token"],
 };
 
 app.use(cors(corsOptions));
@@ -130,43 +132,6 @@ app.use("*", (req, res, next) => {
   next();
 });
 
-// routes params which you want to exclude
-const excludedRoutes = [
-  "/api/auth/signup",
-  "/api/auth/passkey/options",
-  "/api/auth/signup/otp",
-  "/api/auth/signup/verify-otp",
-  "/api/auth/google/redirect",
-  "/api/auth/google",
-  "/api/auth/signin/email",
-  "/api/auth/recovery/codes",
-  "/api/auth/signin/first-factor",
-  "/api/auth/signin/second-factor",
-  "/api/password/forgotPassword",
-  "/api/password/resetPassword",
-  "/api/totp/validateOtp",
-  "/api/cms/getAllByPageType",
-  "/api/cms/getByUrlTxt",
-  "/api/cms/getHomePage",
-  "/api/cookies/delete-all",
-  "/api/cookies/set-necessary",
-  "/api/ticket/createNewTicket",
-  "/api/fileSanitation/getSanitationToken",
-  "/api/cookies/set",
-  "/api/contact/create",
-  "/api/user/getById",
-  "/api/calDav/getEvents/creator/:creatorId",
-  "/api/calDav/getEvent/:calDavId",
-  "/api/externalUser/getCipher",
-  "/api/externalUser/getDataByCipher",
-  "/api/calDav/createAppointmentBooking",
-  "/api/calDav/getAvailableSlotsByDate",
-  "/api/calDav/getBookingDataByToken/:token",
-  "/api/calDav/updateAppointmentBooking",
-  "/api/calDav/deleteAppointmentBooking/:token",
-  "/api/auth/auth-options",
-];
-
 // Use middleware to validate token and pass
 app.use(authMiddleware(excludedRoutes));
 // app.use(refreshMiddleware(excludedRoutes));
@@ -174,6 +139,7 @@ app.use(authMiddleware(excludedRoutes));
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
 }
+
 (async () => {
   // initialize BullMQ
   const bull = initBullMQ();
