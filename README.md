@@ -250,45 +250,6 @@ docker-compose -f docker-compose.dev.yml down --rmi all -v --remove-orphans
 docker compose -f docker-compose.dev.yml up --build
 ```
 
-## Data Retention Policy Middleware
-
-Data Retention Policy Middleware in our ecosystem allows us to attach a soft deletion and automated data retention policy to any Mongoose schema. Once applied, the plugin schedules retention email notifications and ultimately performs permanent deletion (cascade supported) after the configured retention period.In our ecosystem Data Deletion Process involves in two phases.
-
-1. **Soft Delete** :
-
-   - **Trigger** : Initiated from the `backend api` level using the `softDelete()` method.
-   - **Behavior** : During this period,data remains in the trash for a specific period of time and
-      - user's will receive schedule customizable retention emails (e.g., 30, 14, 7, 3, 0 days before deletion).
-      - Automatically delete data after the retention period.
-      - We can Override email templates for different models.
-      - Retention Policy can be Apply to any schema: User, Ticket, Invoice, etc.
-
-   - **Recovery** : Users can restore their account or specific data (e.g. ticket or invoice) if they want via
-     - Recovering through the dashboard.
-     - Contacting customer support.
-
-2. **Hard Delete** :
-   - **Trigger** : Automatic after the retention period ends.
-   - **Effect** : Permanent data deletion with no backup.
-
-### How it Works
-
-- Plugin Attachment: Applied to any schema via `applyDataRetentionPlugin(schema, options)`.
-- Soft Deletion Trigger: When `.softDelete()`is called on a document:
-   - Marks `isDeleted = true`
-   - Sets `deletedAt` and calculates `expireAt` based on `retentionDays`
-
-- Initiates Retention Process:
-   - Schedules retention emails at defined intervals
-   - Each email includes dynamic content (e.g., days remaining,template message)
-   - Schedules a final deletion job (optionally with cascade support)
-
-- Cascade Deletion: When final deletion time hits, related data (e.g., tickets, invoices) can be removed via a model-specific function.
-
-## File Retention Policy
-
-The data retention policy also ensures that any associated files (e.g., ticket attachments) are securely deleted during the hard delete phase.
-
 ## API Testing
 
 API testing in our ecosystem involves two phases to ensure thorough validation and maintain consistency across environments. We use **Vitest** and **Supertest** for API testing.
