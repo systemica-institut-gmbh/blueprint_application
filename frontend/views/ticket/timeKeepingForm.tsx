@@ -12,7 +12,7 @@ import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { createTicketKeepingService } from "@blueprint/frontend/services/ticket/ticketService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import SingleDatePicker from '@blueprint/frontend/components/datePicker/singleDatePicker';
-import { convertToMilliseconds } from "@blueprint/shared/utils/timeConversion";
+import { convertToMilliseconds } from "@blueprint/shared/utils/datetime";
 
 export default function TimeKeepingForm({
   ticket,

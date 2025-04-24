@@ -12,17 +12,23 @@ import { themeMessages } from "@blueprint/shared/constants";
 import CalendarWeeklyScheduler from "@blueprint/frontend/components/calendar/calendarWeeklyScheduler";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import H2 from "@blueprint/frontend/components/h2/h2";
-import { getDayFromDate } from "@blueprint/shared/utils/getDayFromDate"
+import { getDayFromDate } from "@blueprint/shared/utils/datetime";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { getDateFromDay } from "@blueprint/shared/utils/getDateFromDay";
-import { weekDayIndexMap } from "@blueprint/shared/utils/weekDayIndexMap";
+import { getDateFromDay, weekDayIndexMap } from "@blueprint/shared/utils/datetime";
 import Confirmation from "@blueprint/frontend/components/confirmation/confirmation";
-import { UserAvailability } from "@blueprint/shared/interfaces/authInterface"
 import TimePickerInput from "@blueprint/frontend/components/timePicker/timePicker";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import { AdminLayout } from "components/layout/layout";
 import ServiceSelection from "views/scheduling/weeklyPlan/serviceSelection";
 import { AuthContext } from "context/auth.context";
+
+interface UserAvailability {
+    _id?: string; // optional, only for existing availabilities
+    day: string; // e.g., "Monday", "Tuesday", etc.
+    startTime: string; // format: "HH:mm", e.g., "09:00"
+    endTime: string;   // format: "HH:mm", e.g., "17:00"
+    services: string[]; // array of service IDs (as strings)
+}
 
 /**
  * WeeklyPlan component is responsible for displaying the scheduling calendar and handling the service selection process.
