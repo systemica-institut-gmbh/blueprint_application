@@ -42,7 +42,7 @@ import {
   getByIdService,
 } from "@blueprint/frontend/services/user/userService";
 import { TimeKeeping } from "@blueprint/shared/interfaces/ticketInterface";
-import { msToHours, convertToMilliseconds } from "@blueprint/shared/utils/timeConversion";
+import { msToHours, convertToMilliseconds } from "@blueprint/shared/utils/datetime";
 import PrimaryDropdownSelect from "@blueprint/frontend/components/filterButton/filterButton";
 import { AdminLayout } from "components/layout/layout";
 import TicketDetailsRightSidebar from "views/ticket/detailsRightSidebar";

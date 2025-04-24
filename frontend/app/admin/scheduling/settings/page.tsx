@@ -10,7 +10,7 @@ import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookFo
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { SchedulingSetting } from "@blueprint/shared/interfaces/calDavInterface";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { formatTimeToHHMM } from '@blueprint/shared/utils/formatTimeToHHMM'
+import { formatDateToHHMM } from '@blueprint/shared/utils/datetime';
 import PrivateRoute from "components/privateRoute/privateRoute";
 import { AdminLayout } from "components/layout/layout";
 import SettingsForm from "views/scheduling/settings";
@@ -37,8 +37,8 @@ const SchedulingSettingsMain = () => {
 
             // Prepare the payload with formatted times and other settings
             const payload = {
-                startTime: formatTimeToHHMM(parsedStartTime), // Format start time
-                endTime: formatTimeToHHMM(parsedEndTime), // Format end time
+                startTime: formatDateToHHMM(parsedStartTime), // Format start time
+                endTime: formatDateToHHMM(parsedEndTime), // Format end time
                 availableOnWeekend: data?.availableOnWeekend || false, // Weekend availability setting
                 personalInfo: data?.personalInfo, // Personal information
                 address: data?.address, // Address setting
