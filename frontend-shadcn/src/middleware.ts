@@ -4,6 +4,7 @@ import type { NextRequest } from "next/server";
 // Publicly accessible routes (login, register, etc.)
 const publicRoutes = [
   "/auth",
+  "/examples",
   "/n",
   "/_next",
   "/api",

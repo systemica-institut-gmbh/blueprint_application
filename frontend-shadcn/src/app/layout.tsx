@@ -35,9 +35,7 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <Toaster />
-            <AuthProvider>
-              {children}
-            </AuthProvider>
+            <AuthProvider>{children}</AuthProvider>
           </ThemeProvider>
         </TanStackProvider>
       </body>
