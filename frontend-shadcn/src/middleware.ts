@@ -27,7 +27,6 @@ export function middleware(request: NextRequest) {
   if (!refreshToken) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth";
-    url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }
 
