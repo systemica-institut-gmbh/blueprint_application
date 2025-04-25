@@ -18,6 +18,7 @@ export const excludedRoutes = [
     "/api/auth/method-change",
     "/api/auth/forgot-password",
     "/api/auth/reset-password",
+    "/api/auth/refresh",
     "/api/totp/validateOtp",
     "/api/cms/getAllByPageType",
     "/api/cms/getByUrlTxt",
