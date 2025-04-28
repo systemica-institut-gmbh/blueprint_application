@@ -15,24 +15,20 @@ import session from "express-session";
 
 import { connectToDatabase } from "@blueprint/shared/config/databaseConfig";
 import { initBullMQ } from "@blueprint/shared/config/bullMQConfig";
-import {
-  apiLimiter,
-  // authMiddleware,
-  authMiddleware,
-  maintenanceMiddleware,
-  cookieMiddleware,
-  // refreshMiddleware,
-} from "@blueprint/shared/middleware";
+import { apiLimiter } from "@blueprint/shared/middleware/security/rateLimiterMiddleware";
+import { authMiddleware } from "@blueprint/shared/middleware/security/newAuthMiddleware";
+import { maintenanceMiddleware } from "@blueprint/shared/middleware/maintenance/maintenanceMiddleware";
+import { cookieMiddleware } from "@blueprint/shared/middleware/cookie/cookieMiddleware";
 import { listenTicketReplyProcessor } from "@blueprint/backend/api/processors/ticket/listenTicketReplyProcessor";
 import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
 import {
   notFoundHandler,
   globalErrorHandler,
-} from "@blueprint/shared/middleware/errorMiddleware";
+} from "@blueprint/shared/middleware/error/errorMiddleware";
 import { seedInitialDataProcessor } from "api/processor/seeders/seedInitialDataProcessor";
 import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
 import { router } from "./api/routes";
-import { traceMiddleware } from "@blueprint/shared/middleware/requestTracingMiddleware";
+import { traceMiddleware } from "@blueprint/shared/middleware/logging/requestTracingMiddleware";
 import { initRequestTracing } from "@blueprint/shared/utils/OTelInstrumentation";
 import "./config/pdfConfig";
 import "./config/emailConfig";
