@@ -4,7 +4,7 @@ loadConfig(__dirname); // Load worker/.env last
 loadConfig(__dirname, "..", "shared"); // Load shared/.env
 
 import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
-import { connectToDatabase } from "@blueprint/shared/config";
+import { connectToDatabase } from "@blueprint/shared/config/databaseConfig";
 import { initBullMQInstance } from "@blueprint/worker/config/bullMQConfig";
 import logger from "@blueprint/shared/utils/logger";
 

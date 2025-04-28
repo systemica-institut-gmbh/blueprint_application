@@ -1,5 +1,8 @@
 import axios from "axios";
-import { PageSettingValues, UpdateSettingsParams } from "@blueprint/shared/interfaces/cmsInterface";
+import {
+  PageSettingValues,
+  UpdateSettingsParams,
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
 
 /**
@@ -9,8 +12,15 @@ import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
  * @param searchQuery - The search query string to filter results.
  * @returns The response from the API call.
  */
-export const getAllService = async (pagenum: number, limit: string | undefined, type: string, searchQuery: string) => {
-  return await axiosInstance.get(`/cms/getAll?page=${pagenum}&limit=${limit}&type=${type}&search=${searchQuery.trim()}`);
+export const getAllService = async (
+  pagenum: number,
+  limit: string | undefined,
+  type: string,
+  searchQuery: string
+) => {
+  return await axiosInstance.get(
+    `/cms/getAll?page=${pagenum}&limit=${limit}&type=${type}&search=${searchQuery.trim()}`
+  );
 };
 
 /**
@@ -20,7 +30,10 @@ export const getAllService = async (pagenum: number, limit: string | undefined, 
  * @param payload.pageType - The page type to filter by.
  * @returns The response from the API call.
  */
-export const getAllByPageTypeService = async (payload: { kit: number; pageType: number }) => await axiosInstance.post(`/cms/getAllByPageType`, payload);
+export const getAllByPageTypeService = async (payload: {
+  kit: number;
+  pageType: number;
+}) => await axiosInstance.post(`/cms/getAllByPageType`, payload);
 
 /**
  * Fetches an item by its URL text.
@@ -28,7 +41,9 @@ export const getAllByPageTypeService = async (payload: { kit: number; pageType: 
  * @param fromData.urlTxt - The URL text to search for.
  * @returns The response from the API call.
  */
-export const getByUrlTxtService = async (fromData: { urlTxt: string | string[] }) => {
+export const getByUrlTxtService = async (fromData: {
+  urlTxt: string | string[];
+}) => {
   return await axiosInstance.post(`/cms/getByUrlTxt`, fromData);
 };
 
@@ -38,7 +53,9 @@ export const getByUrlTxtService = async (fromData: { urlTxt: string | string[] }
  * @param payload.id - The ID of the item to fetch.
  * @returns The response from the API call.
  */
-export const getByIdService = async (payload: { id: string | string[] | undefined }) => {
+export const getByIdService = async (payload: {
+  id: string | string[] | undefined;
+}) => {
   return await axiosInstance.post(`/cms/getById`, payload);
 };
 
@@ -49,7 +66,10 @@ export const getByIdService = async (payload: { id: string | string[] | undefine
  * @param payload.id - The ID of the item to check. Can be undefined.
  * @returns The response from the API call.
  */
-export const checkPageExistService = async (payload: { urlTxt: string; id: string | undefined }) => {
+export const checkPageExistService = async (payload: {
+  urlTxt: string;
+  id: string | undefined;
+}) => {
   return await axiosInstance.post(`/cms/checkPageExist`, payload);
 };
 
@@ -85,7 +105,10 @@ export const updateSettingsService = async (payload: UpdateSettingsParams) => {
  * @param payload.kit - The new kit data.
  * @returns The response from the API call.
  */
-export const updateKitService = async (payload: { id: string | string[]; kit: string }) => {
+export const updateKitService = async (payload: {
+  id: string | string[];
+  kit: string;
+}) => {
   return await axiosInstance.post("/cms/updateKit", payload);
 };
 
@@ -97,7 +120,9 @@ export const updateKitService = async (payload: { id: string | string[]; kit: st
  * @param payload.data.filename - The name of the file to be deleted.
  * @returns The response from the API call.
  */
-export const deleteFileService = async (payload: { data: { path: string; filename: string } }) => {
+export const deleteFileService = async (payload: {
+  data: { path: string; filename: string };
+}) => {
   return await axiosInstance.delete(`/cms/deleteFile`, { data: payload });
 };
 
@@ -116,7 +141,9 @@ export const saveService = async (payload: PageSettingValues) => {
  * @returns The response from the API call.
  */
 export const deleteByIdService = async (deleteId: string | null) => {
-  return await axiosInstance.delete(`/cms/deleteById`, { data: { id: deleteId } });
+  return await axiosInstance.delete(`/cms/deleteById`, {
+    data: { id: deleteId },
+  });
 };
 
 /**
@@ -128,5 +155,8 @@ export const getHomePageService = async () => {
 };
 
 export const getPageDataByUrlTxtService = async (id: string) => {
-  return await axios.post(`${process.env.NEXT_PUBLIC_CLIENT_API_URL}/cms/getByUrlTxt`, { urlTxt: id });
+  return await axios.post(
+    `${process.env.NEXT_PUBLIC_CLIENT_API_URL}/cms/getByUrlTxt`,
+    { urlTxt: id }
+  );
 };

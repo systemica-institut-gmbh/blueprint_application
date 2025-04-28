@@ -4,8 +4,11 @@ import React, { useCallback, useContext, useEffect, useState } from "react";
 import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import { Autocomplete } from "@mui/material";
-import { getTicketCategories, updateCategory } from "@blueprint/frontend/services/ticket/ticketService";
-import { ITicket } from "@blueprint/shared/interfaces/ticketInterface";
+import {
+  getTicketCategories,
+  updateCategory,
+} from "@blueprint/frontend/services/ticket/ticketService";
+import { ITicket } from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import { EditIcon } from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
@@ -19,7 +22,7 @@ export default function CategoryBox({
   ticket: Omit<ITicket, "creatorId"> | null;
   fetchTicketData: () => void;
 }) {
-  const router = useRouter()
+  const router = useRouter();
   const { state: AuthState } = useContext(AuthContext) || {
     state: { roleData: null }, // Initialize roleData with null
   };
@@ -102,7 +105,10 @@ export default function CategoryBox({
       {
         <div className="px-4 py-2">
           <p className="text-sm">
-            {typeof ticket?.categoryId === "object" && "name" in ticket.categoryId ? ticket.categoryId.name : "N/A"}
+            {typeof ticket?.categoryId === "object" &&
+            "name" in ticket.categoryId
+              ? ticket.categoryId.name
+              : "N/A"}
           </p>
         </div>
       }

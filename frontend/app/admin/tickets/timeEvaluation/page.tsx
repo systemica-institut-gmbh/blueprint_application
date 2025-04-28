@@ -3,12 +3,26 @@
 import { useCallback, useContext, useEffect, useState, useRef } from "react";
 import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
-import { getClassifications, getAllIdPropertyValues } from "@blueprint/frontend/services/ticket/ticketService";
+import {
+  getClassifications,
+  getAllIdPropertyValues,
+} from "@blueprint/frontend/services/ticket/ticketService";
 import { getAllUserAndAnonUsers } from "@blueprint/frontend/services/user/userService";
-import { getTicketIdProperties, getAllTimeEvaluation } from "@blueprint/frontend/services/ticket/ticketService";
+import {
+  getTicketIdProperties,
+  getAllTimeEvaluation,
+} from "@blueprint/frontend/services/ticket/ticketService";
 import { TimeEvaluationRender } from "views/ticket/timeEvaluationRender";
-import { formatDateRange, jsonToCSVDownload } from "@blueprint/frontend/utils/tickets";
-import { FlattenedTicketForCSV, TicketForCsv, TicketProperty, FilterOptions } from "@blueprint/shared/interfaces/ticketInterface";
+import {
+  formatDateRange,
+  jsonToCSVDownload,
+} from "@blueprint/frontend/utils/tickets";
+import {
+  FlattenedTicketForCSV,
+  TicketForCsv,
+  TicketProperty,
+  FilterOptions,
+} from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AuthContext } from "context/auth.context";
 
@@ -62,17 +76,17 @@ const TimeEvaluation = () => {
       searchPersons:
         filterOptions.person?.length > 0
           ? Array.from(
-            new Set(
-              filterOptions.person
-                .map((personLabel) => {
-                  const user = userAndAnonUsers.find(
-                    (u) => u.label === personLabel
-                  );
-                  return user?.value;
-                })
-                .filter((id): id is string => !!id)
+              new Set(
+                filterOptions.person
+                  .map((personLabel) => {
+                    const user = userAndAnonUsers.find(
+                      (u) => u.label === personLabel
+                    );
+                    return user?.value;
+                  })
+                  .filter((id): id is string => !!id)
+              )
             )
-          )
           : undefined,
       duration: filterOptions.duration
         ? filterOptions.duration.join(",")

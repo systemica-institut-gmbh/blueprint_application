@@ -4,7 +4,7 @@ import { useContext } from "react";
 import { ColorResult } from "react-color";
 import { themeInputSizes } from "@blueprint/frontend/constants/inputSizes";
 import { themeMessages } from "@blueprint/shared/constants";
-import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
+import { UserSettingValues } from "@blueprint/shared/interfaces/user/userInterface";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import FileUpload from "@blueprint/frontend/components/fileUpload/fileUpload";
 import ColorPicker from "@blueprint/frontend/components/colorPicker/colorPicker";
@@ -52,7 +52,13 @@ const PracticalDetails: React.FC<{
     const file = fileInput.files?.[0];
 
     // Check if the file has an allowed extension and its size is less than or equal to 1MB
-    if (file && ["image/svg+xml", "image/png", "image/jpeg", "image/jpg"].includes(file.type) && file.size <= 1024 * 1024) {
+    if (
+      file &&
+      ["image/svg+xml", "image/png", "image/jpeg", "image/jpg"].includes(
+        file.type
+      ) &&
+      file.size <= 1024 * 1024
+    ) {
       // Clear any existing error on logo
       clearErrors("logo");
       setLogoName(file.name);
@@ -74,7 +80,9 @@ const PracticalDetails: React.FC<{
 
   return (
     <>
-      <p className={`font-bold text-xl text-color0E0E0E interFonts pt-10 pb-6`}>Praxisangaben und Personalisierung</p>
+      <p className={`font-bold text-xl text-color0E0E0E interFonts pt-10 pb-6`}>
+        Praxisangaben und Personalisierung
+      </p>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="md:col-span-1">
           <TextInput
@@ -118,7 +126,10 @@ const PracticalDetails: React.FC<{
             id="Primärfarbe"
             label="Primärfarbe [optional]"
             InputLabelProps={{
-              shrink: watch("primärfarbe") || authStateUserData?.primärfarbe ? true : undefined,
+              shrink:
+                watch("primärfarbe") || authStateUserData?.primärfarbe
+                  ? true
+                  : undefined,
             }}
             inputProps={{
               className: "text-base",
@@ -135,7 +146,13 @@ const PracticalDetails: React.FC<{
                 });
             }}
             InputProps={{
-              startAdornment: <p className={`${themeInputSizes.InputStyle === 1 ? "pt-[16px]" : ""}`}>#</p>,
+              startAdornment: (
+                <p
+                  className={`${themeInputSizes.InputStyle === 1 ? "pt-[16px]" : ""}`}
+                >
+                  #
+                </p>
+              ),
               endAdornment: (
                 <ColorPicker
                   selectedColor={`#${watch("primärfarbe")}` || ""}

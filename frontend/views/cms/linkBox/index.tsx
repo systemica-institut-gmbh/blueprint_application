@@ -3,7 +3,10 @@
 import { useCallback, useContext, useMemo } from "react";
 import LinkBoxModel from "./linkBoxModel";
 import { themeMessages } from "@blueprint/shared/constants";
-import { LinkBoxProps, PageJsonItem } from "@blueprint/shared/interfaces/cmsInterface";
+import {
+  LinkBoxProps,
+  PageJsonItem,
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
@@ -25,18 +28,27 @@ import { deleteFileService, saveFileService } from "services/cms/cmsService";
  *
  * @returns {JSX.Element} The rendered linkBoxContainer component.
  */
-const linkBoxContainer: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, addElement, closeModel }) => {
+const linkBoxContainer: React.FC<LinkBoxProps> = ({
+  item,
+  index,
+  isEdit = true,
+  addElement,
+  closeModel,
+}) => {
   // Context for managing CMS state and dispatching actions.
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   // Array of components to display, derived from the item prop.
   const componentArr = item?.componentArr || [];
 
   // Memoized array for updating page JSON.
-  const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState.pageJson]);
+  const update: PageJsonItem[] = useMemo(
+    () => (CMSState?.pageJson ? [...CMSState.pageJson] : []),
+    [CMSState.pageJson]
+  );
 
   //  Memoized array of components to update.
   const updateComponentArr = useMemo(() => {
@@ -67,12 +79,21 @@ const linkBoxContainer: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, 
         if (response?.status === 200) {
           if (updateComponentArr[itemIndex]?.file) {
             await deleteFileService({
-              data: { path: "components/linkBox", filename: updateComponentArr[itemIndex]?.file },
+              data: {
+                path: "components/linkBox",
+                filename: updateComponentArr[itemIndex]?.file,
+              },
             });
           }
-          updateComponentArr[itemIndex] = { ...updateComponentArr[itemIndex], file: fileName || "" };
+          updateComponentArr[itemIndex] = {
+            ...updateComponentArr[itemIndex],
+            file: fileName || "",
+          };
           if (typeof index === "number") {
-            update[index] = { ...update[index], componentArr: updateComponentArr };
+            update[index] = {
+              ...update[index],
+              componentArr: updateComponentArr,
+            };
             CMSDispatch({ type: "PAGE_JSON", payload: { pageJson: update } });
           }
 
@@ -110,7 +131,9 @@ const linkBoxContainer: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, 
    * @param {number} itemIndex - The index of the item being updated.
    * @returns {Function} The event handler function.
    */
-  const createHandleSVGUpload = (itemIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) => handleSVGUpload(e, itemIndex);
+  const createHandleSVGUpload =
+    (itemIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) =>
+      handleSVGUpload(e, itemIndex);
 
   /**
    * Creates a handler for changes to text areas.
@@ -118,7 +141,9 @@ const linkBoxContainer: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, 
    * @param {number} itemIndex - The index of the item being updated.
    * @returns {Function} The event handler function.
    */
-  const createHandleChange = (itemIndex: number) => (e: React.ChangeEvent<HTMLTextAreaElement>) => handleChange(e.target.name, e.target.value, itemIndex);
+  const createHandleChange =
+    (itemIndex: number) => (e: React.ChangeEvent<HTMLTextAreaElement>) =>
+      handleChange(e.target.name, e.target.value, itemIndex);
 
   return (
     <>
@@ -130,10 +155,13 @@ const linkBoxContainer: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, 
               className={`box-shadow-hover min-h-[197px] h-auto border-[1px] bg-white border-AddMoreBtnBorder p-4 relative ${!isEdit ? "cursor-pointer" : ""}`}
               onClick={() => {
                 if (!isEdit && row?.link) {
-                  const link = row.link.startsWith("http") ? row.link : `https://${row.link}`;
+                  const link = row.link.startsWith("http")
+                    ? row.link
+                    : `https://${row.link}`;
                   window.location.href = link;
                 }
-              }}>
+              }}
+            >
               {isEdit && (
                 <div className="flex items-center gap-2 absolute right-2 top-2 z-10">
                   <SettingsIcon
@@ -144,7 +172,9 @@ const linkBoxContainer: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, 
                         type: "ELEMENT_MODEL",
                         payload: {
                           elementModelOpen: true,
-                          elementModelContent: <LinkBoxModel closeModel={closeModel} />,
+                          elementModelContent: (
+                            <LinkBoxModel closeModel={closeModel} />
+                          ),
                           clickedEleIndex: index !== null ? index : null,
                           clickedArrEleIndex: itemIndex,
                           tempElement: CMSState?.pageJson?.[index!],
@@ -152,12 +182,22 @@ const linkBoxContainer: React.FC<LinkBoxProps> = ({ item, index, isEdit = true, 
                       });
                     }}
                   />
-                  <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
+                  <DeleteElement
+                    item={item}
+                    index={index}
+                    itemIndex={itemIndex}
+                    className="!pl-0"
+                  />
                 </div>
               )}
               <LinkBoxComp
                 key={`linkBox${itemIndex}`}
-                data={{ link: row?.link, file: row?.file ? `/components/linkBox/${row?.file}` : "", title: row?.title, bodyTxt: row?.bodyTxt }}
+                data={{
+                  link: row?.link,
+                  file: row?.file ? `/components/linkBox/${row?.file}` : "",
+                  title: row?.title,
+                  bodyTxt: row?.bodyTxt,
+                }}
                 isEdit={isEdit}
                 handleSVGUpload={createHandleSVGUpload(itemIndex)}
                 handleChange={createHandleChange(itemIndex)}

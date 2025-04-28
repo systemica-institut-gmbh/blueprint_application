@@ -5,7 +5,7 @@ import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
 import H2 from "@blueprint/frontend/components/h2/h2";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { createInvoice } from "@blueprint/frontend/services/invoice/invoiceService";
-import { InvoicePaymentMethodEnum } from "@blueprint/shared/interfaces/invoiceInterface";
+import { InvoicePaymentMethodEnum } from "@blueprint/shared/interfaces/invoice/invoiceInterface";
 import { Box, Modal, IconButton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 import React, { useState } from "react";
@@ -112,16 +112,16 @@ export default function PaymentModal({
         </div>
         {paymentDetails.paymentMethod ===
           InvoicePaymentMethodEnum.WIRE_TRANSFER && (
-            <div>
-              <TextInput
-                label="Reference"
-                fullWidth
-                value={paymentDetails.reference}
-                onChange={(e) => handleInputChange("reference", e.target.value)}
-                className="mt-4"
-              />
-            </div>
-          )}
+          <div>
+            <TextInput
+              label="Reference"
+              fullWidth
+              value={paymentDetails.reference}
+              onChange={(e) => handleInputChange("reference", e.target.value)}
+              className="mt-4"
+            />
+          </div>
+        )}
         <div>
           <TextInput
             label="Note"

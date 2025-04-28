@@ -3,7 +3,10 @@
 import { useCallback, useContext, useEffect, useMemo } from "react";
 import { FieldValues, useForm } from "react-hook-form";
 import { InputAdornment } from "@mui/material";
-import { ModelProps, PageJsonItem } from "@blueprint/shared/interfaces/cmsInterface";
+import {
+  ModelProps,
+  PageJsonItem,
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { themeMessages } from "@blueprint/shared/constants";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
@@ -30,11 +33,14 @@ const LinkBoxModel: React.FC<ModelProps> = ({ closeModel }) => {
   // CMS context containing state and dispatch functions.
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   // Memoized array for updating page JSON.
-  const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState.pageJson]);
+  const update: PageJsonItem[] = useMemo(
+    () => (CMSState?.pageJson ? [...CMSState.pageJson] : []),
+    [CMSState.pageJson]
+  );
 
   // Memoized array of components to update.
   const updateComponentArr = useMemo(() => {
@@ -49,18 +55,27 @@ const LinkBoxModel: React.FC<ModelProps> = ({ closeModel }) => {
 
   // Sets initial form values when the component mounts or the selected element changes.
   useEffect(() => {
-    if (typeof CMSState?.clickedEleIndex === "number" && typeof CMSState?.clickedArrEleIndex === "number") {
+    if (
+      typeof CMSState?.clickedEleIndex === "number" &&
+      typeof CMSState?.clickedArrEleIndex === "number"
+    ) {
       const clickedEleIndex = CMSState.clickedEleIndex;
       const clickedArrEleIndex = CMSState.clickedArrEleIndex;
 
-      setValue("link", update[clickedEleIndex]?.componentArr?.[clickedArrEleIndex]?.link || "");
+      setValue(
+        "link",
+        update[clickedEleIndex]?.componentArr?.[clickedArrEleIndex]?.link || ""
+      );
     }
   }, [CMSState.clickedArrEleIndex, CMSState.clickedEleIndex, setValue, update]);
 
   // Handles form submission, updating the component array and dispatching changes.
   const onSubmit = useCallback(
     (data: FieldValues) => {
-      if (CMSState.clickedEleIndex !== null && CMSState.clickedEleIndex !== undefined) {
+      if (
+        CMSState.clickedEleIndex !== null &&
+        CMSState.clickedEleIndex !== undefined
+      ) {
         const clickedArrEleIndex: number = CMSState.clickedArrEleIndex || 0;
 
         updateComponentArr[clickedArrEleIndex] = {
@@ -79,7 +94,14 @@ const LinkBoxModel: React.FC<ModelProps> = ({ closeModel }) => {
         closeModel && closeModel();
       }
     },
-    [CMSDispatch, CMSState.clickedArrEleIndex, CMSState.clickedEleIndex, closeModel, update, updateComponentArr]
+    [
+      CMSDispatch,
+      CMSState.clickedArrEleIndex,
+      CMSState.clickedEleIndex,
+      closeModel,
+      update,
+      updateComponentArr,
+    ]
   );
 
   return (
@@ -94,7 +116,8 @@ const LinkBoxModel: React.FC<ModelProps> = ({ closeModel }) => {
             register={register("link", {
               required: themeMessages?.RequiredField,
               pattern: {
-                value: /^(?!https?:\/\/|www\.)(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/\S*)?$/,
+                value:
+                  /^(?!https?:\/\/|www\.)(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/\S*)?$/,
                 message: themeMessages?.LinkValidation,
               },
             })}
@@ -106,7 +129,9 @@ const LinkBoxModel: React.FC<ModelProps> = ({ closeModel }) => {
               });
             }}
             InputProps={{
-              startAdornment: <InputAdornment position="start">https://</InputAdornment>,
+              startAdornment: (
+                <InputAdornment position="start">https://</InputAdornment>
+              ),
             }}
           />
         </div>
@@ -114,8 +139,17 @@ const LinkBoxModel: React.FC<ModelProps> = ({ closeModel }) => {
       <div className="pt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="md:col-span-1">
           <div className="pt-6">
-            <ButtonSecondary type="button" text="Abbrechen" onClick={closeModel} />
-            <ButtonPrimary type="button" text="Bestätigen" onClick={handleSubmit(onSubmit)} classes="ml-6" />
+            <ButtonSecondary
+              type="button"
+              text="Abbrechen"
+              onClick={closeModel}
+            />
+            <ButtonPrimary
+              type="button"
+              text="Bestätigen"
+              onClick={handleSubmit(onSubmit)}
+              classes="ml-6"
+            />
           </div>
         </div>
       </div>

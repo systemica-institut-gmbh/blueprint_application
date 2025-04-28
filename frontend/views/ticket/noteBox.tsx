@@ -8,7 +8,7 @@ import { deleteTicketNote } from "@blueprint/frontend/services/ticket/ticketServ
 import { DeleteIcon } from "@blueprint/frontend/components/icons/icons";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { INote } from "@blueprint/shared/interfaces/ticketInterface";
+import { INote } from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 
@@ -49,7 +49,11 @@ export default function NoteBox({
     <div className="border p-4">
       {open ? (
         <>
-          <DeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} label="" />
+          <DeleteConfirmation
+            agreeModel={agreeModel}
+            closeModel={closeModel}
+            label=""
+          />
         </>
       ) : (
         <>

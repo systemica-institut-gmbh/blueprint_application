@@ -1,4 +1,4 @@
-import { IProductTypeEnum } from "@blueprint/shared/interfaces/productInterface";
+import { IProductTypeEnum } from "@blueprint/shared/interfaces/product/productInterface";
 
 export const allocationDropdownData = [
   { label: "Assigned", value: "assigned" },

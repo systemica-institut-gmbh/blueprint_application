@@ -3,7 +3,10 @@
 import { useCallback, useContext, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { themeMessages } from "@blueprint/shared/constants";
-import { MultiContactBoxProps, PageJsonItem } from "@blueprint/shared/interfaces/cmsInterface";
+import {
+  MultiContactBoxProps,
+  PageJsonItem,
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
 import LinkBoxComp from "@blueprint/frontend/components/linkBox/linkBox";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
@@ -25,18 +28,27 @@ import DeleteElement from "views/cms/deleteElement";
  *
  * @returns {JSX.Element} The rendered MultiContactBox component.
  */
-const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit = true, addElement, closeModel }) => {
+const MultiContactBox: React.FC<MultiContactBoxProps> = ({
+  item,
+  index,
+  isEdit = true,
+  addElement,
+  closeModel,
+}) => {
   const router = useRouter();
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   // Get the component array from the item
   const componentArr = item?.componentArr || [];
 
   // Memoize the pageJson state
-  const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState.pageJson]);
+  const update: PageJsonItem[] = useMemo(
+    () => (CMSState?.pageJson ? [...CMSState.pageJson] : []),
+    [CMSState.pageJson]
+  );
 
   // Memoize the component array for the current index
   const updateComponentArr = useMemo(() => {
@@ -130,8 +142,12 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
   );
 
   // Create handlers for SVG upload and text area change
-  const createHandleSVGUpload = (itemIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) => handleSVGUpload(e, itemIndex);
-  const createHandleChange = (itemIndex: number) => (e: React.ChangeEvent<HTMLTextAreaElement>) => handleChange(e.target.name, e.target.value, itemIndex);
+  const createHandleSVGUpload =
+    (itemIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) =>
+      handleSVGUpload(e, itemIndex);
+  const createHandleChange =
+    (itemIndex: number) => (e: React.ChangeEvent<HTMLTextAreaElement>) =>
+      handleChange(e.target.name, e.target.value, itemIndex);
 
   return (
     <>
@@ -140,14 +156,22 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
           {isEdit && (
             <div className="flex justify-end pb-2 gap-2">
               <SettingsIcon
-                color={index !== null && index !== undefined && update[index]?.componentObj?.email ? themeColors?.color3C3C3C : themeColors.colorD91A32}
+                color={
+                  index !== null &&
+                  index !== undefined &&
+                  update[index]?.componentObj?.email
+                    ? themeColors?.color3C3C3C
+                    : themeColors.colorD91A32
+                }
                 className="cursor-pointer"
                 onClick={() => {
                   CMSDispatch({
                     type: "ELEMENT_MODEL",
                     payload: {
                       elementModelOpen: true,
-                      elementModelContent: <ContactModel closeModel={closeModel} />,
+                      elementModelContent: (
+                        <ContactModel closeModel={closeModel} />
+                      ),
                       clickedEleIndex: index !== null ? index : null,
                       tempElement: {},
                     },
@@ -160,8 +184,9 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
             {componentArr?.map((row, itemIndex) => (
               <div
                 key={itemIndex}
-                className={`box-shadow-hover min-h-[197px] h-auto border-[1px] bg-white border-AddMoreBtnBorder p-4 relative ${!isEdit ? "cursor-pointer" : ""
-                  }`}
+                className={`box-shadow-hover min-h-[197px] h-auto border-[1px] bg-white border-AddMoreBtnBorder p-4 relative ${
+                  !isEdit ? "cursor-pointer" : ""
+                }`}
                 onClick={() => {
                   if (!isEdit) {
                     CMSDispatch({
@@ -180,13 +205,25 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
               >
                 {isEdit && (
                   <div className="flex items-center gap-2 absolute right-2 top-2 z-10">
-                    <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
+                    <DeleteElement
+                      item={item}
+                      index={index}
+                      itemIndex={itemIndex}
+                      className="!pl-0"
+                    />
                   </div>
                 )}
 
                 <LinkBoxComp
                   key={`linkBox${itemIndex}`}
-                  data={{ link: row?.link, file: row?.file ? `/components/multiContactBox/${row?.file}` : "", title: row?.title, bodyTxt: row?.bodyTxt }}
+                  data={{
+                    link: row?.link,
+                    file: row?.file
+                      ? `/components/multiContactBox/${row?.file}`
+                      : "",
+                    title: row?.title,
+                    bodyTxt: row?.bodyTxt,
+                  }}
                   isEdit={isEdit}
                   handleSVGUpload={createHandleSVGUpload(itemIndex)}
                   handleChange={createHandleChange(itemIndex)}
@@ -197,7 +234,9 @@ const MultiContactBox: React.FC<MultiContactBoxProps> = ({ item, index, isEdit =
               <ButtonDashed
                 text="Bitte klicken, um ein neues Element hinzuzufügen."
                 onClick={() => {
-                  typeof index === "number" && addElement && addElement(index, 2);
+                  typeof index === "number" &&
+                    addElement &&
+                    addElement(index, 2);
                 }}
                 containerClasses={`min-h-[197px] h-auto`}
               />

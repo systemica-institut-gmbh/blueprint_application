@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import H3 from "@blueprint/frontend/components/h3/h3";
-import { IProduct } from "@blueprint/shared/interfaces/productInterface";
+import { IProduct } from "@blueprint/shared/interfaces/product/productInterface";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 
 export default function ProductItem({ ...product }: IProduct) {

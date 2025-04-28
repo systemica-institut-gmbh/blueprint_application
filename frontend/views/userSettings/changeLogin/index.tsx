@@ -7,7 +7,7 @@ import { themeMessages } from "@blueprint/shared/constants";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
-import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
+import { UserSettingValues } from "@blueprint/shared/interfaces/user/userInterface";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import { AuthContext } from "context/auth.context";
 
@@ -21,9 +21,11 @@ import { AuthContext } from "context/auth.context";
  */
 const ChangeLogin = (): JSX.Element => {
   const router = useRouter();
-  const { state: AuthState, dispatch: AuthDispatch } = useContext(AuthContext) || {
+  const { state: AuthState, dispatch: AuthDispatch } = useContext(
+    AuthContext
+  ) || {
     state: { userData: { email: "" } },
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   const authStateUserData = AuthState?.userData as UserSettingValues;
@@ -40,9 +42,13 @@ const ChangeLogin = (): JSX.Element => {
    * specifically setting the email field.
    */
   useEffect(() => {
-    setValue("email" as keyof typeof authStateUserData, authStateUserData.email, {
-      shouldValidate: true,
-    });
+    setValue(
+      "email" as keyof typeof authStateUserData,
+      authStateUserData.email,
+      {
+        shouldValidate: true,
+      }
+    );
   }, [authStateUserData, setValue]);
 
   /**
@@ -89,10 +95,15 @@ const ChangeLogin = (): JSX.Element => {
             label="Altes Passwort"
             fullWidth
             register={register("password", {
-              required: getValues && getValues("newPassword") ? themeMessages.RequiredField : false,
+              required:
+                getValues && getValues("newPassword")
+                  ? themeMessages.RequiredField
+                  : false,
               validate: (value) => {
                 // Password strength validation using zxcvbn
-                return value && value?.score < 3 ? themeMessages.PasswordStrong : true;
+                return value && value?.score < 3
+                  ? themeMessages.PasswordStrong
+                  : true;
               },
             })}
             error={!!errors.password}
@@ -112,10 +123,15 @@ const ChangeLogin = (): JSX.Element => {
             label="Neues Passwort"
             fullWidth
             register={register("newPassword", {
-              required: getValues && getValues("password") ? themeMessages.RequiredField : false,
+              required:
+                getValues && getValues("password")
+                  ? themeMessages.RequiredField
+                  : false,
               validate: (value) => {
                 // Password strength validation using zxcvbn
-                return value && zxcvbn(value)?.score < 3 ? themeMessages.PasswordStrong : true;
+                return value && zxcvbn(value)?.score < 3
+                  ? themeMessages.PasswordStrong
+                  : true;
               },
             })}
             error={!!errors.newPassword}

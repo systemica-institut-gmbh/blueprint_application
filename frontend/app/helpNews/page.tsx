@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AxiosError } from "axios";
 
-import { CMSList } from "@blueprint/shared/interfaces/cmsInterface";
+import { CMSList } from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import H1 from "@blueprint/frontend/components/h1/h1";
 import H3 from "@blueprint/frontend/components/h3/h3";
@@ -19,7 +19,7 @@ import { getAllByPageTypeService } from "services/cms/cmsService";
  */
 const HelpNews: React.FC = () => {
   const router = useRouter();
-  const pathname = usePathname()
+  const pathname = usePathname();
   const [pageList, setPageList] = useState<CMSList[]>([]);
   const [pageType, setPageType] = useState<number | null>(null);
 
@@ -59,7 +59,10 @@ const HelpNews: React.FC = () => {
     <Layout>
       {pageType && (
         <>
-          <H1 text={pageType === 3 ? "Aktuelles" : "Hilfe"} className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4 pb-4" />
+          <H1
+            text={pageType === 3 ? "Aktuelles" : "Hilfe"}
+            className="xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4 pb-4"
+          />
           <div className="h-6"></div>
           <H3
             text={
@@ -76,9 +79,15 @@ const HelpNews: React.FC = () => {
                 <div
                   key={item.page + index}
                   className="box-shadow-hover min-h-[133px] h-auto border-[1px] bg-white border-AddMoreBtnBorder p-4 relative cursor-pointer"
-                  onClick={() => router.push(`${item.pageType === 2 ? "/help" : item.pageType === 3 ? "/blog" : "/n"}/${item?.urlTxt}`)}
+                  onClick={() =>
+                    router.push(
+                      `${item.pageType === 2 ? "/help" : item.pageType === 3 ? "/blog" : "/n"}/${item?.urlTxt}`
+                    )
+                  }
                 >
-                  <LinkBoxComp data={{ title: item.page, bodyTxt: item.urlTxt }} />
+                  <LinkBoxComp
+                    data={{ title: item.page, bodyTxt: item.urlTxt }}
+                  />
                 </div>
               ))}
           </div>

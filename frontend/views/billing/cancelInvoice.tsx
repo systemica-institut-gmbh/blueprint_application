@@ -7,7 +7,7 @@ import H2 from "@blueprint/frontend/components/h2/h2";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
 import { ISubscription } from "./billings";
-import { ProductTypeEnum } from "@blueprint/shared/interfaces/productInterface";
+import { ProductTypeEnum } from "@blueprint/shared/interfaces/product/productInterface";
 
 const style = {
   position: "absolute",

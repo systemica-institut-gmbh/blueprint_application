@@ -10,18 +10,18 @@ updateConfig("backend", {
   templateFolderPath: "templates",
   headerVariables: {
     formData: {
-      senderCompanyNameOfficial: "blueprint",
-      documentType: "DOCUMENTTYPE",
-      documentReference: "DOCUMENTREFERENCE",
+      senderCompanyNameOfficial: "Systemica Institut",
+      documentType: "Document Type",
+      documentReference: "Document Reference",
     },
   },
   footerVariables: {
     formData: {
-      senderCompanyNameInofficial: "SENDERCOMPANYNAMEINOFFICIAL",
-      senderStreetAddress: "SENDERSTREETADDRESS",
-      senderPlace: "SENDERPLACE",
-      senderPostCode: "SENDERPOSTCODE",
-      senderVATorTaxID: "SENDERVATORTAXID",
+      senderCompanyNameInofficial: "Systemica Institut",
+      senderStreetAddress: "Systemica Institut GmbH",
+      senderPlace: "Einsteinstraße 35",
+      senderPostCode: "89077 Ulm",
+      senderVATorTaxID: "DE328932264",
     },
   },
 });

@@ -4,7 +4,10 @@ import H1 from "@blueprint/frontend/components/h1/h1";
 import H2 from "@blueprint/frontend/components/h2/h2";
 import H3 from "@blueprint/frontend/components/h3/h3";
 import Error from "@blueprint/frontend/components/error/error";
-import { PageJsonItem, ComponentItem } from "@blueprint/shared/interfaces/cmsInterface";
+import {
+  PageJsonItem,
+  ComponentItem,
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
 import H4 from "@blueprint/frontend/components/h4/h4";
 import { getPageDataByUrlTxtService } from "services/cms/cmsService";
 import { Layout } from "components/layout/layout";
@@ -25,7 +28,9 @@ interface PageViewProps {
   params: { pageType: string; id: string };
 }
 
-export async function generateMetadata({ params }: PageViewProps): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: PageViewProps): Promise<Metadata> {
   const { id } = params;
 
   try {
@@ -74,11 +79,13 @@ export default async function PageView({ params }: PageViewProps) {
     }
 
     const pageJson: ComponentItem[] = Array.isArray(responseData?.kit)
-      ? responseData.kit.map(({ componentName, componentArr, componentObj }: any) => ({
-        component: componentName,
-        componentArr: componentArr ? JSON.parse(componentArr) : undefined,
-        componentObj: componentObj ? JSON.parse(componentObj) : undefined, // Convert null to undefined
-      }))
+      ? responseData.kit.map(
+          ({ componentName, componentArr, componentObj }: any) => ({
+            component: componentName,
+            componentArr: componentArr ? JSON.parse(componentArr) : undefined,
+            componentObj: componentObj ? JSON.parse(componentObj) : undefined, // Convert null to undefined
+          })
+        )
       : [];
 
     const gapComponent = (className?: string) => {
@@ -119,43 +126,93 @@ export default async function PageView({ params }: PageViewProps) {
                 <H4 className="sm:w-1/2">{item?.componentObj?.title || ""}</H4>
               )}
               {item?.component === "bodyText" && (
-                <H4 className="sm:w-1/2 text-color707070 font-normal leading-normal">{item?.componentObj?.title || ""}</H4>
+                <H4 className="sm:w-1/2 text-color707070 font-normal leading-normal">
+                  {item?.componentObj?.title || ""}
+                </H4>
               )}
               {item?.component === "linkBox" && (
-                <LinkBox item={item as PageJsonItem} index={index} isEdit={false} />
+                <LinkBox
+                  item={item as PageJsonItem}
+                  index={index}
+                  isEdit={false}
+                />
               )}
               {item?.component === "multiContactBox" && (
-                <MultiContactBox item={item as PageJsonItem} index={index} isEdit={false} />
+                <MultiContactBox
+                  item={item as PageJsonItem}
+                  index={index}
+                  isEdit={false}
+                />
               )}
               {item?.component === "bannerBox" && (
-                <BannerBox item={item as PageJsonItem} index={index} isEdit={false} />
+                <BannerBox
+                  item={item as PageJsonItem}
+                  index={index}
+                  isEdit={false}
+                />
               )}
               {item?.component === "contactForm" && (
-                <Contact item={item as PageJsonItem} index={index} isEdit={false} />
+                <Contact
+                  item={item as PageJsonItem}
+                  index={index}
+                  isEdit={false}
+                />
               )}
               {item?.component === "link" && (
-                <LinkTag item={item as PageJsonItem} index={index} isEdit={false} />
+                <LinkTag
+                  item={item as PageJsonItem}
+                  index={index}
+                  isEdit={false}
+                />
               )}
               {item?.component === "downloadBox" && (
-                <DownloadBox item={item as PageJsonItem} index={index} isEdit={false} />
+                <DownloadBox
+                  item={item as PageJsonItem}
+                  index={index}
+                  isEdit={false}
+                />
               )}
               {item?.component === "credentialBox" && (
-                <CredentialBox item={item as PageJsonItem} index={index} isEdit={false} />
+                <CredentialBox
+                  item={item as PageJsonItem}
+                  index={index}
+                  isEdit={false}
+                />
               )}
               {item?.component === "contactBox" && (
-                <ContactBox item={item as PageJsonItem} index={index} isEdit={false} />
+                <ContactBox
+                  item={item as PageJsonItem}
+                  index={index}
+                  isEdit={false}
+                />
               )}
               {item?.component === "picture" && (
-                <Picture item={item as PageJsonItem} index={index} isEdit={false} />
+                <Picture
+                  item={item as PageJsonItem}
+                  index={index}
+                  isEdit={false}
+                />
               )}
               {item?.component === "list" && (
-                <List item={item as PageJsonItem} index={index} isEdit={false} />
+                <List
+                  item={item as PageJsonItem}
+                  index={index}
+                  isEdit={false}
+                />
               )}
               {item?.component === "spacer" && (
-                <Spacer item={item as PageJsonItem} index={index} isEdit={false} />
+                <Spacer
+                  item={item as PageJsonItem}
+                  index={index}
+                  isEdit={false}
+                />
               )}
               {item?.component === "widget" && (
-                <Widget item={item as PageJsonItem} index={index} isEdit={false} />
+                <Widget
+                  item={item as PageJsonItem}
+                  index={index}
+                  isEdit={false}
+                />
               )}
 
               {nextComp &&
@@ -168,16 +225,16 @@ export default async function PageView({ params }: PageViewProps) {
                     item?.component === "list"
                     ? "h-6"
                     : item?.component === "H3" ||
-                      item?.component === "contactBox" ||
-                      item?.component === "contactForm" ||
-                      item?.component === "downloadBox" ||
-                      item?.component === "linkBox"
+                        item?.component === "contactBox" ||
+                        item?.component === "contactForm" ||
+                        item?.component === "downloadBox" ||
+                        item?.component === "linkBox"
                       ? "h-10"
                       : item?.component === "picture" &&
-                        item?.componentObj?.pictureSubTxt
+                          item?.componentObj?.pictureSubTxt
                         ? "h-8"
                         : item?.component === "picture" &&
-                          !item?.componentObj?.pictureSubTxt
+                            !item?.componentObj?.pictureSubTxt
                           ? "h-14"
                           : item?.component === "H4"
                             ? "h-4"

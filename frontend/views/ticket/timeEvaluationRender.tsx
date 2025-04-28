@@ -13,7 +13,7 @@ import { DownloadIconWithoutSideBorder } from "@blueprint/frontend/components/ic
 import {
   TimeEvaluationRenderProps,
   FilterOptions,
-} from "@blueprint/shared/interfaces/ticketInterface";
+} from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import { AdminLayout } from "components/layout/layout";
@@ -46,7 +46,7 @@ export const TimeEvaluationRender: React.FC<TimeEvaluationRenderProps> = ({
   radioref,
   durationRanges,
   handleClickOutsideDauer,
-  setOpenPersonSelect
+  setOpenPersonSelect,
 }) => {
   return (
     <PrivateRoute
@@ -87,9 +87,9 @@ export const TimeEvaluationRender: React.FC<TimeEvaluationRenderProps> = ({
                         ...prev,
                         [ticketProperty._id]: prev[ticketProperty._id]
                           ? [
-                            ...prev[ticketProperty._id],
-                            `${ticketProperty._id} ${selectedValue}`,
-                          ]
+                              ...prev[ticketProperty._id],
+                              `${ticketProperty._id} ${selectedValue}`,
+                            ]
                           : [`${ticketProperty._id} ${selectedValue}`],
                       }));
                     }}
@@ -135,16 +135,16 @@ export const TimeEvaluationRender: React.FC<TimeEvaluationRenderProps> = ({
                             searchPerson
                               ? userAndAnonUsers
                               : [
-                                {
-                                  label: AuthState.userData?.email,
-                                  value: AuthState.userData?._id,
-                                  userDetails: {
-                                    nachname: AuthState.userData?.nachname,
-                                    vorname: AuthState.userData?.vorname,
-                                    logo: AuthState.userData?.logo,
+                                  {
+                                    label: AuthState.userData?.email,
+                                    value: AuthState.userData?._id,
+                                    userDetails: {
+                                      nachname: AuthState.userData?.nachname,
+                                      vorname: AuthState.userData?.vorname,
+                                      logo: AuthState.userData?.logo,
+                                    },
                                   },
-                                },
-                              ]
+                                ]
                           }
                           onChange={(e, value: any) => {
                             setSearchQueryPerson(value?.label);
@@ -222,9 +222,9 @@ export const TimeEvaluationRender: React.FC<TimeEvaluationRenderProps> = ({
                                 "& .MuiOutlinedInput-root": {
                                   width: "100px",
                                   "&.Mui-focused .MuiOutlinedInput-notchedOutline":
-                                  {
-                                    border: `2px solid ${themeColors.FilledInputBorderBottomColor}`,
-                                  },
+                                    {
+                                      border: `2px solid ${themeColors.FilledInputBorderBottomColor}`,
+                                    },
                                 },
                               }}
                             />

@@ -9,7 +9,7 @@ import { TableColumn } from "@blueprint/shared/interfaces/generalInterface";
 import PrimaryDropdownSelect from "@blueprint/frontend/components/filterButton/filterButton";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { updateCouponService } from "@blueprint/frontend/services/coupon/couponService";
-import { ICoupon } from "@blueprint/shared/interfaces/couponInterface";
+import { ICoupon } from "@blueprint/shared/interfaces/coupon/couponInterface";
 import { AuthContext } from "context/auth.context";
 
 const CouponTableList = ({

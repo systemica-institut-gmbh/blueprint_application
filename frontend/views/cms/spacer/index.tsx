@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext } from "react";
-import { SpacerProps } from "@blueprint/shared/interfaces/cmsInterface";
+import { SpacerProps } from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { SettingsIcon } from "@blueprint/frontend/components/icons/icons";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { CMSContext } from "context/cms.context";
@@ -18,9 +18,16 @@ import DeleteElement from "../deleteElement";
  * @param {boolean} [props.isEdit=true] - Flag to determine if edit controls should be shown.
  * @param {function} [props.closeModel] - Function to close the model.
  */
-const Spacer: React.FC<SpacerProps> = ({ item, index, isEdit = true, closeModel }) => {
+const Spacer: React.FC<SpacerProps> = ({
+  item,
+  index,
+  isEdit = true,
+  closeModel,
+}) => {
   // Retrieve CMS dispatch function from context
-  const { dispatch: CMSDispatch } = useContext(CMSContext) || { dispatch: () => { } };
+  const { dispatch: CMSDispatch } = useContext(CMSContext) || {
+    dispatch: () => {},
+  };
 
   return (
     <>
@@ -42,7 +49,9 @@ const Spacer: React.FC<SpacerProps> = ({ item, index, isEdit = true, closeModel 
                   type: "ELEMENT_MODEL",
                   payload: {
                     elementModelOpen: true,
-                    elementModelContent: <SpacerModel closeModel={closeModel} />,
+                    elementModelContent: (
+                      <SpacerModel closeModel={closeModel} />
+                    ),
                     clickedEleIndex: index !== null ? index : null,
                     tempElement: {},
                   },

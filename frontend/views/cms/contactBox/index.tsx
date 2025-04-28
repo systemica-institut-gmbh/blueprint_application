@@ -2,7 +2,10 @@
 
 import { useContext } from "react";
 import { themeMessages } from "@blueprint/shared/constants";
-import { ContactBoxProps, PageJsonItem } from "@blueprint/shared/interfaces/cmsInterface";
+import {
+  ContactBoxProps,
+  PageJsonItem,
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import ContactBoxComp from "@blueprint/frontend/components/contactBox/contactBox";
 import { CMSContext } from "context/cms.context";
@@ -18,15 +21,21 @@ import DeleteElement from "../deleteElement";
  * @param {boolean} [props.isEdit=true] - Flag indicating whether the component is in edit mode.
  * @returns {JSX.Element} The rendered ContactBox component.
  */
-const ContactBox: React.FC<ContactBoxProps> = ({ item, index, isEdit = true }) => {
+const ContactBox: React.FC<ContactBoxProps> = ({
+  item,
+  index,
+  isEdit = true,
+}) => {
   // Access CMS context for state and dispatch functions
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   // Memoize updated pageJson state
-  const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
+  const update: PageJsonItem[] = CMSState?.pageJson
+    ? [...CMSState.pageJson]
+    : [];
 
   /**
    * Handles changes to input fields.
@@ -34,7 +43,10 @@ const ContactBox: React.FC<ContactBoxProps> = ({ item, index, isEdit = true }) =
    * @param {string} name - The name of the field to update.
    * @param {React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>} e - The change event triggered by the input.
    */
-  const handleChange = (name: string, e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    name: string,
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     update[index] = {
       ...update[index],
       componentObj: { ...update[index].componentObj, [name]: e.target.value },
@@ -94,7 +106,9 @@ const ContactBox: React.FC<ContactBoxProps> = ({ item, index, isEdit = true }) =
   };
 
   return (
-    <div className={`bg-colorF3F3F3 pt-6 px-6 flex flex-col sm:flex-row relative sm:w-full md:w-[50%] lg:w-[50%] gap-1`}>
+    <div
+      className={`bg-colorF3F3F3 pt-6 px-6 flex flex-col sm:flex-row relative sm:w-full md:w-[50%] lg:w-[50%] gap-1`}
+    >
       {isEdit && (
         <div className="flex items-center gap-2 absolute right-1 top-1 z-10">
           <DeleteElement item={item} index={index} className="!pl-0" />

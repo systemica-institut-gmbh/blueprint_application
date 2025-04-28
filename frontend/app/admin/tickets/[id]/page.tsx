@@ -14,7 +14,10 @@ import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import ToogleMenu from "@blueprint/frontend/components/toogleMenu/toogleMenu";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { IMessage, ITicket } from "@blueprint/shared/interfaces/ticketInterface";
+import {
+  IMessage,
+  ITicket,
+} from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import PrivateRoute from "components/privateRoute/privateRoute";
 
@@ -34,15 +37,18 @@ import {
   updateTicketTimekeeping,
 } from "@blueprint/frontend/services/ticket/ticketService";
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
-import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
+import { UserSettingValues } from "@blueprint/shared/interfaces/user/userInterface";
 import fileToBase64 from "@blueprint/shared/utils/fileToBase64";
 import { updateUserDetailsService } from "@blueprint/frontend/services/user/userService";
 import {
   getAllUserAndAnonUsers,
   getByIdService,
 } from "@blueprint/frontend/services/user/userService";
-import { TimeKeeping } from "@blueprint/shared/interfaces/ticketInterface";
-import { msToHours, convertToMilliseconds } from "@blueprint/shared/utils/datetime";
+import { TimeKeeping } from "@blueprint/shared/interfaces/ticket/ticketInterface";
+import {
+  msToHours,
+  convertToMilliseconds,
+} from "@blueprint/shared/utils/datetime";
 import PrimaryDropdownSelect from "@blueprint/frontend/components/filterButton/filterButton";
 import { AdminLayout } from "components/layout/layout";
 import TicketDetailsRightSidebar from "views/ticket/detailsRightSidebar";
@@ -57,7 +63,7 @@ const Ticket: React.FC = () => {
     AuthContext
   ) || {
     state: { userData: { email: "" } },
-    dispatch: () => { },
+    dispatch: () => {},
   };
   const router = useRouter();
   const { id } = useParams();
@@ -169,7 +175,10 @@ const Ticket: React.FC = () => {
     }
   }
 
-  const creatorId = typeof ticket?.creatorId === "object" && "_id" in ticket.creatorId ? ticket.creatorId?._id : null
+  const creatorId =
+    typeof ticket?.creatorId === "object" && "_id" in ticket.creatorId
+      ? ticket.creatorId?._id
+      : null;
 
   useEffect(() => {
     if (creatorId) {
@@ -457,8 +466,8 @@ const Ticket: React.FC = () => {
           });
           setHasMore(
             responseData?.totalCount >
-            pagenum *
-            parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
+              pagenum *
+                parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
           ); // Check if more data exists
         }
       } catch (error) {
@@ -538,44 +547,43 @@ const Ticket: React.FC = () => {
                   style={
                     tab === "messages"
                       ? {
-                        color: themeColors.colorD91A32,
-                        borderColor: themeColors.colorD91A32,
-                      }
+                          color: themeColors.colorD91A32,
+                          borderColor: themeColors.colorD91A32,
+                        }
                       : {}
                   }
                 >
                   Ticket
                 </li>
-                {AuthState?.roleData?.roleType !== 3 &&
-                  creatorId && (
-                    <li
-                      className="p-2 border-b cursor-pointer text-color707070 font-medium text-base"
-                      onClick={() => setTab("users")}
-                      style={
-                        tab === "users"
-                          ? {
+                {AuthState?.roleData?.roleType !== 3 && creatorId && (
+                  <li
+                    className="p-2 border-b cursor-pointer text-color707070 font-medium text-base"
+                    onClick={() => setTab("users")}
+                    style={
+                      tab === "users"
+                        ? {
                             color: themeColors.colorD91A32,
                             borderColor: themeColors.colorD91A32,
                           }
-                          : {}
-                      }
-                    >
-                      Nutzer
-                    </li>
-                  )}
+                        : {}
+                    }
+                  >
+                    Nutzer
+                  </li>
+                )}
                 {AuthState?.roleData?.roleType !== 3 &&
-                  ((ticket?.attachments && ticket?.attachments?.length > 0) ||
-                    messages.filter((m) => m.messageHtml.includes("<img"))
-                      .length > 0) ? (
+                ((ticket?.attachments && ticket?.attachments?.length > 0) ||
+                  messages.filter((m) => m.messageHtml.includes("<img"))
+                    .length > 0) ? (
                   <li
                     className="p-2 border-b cursor-pointer text-color707070 font-medium text-base"
                     onClick={() => setTab("anlagen")}
                     style={
                       tab === "anlagen"
                         ? {
-                          color: themeColors.colorD91A32,
-                          borderColor: themeColors.colorD91A32,
-                        }
+                            color: themeColors.colorD91A32,
+                            borderColor: themeColors.colorD91A32,
+                          }
                         : {}
                     }
                   >
@@ -591,9 +599,9 @@ const Ticket: React.FC = () => {
                       style={
                         tab === "internal-comment"
                           ? {
-                            color: themeColors.colorD91A32,
-                            borderColor: themeColors.colorD91A32,
-                          }
+                              color: themeColors.colorD91A32,
+                              borderColor: themeColors.colorD91A32,
+                            }
                           : {}
                       }
                     >
@@ -773,5 +781,5 @@ const Ticket: React.FC = () => {
       </AdminLayout>
     </PrivateRoute>
   );
-}
+};
 export default Ticket;

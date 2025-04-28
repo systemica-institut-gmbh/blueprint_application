@@ -7,14 +7,14 @@ import FilterButtonMultiSelect from "@blueprint/frontend/components/filterButton
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { getProducts } from "@blueprint/frontend/services/product/productService";
-import { IProduct } from "@blueprint/shared/interfaces/productInterface";
+import { IProduct } from "@blueprint/shared/interfaces/product/productInterface";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { productStatusDropdownData } from "@blueprint/frontend/constants/filterData";
 import AppBreadcrumbs from "components/breadCrumbs/breadCrumbs";
 import ProductTableList from "./productTableList";
 
 export default function ProductList() {
-  const router = useRouter()
+  const router = useRouter();
   // states
   const [isLoading, setLoading] = useState(false);
   const [products, setProducts] = useState<IProduct[]>([]);
@@ -53,7 +53,7 @@ export default function ProductList() {
           });
           setHasMore(
             responseData?.totalCount >
-            page * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
+              page * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
           ); // Check if more data exists
         }
       } catch (error) {

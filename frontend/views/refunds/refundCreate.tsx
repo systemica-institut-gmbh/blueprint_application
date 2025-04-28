@@ -10,8 +10,8 @@ import { AxiosError } from "axios";
 import { themeMessages } from "@blueprint/shared/constants";
 import { useRouter } from "next/navigation";
 import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autocomplete";
-import { RefundStatusEnum } from "@blueprint/shared/interfaces/refundInterface";
-import { RefundFormValues } from "@blueprint/shared/interfaces/refundsInterface";
+import { RefundStatusEnum } from "@blueprint/shared/interfaces/refund/refundInterface";
+import { RefundFormValues } from "@blueprint/shared/interfaces/refund/refundInterface";
 import { createRefund } from "@blueprint/frontend/services/refunds/refundService";
 
 export default function RefundCreate() {

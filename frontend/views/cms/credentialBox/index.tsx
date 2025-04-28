@@ -1,11 +1,22 @@
 "use client";
 
-import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
-import CredentialBoxComp, { CredentialBoxHeaders } from "@blueprint/frontend/components/credentialBox/credentialBox";
+import CredentialBoxComp, {
+  CredentialBoxHeaders,
+} from "@blueprint/frontend/components/credentialBox/credentialBox";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { themeMessages } from "@blueprint/shared/constants";
-import { CredentialBoxProps, PageJsonItem } from "@blueprint/shared/interfaces/cmsInterface";
+import {
+  CredentialBoxProps,
+  PageJsonItem,
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { CMSContext } from "context/cms.context";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import DeleteElement from "../deleteElement";
@@ -20,19 +31,30 @@ import DeleteElement from "../deleteElement";
  * @param {(index: number, newItemCount: number) => void} [props.addElement] - Function to add a new element.
  * @returns {JSX.Element} The rendered CredentialBox component.
  */
-export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdit = true, addElement }) => {
+export const CredentialBox: React.FC<CredentialBoxProps> = ({
+  item,
+  index,
+  isEdit = true,
+  addElement,
+}) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   const componentArr = item?.componentArr || [];
 
   // Memoize updated pageJson state
-  const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState.pageJson]);
+  const update: PageJsonItem[] = useMemo(
+    () => (CMSState?.pageJson ? [...CMSState.pageJson] : []),
+    [CMSState.pageJson]
+  );
 
   // Memoize componentArr for the current item
-  const updateComponentArr = useMemo(() => (update[index] as PageJsonItem)?.componentArr || [], [index, update]);
+  const updateComponentArr = useMemo(
+    () => (update[index] as PageJsonItem)?.componentArr || [],
+    [index, update]
+  );
 
   const [isMobile, setIsMobile] = useState<boolean>(false);
 
@@ -129,11 +151,15 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
   );
 
   // Creates a file upload handler specific to an item index
-  const createHandleSVGUpload = (itemIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) => handleSVGUpload(e, itemIndex);
+  const createHandleSVGUpload =
+    (itemIndex: number) => (e: React.ChangeEvent<HTMLInputElement>) =>
+      handleSVGUpload(e, itemIndex);
 
   return (
     <div className="bg-full-width bg-colorF3F3F3">
-      <div className={`${isEdit ? "box-container " : ""}main-content min-h-auto`}>
+      <div
+        className={`${isEdit ? "box-container " : ""}main-content min-h-auto`}
+      >
         {componentArr.length > 0 && (
           <>
             <CredentialBoxHeaders
@@ -146,27 +172,39 @@ export const CredentialBox: React.FC<CredentialBoxProps> = ({ item, index, isEdi
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-2 gap-2">
-              {componentArr.slice(0, isMobile ? 1 : componentArr.length).map((row, itemIndex) => (
-                <div key={itemIndex} className="sm:col-span-2 md:col-span-1 relative">
-                  {isEdit && (
-                    <div className="flex items-center gap-2 absolute right-0 top-[-25px]">
-                      <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
-                    </div>
-                  )}
-                  <CredentialBoxComp
-                    data={{
-                      tagLineTitle: row?.tagLineTitle,
-                      tagLineBody: row?.tagLineBody,
-                      tagLineVorname: row?.tagLineVorname,
-                      tagLineFirma: row?.tagLineFirma,
-                      file: row?.file,
-                    }}
-                    isEdit={isEdit}
-                    handleChange={(e) => handleChange(e.target.name, e.target.value, itemIndex)}
-                    handleFileUpload={createHandleSVGUpload(itemIndex)}
-                  />
-                </div>
-              ))}
+              {componentArr
+                .slice(0, isMobile ? 1 : componentArr.length)
+                .map((row, itemIndex) => (
+                  <div
+                    key={itemIndex}
+                    className="sm:col-span-2 md:col-span-1 relative"
+                  >
+                    {isEdit && (
+                      <div className="flex items-center gap-2 absolute right-0 top-[-25px]">
+                        <DeleteElement
+                          item={item}
+                          index={index}
+                          itemIndex={itemIndex}
+                          className="!pl-0"
+                        />
+                      </div>
+                    )}
+                    <CredentialBoxComp
+                      data={{
+                        tagLineTitle: row?.tagLineTitle,
+                        tagLineBody: row?.tagLineBody,
+                        tagLineVorname: row?.tagLineVorname,
+                        tagLineFirma: row?.tagLineFirma,
+                        file: row?.file,
+                      }}
+                      isEdit={isEdit}
+                      handleChange={(e) =>
+                        handleChange(e.target.name, e.target.value, itemIndex)
+                      }
+                      handleFileUpload={createHandleSVGUpload(itemIndex)}
+                    />
+                  </div>
+                ))}
               {isEdit && (
                 <ButtonDashed
                   text="Bitte klicken, um ein neues Element hinzuzufügen."

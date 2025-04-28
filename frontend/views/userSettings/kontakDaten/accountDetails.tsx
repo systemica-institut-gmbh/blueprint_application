@@ -3,7 +3,7 @@
 // AccountDetails.tsx
 import { useContext } from "react";
 import zxcvbn from "zxcvbn";
-import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
+import { UserSettingValues } from "@blueprint/shared/interfaces/user/userInterface";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import { themeMessages } from "@blueprint/shared/constants";
@@ -33,7 +33,9 @@ const AccountDetails = () => {
 
   return (
     <>
-      <p className={`font-bold text-xl text-color0E0E0E interFonts pt-3 pb-6`}>Kontodaten</p>
+      <p className={`font-bold text-xl text-color0E0E0E interFonts pt-3 pb-6`}>
+        Kontodaten
+      </p>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="md:col-span-1">
           {/* TextInput for email with validation */}
@@ -69,10 +71,15 @@ const AccountDetails = () => {
             label="Altes Passwort"
             fullWidth
             register={register("password", {
-              required: getValues && getValues("newPassword") ? themeMessages.RequiredField : false,
+              required:
+                getValues && getValues("newPassword")
+                  ? themeMessages.RequiredField
+                  : false,
               validate: (value) => {
                 // Password strength validation using zxcvbn
-                return value && zxcvbn(value)?.score < 3 ? themeMessages.PasswordStrong : true;
+                return value && zxcvbn(value)?.score < 3
+                  ? themeMessages.PasswordStrong
+                  : true;
               },
             })}
             error={!!errors.password}
@@ -92,10 +99,15 @@ const AccountDetails = () => {
             label="Neues Passwort"
             fullWidth
             register={register("newPassword", {
-              required: getValues && getValues("password") ? themeMessages.RequiredField : false,
+              required:
+                getValues && getValues("password")
+                  ? themeMessages.RequiredField
+                  : false,
               validate: (value) => {
                 // Password strength validation using zxcvbn
-                return value && zxcvbn(value)?.score < 3 ? themeMessages.PasswordStrong : true;
+                return value && zxcvbn(value)?.score < 3
+                  ? themeMessages.PasswordStrong
+                  : true;
               },
             })}
             error={!!errors.newPassword}

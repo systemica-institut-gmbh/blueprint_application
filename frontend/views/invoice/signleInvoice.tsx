@@ -15,10 +15,10 @@ import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import {
   IInvoiceData,
   InvoiceStatusEnum,
-} from "@blueprint/shared/interfaces/invoiceInterface";
+} from "@blueprint/shared/interfaces/invoice/invoiceInterface";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { AxiosError } from "axios";
-import { ProductTypeEnum } from "@blueprint/shared/interfaces/productInterface";
+import { ProductTypeEnum } from "@blueprint/shared/interfaces/product/productInterface";
 import { AuthContext } from "context/auth.context";
 import TransactionList from "./transctionList";
 import CancelInvoice from "views/billing/cancelInvoice";

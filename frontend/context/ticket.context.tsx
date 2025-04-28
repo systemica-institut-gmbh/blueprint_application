@@ -12,7 +12,7 @@ import {
   TicketContextType,
   TicketProviderProps,
   TicketCountState,
-} from "@blueprint/shared/interfaces/ticketInterface";
+} from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import { getTicketStatsCount } from "@blueprint/frontend/services/ticket/ticketService";
 import { AuthContext } from "./auth.context";
 import { useRouter, usePathname } from "next/navigation";
@@ -133,8 +133,7 @@ const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
     };
     if (
       userData._id &&
-      (pathname === "/app/tickets" ||
-        pathname === "/app/tickets/my")
+      (pathname === "/app/tickets" || pathname === "/app/tickets/my")
     ) {
       fetchTicketStats(true);
       //uncomment this to enable polling
@@ -149,7 +148,11 @@ const TicketProvider: React.FC<TicketProviderProps> = ({ children }) => {
   }, [AuthState, pathname]);
 
   // Provide the Ticket context to child components
-  return <Provider value={value}><>{children}</></Provider>;
+  return (
+    <Provider value={value}>
+      <>{children}</>
+    </Provider>
+  );
 };
 
 export { TicketProvider, TicketContext };

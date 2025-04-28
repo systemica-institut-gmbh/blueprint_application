@@ -8,7 +8,7 @@ import { updateAnonUser } from "@blueprint/frontend/services/ticket/ticketServic
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { themeMessages } from "@blueprint/shared/constants";
-import { ITicket } from "@blueprint/shared/interfaces/ticketInterface";
+import { ITicket } from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 
@@ -39,8 +39,20 @@ export default function DeviatorInformationForm({
 
   useEffect(() => {
     if (!ticket) return;
-    setValue("email", (typeof ticket?.deviatedCreatorId === "object" && "email" in ticket.deviatedCreatorId ? ticket.deviatedCreatorId.email : ""));
-    setValue("tel", (typeof ticket?.deviatedCreatorId === "object" && "tel" in ticket.deviatedCreatorId ? ticket.deviatedCreatorId.tel : ""));
+    setValue(
+      "email",
+      typeof ticket?.deviatedCreatorId === "object" &&
+        "email" in ticket.deviatedCreatorId
+        ? ticket.deviatedCreatorId.email
+        : ""
+    );
+    setValue(
+      "tel",
+      typeof ticket?.deviatedCreatorId === "object" &&
+        "tel" in ticket.deviatedCreatorId
+        ? ticket.deviatedCreatorId.tel
+        : ""
+    );
     trigger("email");
     trigger("tel");
   }, [ticket]);
@@ -51,7 +63,11 @@ export default function DeviatorInformationForm({
     try {
       const res = await updateAnonUser({
         ticketId: ticket?._id,
-        anonUserId: typeof ticket?.deviatedCreatorId === "object" && "_id" in ticket.deviatedCreatorId ? ticket.deviatedCreatorId._id : "",
+        anonUserId:
+          typeof ticket?.deviatedCreatorId === "object" &&
+          "_id" in ticket.deviatedCreatorId
+            ? ticket.deviatedCreatorId._id
+            : "",
         ...inputData,
       });
 
@@ -79,14 +95,22 @@ export default function DeviatorInformationForm({
           label="Email"
           register={register("email")}
           InputLabelProps={{
-            shrink: typeof ticket?.deviatedCreatorId === "object" && "email" in ticket.deviatedCreatorId ? true : undefined,
+            shrink:
+              typeof ticket?.deviatedCreatorId === "object" &&
+              "email" in ticket.deviatedCreatorId
+                ? true
+                : undefined,
           }}
         />
         <TextInput
           label="Telephone"
           register={register("tel")}
           InputLabelProps={{
-            shrink: typeof ticket?.deviatedCreatorId === "object" && "tel" in ticket.deviatedCreatorId ? true : undefined,
+            shrink:
+              typeof ticket?.deviatedCreatorId === "object" &&
+              "tel" in ticket.deviatedCreatorId
+                ? true
+                : undefined,
           }}
         />
         <ButtonPrimary text="Update" type="submit" classes="w-full" />

@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { IInvoiceData } from "@blueprint/shared/interfaces/invoiceInterface";
+import { IInvoiceData } from "@blueprint/shared/interfaces/invoice/invoiceInterface";
 import { getInvoice } from "@blueprint/frontend/services/invoice/invoiceService";
 
 export default function PaymentSuccess() {

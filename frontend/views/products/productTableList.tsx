@@ -10,7 +10,7 @@ import Table from "@blueprint/frontend/components/table/table";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { updateProductStatus } from "@blueprint/frontend/services/product/productService";
 import { TableColumn } from "@blueprint/shared/interfaces/generalInterface";
-import { IProduct } from "@blueprint/shared/interfaces/productInterface";
+import { IProduct } from "@blueprint/shared/interfaces/product/productInterface";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 

@@ -8,7 +8,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import H2 from "@blueprint/frontend/components/h2/h2";
 import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autocomplete";
-import { ProductTypeEnum } from "@blueprint/shared/interfaces/productInterface";
+import { ProductTypeEnum } from "@blueprint/shared/interfaces/product/productInterface";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { getAllUsers } from "@blueprint/frontend/services/user/userService";
 

@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 import MessageBox from "./messageBox";
 import MessageReplyBox from "./messageReplyBox";
 import { themeInputSizes } from "@blueprint/frontend/constants/inputSizes";
-import { IMessage, ITicket } from "@blueprint/shared/interfaces/ticketInterface";
-import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
-
+import {
+  IMessage,
+  ITicket,
+} from "@blueprint/shared/interfaces/ticket/ticketInterface";
+import { UserSettingValues } from "@blueprint/shared/interfaces/user/userInterface";
 
 export default function TicketMessages({
   ticket,
@@ -76,33 +78,50 @@ export default function TicketMessages({
   return (
     <>
       <div
-        className={`${!isInternalComments ? "border-y" : ""
-          } max-h-[36vh] xl:h-[36dvh] md:h-[36dvh] mb-6 ticket-messages custom-scrollbar overflow-auto ${themeInputSizes?.InputStyle === 2 ? "rounded-[4px]" : ""
-          }`}
+        className={`${
+          !isInternalComments ? "border-y" : ""
+        } max-h-[36vh] xl:h-[36dvh] md:h-[36dvh] mb-6 ticket-messages custom-scrollbar overflow-auto ${
+          themeInputSizes?.InputStyle === 2 ? "rounded-[4px]" : ""
+        }`}
       >
         {((!isAnlagen && !isInternalComments) ||
           (isAnlagen &&
             ticket?.attachments &&
             ticket?.attachments?.length > 0)) && (
-            <MessageBox
-              creatorDetails={creatorDetails}
-              isAnlagen={isAnlagen}
-              isMessageAvailable={visibleMessages.length > 0}
-              ticket={ticket}
-              replyEmail={ticket?.replyEmail}
-              toggleVisibility={toggleMessageVisibility}
-            />
-          )}
+          <MessageBox
+            creatorDetails={creatorDetails}
+            isAnlagen={isAnlagen}
+            isMessageAvailable={visibleMessages.length > 0}
+            ticket={ticket}
+            replyEmail={ticket?.replyEmail}
+            toggleVisibility={toggleMessageVisibility}
+          />
+        )}
         {!isAnlagen &&
           (isInternalComments
             ? visibleMessages
-              ?.filter((m: IMessage) => m?.messageType === "internal_comment")
-              .map(
-                (
-                  message: IMessage,
-                  index: number,
-                  allMessages: IMessage[]
-                ) =>
+                ?.filter((m: IMessage) => m?.messageType === "internal_comment")
+                .map(
+                  (
+                    message: IMessage,
+                    index: number,
+                    allMessages: IMessage[]
+                  ) =>
+                    !hiddenMessages.has(message._id) ? (
+                      <MessageBox
+                        key={message?._id}
+                        isMessageAvailable={visibleMessages.length > 0}
+                        messagesCount={allMessages?.length}
+                        index={index}
+                        message={message}
+                        fetchData={fetchData}
+                        replyEmail={ticket?.replyEmail}
+                        toggleVisibility={toggleMessageVisibility}
+                      />
+                    ) : null
+                )
+            : visibleMessages?.map(
+                (message: IMessage, index: number, allMessages: IMessage[]) =>
                   !hiddenMessages.has(message._id) ? (
                     <MessageBox
                       key={message?._id}
@@ -115,22 +134,7 @@ export default function TicketMessages({
                       toggleVisibility={toggleMessageVisibility}
                     />
                   ) : null
-              )
-            : visibleMessages?.map(
-              (message: IMessage, index: number, allMessages: IMessage[]) =>
-                !hiddenMessages.has(message._id) ? (
-                  <MessageBox
-                    key={message?._id}
-                    isMessageAvailable={visibleMessages.length > 0}
-                    messagesCount={allMessages?.length}
-                    index={index}
-                    message={message}
-                    fetchData={fetchData}
-                    replyEmail={ticket?.replyEmail}
-                    toggleVisibility={toggleMessageVisibility}
-                  />
-                ) : null
-            ))}
+              ))}
 
         <div>
           {isAnlagen &&

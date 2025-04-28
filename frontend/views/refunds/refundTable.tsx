@@ -3,7 +3,7 @@
 import React, { useContext } from "react";
 import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
-import { RefundStatusEnum } from "@blueprint/shared/interfaces/refundInterface";
+import { RefundStatusEnum } from "@blueprint/shared/interfaces/refund/refundInterface";
 import Table from "@blueprint/frontend/components/table/table";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { TableColumn } from "@blueprint/shared/interfaces/generalInterface";
@@ -139,12 +139,13 @@ const RefundTable: React.FC<RefundTableProps> = ({ refunds, fetchData }) => {
             }}
           >
             <span
-              className={`px-2 py-1 rounded-full text-xs font-medium ${item.status === RefundStatusEnum.REFUNDED
-                ? "bg-green-100 text-green-800"
-                : item.status === RefundStatusEnum.PENDING
-                  ? "bg-yellow-100 text-yellow-800"
-                  : "bg-red-100 text-red-800"
-                }`}
+              className={`px-2 py-1 rounded-full text-xs font-medium ${
+                item.status === RefundStatusEnum.REFUNDED
+                  ? "bg-green-100 text-green-800"
+                  : item.status === RefundStatusEnum.PENDING
+                    ? "bg-yellow-100 text-yellow-800"
+                    : "bg-red-100 text-red-800"
+              }`}
             >
               {item.status}
             </span>

@@ -11,12 +11,15 @@ import React, {
 import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import CustomDropdown from "./customDropdown";
-import { getTickets, mergeTickets } from "@blueprint/frontend/services/ticket/ticketService";
+import {
+  getTickets,
+  mergeTickets,
+} from "@blueprint/frontend/services/ticket/ticketService";
 import OutsideClickHandler from "@blueprint/frontend/components/outsideClickHandler/outsideClickHandler";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { ITicket } from "@blueprint/shared/interfaces/ticketInterface";
+import { ITicket } from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import CustomizedAutocomplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { AuthContext } from "context/auth.context";
@@ -35,7 +38,7 @@ const MergeModal = ({
     timekeepings: any;
   };
 }) => {
-  const router = useRouter()
+  const router = useRouter();
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [tickets, setTickets] = useState<ITicket[]>([]);
   const { state: AuthState } = useContext(AuthContext) || {
@@ -157,15 +160,15 @@ const MergeModal = ({
                           options={
                             searchQuery
                               ? tickets?.map((ticket: ITicket) => ({
-                                label: `${ticket?.ticketId} || ${ticket.title}`,
-                                value: ticket._id,
-                              }))
-                              : [
-                                {
                                   label: `${ticket?.ticketId} || ${ticket.title}`,
                                   value: ticket._id,
-                                },
-                              ]
+                                }))
+                              : [
+                                  {
+                                    label: `${ticket?.ticketId} || ${ticket.title}`,
+                                    value: ticket._id,
+                                  },
+                                ]
                           }
                           onChange={(e, value: any) => {
                             setTicketData(value);

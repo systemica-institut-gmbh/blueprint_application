@@ -10,8 +10,8 @@ import React, { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import CustomSwitch from "@blueprint/frontend/components/switch/switch";
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
-import { TransactionStatusEnum } from "@blueprint/shared/interfaces/transactionInterface";
-import { PaymentMethodEnum } from "@blueprint/shared/interfaces/billingProfileInterface";
+import { TransactionStatusEnum } from "@blueprint/shared/interfaces/transaction/transactionInterface";
+import { PaymentMethodEnum } from "@blueprint/shared/interfaces/billingProfile/billingProfileInterface";
 
 const style = {
   position: "absolute",

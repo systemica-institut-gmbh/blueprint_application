@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import {
   PlanCardInterface,
   ProductTypeEnum,
-} from "@blueprint/shared/interfaces/productInterface";
+} from "@blueprint/shared/interfaces/product/productInterface";
 import { useState } from "react";
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
@@ -117,7 +117,8 @@ export default function PlanCard({ plan }: { plan: PlanCardInterface }) {
                 : plan?.withdrawalPeriod !== undefined
                   ? `This subscription plan can be cancelled at any time with a withdrawal period of ${plan.withdrawalPeriod} day${plan.withdrawalPeriod > 1 ? "s" : ""}.`
                   : "Withdrawal period is not specified."}
-              Withdrawal fee for the plan is {formatCurrency(plan?.withdrawalCost ?? 0)}.
+              Withdrawal fee for the plan is{" "}
+              {formatCurrency(plan?.withdrawalCost ?? 0)}.
             </p>
           ) : (
             <p className="text-sm text-gray-600">
@@ -126,7 +127,8 @@ export default function PlanCard({ plan }: { plan: PlanCardInterface }) {
                 : plan?.cancellationPeriod !== undefined
                   ? `This subscription plan can be cancelled at any time with a cancellation period of ${plan.cancellationPeriod} day${plan.cancellationPeriod > 1 ? "s" : ""}.`
                   : "Cancellation period is not specified."}
-              Cancellation fee for the plan is {formatCurrency(plan?.cancellationCost ?? 0)}.
+              Cancellation fee for the plan is{" "}
+              {formatCurrency(plan?.cancellationCost ?? 0)}.
             </p>
           )}
         </div>
