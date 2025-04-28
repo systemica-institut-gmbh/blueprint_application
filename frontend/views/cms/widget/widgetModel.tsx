@@ -2,7 +2,10 @@
 
 import { useCallback, useContext, useEffect, useMemo } from "react";
 import { FieldValues, useForm } from "react-hook-form";
-import { ModelProps, PageJsonItem } from "@blueprint/shared/interfaces/cmsInterface";
+import {
+  ModelProps,
+  PageJsonItem,
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { themeMessages } from "@blueprint/shared/constants";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
@@ -27,16 +30,22 @@ const WidgetModel: React.FC<ModelProps> = ({ closeModel }) => {
   // Access CMS state and dispatch function from context
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   // Create a memoized copy of the pageJson for updates
-  const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState?.pageJson]);
+  const update: PageJsonItem[] = useMemo(
+    () => (CMSState?.pageJson ? [...CMSState.pageJson] : []),
+    [CMSState?.pageJson]
+  );
 
   useEffect(() => {
     let value: string = "";
     // Set value from tempElement if available, otherwise from clickedEleIndex
-    if (CMSState?.tempElement && Object.keys(CMSState?.tempElement)?.length > 0) {
+    if (
+      CMSState?.tempElement &&
+      Object.keys(CMSState?.tempElement)?.length > 0
+    ) {
       value = (CMSState?.tempElement as PageJsonItem)?.componentObj?.code || "";
     } else if (typeof CMSState?.clickedEleIndex === "number") {
       value = update[CMSState.clickedEleIndex]?.componentObj?.code || "";
@@ -46,10 +55,16 @@ const WidgetModel: React.FC<ModelProps> = ({ closeModel }) => {
 
   const onSubmit = useCallback(
     (data: FieldValues) => {
-      if (CMSState.clickedEleIndex !== null && CMSState.clickedEleIndex !== undefined) {
+      if (
+        CMSState.clickedEleIndex !== null &&
+        CMSState.clickedEleIndex !== undefined
+      ) {
         const clickedEleIndex: number = CMSState.clickedEleIndex;
 
-        if (CMSState?.tempElement && Object.keys(CMSState?.tempElement)?.length > 0) {
+        if (
+          CMSState?.tempElement &&
+          Object.keys(CMSState?.tempElement)?.length > 0
+        ) {
           let updateLink: PageJsonItem = CMSState?.tempElement as PageJsonItem;
           if (updateLink) {
             updateLink.componentObj = {
@@ -75,7 +90,13 @@ const WidgetModel: React.FC<ModelProps> = ({ closeModel }) => {
         closeModel && closeModel();
       }
     },
-    [CMSDispatch, CMSState.clickedEleIndex, CMSState?.tempElement, closeModel, update]
+    [
+      CMSDispatch,
+      CMSState.clickedEleIndex,
+      CMSState?.tempElement,
+      closeModel,
+      update,
+    ]
   );
 
   return (
@@ -108,8 +129,17 @@ const WidgetModel: React.FC<ModelProps> = ({ closeModel }) => {
         <div className="md:col-span-1">
           <div className="pt-6">
             {/* Buttons for canceling or confirming the form */}
-            <ButtonSecondary type="button" text="Abbrechen" onClick={closeModel} />
-            <ButtonPrimary type="button" text="Bestätigen" onClick={handleSubmit(onSubmit)} classes="ml-6" />
+            <ButtonSecondary
+              type="button"
+              text="Abbrechen"
+              onClick={closeModel}
+            />
+            <ButtonPrimary
+              type="button"
+              text="Bestätigen"
+              onClick={handleSubmit(onSubmit)}
+              classes="ml-6"
+            />
           </div>
         </div>
       </div>

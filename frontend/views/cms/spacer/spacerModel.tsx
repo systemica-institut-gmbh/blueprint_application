@@ -2,7 +2,10 @@
 
 import { useCallback, useContext, useEffect, useMemo } from "react";
 import { FieldValues, useForm } from "react-hook-form";
-import { ModelProps, PageJsonItem } from "@blueprint/shared/interfaces/cmsInterface";
+import {
+  ModelProps,
+  PageJsonItem,
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { themeMessages } from "@blueprint/shared/constants";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
@@ -28,19 +31,28 @@ const SpacerModel: React.FC<ModelProps> = ({ closeModel }) => {
   // Get CMS state and dispatch from context
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   // Memoize the pageJson array to avoid unnecessary recalculations
-  const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState?.pageJson]);
+  const update: PageJsonItem[] = useMemo(
+    () => (CMSState?.pageJson ? [...CMSState.pageJson] : []),
+    [CMSState?.pageJson]
+  );
 
   // Effect to set the initial value of the height input field based on CMS state
   useEffect(() => {
     let heightValue: string | number = "";
-    if (CMSState?.tempElement && Object.keys(CMSState?.tempElement)?.length > 0) {
-      heightValue = (CMSState?.tempElement as PageJsonItem)?.componentObj?.height || "";
+    if (
+      CMSState?.tempElement &&
+      Object.keys(CMSState?.tempElement)?.length > 0
+    ) {
+      heightValue =
+        (CMSState?.tempElement as PageJsonItem)?.componentObj?.height || "";
     } else if (typeof CMSState?.clickedEleIndex === "number") {
-      heightValue = (update[CMSState.clickedEleIndex] as PageJsonItem)?.componentObj?.height || "";
+      heightValue =
+        (update[CMSState.clickedEleIndex] as PageJsonItem)?.componentObj
+          ?.height || "";
     }
     const heightAsNumber = Number(heightValue);
 
@@ -55,10 +67,16 @@ const SpacerModel: React.FC<ModelProps> = ({ closeModel }) => {
    */
   const onSubmit = useCallback(
     (data: FieldValues) => {
-      if (CMSState.clickedEleIndex !== null && CMSState.clickedEleIndex !== undefined) {
+      if (
+        CMSState.clickedEleIndex !== null &&
+        CMSState.clickedEleIndex !== undefined
+      ) {
         const clickedEleIndex: number = CMSState.clickedEleIndex;
 
-        if (CMSState?.tempElement && Object.keys(CMSState?.tempElement)?.length > 0) {
+        if (
+          CMSState?.tempElement &&
+          Object.keys(CMSState?.tempElement)?.length > 0
+        ) {
           let updateEmail: PageJsonItem = CMSState?.tempElement as PageJsonItem;
           if (updateEmail) {
             updateEmail.componentObj = {
@@ -84,7 +102,13 @@ const SpacerModel: React.FC<ModelProps> = ({ closeModel }) => {
         closeModel && closeModel(); // Close the model if the closeModel function is provided
       }
     },
-    [CMSDispatch, CMSState.clickedEleIndex, CMSState?.tempElement, closeModel, update]
+    [
+      CMSDispatch,
+      CMSState.clickedEleIndex,
+      CMSState?.tempElement,
+      closeModel,
+      update,
+    ]
   );
 
   return (
@@ -114,8 +138,17 @@ const SpacerModel: React.FC<ModelProps> = ({ closeModel }) => {
         <div className="md:col-span-1">
           <div className="pt-6">
             {/* Cancel and confirm buttons */}
-            <ButtonSecondary type="button" text="Abbrechen" onClick={closeModel} />
-            <ButtonPrimary type="button" text="Bestätigen" onClick={handleSubmit(onSubmit)} classes="ml-6" />
+            <ButtonSecondary
+              type="button"
+              text="Abbrechen"
+              onClick={closeModel}
+            />
+            <ButtonPrimary
+              type="button"
+              text="Bestätigen"
+              onClick={handleSubmit(onSubmit)}
+              classes="ml-6"
+            />
           </div>
         </div>
       </div>

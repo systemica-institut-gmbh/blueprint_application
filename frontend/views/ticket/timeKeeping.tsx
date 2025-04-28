@@ -1,18 +1,24 @@
 "use client";
 
-import React, { Fragment, useState } from 'react';
-import { Avatar } from '@mui/material';
-import DeleteConfirmation from './deleteConfirmation';
-import TimeKeepingForm from './timeKeepingForm';
-import Box from './box';
-import OutsideClickHandler from '@blueprint/frontend/components/outsideClickHandler/outsideClickHandler';
-import { ITicket, TicketDetailsRightSidebarProps } from '@blueprint/shared/interfaces/ticketInterface';
-import ButtonSecondary from '@blueprint/frontend/components/button/buttonSecondary';
-import ButtonPrimary from '@blueprint/frontend/components/button/buttonPrimary';
-import TextInput from '@blueprint/frontend/components/textInput/textInput';
-import { DeleteIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
-import ButtonDashed from '@blueprint/frontend/components/button/buttonDashed';
-import SingleDatePicker from '@blueprint/frontend/components/datePicker/singleDatePicker';
+import React, { Fragment, useState } from "react";
+import { Avatar } from "@mui/material";
+import DeleteConfirmation from "./deleteConfirmation";
+import TimeKeepingForm from "./timeKeepingForm";
+import Box from "./box";
+import OutsideClickHandler from "@blueprint/frontend/components/outsideClickHandler/outsideClickHandler";
+import {
+  ITicket,
+  TicketDetailsRightSidebarProps,
+} from "@blueprint/shared/interfaces/ticket/ticketInterface";
+import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
+import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
+import TextInput from "@blueprint/frontend/components/textInput/textInput";
+import {
+  DeleteIcon,
+  PencilIcon,
+} from "@blueprint/frontend/components/icons/icons";
+import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
+import SingleDatePicker from "@blueprint/frontend/components/datePicker/singleDatePicker";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 
 const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
@@ -39,7 +45,8 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
 }) => {
   const getInitials = (vorname: string, nachname: string): string => {
     return vorname && nachname
-      ? (vorname?.charAt(0).toUpperCase() || "") + (nachname.charAt(0).toUpperCase() || "")
+      ? (vorname?.charAt(0).toUpperCase() || "") +
+          (nachname.charAt(0).toUpperCase() || "")
       : "";
   };
   const handleTimekeepingChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -76,9 +83,9 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
             {timeKeepings?.map((timeKeeping) => (
               <Fragment key={timeKeeping?._id}>
                 {deleteId === timeKeeping?._id &&
-                  open &&
-                  agreeModel &&
-                  closeModel ? (
+                open &&
+                agreeModel &&
+                closeModel ? (
                   <DeleteConfirmation
                     agreeModel={agreeModel}
                     closeModel={closeModel}
@@ -255,7 +262,7 @@ const TimeKeeping: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
             <TimeKeepingForm
               setIsTimeKeeping={setIsTimeKeeping}
               ticket={ticket as ITicket}
-              fetchData={fetchTicketTimeKeepings ?? (() => { })}
+              fetchData={fetchTicketTimeKeepings ?? (() => {})}
             />
           </Box>
         </OutsideClickHandler>

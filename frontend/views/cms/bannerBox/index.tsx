@@ -4,7 +4,10 @@ import { useCallback, useContext, useMemo } from "react";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import ButtonDashed from "@blueprint/frontend/components/button/buttonDashed";
 import BannerBoxComp from "@blueprint/frontend/components/bannerBox/bannerBox";
-import { BannerBoxProps, PageJsonItem } from "@blueprint/shared/interfaces/cmsInterface";
+import {
+  BannerBoxProps,
+  PageJsonItem,
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { themeMessages } from "@blueprint/shared/constants";
 import { CMSContext } from "context/cms.context";
 import DeleteElement from "../deleteElement";
@@ -16,19 +19,30 @@ import { deleteFileService, saveFileService } from "services/cms/cmsService";
  * @param {BannerBoxProps} props - The props object containing item, index, isEdit, and addElement.
  * @returns {JSX.Element} The rendered BannerBox component.
  */
-const BannerBox: React.FC<BannerBoxProps> = ({ item, index, isEdit = true, addElement }) => {
+const BannerBox: React.FC<BannerBoxProps> = ({
+  item,
+  index,
+  isEdit = true,
+  addElement,
+}) => {
   // Retrieve the component array from the item or default to an empty array
   const componentArr = item?.componentArr || [];
 
   // Access CMS context for state and dispatch functions
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   // Memoize updated pageJson state and component array
-  const update = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState?.pageJson]);
-  const updateComponentArr = useMemo(() => (update[index] as PageJsonItem)?.componentArr || [], [index, update]);
+  const update = useMemo(
+    () => (CMSState?.pageJson ? [...CMSState.pageJson] : []),
+    [CMSState?.pageJson]
+  );
+  const updateComponentArr = useMemo(
+    () => (update[index] as PageJsonItem)?.componentArr || [],
+    [index, update]
+  );
 
   /**
    * Handles the upload of an SVG file.
@@ -121,22 +135,39 @@ const BannerBox: React.FC<BannerBoxProps> = ({ item, index, isEdit = true, addEl
 
   return (
     <div className="bg-full-width bg-colorF3F3F3">
-      <div className={`${isEdit ? "box-container" : ""} main-content min-h-auto`}>
+      <div
+        className={`${isEdit ? "box-container" : ""} main-content min-h-auto`}
+      >
         {componentArr.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-16 !py-12">
             {componentArr.map((row, itemIndex) => (
-              <div className="col sm:col-span-2 md:col-span-1 relative" key={itemIndex}>
+              <div
+                className="col sm:col-span-2 md:col-span-1 relative"
+                key={itemIndex}
+              >
                 {isEdit && (
                   <div className="flex justify-end top-2 right-2 relative">
-                    <DeleteElement item={item} index={index} itemIndex={itemIndex} />
+                    <DeleteElement
+                      item={item}
+                      index={index}
+                      itemIndex={itemIndex}
+                    />
                   </div>
                 )}
                 <BannerBoxComp
                   key={itemIndex}
-                  data={{ file: row.file, title: row.title, bodyTxt: row.bodyTxt }}
+                  data={{
+                    file: row.file,
+                    title: row.title,
+                    bodyTxt: row.bodyTxt,
+                  }}
                   isEdit={isEdit}
-                  handleTitleChange={(e) => handleChange("title", e.target.value, itemIndex)}
-                  handleBodyTxtChange={(e) => handleChange("bodyTxt", e.target.value, itemIndex)}
+                  handleTitleChange={(e) =>
+                    handleChange("title", e.target.value, itemIndex)
+                  }
+                  handleBodyTxtChange={(e) =>
+                    handleChange("bodyTxt", e.target.value, itemIndex)
+                  }
                   handleSVGUpload={(e) => handleSVGUpload(e, itemIndex)}
                 />
               </div>

@@ -5,21 +5,27 @@ import { AxiosError } from "axios";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import CustomDropdown from "./customDropdown";
 import TicketListTable from "./ticketListTable";
-import { getTicketOwners, getTickets } from "@blueprint/frontend/services/ticket/ticketService";
+import {
+  getTicketOwners,
+  getTickets,
+} from "@blueprint/frontend/services/ticket/ticketService";
 import { getAllUserAndAnonUsers } from "@blueprint/frontend/services/user/userService";
 import AppBreadcrumbs from "components/breadCrumbs/breadCrumbs";
 import OutsideClickHandler from "@blueprint/frontend/components/outsideClickHandler/outsideClickHandler";
 import PrimaryDropdownSelect from "@blueprint/frontend/components/filterButton/filterButton";
 import FilterButtonMultiSelect from "@blueprint/frontend/components/filterButtonMultiSelect/filterButtonMultiSelect";
 import { formatDateRange } from "@blueprint/frontend/utils/tickets";
-import { ITicket } from "@blueprint/shared/interfaces/ticketInterface";
+import { ITicket } from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import DateRangePicker from "@blueprint/frontend/components/datePicker/dateRangePicker";
 import CustomAutoComplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
 import Chip from "@blueprint/frontend/components/chip/chip";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
-import { allocationDropdownData, statusDropDownData } from "@blueprint/frontend/constants/filterData";
+import {
+  allocationDropdownData,
+  statusDropDownData,
+} from "@blueprint/frontend/constants/filterData";
 import { AuthContext } from "context/auth.context";
 import { TicketContext } from "context/ticket.context";
 
@@ -43,8 +49,12 @@ export default function TicketList() {
   const [hasMore, setHasMore] = useState(true);
   const { status } = useParams();
   const [allocation, setAllocation] = useState("");
-  const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string, userDetails: any }[]>([]);
-  const [users, setUsers] = useState<{ label: string; value: string; userDetails: any }[]>([]);
+  const [userAndAnonUsers, setUserAndAnonUsers] = useState<
+    { label: string; value: string; userDetails: any }[]
+  >([]);
+  const [users, setUsers] = useState<
+    { label: string; value: string; userDetails: any }[]
+  >([]);
   const ticketContext = useContext(TicketContext);
   const pathname = usePathname();
   const [filterOptions, setFilterOptions] = useState<string[]>([]);
@@ -113,15 +123,17 @@ export default function TicketList() {
 
       if (response?.status === 200) {
         setUsers(
-          response?.data?.data?.list?.map((item: { email: string; _id: string; userDetails: any }) => ({
-            label: item?.email,
-            value: item?._id,
-            userDetails: {
-              vorname: item.userDetails?.vorname || "",
-              nachname: item.userDetails?.nachname || "",
-              logo: item.userDetails?.logo || "",
-            },
-          })) as any[]
+          response?.data?.data?.list?.map(
+            (item: { email: string; _id: string; userDetails: any }) => ({
+              label: item?.email,
+              value: item?._id,
+              userDetails: {
+                vorname: item.userDetails?.vorname || "",
+                nachname: item.userDetails?.nachname || "",
+                logo: item.userDetails?.logo || "",
+              },
+            })
+          ) as any[]
         );
       }
     } catch (error) {
@@ -182,8 +194,8 @@ export default function TicketList() {
           });
           setHasMore(
             responseData?.totalCount >
-            pagenum *
-            parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
+              pagenum *
+                parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
           ); // Check if more data exists
         }
       } catch (error) {
@@ -229,15 +241,17 @@ export default function TicketList() {
         setIsLoading(true);
         const response = await getAllUserAndAnonUsers();
         setUserAndAnonUsers(
-          response?.data?.data.map((item: { email: string; _id: string; userDetails: any }) => ({
-            label: item?.email,
-            value: item?._id,
-            userDetails: {
-              vorname: item.userDetails?.vorname || "",
-              nachname: item.userDetails?.nachname || "",
-              logo: item.userDetails?.logo || ""
-            },
-          })) as any[]
+          response?.data?.data.map(
+            (item: { email: string; _id: string; userDetails: any }) => ({
+              label: item?.email,
+              value: item?._id,
+              userDetails: {
+                vorname: item.userDetails?.vorname || "",
+                nachname: item.userDetails?.nachname || "",
+                logo: item.userDetails?.logo || "",
+              },
+            })
+          ) as any[]
         );
       } catch (error) {
         errorResponseApiHandler(error as AxiosError, router);
@@ -455,16 +469,16 @@ export default function TicketList() {
                       searchPerson
                         ? userAndAnonUsers
                         : [
-                          {
-                            label: AuthState.userData?.email,
-                            value: AuthState.userData?._id,
-                            userDetails: {
-                              nachname: AuthState.userData?.nachname,
-                              vorname: AuthState.userData?.vorname,
-                              logo: AuthState.userData?.logo,
+                            {
+                              label: AuthState.userData?.email,
+                              value: AuthState.userData?._id,
+                              userDetails: {
+                                nachname: AuthState.userData?.nachname,
+                                vorname: AuthState.userData?.vorname,
+                                logo: AuthState.userData?.logo,
+                              },
                             },
-                          },
-                        ]
+                          ]
                     }
                     onChange={(e, value: any) => {
                       setSearchQueryPerson(value?.label);

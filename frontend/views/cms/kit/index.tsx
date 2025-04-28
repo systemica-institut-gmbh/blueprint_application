@@ -8,7 +8,7 @@ import {
   PageJsonItem,
   PageSettingValues,
   UpdateSettingsParams,
-} from "@blueprint/shared/interfaces/cmsInterface";
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
 import ModelDialogue from "@blueprint/frontend/components/modelDialogue/modelDialogue";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
@@ -40,7 +40,7 @@ const Kit: React.FC = () => {
   // Extract context state and dispatch function from CMSContext.
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   useEffect(() => {

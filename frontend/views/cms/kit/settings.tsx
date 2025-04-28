@@ -4,7 +4,7 @@ import React, { useContext, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Breadcrumbs from "@blueprint/frontend/components/breadCrumbs/breadCrumbs";
 import { themeMessages } from "@blueprint/shared/constants";
-import { PageSettingValues } from "@blueprint/shared/interfaces/cmsInterface";
+import { PageSettingValues } from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Dropdown from "@blueprint/frontend/components/dropdown/dropdown";
@@ -38,7 +38,7 @@ const Settings: React.FC = () => {
 
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   // Initializes form values and page settings based on CMS context data.
@@ -66,7 +66,8 @@ const Settings: React.FC = () => {
           setValue(key, `${data[key]}`);
           setIndexPage(`${data[key]}`);
         }
-        if (key === "metaKeywords") setMetakeywords(data[key] ? data[key] : null);
+        if (key === "metaKeywords")
+          setMetakeywords(data[key] ? data[key] : null);
         if (key === "pageType") {
           const parsedPageType = parseInt(data[key] as string, 10);
           setPageType(isNaN(parsedPageType) ? undefined : parsedPageType);
@@ -89,7 +90,17 @@ const Settings: React.FC = () => {
     const file = fileInput.files?.[0];
 
     // Check if the file has an allowed extension and its size is less than or equal to 1MB
-    if (file && ["image/svg+xml", "image/png", "image/jpeg", "image/jpg", "image/webp"].includes(file.type) && file.size <= 1024 * 1024) {
+    if (
+      file &&
+      [
+        "image/svg+xml",
+        "image/png",
+        "image/jpeg",
+        "image/jpg",
+        "image/webp",
+      ].includes(file.type) &&
+      file.size <= 1024 * 1024
+    ) {
       // Clear any existing error on metaPicture
       clearErrors("metaPicture");
       setMetaFileName(file.name);
@@ -113,7 +124,9 @@ const Settings: React.FC = () => {
     <>
       <Breadcrumbs breadcrumbs={[{ href: "", text: "Seiteneinstellungen" }]} />
       <div className="flex justify-between items-center mb-10">
-        <p className="font-bold text-3xl text-color0E0E0E interFonts">Seiteneinstellungen</p>
+        <p className="font-bold text-3xl text-color0E0E0E interFonts">
+          Seiteneinstellungen
+        </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -129,7 +142,13 @@ const Settings: React.FC = () => {
             register={register("indexPage", {
               required: themeMessages?.RequiredField,
             })}
-            value={indexPage === "true" ? "true" : indexPage === "false" ? "false" : ""}
+            value={
+              indexPage === "true"
+                ? "true"
+                : indexPage === "false"
+                  ? "false"
+                  : ""
+            }
             error={!!errors.indexPage}
             errorMessage={errors?.indexPage?.message as string}
             onChange={(e) => {
@@ -190,8 +209,8 @@ const Settings: React.FC = () => {
               {
                 "@context": "https://schema.org/",
                 "@type": "cms",
-                "name": process?.env?.NEXT_PUBLIC_APP_NAME,
-                "description": process?.env?.NEXT_PUBLIC_APP_NAME,
+                name: process?.env?.NEXT_PUBLIC_APP_NAME,
+                description: process?.env?.NEXT_PUBLIC_APP_NAME,
               },
               null,
               2
@@ -218,7 +237,11 @@ const Settings: React.FC = () => {
               })
             }
             InputLabelProps={{
-              shrink: pageId ? true : watch("structuredData") ? true : undefined,
+              shrink: pageId
+                ? true
+                : watch("structuredData")
+                  ? true
+                  : undefined,
             }}
           />
         </div>

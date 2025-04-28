@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import type { AxiosError } from "axios";
 import { getCoupons } from "@blueprint/frontend/services/coupon/couponService";
-import { ICoupon } from "@blueprint/shared/interfaces/couponInterface";
+import { ICoupon } from "@blueprint/shared/interfaces/coupon/couponInterface";
 import { useRouter } from "next/navigation";
 import CouponTableList from "./couponTableList";
 
@@ -48,7 +48,7 @@ export default function CouponList() {
           });
           setHasMore(
             responseData?.totalCount >
-            page * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
+              page * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
           ); // Check if more data exists
         }
       } catch (error) {

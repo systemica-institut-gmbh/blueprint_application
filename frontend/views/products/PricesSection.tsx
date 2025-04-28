@@ -1,6 +1,6 @@
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import SingleDatePicker from "@blueprint/frontend/components/datePicker/singleDatePicker";
-import { IPrice } from "@blueprint/shared/interfaces/productInterface";
+import { IPrice } from "@blueprint/shared/interfaces/product/productInterface";
 
 // Define a more flexible type for prices
 

@@ -5,9 +5,9 @@ import {
   PageSettingValues,
 } from "./cmsInterface";
 import { SubMenuContent } from "./headerInterface";
-import { UserAll } from "@blueprint/shared/interfaces/userInterface";
-import { ICalDav } from "@blueprint/shared/interfaces/calDavInterface";
-import { IExternalUser } from "@blueprint/shared/interfaces/externalUserInterface";
+import { UserAll } from "@blueprint/shared/interfaces/user/userInterface";
+import { ICalDav } from "@blueprint/shared/interfaces/calDav/calDavInterface";
+import { IExternalUser } from "@blueprint/shared/interfaces/user/externalUserInterface";
 
 export interface AuthState {
   isLoggedin: boolean;

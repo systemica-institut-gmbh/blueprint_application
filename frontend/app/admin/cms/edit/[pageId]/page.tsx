@@ -3,7 +3,11 @@
 import React, { useCallback, useContext, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { AxiosError } from "axios";
-import { KitItem, PageJsonItem, PageSettingValues } from "@blueprint/shared/interfaces/cmsInterface";
+import {
+  KitItem,
+  PageJsonItem,
+  PageSettingValues,
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { urlToFile } from "@blueprint/shared/utils/urlToFile";
 import Kit from "views/cms/kit";
@@ -22,7 +26,7 @@ const EditKit: React.FC = () => {
   // Extract context state and dispatch function from CMSContext.
   const { state: CMSSate, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   /**
@@ -62,31 +66,43 @@ const EditKit: React.FC = () => {
 
           if (Array.isArray(pageSettings?.kit)) {
             kit = await Promise.all(
-              pageSettings.kit.map(async ({ componentName, componentArr, componentObj }: KitItem) => {
-                let newValueForFileBlob;
-                let componentObjParsed = componentObj ? JSON.parse(componentObj) : null;
+              pageSettings.kit.map(
+                async ({
+                  componentName,
+                  componentArr,
+                  componentObj,
+                }: KitItem) => {
+                  let newValueForFileBlob;
+                  let componentObjParsed = componentObj
+                    ? JSON.parse(componentObj)
+                    : null;
 
-                // Logic to set newValueForFileBlob based on component
-                if (componentName === "picture") {
-                  const fileName = componentObjParsed?.file;
-                  const imageUrl = `/components/picture/${componentObjParsed?.file}`;
+                  // Logic to set newValueForFileBlob based on component
+                  if (componentName === "picture") {
+                    const fileName = componentObjParsed?.file;
+                    const imageUrl = `/components/picture/${componentObjParsed?.file}`;
 
-                  // Await the URL-to-file conversion
-                  newValueForFileBlob = await urlToFile(imageUrl, fileName);
+                    // Await the URL-to-file conversion
+                    newValueForFileBlob = await urlToFile(imageUrl, fileName);
+                  }
+
+                  return {
+                    component: componentName,
+                    componentArr: componentArr
+                      ? JSON.parse(componentArr)
+                      : null,
+                    componentObj: componentObj
+                      ? {
+                          ...componentObjParsed,
+                          // Conditionally replace 'fileBlob' if component is 'picture'
+                          ...(componentName === "picture" && {
+                            fileBlob: newValueForFileBlob,
+                          }),
+                        }
+                      : null,
+                  };
                 }
-
-                return {
-                  component: componentName,
-                  componentArr: componentArr ? JSON.parse(componentArr) : null,
-                  componentObj: componentObj
-                    ? {
-                      ...componentObjParsed,
-                      // Conditionally replace 'fileBlob' if component is 'picture'
-                      ...(componentName === "picture" && { fileBlob: newValueForFileBlob }),
-                    }
-                    : null,
-                };
-              })
+              )
             );
 
             // Dispatch action to update page JSON in context.

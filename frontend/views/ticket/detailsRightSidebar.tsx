@@ -1,6 +1,6 @@
 "use client";
 
-import { TicketDetailsRightSidebarProps } from "@blueprint/shared/interfaces/ticketInterface";
+import { TicketDetailsRightSidebarProps } from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import TimeKeeping from "./timeKeeping";
 import TicketDetails from "./ticketDetails";
 

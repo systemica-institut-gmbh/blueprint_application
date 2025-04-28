@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { AxiosError } from "axios";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { themeMessages } from "@blueprint/shared/constants";
-import { ITicket } from "@blueprint/shared/interfaces/ticketInterface";
+import { ITicket } from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { createTicketKeepingService } from "@blueprint/frontend/services/ticket/ticketService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import SingleDatePicker from '@blueprint/frontend/components/datePicker/singleDatePicker';
+import SingleDatePicker from "@blueprint/frontend/components/datePicker/singleDatePicker";
 import { convertToMilliseconds } from "@blueprint/shared/utils/datetime";
 
 export default function TimeKeepingForm({
@@ -38,9 +38,11 @@ export default function TimeKeepingForm({
     setTimekeepingDate(formattedDate);
     setValue("date", formattedDate); // Manually set the date value in the form
   };
-  const onSubmit: SubmitHandler<{ description: string; time: string, date: string }> = async (
-    data
-  ) => {
+  const onSubmit: SubmitHandler<{
+    description: string;
+    time: string;
+    date: string;
+  }> = async (data) => {
     const inputData: { [key: string]: any } = { ...data };
     inputData.timeMs = convertToMilliseconds(data.time);
     delete inputData.time;

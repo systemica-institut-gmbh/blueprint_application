@@ -3,7 +3,10 @@
 import { useContext } from "react";
 import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import TextArea from "@blueprint/frontend/components/textArea/textArea";
-import { ListProps, PageJsonItem } from "@blueprint/shared/interfaces/cmsInterface";
+import {
+  ListProps,
+  PageJsonItem,
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { CMSContext } from "context/cms.context";
 import DeleteElement from "../deleteElement";
@@ -19,19 +22,27 @@ import DeleteElement from "../deleteElement";
  *
  * @returns {JSX.Element} The rendered List component.
  */
-const List: React.FC<ListProps> = ({ item, index, isEdit = true, addElement }) => {
+const List: React.FC<ListProps> = ({
+  item,
+  index,
+  isEdit = true,
+  addElement,
+}) => {
   // Retrieve CMS context state and dispatch
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   // Get the component array from the item
   const componentArr = item?.componentArr || [];
   // Clone pageJson for updates
-  const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
+  const update: PageJsonItem[] = CMSState?.pageJson
+    ? [...CMSState.pageJson]
+    : [];
   // Get the component array for the current item
-  const updateComponentArr = (update[index] as PageJsonItem)?.componentArr || [];
+  const updateComponentArr =
+    (update[index] as PageJsonItem)?.componentArr || [];
 
   // Handle change in list item value
   const handleChange = (name: string, value: string, i: number) => {
@@ -63,11 +74,17 @@ const List: React.FC<ListProps> = ({ item, index, isEdit = true, addElement }) =
                       value={row?.listItem || ""}
                       placeholder="List Item"
                       className={`text-lg font-normal text-color707070 leading-[30px] sm:w-1/2`}
-                      onChange={(e) => handleChange("listItem", e?.target?.value, itemIndex)}
+                      onChange={(e) =>
+                        handleChange("listItem", e?.target?.value, itemIndex)
+                      }
                     />
                   ) : (
                     <div>
-                      <p className={`interFonts text-lg font-normal text-color707070 leading-[30px]  outline-none w-full sm:w-1/2`}>{row?.listItem}</p>
+                      <p
+                        className={`interFonts text-lg font-normal text-color707070 leading-[30px]  outline-none w-full sm:w-1/2`}
+                      >
+                        {row?.listItem}
+                      </p>
                     </div>
                   )}
                   {isEdit && (
@@ -75,7 +92,12 @@ const List: React.FC<ListProps> = ({ item, index, isEdit = true, addElement }) =
                       <div className="mr-2 edit-svg">
                         <PencilIcon color={themeColors?.colorD91A32} />
                       </div>
-                      <DeleteElement item={item} index={index} itemIndex={itemIndex} className="!pl-0" />
+                      <DeleteElement
+                        item={item}
+                        index={index}
+                        itemIndex={itemIndex}
+                        className="!pl-0"
+                      />
                     </div>
                   )}
                 </div>

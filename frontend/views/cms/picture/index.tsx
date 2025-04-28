@@ -3,9 +3,15 @@
 import { useContext, useEffect, useRef } from "react";
 import PictureModel from "./pictureModel";
 import { themeMessages } from "@blueprint/shared/constants";
-import { PageJsonItem, PictureProps } from "@blueprint/shared/interfaces/cmsInterface";
+import {
+  PageJsonItem,
+  PictureProps,
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { getMimeTypeFromExtension } from "@blueprint/shared/utils/getMimeTypeExtension";
-import { DeleteIcon, SettingsIcon } from "@blueprint/frontend/components/icons/icons";
+import {
+  DeleteIcon,
+  SettingsIcon,
+} from "@blueprint/frontend/components/icons/icons";
 import PictureComp from "@blueprint/frontend/components/picture/picture";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
@@ -38,12 +44,18 @@ const getRadianAngle = (degreeValue: number): number => {
   return (degreeValue * Math.PI) / 180;
 };
 
-const rotateSize = (width: number, height: number, rotation: number): { width: number; height: number } => {
+const rotateSize = (
+  width: number,
+  height: number,
+  rotation: number
+): { width: number; height: number } => {
   const rotRad = getRadianAngle(rotation);
 
   return {
-    width: Math.abs(Math.cos(rotRad) * width) + Math.abs(Math.sin(rotRad) * height),
-    height: Math.abs(Math.sin(rotRad) * width) + Math.abs(Math.cos(rotRad) * height),
+    width:
+      Math.abs(Math.cos(rotRad) * width) + Math.abs(Math.sin(rotRad) * height),
+    height:
+      Math.abs(Math.sin(rotRad) * width) + Math.abs(Math.cos(rotRad) * height),
   };
 };
 
@@ -62,7 +74,11 @@ const getCroppedImg = async (
   if (!ctx) return null;
 
   const rotRad = getRadianAngle(0);
-  const { width: bBoxWidth, height: bBoxHeight } = rotateSize(image.width, image.height, 0);
+  const { width: bBoxWidth, height: bBoxHeight } = rotateSize(
+    image.width,
+    image.height,
+    0
+  );
   canvas.width = bBoxWidth;
   canvas.height = bBoxHeight;
   ctx.translate(bBoxWidth / 2, bBoxHeight / 2);
@@ -78,7 +94,17 @@ const getCroppedImg = async (
   croppedCanvas.width = outputWidth;
   croppedCanvas.height = outputHeight;
 
-  croppedCtx.drawImage(canvas, pixelCrop.x, pixelCrop.y, pixelCrop.width, pixelCrop.height, 0, 0, outputWidth, outputHeight);
+  croppedCtx.drawImage(
+    canvas,
+    pixelCrop.x,
+    pixelCrop.y,
+    pixelCrop.width,
+    pixelCrop.height,
+    0,
+    0,
+    outputWidth,
+    outputHeight
+  );
 
   return new Promise<Blob | null>((resolve, reject) => {
     croppedCanvas.toBlob((blob) => {
@@ -102,12 +128,19 @@ const getCroppedImg = async (
  *
  * @returns {JSX.Element} The rendered Picture component.
  */
-const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeModel }) => {
+const Picture: React.FC<PictureProps> = ({
+  item,
+  index,
+  isEdit = true,
+  closeModel,
+}) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => { },
+    dispatch: () => {},
   };
-  const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
+  const update: PageJsonItem[] = CMSState?.pageJson
+    ? [...CMSState.pageJson]
+    : [];
 
   const isInitialLoad = useRef(true);
   /**
@@ -116,7 +149,10 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
    * @param {string} name - The name of the field to update.
    * @param {React.ChangeEvent<HTMLTextAreaElement>} e - The change event for the text area.
    */
-  const handleChange = (name: string, e: React.ChangeEvent<HTMLTextAreaElement>) => {
+  const handleChange = (
+    name: string,
+    e: React.ChangeEvent<HTMLTextAreaElement>
+  ) => {
     update[index] = {
       ...update[index],
       componentObj: { ...update[index].componentObj, [name]: e?.target?.value },
@@ -128,7 +164,9 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
     });
   };
 
-  const handleOriginalFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleOriginalFileUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const fileInput = e.target;
     const file = fileInput.files?.[0];
 
@@ -153,7 +191,10 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
         // Update the component with the new file name
         update[index] = {
           ...update[index],
-          componentObj: { ...update[index].componentObj, fileOriginal: fileName },
+          componentObj: {
+            ...update[index].componentObj,
+            fileOriginal: fileName,
+          },
         };
         CMSDispatch({
           type: "PAGE_JSON",
@@ -170,29 +211,45 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
   };
 
   // Create handler for text area change
-  const createHandleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => handleChange(e.target.name, e);
+  const createHandleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) =>
+    handleChange(e.target.name, e);
 
   const handleCropEnd = async (_: any, croppedAreaPixels: PixelCrop) => {
     if (isInitialLoad.current) return; // Skip initial load
 
-    const image = item.componentObj?.fileOriginal ? `/components/picture/${item?.componentObj?.fileOriginal}` : "";
+    const image = item.componentObj?.fileOriginal
+      ? `/components/picture/${item?.componentObj?.fileOriginal}`
+      : "";
     const mimeType = getMimeTypeFromExtension(image);
 
     if (croppedAreaPixels) {
       try {
-        const croppedImageBlob = await getCroppedImg(image, croppedAreaPixels, 1080, 444, mimeType);
+        const croppedImageBlob = await getCroppedImg(
+          image,
+          croppedAreaPixels,
+          1080,
+          444,
+          mimeType
+        );
 
         const format = mimeType.split("/")[1];
         const filename = `picture${Date.now().toString()}`;
         if (croppedImageBlob) {
-          const croppedImageFile = new File([croppedImageBlob], `${filename}.${format}`, {
-            type: mimeType,
-            lastModified: Date.now(),
-          });
+          const croppedImageFile = new File(
+            [croppedImageBlob],
+            `${filename}.${format}`,
+            {
+              type: mimeType,
+              lastModified: Date.now(),
+            }
+          );
 
           update[index] = {
             ...update[index],
-            componentObj: { ...update[index].componentObj, fileBlob: croppedImageFile },
+            componentObj: {
+              ...update[index].componentObj,
+              fileBlob: croppedImageFile,
+            },
           };
 
           CMSDispatch({
@@ -223,7 +280,11 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
   const removeCrop = () => {
     update[index] = {
       ...update[index],
-      componentObj: { ...update[index].componentObj, file: "", fileOriginal: "" },
+      componentObj: {
+        ...update[index].componentObj,
+        file: "",
+        fileOriginal: "",
+      },
     };
     CMSDispatch({
       type: "PAGE_JSON",
@@ -256,7 +317,12 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
         {isEdit && (
           <div className="flex items-center absolute gap-2 right-2 top-2 z-10">
             <div className="cursor-pointer">
-              <DeleteIcon color={themeColors?.color3C3C3C} onClick={() => removeCrop()} width="22" height="22" />
+              <DeleteIcon
+                color={themeColors?.color3C3C3C}
+                onClick={() => removeCrop()}
+                width="22"
+                height="22"
+              />
             </div>
             <SettingsIcon
               className="cursor-pointer"
@@ -266,7 +332,9 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
                   type: "ELEMENT_MODEL",
                   payload: {
                     elementModelOpen: true,
-                    elementModelContent: <PictureModel closeModel={closeModel} />,
+                    elementModelContent: (
+                      <PictureModel closeModel={closeModel} />
+                    ),
                     clickedEleIndex: index !== null ? index : null,
                     tempElement: {},
                   },
@@ -279,18 +347,26 @@ const Picture: React.FC<PictureProps> = ({ item, index, isEdit = true, closeMode
 
         <PictureComp
           data={{
-            file: item.componentObj?.file ? `/components/picture/${item?.componentObj?.file}` : "",
+            file: item.componentObj?.file
+              ? `/components/picture/${item?.componentObj?.file}`
+              : "",
             pictureAltTxt: item?.componentObj?.pictureAltTxt || "",
             pictureSubTxt: item?.componentObj?.pictureSubTxt || "",
             fileBlob: item?.fileBlob,
-            fileOriginal: item.componentObj?.fileOriginal ? `/components/picture/${item?.componentObj?.fileOriginal}` : "",
+            fileOriginal: item.componentObj?.fileOriginal
+              ? `/components/picture/${item?.componentObj?.fileOriginal}`
+              : "",
           }}
           isEdit={isEdit}
           handleChange={createHandleChange}
           handleOriginalFileUpload={handleOriginalFileUpload}
           handleCropChange={handleCropChange}
           handleCropEnd={handleCropEnd}
-          crop={item.componentObj?.position ? item.componentObj?.position : { x: 0, y: 0 }}
+          crop={
+            item.componentObj?.position
+              ? item.componentObj?.position
+              : { x: 0, y: 0 }
+          }
           key={index}
         />
       </div>

@@ -4,7 +4,7 @@ import { useContext, useMemo, useState } from "react";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import DownloadBoxComp from "@blueprint/frontend/components/downloadBox/downloadBox";
 import { themeMessages } from "@blueprint/shared/constants";
-import { DownloadBoxProps } from "@blueprint/shared/interfaces/cmsInterface";
+import { DownloadBoxProps } from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { deleteFileService, saveFileService } from "services/cms/cmsService";
 import { CMSContext } from "context/cms.context";
 import DeleteElement from "../deleteElement";
@@ -18,16 +18,25 @@ import DeleteElement from "../deleteElement";
  * @param {boolean} [props.isEdit=true] - Flag indicating whether the component is in edit mode.
  * @returns {JSX.Element} The rendered DownloadBox component.
  */
-const DownloadBox: React.FC<DownloadBoxProps> = ({ item, index, isEdit = true }) => {
+const DownloadBox: React.FC<DownloadBoxProps> = ({
+  item,
+  index,
+  isEdit = true,
+}) => {
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
-  const [selectedFileName, setSelectedFileName] = useState<string>(CMSState?.pageJson?.[index]?.componentObj?.fileName ?? "Upload File");
+  const [selectedFileName, setSelectedFileName] = useState<string>(
+    CMSState?.pageJson?.[index]?.componentObj?.fileName ?? "Upload File"
+  );
 
   // Memoize updated pageJson state
-  const update = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState?.pageJson]);
+  const update = useMemo(
+    () => (CMSState?.pageJson ? [...CMSState.pageJson] : []),
+    [CMSState?.pageJson]
+  );
 
   /**
    * Handles file upload and updates the component state.
@@ -97,7 +106,11 @@ const DownloadBox: React.FC<DownloadBoxProps> = ({ item, index, isEdit = true })
   return (
     <div className="w-full flex items-center justify-between">
       <DownloadBoxComp
-        fileName={isEdit ? selectedFileName : item?.componentObj?.fileName || "Upload File"}
+        fileName={
+          isEdit
+            ? selectedFileName
+            : item?.componentObj?.fileName || "Upload File"
+        }
         isEdit={isEdit}
         handleFileUpload={handleFileUpload}
         handleDownload={handleDownload}

@@ -4,7 +4,10 @@ import { useContext } from "react";
 import { AxiosError } from "axios";
 import { useParams, useRouter } from "next/navigation";
 import Breadcrumbs from "@blueprint/frontend/components/breadCrumbs/breadCrumbs";
-import { PageJsonItem, PageSettingValues } from "@blueprint/shared/interfaces/cmsInterface";
+import {
+  PageJsonItem,
+  PageSettingValues,
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { CMSState } from "@blueprint/shared/interfaces/contextInterface";
 import fileToBase64 from "@blueprint/shared/utils/fileToBase64";
 import { themeMessages } from "@blueprint/shared/constants";
@@ -12,7 +15,12 @@ import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
-import { deleteFileService, saveFileService, saveService, updateKitService } from "services/cms/cmsService";
+import {
+  deleteFileService,
+  saveFileService,
+  saveService,
+  updateKitService,
+} from "services/cms/cmsService";
 import KitComponents from "./components";
 import { CMSContext } from "context/cms.context";
 
@@ -28,7 +36,7 @@ const CmsKitBuilder: React.FC = () => {
 
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {} as CMSState,
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   /**
@@ -40,7 +48,8 @@ const CmsKitBuilder: React.FC = () => {
   const isValidUrl = (url: string | undefined) => {
     if (!url) return false;
     // Regular expression to validate URL
-    const urlPattern = /^(https?:\/\/)?([a-zA-Z0-9.-]+)\.([a-zA-Z]{2,})(\/[\w\-\/?=%.]*)*$/;
+    const urlPattern =
+      /^(https?:\/\/)?([a-zA-Z0-9.-]+)\.([a-zA-Z]{2,})(\/[\w\-\/?=%.]*)*$/;
     return urlPattern.test(url.trim());
   };
 
@@ -58,7 +67,12 @@ const CmsKitBuilder: React.FC = () => {
         (item) =>
           item?.componentArr &&
           item.componentArr.every(
-            (row) => row && row?.title?.trim() !== "" && row?.bodyTxt?.trim() !== "" && (component !== "linkBox" || (row?.link ? isValidUrl(row?.link) : true))
+            (row) =>
+              row &&
+              row?.title?.trim() !== "" &&
+              row?.bodyTxt?.trim() !== "" &&
+              (component !== "linkBox" ||
+                (row?.link ? isValidUrl(row?.link) : true))
           )
       );
 
@@ -74,8 +88,17 @@ const CmsKitBuilder: React.FC = () => {
     const isValueAdded =
       CMSState?.pageJson &&
       CMSState.pageJson
-        .filter((item) => item?.component === "H2" || item?.component === "H3" || item?.component === "H4" || item?.component === "bodyText")
-        .every((item) => item?.componentObj?.title && item.componentObj?.title.trim() !== "");
+        .filter(
+          (item) =>
+            item?.component === "H2" ||
+            item?.component === "H3" ||
+            item?.component === "H4" ||
+            item?.component === "bodyText"
+        )
+        .every(
+          (item) =>
+            item?.componentObj?.title && item.componentObj?.title.trim() !== ""
+        );
 
     const isContactValid = CMSState?.pageJson
       ?.filter((item) => item?.component === "contactForm")
@@ -96,7 +119,10 @@ const CmsKitBuilder: React.FC = () => {
     const isDownloadValid = CMSState?.pageJson
       ?.filter((item) => item?.component === "downloadBox")
       .every((downloadItem) => {
-        return downloadItem?.componentObj?.file?.trim() !== "" && downloadItem?.componentObj?.fileName?.trim() !== "";
+        return (
+          downloadItem?.componentObj?.file?.trim() !== "" &&
+          downloadItem?.componentObj?.fileName?.trim() !== ""
+        );
       });
 
     const isCredentialValid = CMSState?.pageJson
@@ -124,7 +150,10 @@ const CmsKitBuilder: React.FC = () => {
         if (email) {
           const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
           const isEmailValid = emailRegex.test(email as string);
-          return (email !== "" || email !== undefined || email !== null) && isEmailValid;
+          return (
+            (email !== "" || email !== undefined || email !== null) &&
+            isEmailValid
+          );
         }
         return false;
       });
@@ -146,7 +175,10 @@ const CmsKitBuilder: React.FC = () => {
     const isPictureValid = CMSState?.pageJson
       ?.filter((item) => item?.component === "picture")
       .every((pictureItem) => {
-        return pictureItem?.componentObj?.pictureAltTxt?.trim() !== "" && pictureItem?.componentObj?.fileBlob;
+        return (
+          pictureItem?.componentObj?.pictureAltTxt?.trim() !== "" &&
+          pictureItem?.componentObj?.fileBlob
+        );
       });
     const isListValid = CMSState?.pageJson
       ?.filter((item) => item?.component === "list")
@@ -232,11 +264,18 @@ const CmsKitBuilder: React.FC = () => {
           const pageSettings = CMSState?.pageSettings as PageSettingValues;
           const pageVal = pageSettings?.page || "";
 
-          let base64MetaPicture: string | File[] | undefined = pageSettings?.metaPicture;
+          let base64MetaPicture: string | File[] | undefined =
+            pageSettings?.metaPicture;
 
-          if (typeof pageSettings?.metaPicture === "object" && pageSettings?.metaPicture?.length > 0) {
-            const base64Result = await fileToBase64(pageSettings.metaPicture[0]);
-            base64MetaPicture = base64Result !== null ? base64Result : undefined;
+          if (
+            typeof pageSettings?.metaPicture === "object" &&
+            pageSettings?.metaPicture?.length > 0
+          ) {
+            const base64Result = await fileToBase64(
+              pageSettings.metaPicture[0]
+            );
+            base64MetaPicture =
+              base64Result !== null ? base64Result : undefined;
           }
           const payload = {
             indexPage: pageSettings?.indexPage,
@@ -268,7 +307,12 @@ const CmsKitBuilder: React.FC = () => {
     if (fileToBeDelete && fileToBeDelete.length > 0) {
       await Promise.all(
         fileToBeDelete.map(async (i) => {
-          await deleteFileService({ data: { path: `components/${i.componentName}`, filename: i.fileName } });
+          await deleteFileService({
+            data: {
+              path: `components/${i.componentName}`,
+              filename: i.fileName,
+            },
+          });
         })
       );
     }
@@ -276,7 +320,11 @@ const CmsKitBuilder: React.FC = () => {
 
   return (
     <>
-      {CMSState?.pageSettings && "page" in CMSState.pageSettings && <Breadcrumbs breadcrumbs={[{ href: "", text: CMSState.pageSettings.page }]} />}
+      {CMSState?.pageSettings && "page" in CMSState.pageSettings && (
+        <Breadcrumbs
+          breadcrumbs={[{ href: "", text: CMSState.pageSettings.page }]}
+        />
+      )}
       <KitComponents />
       <div className="pt-8 grid grid-cols-12">
         <div className="col-span-6 text-left">

@@ -10,7 +10,7 @@ import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import {
   ITransaction,
   TransactionStatusEnum,
-} from "@blueprint/shared/interfaces/transactionInterface";
+} from "@blueprint/shared/interfaces/transaction/transactionInterface";
 import PrimaryDropdownSelect from "@blueprint/frontend/components/filterButton/filterButton";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import { AuthContext } from "context/auth.context";

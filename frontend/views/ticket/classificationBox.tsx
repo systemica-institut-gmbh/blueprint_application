@@ -3,8 +3,12 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AxiosError } from "axios";
-import { deleteClassification, getClassifications, updateClassification } from "@blueprint/frontend/services/ticket/ticketService";
-import { ITicket } from "@blueprint/shared/interfaces/ticketInterface";
+import {
+  deleteClassification,
+  getClassifications,
+  updateClassification,
+} from "@blueprint/frontend/services/ticket/ticketService";
+import { ITicket } from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autocomplete";
@@ -22,11 +26,26 @@ export default function ClassificationBox({
 }) {
   const router = useRouter();
   // Arrays to hold classifications and search terms
-  const [classifications, setClassifications] = useState<{ label: string; value: string }[][]>([[], [], [], [], []]);
-  const [searchTerms, setSearchTerms] = useState<string[]>(["", "", "", "", ""]);
-  const [page, setPage] = useState<{ pagenum: number; total: number }>({ pagenum: 1, total: 0 });
-  const [editClassification, setEditClassification] = useState<number | null>(null);
-  const [deleteClassificationId, setDeleteClassificationId] = useState<number | null>(null);
+  const [classifications, setClassifications] = useState<
+    { label: string; value: string }[][]
+  >([[], [], [], [], []]);
+  const [searchTerms, setSearchTerms] = useState<string[]>([
+    "",
+    "",
+    "",
+    "",
+    "",
+  ]);
+  const [page, setPage] = useState<{ pagenum: number; total: number }>({
+    pagenum: 1,
+    total: 0,
+  });
+  const [editClassification, setEditClassification] = useState<number | null>(
+    null
+  );
+  const [deleteClassificationId, setDeleteClassificationId] = useState<
+    number | null
+  >(null);
   const [open, setOpen] = useState(false);
   const [tempValue, setTempValue] = useState<string | null>(null);
   const fetchData = useCallback(
@@ -43,12 +62,13 @@ export default function ClassificationBox({
         if (response?.status === 200) {
           setClassifications((prevClassifications) => {
             const newClassifications = [...prevClassifications];
-            newClassifications[classificationNumber - 1] = responseData?.list?.map(
-              (classification: { name: string; _id: string }) => ({
-                label: classification.name,
-                value: classification._id,
-              })
-            );
+            newClassifications[classificationNumber - 1] =
+              responseData?.list?.map(
+                (classification: { name: string; _id: string }) => ({
+                  label: classification.name,
+                  value: classification._id,
+                })
+              );
             return newClassifications;
           });
           setPage({
@@ -69,11 +89,18 @@ export default function ClassificationBox({
     });
   }, [fetchData, searchTerms]);
 
-  const handleClassificationChange = async (classificationNo: number, classificationId: string) => {
+  const handleClassificationChange = async (
+    classificationNo: number,
+    classificationId: string
+  ) => {
     if (!ticket || !classificationNo || !classificationId) return;
 
     try {
-      const response = await updateClassification(ticket._id, classificationNo.toString(), classificationId);
+      const response = await updateClassification(
+        ticket._id,
+        classificationNo.toString(),
+        classificationId
+      );
       if (response?.status === 200) {
         fetchTicketData();
         setSearchTerms(["", "", "", "", ""]);
@@ -92,7 +119,10 @@ export default function ClassificationBox({
   const agreeModel = async () => {
     if (!deleteClassificationId) return;
     try {
-      const response = await deleteClassification(ticket?._id!, deleteClassificationId.toString());
+      const response = await deleteClassification(
+        ticket?._id!,
+        deleteClassificationId.toString()
+      );
       if (response?.status === 200) {
         fetchTicketData();
         setOpen(false);
@@ -116,7 +146,9 @@ export default function ClassificationBox({
                   <AutocompleteInput
                     label=""
                     disablePortal
-                    renderInput={(params) => <TextInput {...params} label="Search" fullWidth />}
+                    renderInput={(params) => (
+                      <TextInput {...params} label="Search" fullWidth />
+                    )}
                     options={classifications[classificationNumber - 1] || []}
                     id="search"
                     onInputChange={(e, value) =>
@@ -133,7 +165,12 @@ export default function ClassificationBox({
                       type="button"
                       classes="text-xs !px-2 !py-1 !h-[24px]"
                       text="Update"
-                      onClick={() => handleClassificationChange(classificationNumber, tempValue || "")}
+                      onClick={() =>
+                        handleClassificationChange(
+                          classificationNumber,
+                          tempValue || ""
+                        )
+                      }
                     />
                     <ButtonSecondary
                       type="button"
@@ -145,13 +182,21 @@ export default function ClassificationBox({
                 </div>
               )}
               {deleteClassificationId === classificationNumber && (
-                <DeleteConfirmation agreeModel={agreeModel} closeModel={closeModel} label="classification" />
+                <DeleteConfirmation
+                  agreeModel={agreeModel}
+                  closeModel={closeModel}
+                  label="classification"
+                />
               )}
               {editClassification !== classificationNumber &&
                 deleteClassificationId !== classificationNumber &&
                 !open && (
                   <ClassificationItem
-                    classificationTitle={ticket && (ticket as any)[`classification${classificationNumber}Id`]?.name}
+                    classificationTitle={
+                      ticket &&
+                      (ticket as any)[`classification${classificationNumber}Id`]
+                        ?.name
+                    }
                     handleEdit={() => {
                       setEditClassification(classificationNumber);
                       setDeleteClassificationId(null);

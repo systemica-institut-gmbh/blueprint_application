@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction, MutableRefObject, RefObject } from "react";
-import { TicketStatusEnum } from "@blueprint/shared/interfaces/ticketInterface";
+import { TicketStatusEnum } from "@blueprint/shared/interfaces/ticket/ticketInterface";
 
 export interface ITicket {
   _id: string;

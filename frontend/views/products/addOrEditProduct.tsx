@@ -1,6 +1,6 @@
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { SubmitHandler, useForm, Controller } from "react-hook-form";
-import { ProductFormValues } from "@blueprint/shared/interfaces/productInterface";
+import { ProductFormValues } from "@blueprint/shared/interfaces/product/productInterface";
 import Breadcrumbs from "@blueprint/frontend/components/breadCrumbs/breadCrumbs";
 import CustomSwitch from "@blueprint/frontend/components/switch/switch";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
@@ -20,7 +20,7 @@ import {
   ProductTypeEnum,
   IFeature,
   IPrice,
-} from "@blueprint/shared/interfaces/productInterface";
+} from "@blueprint/shared/interfaces/product/productInterface";
 import PricesSection from "./PricesSection";
 
 // Update the IPrice interface to match the FlexiblePrice interface

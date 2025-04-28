@@ -10,15 +10,26 @@ import DeleteConfirmation from "./deleteConfirmation";
 import ClassificationBox from "./classificationBox";
 import OutsideClickHandler from "@blueprint/frontend/components/outsideClickHandler/outsideClickHandler";
 import CustomizedAutocomplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
-import { DeleteIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
-import { getTicketIdProperties, updateTicketIdProperty, deleteTicketIdProperty } from "@blueprint/frontend/services/ticket/ticketService";
+import {
+  DeleteIcon,
+  PencilIcon,
+} from "@blueprint/frontend/components/icons/icons";
+import {
+  getTicketIdProperties,
+  updateTicketIdProperty,
+  deleteTicketIdProperty,
+} from "@blueprint/frontend/services/ticket/ticketService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import AutocompleteInput from "@blueprint/frontend/components/autoComplete/autocomplete";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { ITicket, TicketDetailsRightSidebarProps, TicketProperty } from "@blueprint/shared/interfaces/ticketInterface";
+import {
+  ITicket,
+  TicketDetailsRightSidebarProps,
+  TicketProperty,
+} from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 
@@ -47,7 +58,9 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: null, roleData: null }, // Initialize roleData with null
   };
-  const [ticketProperties, setTicketProperties] = useState<TicketProperty[]>([]);
+  const [ticketProperties, setTicketProperties] = useState<TicketProperty[]>(
+    []
+  );
 
   let updatedValue = "";
 
@@ -76,14 +89,23 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
   }
   const getInitials = (vorname: string, nachname: string): string => {
     return vorname && nachname
-      ? (vorname?.charAt(0).toUpperCase() || "") + (nachname.charAt(0).toUpperCase() || "")
+      ? (vorname?.charAt(0).toUpperCase() || "") +
+          (nachname.charAt(0).toUpperCase() || "")
       : "";
   };
-  const handleUpdateTicket = async (ticketId: string, index: number, updatedValue: string) => {
+  const handleUpdateTicket = async (
+    ticketId: string,
+    index: number,
+    updatedValue: string
+  ) => {
     if (!ticketId || !updatedValue) return;
     let response;
     try {
-      response = await updateTicketIdProperty(ticketId, `idField${index + 1}`, updatedValue);
+      response = await updateTicketIdProperty(
+        ticketId,
+        `idField${index + 1}`,
+        updatedValue
+      );
       if (response?.status === 200) {
         if (fetchData) await fetchData();
       }
@@ -98,16 +120,17 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
     if (!deletePropertyId) return;
     try {
       if (ticket) {
-        const response = await deleteTicketIdProperty(ticket?._id, `idField${deletePropertyIndex + 1}`);
+        const response = await deleteTicketIdProperty(
+          ticket?._id,
+          `idField${deletePropertyIndex + 1}`
+        );
         if (response?.status === 200) {
           if (fetchData) await fetchData();
         }
       }
-
     } catch (error) {
       errorResponseApiHandler(error as AxiosError, router);
-    }
-    finally {
+    } finally {
       if (closeModel) {
         closeModel(); // Close the modal if defined
       }
@@ -133,14 +156,19 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                       },
                     }}
                     alt=""
-                    src={ticket?.creatorUserDetails?.logo?.split(":").slice(1).join(":")}
+                    src={ticket?.creatorUserDetails?.logo
+                      ?.split(":")
+                      .slice(1)
+                      .join(":")}
                   />
                 )}
                 {!ticket?.creatorUserDetails?.logo &&
                   ticket?.creatorUserDetails?.nachname &&
                   ticket?.creatorUserDetails?.vorname && (
                     <div className="flex justify-center items-center w-6 h-6 rounded-full bg-SecondaryHoverBtnColor">
-                      <span className={`text-colorD91A32 text-[10px] font-semibold interFonts`}>
+                      <span
+                        className={`text-colorD91A32 text-[10px] font-semibold interFonts`}
+                      >
                         {getInitials(
                           ticket?.creatorUserDetails.vorname as string,
                           ticket?.creatorUserDetails.nachname as string
@@ -161,18 +189,25 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                           },
                         }}
                         alt=""
-                        src={ticket?.creatorUserDetails?.logo?.split(":").slice(1).join(":")}
+                        src={ticket?.creatorUserDetails?.logo
+                          ?.split(":")
+                          .slice(1)
+                          .join(":")}
                       />
                     </div>
                   )}
-                <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070"
+                <span
+                  className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070"
                   onClick={() => {
                     setCreatorSearchValue("");
                     setEditOrDelete!({ from: "creator", action: "edit" });
-                  }}>
-                  {typeof ticket?.creatorId === "object" && "email" in ticket.creatorId
+                  }}
+                >
+                  {typeof ticket?.creatorId === "object" &&
+                  "email" in ticket.creatorId
                     ? ticket.creatorId.email
-                    : typeof ticket?.deviatedCreatorId === "object" && "email" in ticket.deviatedCreatorId
+                    : typeof ticket?.deviatedCreatorId === "object" &&
+                        "email" in ticket.deviatedCreatorId
                       ? ticket.deviatedCreatorId.email
                       : ""}
                 </span>
@@ -188,49 +223,50 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                   />
                 </span>
               </div>
-              {editOrDelete.from === "creator" && editOrDelete.action === "edit" &&
-                <div className="absolute left-[1rem] w-full z-10">
-                  <OutsideClickHandler
-                    onOutsideClick={() => {
-                      setAssigneeSeachValue("");
-                      setEditOrDelete!({ from: "", action: "" });
-                    }}
-                  >
-
-                    <div className="relative">
-                      <CustomizedAutocomplete
-                        options={
-                          creatorSearchValue
-                            ? userAndAnonUsers ?? []
-                            : [
-                              {
-                                label: AuthState.userData?.email || "",
-                                value: AuthState.userData?._id || "",
-                                userDetails: {
-                                  nachname: AuthState.userData?.nachname || "",
-                                  vorname: AuthState.userData?.vorname || "",
-                                  logo: AuthState.userData?.logo || "",
-                                },
-                              },
-                            ]
-                        }
-                        onInputChange={(e, value) => {
-                          getUsers!(value);
-                          setCreatorSearchValue(value);
-                        }}
-                        searchData={setCreatorSearchValue}
-                        onChange={(e, value: any) => {
-                          updateCreator!({
-                            value: value?.value,
-                            ticketId: ticketId,
-                          });
-                        }}
-                      />
-                    </div>
-
-                  </OutsideClickHandler>
-                </div>
-              }
+              {editOrDelete.from === "creator" &&
+                editOrDelete.action === "edit" && (
+                  <div className="absolute left-[1rem] w-full z-10">
+                    <OutsideClickHandler
+                      onOutsideClick={() => {
+                        setAssigneeSeachValue("");
+                        setEditOrDelete!({ from: "", action: "" });
+                      }}
+                    >
+                      <div className="relative">
+                        <CustomizedAutocomplete
+                          options={
+                            creatorSearchValue
+                              ? (userAndAnonUsers ?? [])
+                              : [
+                                  {
+                                    label: AuthState.userData?.email || "",
+                                    value: AuthState.userData?._id || "",
+                                    userDetails: {
+                                      nachname:
+                                        AuthState.userData?.nachname || "",
+                                      vorname:
+                                        AuthState.userData?.vorname || "",
+                                      logo: AuthState.userData?.logo || "",
+                                    },
+                                  },
+                                ]
+                          }
+                          onInputChange={(e, value) => {
+                            getUsers!(value);
+                            setCreatorSearchValue(value);
+                          }}
+                          searchData={setCreatorSearchValue}
+                          onChange={(e, value: any) => {
+                            updateCreator!({
+                              value: value?.value,
+                              ticketId: ticketId,
+                            });
+                          }}
+                        />
+                      </div>
+                    </OutsideClickHandler>
+                  </div>
+                )}
             </div>
           </div>
           <div className="grid space-x-5 items-center grid-cols-4 gap-24">
@@ -247,14 +283,19 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                       },
                     }}
                     alt=""
-                    src={ticket?.ownerUserDetails?.logo?.split(":").slice(1).join(":")}
+                    src={ticket?.ownerUserDetails?.logo
+                      ?.split(":")
+                      .slice(1)
+                      .join(":")}
                   />
                 )}
                 {!ticket?.ownerUserDetails?.logo &&
                   ticket?.ownerUserDetails?.nachname &&
                   ticket?.ownerUserDetails?.vorname && (
                     <div className="flex justify-center items-center p-1 rounded-full bg-SecondaryHoverBtnColor">
-                      <span className={`text-colorD91A32 text-xs font-semibold interFonts`}>
+                      <span
+                        className={`text-colorD91A32 text-xs font-semibold interFonts`}
+                      >
                         {getInitials(
                           ticket?.ownerUserDetails.vorname as string,
                           ticket?.ownerUserDetails.nachname as string
@@ -264,7 +305,11 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                   )}
                 {!ticket?.ownerUserDetails?.logo &&
                   !ticket?.ownerUserDetails?.nachname &&
-                  !ticket?.ownerUserDetails?.vorname && (typeof ticket?.ownerId === "object" && "email" in ticket.ownerId ? ticket.ownerId.email : "") && (
+                  !ticket?.ownerUserDetails?.vorname &&
+                  (typeof ticket?.ownerId === "object" &&
+                  "email" in ticket.ownerId
+                    ? ticket.ownerId.email
+                    : "") && (
                     <div className="flex justify-center items-center w-6 h-6 rounded-full bg-SecondaryHoverBtnColor">
                       <Avatar
                         sx={{
@@ -275,7 +320,10 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                           },
                         }}
                         alt=""
-                        src={ticket?.ownerUserDetails?.logo?.split(":").slice(1).join(":")}
+                        src={ticket?.ownerUserDetails?.logo
+                          ?.split(":")
+                          .slice(1)
+                          .join(":")}
                       />
                     </div>
                   )}
@@ -286,8 +334,10 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                     setEditOrDelete!({ from: "assignee", action: "edit" });
                   }}
                 >
-                  {typeof ticket?.ownerId === "object" && "email" in ticket.ownerId
-                    ? ticket.ownerId.email : "N/A"}
+                  {typeof ticket?.ownerId === "object" &&
+                  "email" in ticket.ownerId
+                    ? ticket.ownerId.email
+                    : "N/A"}
                 </span>
                 <span className="cursor-pointer">
                   <PencilIcon
@@ -301,59 +351,71 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                   />
                 </span>
               </div>
-              {editOrDelete.from === "assignee" && editOrDelete.action === "edit" && (
-                <div className="absolute left-[1rem] w-full z-10">
-                  <OutsideClickHandler
-                    onOutsideClick={() => {
-                      setAssigneeSeachValue("");
-                      setEditOrDelete!({ from: "", action: "" });
-                    }}
-                  >
-                    <div className="relative">
-                      <CustomizedAutocomplete
-                        options={
-                          assingeeSearchValue
-                            ? users ?? []
-                            : [
-                              {
-                                label: AuthState.userData?.email,
-                                value: AuthState.userData?._id,
-                                userDetails: {
-                                  nachname: AuthState.userData?.nachname,
-                                  vorname: AuthState.userData?.vorname,
-                                  logo: AuthState.userData?.logo,
-                                },
-                              },
-                              {
-                                label: "Ticket entziehen",
-                                value: "null",
-                              },
-                            ]
-                        }
-                        onInputChange={(e, value) => {
-                          getUsers!(value);
-                          setAssigneeSeachValue(value);
-                        }}
-                        searchData={setAssigneeSeachValue}
-                        onChange={(e, value) => {
-                          handleAssignTicketOwner!(value?.value as string);
-                        }}
-                      />
-                    </div>
-                  </OutsideClickHandler>
-                </div>
-              )}
+              {editOrDelete.from === "assignee" &&
+                editOrDelete.action === "edit" && (
+                  <div className="absolute left-[1rem] w-full z-10">
+                    <OutsideClickHandler
+                      onOutsideClick={() => {
+                        setAssigneeSeachValue("");
+                        setEditOrDelete!({ from: "", action: "" });
+                      }}
+                    >
+                      <div className="relative">
+                        <CustomizedAutocomplete
+                          options={
+                            assingeeSearchValue
+                              ? (users ?? [])
+                              : [
+                                  {
+                                    label: AuthState.userData?.email,
+                                    value: AuthState.userData?._id,
+                                    userDetails: {
+                                      nachname: AuthState.userData?.nachname,
+                                      vorname: AuthState.userData?.vorname,
+                                      logo: AuthState.userData?.logo,
+                                    },
+                                  },
+                                  {
+                                    label: "Ticket entziehen",
+                                    value: "null",
+                                  },
+                                ]
+                          }
+                          onInputChange={(e, value) => {
+                            getUsers!(value);
+                            setAssigneeSeachValue(value);
+                          }}
+                          searchData={setAssigneeSeachValue}
+                          onChange={(e, value) => {
+                            handleAssignTicketOwner!(value?.value as string);
+                          }}
+                        />
+                      </div>
+                    </OutsideClickHandler>
+                  </div>
+                )}
             </div>
           </div>
-          {ticket && fetchData && setEditOrDelete && <FollowUp ticket={ticket} fetchData={fetchData} editOrDelete={editOrDelete} setEditOrDelete={setEditOrDelete} />}
+          {ticket && fetchData && setEditOrDelete && (
+            <FollowUp
+              ticket={ticket}
+              fetchData={fetchData}
+              editOrDelete={editOrDelete}
+              setEditOrDelete={setEditOrDelete}
+            />
+          )}
           <div className="grid space-x-5 items-center grid-cols-4 gap-24">
             <div className="col-span-4">
               {ticketProperties.map((ticketProperty, index) => (
-                <div key={ticketProperty._id} className="grid grid-cols-4 space-x-5 items-start gap-24">
+                <div
+                  key={ticketProperty._id}
+                  className="grid grid-cols-4 space-x-5 items-start gap-24"
+                >
                   {/* ID label with its number */}
                   <span className="col-span-1">{ticketProperty._id}</span>
                   {/* Editable or static value */}
-                  {editOrDelete.from === `ticketId-${ticketProperty._id}` && editOrDelete.action === "edit" ? (
+                  {editOrDelete.from === `ticketId-${ticketProperty._id}` &&
+                  editOrDelete.action === "edit" ? (
                     <div className="col-span-3">
                       {/* Check if the field is editable or not */}
                       {ticketProperty.readOnly ? (
@@ -368,16 +430,19 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                         <AutocompleteInput
                           label=""
                           disablePortal
-                          renderInput={(params) => <TextInput {...params} label="Search" fullWidth />}
+                          renderInput={(params) => (
+                            <TextInput {...params} label="Search" fullWidth />
+                          )}
                           options={
-                            (Array.isArray(ticketProperty.value) ? ticketProperty.value : []).every(
-                              (item) => typeof item === "string"
-                            )
+                            (Array.isArray(ticketProperty.value)
+                              ? ticketProperty.value
+                              : []
+                            ).every((item) => typeof item === "string")
                               ? (ticketProperty.value as string[]) // Ensure all elements are strings
                               : (ticketProperty.value as {
-                                label: string;
-                                value: string | boolean;
-                              }[]) // Ensure all elements match IOptions
+                                  label: string;
+                                  value: string | boolean;
+                                }[]) // Ensure all elements match IOptions
                           }
                           id="search"
                           onInputChange={(e, value) => {
@@ -387,7 +452,6 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                             updatedValue = value;
                           }}
                         />
-
                       )}
 
                       <div className="mt-2 flex justify-end space-x-2">
@@ -395,28 +459,48 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                           type="button"
                           classes="text-xs !px-2 !py-1 !h-[24px]"
                           text="Cancel"
-                          onClick={() => setEditOrDelete!({ from: "", action: "" })}
+                          onClick={() =>
+                            setEditOrDelete!({ from: "", action: "" })
+                          }
                         />
                         <ButtonPrimary
                           type="button"
                           classes="text-xs !px-2 !py-1 !h-[24px]"
                           text="Update"
-                          onClick={() => handleUpdateTicket(ticketId || "", index, updatedValue)}
+                          onClick={() =>
+                            handleUpdateTicket(
+                              ticketId || "",
+                              index,
+                              updatedValue
+                            )
+                          }
                         />
                       </div>
                     </div>
-                  ) : deletePropertyId === ticketProperty._id.toString() && open ? (
+                  ) : deletePropertyId === ticketProperty._id.toString() &&
+                    open ? (
                     <div className="col-span-3 pl-5">
-                      {agreeModel && closeModel && <DeleteConfirmation agreeModel={handleDeleteTicket} closeModel={closeModel} label="" />}
+                      {agreeModel && closeModel && (
+                        <DeleteConfirmation
+                          agreeModel={handleDeleteTicket}
+                          closeModel={closeModel}
+                          label=""
+                        />
+                      )}
                     </div>
                   ) : (
                     <div className="col-span-3 flex items-center space-x-2 pl-5">
-                      <span className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070" onClick={() => {
-                        setEditOrDelete!({
-                          from: `ticketId-${ticketProperty._id}`,
-                          action: "edit",
-                        });
-                      }}>{ticket?.[`idField${index + 1}`] || "N/A"}</span>
+                      <span
+                        className="whitespace-nowrap overflow-hidden text-ellipsis max-w-[70%] text-color707070"
+                        onClick={() => {
+                          setEditOrDelete!({
+                            from: `ticketId-${ticketProperty._id}`,
+                            action: "edit",
+                          });
+                        }}
+                      >
+                        {ticket?.[`idField${index + 1}`] || "N/A"}
+                      </span>
                       <span className="cursor-pointer">
                         <PencilIcon
                           color={themeColors.colorD91A32}
@@ -437,7 +521,9 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
                           cursor="pointer"
                           onClick={() => {
                             setOpen!(true);
-                            setDeletePropertyId(ticketProperty?._id?.toString());
+                            setDeletePropertyId(
+                              ticketProperty?._id?.toString()
+                            );
                             setDeletePropertyIndex(index);
                           }}
                         />
@@ -448,7 +534,10 @@ const TicketDetails: React.FC<Partial<TicketDetailsRightSidebarProps>> = ({
               ))}
             </div>
           </div>
-          <ClassificationBox ticket={ticket ? omitCreatorId(ticket) : null} fetchTicketData={fetchData ?? (() => { })} />
+          <ClassificationBox
+            ticket={ticket ? omitCreatorId(ticket) : null}
+            fetchTicketData={fetchData ?? (() => {})}
+          />
         </div>
       </Box>
     </>

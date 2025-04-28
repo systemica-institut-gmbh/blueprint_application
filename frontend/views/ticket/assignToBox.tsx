@@ -4,8 +4,11 @@ import React, { useContext, useEffect, useState } from "react";
 import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import { Autocomplete } from "@mui/material";
-import { assignTicketOwner, getTicketOwners } from "@blueprint/frontend/services/ticket/ticketService";
-import { ITicket } from "@blueprint/shared/interfaces/ticketInterface";
+import {
+  assignTicketOwner,
+  getTicketOwners,
+} from "@blueprint/frontend/services/ticket/ticketService";
+import { ITicket } from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import { EditIcon } from "@blueprint/frontend/components/icons/icons";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
@@ -114,13 +117,15 @@ export default function AssignToBox({
           <div className="flex-1">
             <h6 className="font-bold text-sm flex justify-between gap-x-3">
               <span className="whitespace-nowrap text-ellipsis overflow-hidden w-full block">
-                {typeof ticket?.ownerId === "object" && "email" in ticket.ownerId
+                {typeof ticket?.ownerId === "object" &&
+                "email" in ticket.ownerId
                   ? ticket.ownerId.email
                   : "Unknown"}
               </span>
             </h6>
             <p className="text-xs">
-              {typeof ticket?.ownerId === "object" && "userRole" in ticket.ownerId
+              {typeof ticket?.ownerId === "object" &&
+              "userRole" in ticket.ownerId
                 ? ticket.ownerId.userRole === 1
                   ? "Super Admin"
                   : ticket.ownerId.userRole === 2

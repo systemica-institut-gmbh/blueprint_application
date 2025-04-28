@@ -1,6 +1,6 @@
 "use client";
 
-import { IOwnerUserDropDown } from "@blueprint/shared/interfaces/ticketInterface";
+import { IOwnerUserDropDown } from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import TicketForm from "./ticketForm";
 
 export default function TicketPageView({
@@ -9,7 +9,13 @@ export default function TicketPageView({
   ownerData = [],
   creatorData = [],
 }: {
-  userData: { email: string; _id: string; nachname: string; vorname: string, logo: string };
+  userData: {
+    email: string;
+    _id: string;
+    nachname: string;
+    vorname: string;
+    logo: string;
+  };
   owner?: boolean;
   ownerData?: IOwnerUserDropDown[];
   creatorData?: IOwnerUserDropDown[];
@@ -17,7 +23,12 @@ export default function TicketPageView({
   return (
     <section>
       <div className="max-w-2xl mx-auto pb-32">
-        <TicketForm creatorData={creatorData} ownerData={ownerData} owner={owner} userData={userData} />
+        <TicketForm
+          creatorData={creatorData}
+          ownerData={ownerData}
+          owner={owner}
+          userData={userData}
+        />
       </div>
     </section>
   );

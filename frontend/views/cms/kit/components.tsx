@@ -1,8 +1,15 @@
 "use client";
 
-import { Fragment, useCallback, useContext, useMemo, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import TextArea from "@blueprint/frontend/components/textArea/textArea";
-import { PageJsonItem } from "@blueprint/shared/interfaces/cmsInterface";
+import { PageJsonItem } from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { CMSState } from "@blueprint/shared/interfaces/contextInterface";
 import { PencilIcon } from "@blueprint/frontend/components/icons/icons";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
@@ -40,11 +47,14 @@ const KitComponents = () => {
   // CMS context to get state and dispatch functions
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {} as CMSState,
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   // Memoized pageJson from CMS state
-  const update: PageJsonItem[] = useMemo(() => (CMSState?.pageJson ? [...CMSState.pageJson] : []), [CMSState?.pageJson]);
+  const update: PageJsonItem[] = useMemo(
+    () => (CMSState?.pageJson ? [...CMSState.pageJson] : []),
+    [CMSState?.pageJson]
+  );
 
   /**
    * Closes the model dialog and resets the index reference.
@@ -194,7 +204,13 @@ const KitComponents = () => {
         };
 
         // Show model dialog for specific element types
-        if (elementType === "contactForm" || elementType === "link" || elementType === "picture" || elementType === "spacer" || elementType === "widget") {
+        if (
+          elementType === "contactForm" ||
+          elementType === "link" ||
+          elementType === "picture" ||
+          elementType === "spacer" ||
+          elementType === "widget"
+        ) {
           let elementModelContent = elementModelMappings[elementType];
           CMSDispatch({
             type: "ELEMENT_MODEL",
@@ -205,7 +221,10 @@ const KitComponents = () => {
           });
         } else {
           // Insert the new element at the current index
-          if (currentIndexRef.current !== null && currentIndexRef.current !== undefined) {
+          if (
+            currentIndexRef.current !== null &&
+            currentIndexRef.current !== undefined
+          ) {
             update.splice(currentIndexRef.current, 0, newElement);
             CMSDispatch({
               type: "PAGE_JSON",
@@ -225,7 +244,11 @@ const KitComponents = () => {
    */
   const elements = useCallback((): React.ReactNode => {
     const renderElement = (elementType: string, label: string) => (
-      <p key={elementType} className={`interFonts text-colorD91A32 text-base font-medium pb-3 cursor-pointer`} onClick={() => handleElementClick(elementType)}>
+      <p
+        key={elementType}
+        className={`interFonts text-colorD91A32 text-base font-medium pb-3 cursor-pointer`}
+        onClick={() => handleElementClick(elementType)}
+      >
         {label}
       </p>
     );
@@ -252,9 +275,16 @@ const KitComponents = () => {
     ];
     return (
       <>
-        <div className="pt-6">{arr.map(([elementType, label]) => renderElement(elementType, label))}</div>
         <div className="pt-6">
-          <ButtonSecondary type="button" text="Abbrechen" classes="w-28" onClick={closeModel} />
+          {arr.map(([elementType, label]) => renderElement(elementType, label))}
+        </div>
+        <div className="pt-6">
+          <ButtonSecondary
+            type="button"
+            text="Abbrechen"
+            classes="w-28"
+            onClick={closeModel}
+          />
         </div>
       </>
     );
@@ -292,12 +322,12 @@ const KitComponents = () => {
           value === 2
             ? { file: "", title: "", bodyTxt: "" }
             : {
-              file: "",
-              tagLineTitle: "",
-              tagLineBody: "",
-              tagLineVorname: "",
-              tagLineFirma: "",
-            };
+                file: "",
+                tagLineTitle: "",
+                tagLineBody: "",
+                tagLineVorname: "",
+                tagLineFirma: "",
+              };
       } else {
         newComponent = { listItem: "" };
       }
@@ -322,8 +352,14 @@ const KitComponents = () => {
     );
   };
 
-  const handleChange = (name: string, e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, i: number) => {
-    const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
+  const handleChange = (
+    name: string,
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+    i: number
+  ) => {
+    const update: PageJsonItem[] = CMSState?.pageJson
+      ? [...CMSState.pageJson]
+      : [];
     update[i] = {
       ...update[i],
       componentObj: { ...update[i]?.componentObj, [name]: e?.target?.value },
@@ -343,24 +379,29 @@ const KitComponents = () => {
           const componentName = item?.component;
           return (
             <Fragment key={index}>
-              {(componentName === "H1" || componentName === "H2" || componentName === "H3" || componentName === "H4" || componentName === "bodyText") && (
+              {(componentName === "H1" ||
+                componentName === "H2" ||
+                componentName === "H3" ||
+                componentName === "H4" ||
+                componentName === "bodyText") && (
                 <div className="flex items-center justify-between w-full editicon">
                   <TextArea
                     rows={4}
                     value={item?.componentObj?.title || ""}
                     placeholder={componentName}
-                    className={`py-1 ${componentName === "bodyText"
-                      ? `text-lg font-normal leading-[30px] text-color707070 sm:w-1/2`
-                      : componentName === "H1"
-                        ? `text-4xl font-extrabold leading-[44px] text-color0E0E0E xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4`
-                        : componentName === "H2"
-                          ? `text-C28 font-bold leading-[34px] text-color3C3C3C sm:w-1/2`
-                          : componentName === "H3"
-                            ? `text-lg font-medium leading-[22px] text-color707070 sm:w-1/2`
-                            : componentName === "H4"
-                              ? `text-lg font-medium leading-[22px] text-color3C3C3C sm:w-1/2`
-                              : ""
-                      }`}
+                    className={`py-1 ${
+                      componentName === "bodyText"
+                        ? `text-lg font-normal leading-[30px] text-color707070 sm:w-1/2`
+                        : componentName === "H1"
+                          ? `text-4xl font-extrabold leading-[44px] text-color0E0E0E xs:w-full sm:w-full md:w-full lg:w-1/3 xl:w-1/4`
+                          : componentName === "H2"
+                            ? `text-C28 font-bold leading-[34px] text-color3C3C3C sm:w-1/2`
+                            : componentName === "H3"
+                              ? `text-lg font-medium leading-[22px] text-color707070 sm:w-1/2`
+                              : componentName === "H4"
+                                ? `text-lg font-medium leading-[22px] text-color3C3C3C sm:w-1/2`
+                                : ""
+                    }`}
                     onChange={(e) => handleChange("title", e, index)}
                   />
                   <div className="flex items-center">
@@ -371,29 +412,67 @@ const KitComponents = () => {
                   </div>
                 </div>
               )}
-              {componentName === "linkBox" && <LinkBox item={item} index={index} addElement={addElement} closeModel={closeModel} />}
+              {componentName === "linkBox" && (
+                <LinkBox
+                  item={item}
+                  index={index}
+                  addElement={addElement}
+                  closeModel={closeModel}
+                />
+              )}
 
-              {componentName === "multiContactBox" && <MultiContactBox item={item} index={index} addElement={addElement} closeModel={closeModel} />}
+              {componentName === "multiContactBox" && (
+                <MultiContactBox
+                  item={item}
+                  index={index}
+                  addElement={addElement}
+                  closeModel={closeModel}
+                />
+              )}
 
-              {componentName === "bannerBox" && <BannerBox item={item} index={index} addElement={addElement} />}
+              {componentName === "bannerBox" && (
+                <BannerBox item={item} index={index} addElement={addElement} />
+              )}
 
-              {componentName === "contactForm" && <Contact item={item} index={index} closeModel={closeModel} />}
+              {componentName === "contactForm" && (
+                <Contact item={item} index={index} closeModel={closeModel} />
+              )}
 
-              {componentName === "link" && <LinkTag item={item} index={index} closeModel={closeModel} />}
+              {componentName === "link" && (
+                <LinkTag item={item} index={index} closeModel={closeModel} />
+              )}
 
-              {componentName === "downloadBox" && <DownloadBox item={item} index={index} />}
+              {componentName === "downloadBox" && (
+                <DownloadBox item={item} index={index} />
+              )}
 
-              {componentName === "credentialBox" && <CredentialBox item={item} index={index} addElement={addElement} />}
+              {componentName === "credentialBox" && (
+                <CredentialBox
+                  item={item}
+                  index={index}
+                  addElement={addElement}
+                />
+              )}
 
-              {componentName === "contactBox" && <ContactBox item={item} index={index} />}
+              {componentName === "contactBox" && (
+                <ContactBox item={item} index={index} />
+              )}
 
-              {componentName === "picture" && <Picture item={item} index={index} closeModel={closeModel} />}
+              {componentName === "picture" && (
+                <Picture item={item} index={index} closeModel={closeModel} />
+              )}
 
-              {componentName === "list" && <List item={item} index={index} addElement={addElement} />}
+              {componentName === "list" && (
+                <List item={item} index={index} addElement={addElement} />
+              )}
 
-              {componentName === "spacer" && <Spacer item={item} index={index} closeModel={closeModel} />}
+              {componentName === "spacer" && (
+                <Spacer item={item} index={index} closeModel={closeModel} />
+              )}
 
-              {componentName === "widget" && <Widget item={item} index={index} closeModel={closeModel} />}
+              {componentName === "widget" && (
+                <Widget item={item} index={index} closeModel={closeModel} />
+              )}
 
               {buttonComponent(index + 1)}
             </Fragment>

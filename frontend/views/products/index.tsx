@@ -4,12 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AxiosError } from "axios";
 import ProductItem from "./item";
-import { IProduct } from "@blueprint/shared/interfaces/productInterface";
+import { IProduct } from "@blueprint/shared/interfaces/product/productInterface";
 import { getProducts } from "@blueprint/frontend/services/product/productService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 
 export default function ProductPageView() {
-  const router = useRouter()
+  const router = useRouter();
   // states
   const [products, setProducts] = useState<IProduct[]>([]);
 

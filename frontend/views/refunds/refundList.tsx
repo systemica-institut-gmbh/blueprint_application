@@ -8,7 +8,7 @@ import Breadcrumbs from "@blueprint/frontend/components/breadCrumbs/breadCrumbs"
 import FilterButtonMultiSelect from "@blueprint/frontend/components/filterButtonMultiSelect/filterButtonMultiSelect";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { RefundStatusEnum } from "@blueprint/shared/interfaces/refundInterface";
+import { RefundStatusEnum } from "@blueprint/shared/interfaces/refund/refundInterface";
 import { getRefunds } from "@blueprint/frontend/services/refunds/refundService";
 import RefundTable from "./refundTable";
 
@@ -52,7 +52,7 @@ export default function RefundList() {
           });
           setHasMore(
             responseData?.totalCount >
-            page * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
+              page * parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")
           );
         }
       } catch (error) {

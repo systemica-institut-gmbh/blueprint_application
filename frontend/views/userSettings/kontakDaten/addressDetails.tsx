@@ -3,7 +3,7 @@
 // AddressDetails.tsx
 import { useContext } from "react";
 import { MenuItem } from "@mui/material";
-import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
+import { UserSettingValues } from "@blueprint/shared/interfaces/user/userInterface";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
 import { themeMessages } from "@blueprint/shared/constants";
@@ -38,7 +38,9 @@ const AddressDetails: React.FC<{
 
   return (
     <>
-      <p className={`font-bold text-xl text-color0E0E0E interFonts pt-10 pb-6`}>Rechnungsanschrift</p>
+      <p className={`font-bold text-xl text-color0E0E0E interFonts pt-10 pb-6`}>
+        Rechnungsanschrift
+      </p>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="md:col-span-1">
           {/* TextInput for street address with validation */}
@@ -51,7 +53,9 @@ const AddressDetails: React.FC<{
             error={!!errors.strasse_und_hausnummer}
             errorMessage={errors?.strasse_und_hausnummer?.message as string}
             InputLabelProps={{
-              shrink: authStateUserData?.strasse_und_hausnummer ? true : undefined,
+              shrink: authStateUserData?.strasse_und_hausnummer
+                ? true
+                : undefined,
             }}
             multiline
           />
@@ -133,7 +137,8 @@ const AddressDetails: React.FC<{
                   shouldValidate: true,
                 });
 
-              setZahlungsmethode && setZahlungsmethode(e?.target?.value ?? null);
+              setZahlungsmethode &&
+                setZahlungsmethode(e?.target?.value ?? null);
             }}
             SelectProps={{
               native: false,

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { getTicketOwners } from "@blueprint/frontend/services/ticket/ticketService";
 import { getAllUserAndAnonUsers } from "@blueprint/frontend/services/user/userService";
 import TicketPageView from "views/ticket";
-import { IOwnerUserDropDown } from "@blueprint/shared/interfaces/ticketInterface";
+import { IOwnerUserDropDown } from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import { AdminLayout } from "components/layout/layout";
@@ -17,9 +17,13 @@ const CreateTickets = () => {
   const { state: AuthState } = useContext(AuthContext) || {
     state: { userData: { email: "" } },
   };
-  const [userAndAnonUsers, setUserAndAnonUsers] = useState<{ label: string; value: string; userDetails: any }[]>([]);
+  const [userAndAnonUsers, setUserAndAnonUsers] = useState<
+    { label: string; value: string; userDetails: any }[]
+  >([]);
 
-  const [users, setUsers] = useState<{ label: string; value: string; userDetails: any }[]>([]);
+  const [users, setUsers] = useState<
+    { label: string; value: string; userDetails: any }[]
+  >([]);
 
   async function getUsers(search: string) {
     try {
@@ -27,15 +31,17 @@ const CreateTickets = () => {
 
       if (response?.status === 200) {
         setUsers(
-          response?.data?.data?.list?.map((item: { email: string; _id: string; userDetails: any }) => ({
-            label: item?.email,
-            value: item?._id,
-            userDetails: {
-              vorname: item.userDetails?.vorname || "",
-              nachname: item.userDetails?.nachname || "",
-              logo: item.userDetails?.logo || "",
-            }
-          })) as IOwnerUserDropDown[]
+          response?.data?.data?.list?.map(
+            (item: { email: string; _id: string; userDetails: any }) => ({
+              label: item?.email,
+              value: item?._id,
+              userDetails: {
+                vorname: item.userDetails?.vorname || "",
+                nachname: item.userDetails?.nachname || "",
+                logo: item.userDetails?.logo || "",
+              },
+            })
+          ) as IOwnerUserDropDown[]
         );
       }
     } catch (error) {
@@ -53,7 +59,15 @@ const CreateTickets = () => {
         const response = await getAllUserAndAnonUsers();
         setUserAndAnonUsers(
           response?.data?.data.map(
-            (item: { email: string; _id: string; userDetails: { nachname?: string; vorname?: string, logo?: string } }) => ({
+            (item: {
+              email: string;
+              _id: string;
+              userDetails: {
+                nachname?: string;
+                vorname?: string;
+                logo?: string;
+              };
+            }) => ({
               label:
                 item?.userDetails?.nachname || item?.userDetails?.vorname
                   ? `${item?.userDetails?.nachname} ${item?.userDetails?.vorname} || ${item.email}`
@@ -86,7 +100,15 @@ const CreateTickets = () => {
           creatorData={userAndAnonUsers}
           ownerData={users}
           owner={true}
-          userData={AuthState?.userData as { email: string; _id: string, nachname: string, vorname: string, logo: string }}
+          userData={
+            AuthState?.userData as {
+              email: string;
+              _id: string;
+              nachname: string;
+              vorname: string;
+              logo: string;
+            }
+          }
         />
       </AdminLayout>
     </PrivateRoute>

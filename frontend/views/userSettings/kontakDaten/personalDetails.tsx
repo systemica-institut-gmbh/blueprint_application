@@ -2,7 +2,7 @@
 
 import { useContext } from "react";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
-import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
+import { UserSettingValues } from "@blueprint/shared/interfaces/user/userInterface";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { themeMessages } from "@blueprint/shared/constants";
 import { AuthContext } from "context/auth.context";
@@ -29,7 +29,9 @@ const PersonalDetails = () => {
 
   return (
     <>
-      <p className={`font-bold text-xl text-color0E0E0E interFonts pt-3 pb-6`}>Persönliche Angaben</p>
+      <p className={`font-bold text-xl text-color0E0E0E interFonts pt-3 pb-6`}>
+        Persönliche Angaben
+      </p>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="md:col-span-1">
           <TextInput
@@ -104,7 +106,8 @@ const PersonalDetails = () => {
             register={register("website", {
               required: false,
               pattern: {
-                value: /^(?!https?:\/\/)(?:www\.)?(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/\S*)?$/,
+                value:
+                  /^(?!https?:\/\/)(?:www\.)?(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(?:\/\S*)?$/,
                 message: themeMessages.ValidLink,
               },
             })}

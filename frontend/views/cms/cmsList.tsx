@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { AxiosError } from "axios";
 import { SelectChangeEvent } from "@mui/material/Select";
 import Breadcrumbs from "@blueprint/frontend/components/breadCrumbs/breadCrumbs";
-import { CMSList } from "@blueprint/shared/interfaces/cmsInterface";
+import { CMSList } from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { CMSState } from "@blueprint/shared/interfaces/contextInterface";
 import { TableColumn } from "@blueprint/shared/interfaces/generalInterface";
 import TablePagination from "@blueprint/frontend/components/tablePagination/tablePagination";
@@ -40,7 +40,7 @@ const CmsList: React.FC = () => {
 
   const { dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {} as CMSState,
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   /**
@@ -56,8 +56,15 @@ const CmsList: React.FC = () => {
           Blog: 3,
         };
 
-        const pageTypeFormatted = pageType.map((item) => mapping[item]).join(",");
-        const response = await getAllService(pagenum, process.env.NEXT_PUBLIC_PAGINATION_LIMIT, pageTypeFormatted, searchQuery);
+        const pageTypeFormatted = pageType
+          .map((item) => mapping[item])
+          .join(",");
+        const response = await getAllService(
+          pagenum,
+          process.env.NEXT_PUBLIC_PAGINATION_LIMIT,
+          pageTypeFormatted,
+          searchQuery
+        );
         const responseData = response?.data?.data;
         if (response?.status === 200) {
           setCmsList(responseData?.list);
@@ -84,7 +91,10 @@ const CmsList: React.FC = () => {
   // Navigates to the page for adding a new CMS item.
   const handleAddPage = () => {
     CMSDispatch({ type: "REMOVE_PAGE_DATA" });
-    CMSDispatch({ type: "IS_PAGE_SET_OR_KIT", payload: { isPageSetOrKit: true } });
+    CMSDispatch({
+      type: "IS_PAGE_SET_OR_KIT",
+      payload: { isPageSetOrKit: true },
+    });
     router.push("/app/cms/kit");
   };
 
@@ -125,7 +135,8 @@ const CmsList: React.FC = () => {
               window.open(url, "_blank");
             }
           }}
-          className="cursor-pointer text-color707070 hover:text-colorD91A32">
+          className="cursor-pointer text-color707070 hover:text-colorD91A32"
+        >
           {item.page}
         </div>
       ),
@@ -136,7 +147,15 @@ const CmsList: React.FC = () => {
       sortable: true,
       sortOrder: "descending",
       tdClassName: "w-[15%]",
-      render: (item: any) => <div className="text-color70707">{item.pageType === 2 ? "Hilfe" : item.pageType === 3 ? "Blog" : "Normal"}</div>,
+      render: (item: any) => (
+        <div className="text-color70707">
+          {item.pageType === 2
+            ? "Hilfe"
+            : item.pageType === 3
+              ? "Blog"
+              : "Normal"}
+        </div>
+      ),
     },
     {
       header: "",
@@ -193,7 +212,13 @@ const CmsList: React.FC = () => {
             { label: "Blog", value: "Blog" },
           ]}
         />
-        <TextInput type="text" label="Suche" name="Suche" value={searchQuery || ""} onChange={(e) => setSearchQuery(e.target.value)} />
+        <TextInput
+          type="text"
+          label="Suche"
+          name="Suche"
+          value={searchQuery || ""}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
       </>
     );
   };
@@ -204,17 +229,27 @@ const CmsList: React.FC = () => {
       {!open && (
         <>
           <div className="flex items-center justify-between pb-3">
-            <p className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts xs:pr-0 sm:pr-4`}>Webadmin</p>
-            <div className="xs:hidden sm:grid sm:grid-cols-2 sm:gap-4">{searchPageTypeInputs()}</div>
+            <p
+              className={`font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts xs:pr-0 sm:pr-4`}
+            >
+              Webadmin
+            </p>
+            <div className="xs:hidden sm:grid sm:grid-cols-2 sm:gap-4">
+              {searchPageTypeInputs()}
+            </div>
           </div>
-          <div className="xs:grid sm:hidden grid-cols-1 gap-4 mt-4 mb-2">{searchPageTypeInputs()}</div>
+          <div className="xs:grid sm:hidden grid-cols-1 gap-4 mt-4 mb-2">
+            {searchPageTypeInputs()}
+          </div>
 
           {page?.total > 0 && (
             <div className="grid grid-cols-1 lg:grid-cols-1 mb-[-15px]">
               <TablePagination
                 count={page?.total || 0}
                 page={(page?.pagenum || 1) - 1}
-                rowsPerPage={parseInt(process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10")}
+                rowsPerPage={parseInt(
+                  process.env.NEXT_PUBLIC_PAGINATION_LIMIT || "10"
+                )}
                 onPageChange={(newPage) => fetchData(newPage)}
               />
             </div>
@@ -232,7 +267,7 @@ const CmsList: React.FC = () => {
             containerClasses={`w-full !py-3`}
             isPencilIconVisible
             pencilIconColor={pencilIcon ? themeColors?.colorD91A32 : "#fff"}
-            onClick={pencilIcon ? handleAddPage : () => { }}
+            onClick={pencilIcon ? handleAddPage : () => {}}
             onMouseEnter={() => setPencilIcon(true)}
             onMouseLeave={() => setPencilIcon(false)}
           />
@@ -240,8 +275,12 @@ const CmsList: React.FC = () => {
       )}
 
       {open && (
-        <Confirmation title="Aktion überprüfen" subTitle="Bitte überprüfen Sie Ihre Aktion. Die von Ihnen beabsichtigte Aktion kann nicht rückgängig gemacht werden." handleClose={closeModel}
-          handleSubmit={agreeModel} />
+        <Confirmation
+          title="Aktion überprüfen"
+          subTitle="Bitte überprüfen Sie Ihre Aktion. Die von Ihnen beabsichtigte Aktion kann nicht rückgängig gemacht werden."
+          handleClose={closeModel}
+          handleSubmit={agreeModel}
+        />
       )}
     </>
   );

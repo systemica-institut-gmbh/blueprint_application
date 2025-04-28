@@ -8,7 +8,7 @@ import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponse
 import {
   IProduct,
   ProductTypeEnum,
-} from "@blueprint/shared/interfaces/productInterface";
+} from "@blueprint/shared/interfaces/product/productInterface";
 import { AxiosError } from "axios";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -18,8 +18,8 @@ import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { getCouponById } from "@blueprint/frontend/services/coupon/couponService";
 import GoCardless from "@blueprint/frontend/components/goCradLess/goCardless";
 import axiosInstance from "@blueprint/frontend/utils/axiosInstance";
-import { VendorEnum } from "@blueprint/shared/interfaces/transactionInterface";
-import { PaymentMethodEnum } from "@blueprint/shared/interfaces/billingProfileInterface";
+import { VendorEnum } from "@blueprint/shared/interfaces/transaction/transactionInterface";
+import { PaymentMethodEnum } from "@blueprint/shared/interfaces/billingProfile/billingProfileInterface";
 
 export enum TransactionTypeEnum {
   WIRE_TRANSFER = "Wire Transfer",
@@ -212,7 +212,7 @@ export default function ProductCheckoutView({
   const totalPrice =
     product?.type !== ProductTypeEnum.SUMMARY
       ? (product?.price || 0) * (1 - (product?.discount || 0) / 100) +
-      ((product?.price || 0) * (product?.vat || 0)) / 100
+        ((product?.price || 0) * (product?.vat || 0)) / 100
       : product?.price || 0;
   // calculate subtotal
   const subTotal =
@@ -241,11 +241,12 @@ export default function ProductCheckoutView({
               />
             </svg>
             <span className="font-medium text-slate-700">
-              {`You are invited to enjoy ${referralData?.referral?.product.name || "a trial product"} for ${referralData?.user?.userRole == 1 ||
+              {`You are invited to enjoy ${referralData?.referral?.product.name || "a trial product"} for ${
+                referralData?.user?.userRole == 1 ||
                 referralData?.user?.userRole == 2
-                ? "3 billing cycles"
-                : "1 billing cycle"
-                } at no cost.`}
+                  ? "3 billing cycles"
+                  : "1 billing cycle"
+              } at no cost.`}
             </span>
           </div>
         </div>
@@ -269,7 +270,9 @@ export default function ProductCheckoutView({
                   d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                 />
               </svg>
-              <H4 className="font-bold text-colorD91A32">You have already purchased this product</H4>
+              <H4 className="font-bold text-colorD91A32">
+                You have already purchased this product
+              </H4>
             </div>
             <p className="text-center mt-3 opacity-80">
               You can manage your plans in your account settings
@@ -297,8 +300,9 @@ export default function ProductCheckoutView({
                   />
                 </svg>
                 <span className="font-medium text-slate-700">
-                  {`Experience ${product?.trialPeriod} ${product?.trialPeriod > 1 ? "days" : "day"
-                    } of free access at no cost`}
+                  {`Experience ${product?.trialPeriod} ${
+                    product?.trialPeriod > 1 ? "days" : "day"
+                  } of free access at no cost`}
                 </span>
               </div>
             </div>
@@ -334,7 +338,7 @@ export default function ProductCheckoutView({
                         </div>
                         <div className="text-left">
                           {product?.description?.length &&
-                            product?.description?.length > 30
+                          product?.description?.length > 30
                             ? product?.description?.slice(0, 30) + "..."
                             : product?.description}
                         </div>
@@ -455,7 +459,7 @@ export default function ProductCheckoutView({
                   {flowId &&
                     transactionType === TransactionTypeEnum.DIRECT_DEBIT &&
                     process.env.NEXT_PUBLIC_PAYMENT_PROCESSOR ===
-                    "GOCARDLESS" && (
+                      "GOCARDLESS" && (
                       <GoCardless
                         flowID={flowId}
                         onSuccess={handleSuccessGoCardless}

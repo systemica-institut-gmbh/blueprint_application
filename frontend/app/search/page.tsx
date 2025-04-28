@@ -3,7 +3,11 @@
 import { useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AxiosError } from "axios";
-import { CMSList, KitSearch, OptionType } from "@blueprint/shared/interfaces/cmsInterface";
+import {
+  CMSList,
+  KitSearch,
+  OptionType,
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import Search from "@blueprint/frontend/components/search/search";
 import { getAllByPageTypeService } from "services/cms/cmsService";
@@ -23,7 +27,9 @@ const SearchPage: React.FC = () => {
   const router = useRouter();
 
   // Context for managing header state and dispatching actions
-  const { state: HeaderState, dispatch: HeaderDispatch } = useContext(HeaderContext) || { state: {} };
+  const { state: HeaderState, dispatch: HeaderDispatch } = useContext(
+    HeaderContext
+  ) || { state: {} };
 
   /* Fetches page list data when the input field is focused. */
   const handleFocus = async () => {
@@ -59,25 +65,36 @@ const SearchPage: React.FC = () => {
   };
 
   /* Escapes special characters in a string for use in a regular expression. */
-  const escapeRegExp = (string: string) => string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const escapeRegExp = (string: string) =>
+    string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
   /* Searches the page list based on the search term and returns matched data. */
-  const SearchedData = (pageList: CMSList[], searchVal: string): OptionType[] => {
+  const SearchedData = (
+    pageList: CMSList[],
+    searchVal: string
+  ): OptionType[] => {
     const regex = new RegExp(`^${escapeRegExp(searchVal)}`, "i");
 
     return pageList
       .reduce((accumulator: OptionType[], item) => {
         // Helper function to match kit items
         const matchKitItem = (kitItem: KitSearch): string | undefined => {
-          if (kitItem.componentObj?.title && regex.test(kitItem.componentObj.title)) {
+          if (
+            kitItem.componentObj?.title &&
+            regex.test(kitItem.componentObj.title)
+          ) {
             return kitItem.componentObj.title;
           }
-          const foundItem = kitItem.componentArr?.find((listItem) => regex.test(listItem.listItem));
+          const foundItem = kitItem.componentArr?.find((listItem) =>
+            regex.test(listItem.listItem)
+          );
           return foundItem?.listItem;
         };
 
         // Find matched text in page item
-        const matchedText = [item.page].find((text) => text && regex.test(text)) || item.kit?.find((kitItem) => matchKitItem(kitItem));
+        const matchedText =
+          [item.page].find((text) => text && regex.test(text)) ||
+          item.kit?.find((kitItem) => matchKitItem(kitItem));
 
         if (matchedText) {
           accumulator.push({ ...item, matchedText: matchedText as string });
@@ -85,11 +102,15 @@ const SearchPage: React.FC = () => {
 
         return accumulator;
       }, [])
-      .sort((a, b) => (a.matchedText?.length || 0) - (b.matchedText?.length || 0));
+      .sort(
+        (a, b) => (a.matchedText?.length || 0) - (b.matchedText?.length || 0)
+      );
   };
 
   /**  Handles changes in the search input field.  Updates search term and searched data based on the input value. */
-  const handleSearch = (e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>) => {
+  const handleSearch = (
+    e: React.ChangeEvent<HTMLTextAreaElement | HTMLInputElement>
+  ) => {
     let searchVal = e.target.value || "";
     setSearchTerm(searchVal);
     let searchData = SearchedData(pageList, searchVal);

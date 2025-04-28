@@ -7,7 +7,10 @@ import { AxiosError } from "axios";
 import { SubmitHandler, useForm } from "react-hook-form";
 import { Grid } from "@mui/material";
 import { themeMessages } from "@blueprint/shared/constants";
-import { IOwnerUserDropDown, TicketFormValues } from "@blueprint/shared/interfaces/ticketInterface";
+import {
+  IOwnerUserDropDown,
+  TicketFormValues,
+} from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import { themeInputSizes } from "@blueprint/frontend/constants/inputSizes";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import ButtonSecondary from "@blueprint/frontend/components/button/buttonSecondary";
@@ -19,7 +22,10 @@ import TextArea from "@blueprint/frontend/components/textArea/textArea";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import H1 from "@blueprint/frontend/components/h1/h1";
 import CustomizedAutocomplete from "@blueprint/frontend/components/customAutoComplete/customAutoComplete";
-import { getSanitationTokenService, processFileService } from "@blueprint/frontend/services/fileSanitation/fileSanitationService";
+import {
+  getSanitationTokenService,
+  processFileService,
+} from "@blueprint/frontend/services/fileSanitation/fileSanitationService";
 import { createTicketService } from "@blueprint/frontend/services/ticket/ticketService";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 
@@ -250,50 +256,54 @@ const TicketForm = ({
       <fieldset className="space-y-4" disabled={isLoading}>
         <div className="flex items-center justify-between w-full editicon">
           {!owner && <H1 text="Ticket erstellen" className="mb-6" />}
-          {owner && <TextArea
-            rows={1}
-            register={register("ticketSubject")}
-            placeholder={placeholderTitle}
-            className="py-1 text-4xl font-[800] leading-[44px] text-color0E0E0E w-full resize-none custom-placeholder"
-          />}
-          {owner &&
+          {owner && (
+            <TextArea
+              rows={1}
+              register={register("ticketSubject")}
+              placeholder={placeholderTitle}
+              className="py-1 text-4xl font-[800] leading-[44px] text-color0E0E0E w-full resize-none custom-placeholder"
+            />
+          )}
+          {owner && (
             <div className="flex items-center">
               <div className="mr-2 edit-svg">
                 <PencilIcon color={themeColors?.colorD91A32} />
               </div>
             </div>
-          }
+          )}
         </div>
         <p className="interFonts text-color3C3C3C font-bold text-xl mb-8 leading-[26px]">
           Ticketdetails
         </p>
         <div className="relative">
-          {!owner && <TextInput
-            label="Title"
-            register={register("ticketSubject", {
-              required: themeMessages.RequiredField,
-            })}
-            error={!!errors.ticketSubject}
-            errorMessage={errors?.ticketSubject?.message as string}
-            fullWidth
-            className="mb-4"
-            InputLabelProps={{
-              className: "!ml-1",
-            }}
-            sx={{
-              "& .MuiFormLabel-root": {
-                ml: themeInputSizes.InputStyle === 1 ? 2.5 : 0,
-                mt: themeInputSizes.InputStyle === 1 ? 0.2 : 0,
-                fontSize: "14px !important",
-                fontWeight: 500,
-                fontFamily: "Inter Tight",
-                color: themeColors.color0E0E0E,
-              },
-              input: {
-                ml: 0.5,
-              },
-            }}
-          />}
+          {!owner && (
+            <TextInput
+              label="Title"
+              register={register("ticketSubject", {
+                required: themeMessages.RequiredField,
+              })}
+              error={!!errors.ticketSubject}
+              errorMessage={errors?.ticketSubject?.message as string}
+              fullWidth
+              className="mb-4"
+              InputLabelProps={{
+                className: "!ml-1",
+              }}
+              sx={{
+                "& .MuiFormLabel-root": {
+                  ml: themeInputSizes.InputStyle === 1 ? 2.5 : 0,
+                  mt: themeInputSizes.InputStyle === 1 ? 0.2 : 0,
+                  fontSize: "14px !important",
+                  fontWeight: 500,
+                  fontFamily: "Inter Tight",
+                  color: themeColors.color0E0E0E,
+                },
+                input: {
+                  ml: 0.5,
+                },
+              }}
+            />
+          )}
           {!showCreator && (
             <TextInput
               onFocus={() => {
@@ -338,21 +348,21 @@ const TicketForm = ({
                   creatorValue
                     ? creatorData
                     : [
-                      {
-                        label:
-                          userData?.nachname || userData?.vorname
-                            ? `${userData?.nachname} ${userData?.vorname} || ${userData.email}`
-                            : userData.email,
+                        {
+                          label:
+                            userData?.nachname || userData?.vorname
+                              ? `${userData?.nachname} ${userData?.vorname} || ${userData.email}`
+                              : userData.email,
 
-                        value: userData._id,
-                        freeSolo: true,
-                        userDetails: {
-                          nachname: userData?.nachname,
-                          vorname: userData?.vorname,
-                          logo: userData?.logo,
+                          value: userData._id,
+                          freeSolo: true,
+                          userDetails: {
+                            nachname: userData?.nachname,
+                            vorname: userData?.vorname,
+                            logo: userData?.logo,
+                          },
                         },
-                      },
-                    ]
+                      ]
                 }
                 onChange={(e, value: any) => {
                   setCreatorValue(
@@ -416,16 +426,16 @@ const TicketForm = ({
                     assigneeSearchValue
                       ? ownerData
                       : [
-                        {
-                          label: userData.email,
-                          value: userData._id,
-                          userDetails: {
-                            nachname: userData?.nachname,
-                            vorname: userData?.vorname,
-                            logo: userData?.logo,
+                          {
+                            label: userData.email,
+                            value: userData._id,
+                            userDetails: {
+                              nachname: userData?.nachname,
+                              vorname: userData?.vorname,
+                              logo: userData?.logo,
+                            },
                           },
-                        },
-                      ]
+                        ]
                   }
                   onChange={(e, value: any) => {
                     setAssignee(value.value);

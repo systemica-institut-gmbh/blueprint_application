@@ -8,9 +8,9 @@ import AppBreadcrumbs from "components/breadCrumbs/breadCrumbs";
 import { saveSchedulingSettingsService } from "@blueprint/frontend/services/calDav/calDavService";
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { SchedulingSetting } from "@blueprint/shared/interfaces/calDavInterface";
+import { SchedulingSetting } from "@blueprint/shared/interfaces/calDav/calDavInterface";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
-import { formatDateToHHMM } from '@blueprint/shared/utils/datetime';
+import { formatDateToHHMM } from "@blueprint/shared/utils/datetime";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import { AdminLayout } from "components/layout/layout";
 import SettingsForm from "views/scheduling/settings";
@@ -22,74 +22,81 @@ import { AuthContext } from "context/auth.context";
  * @returns {JSX.Element} The rendered Terminplanung settings component with a protected route.
  */
 const SchedulingSettingsMain = () => {
-    const router = useRouter(); // Initialize the router for navigation
+  const router = useRouter(); // Initialize the router for navigation
 
-    const { dispatch: AuthDispatch } = useContext(AuthContext) || {
-        dispatch: () => { }, // Default dispatch function
-    };
+  const { dispatch: AuthDispatch } = useContext(AuthContext) || {
+    dispatch: () => {}, // Default dispatch function
+  };
 
-    // Handle form submission and save scheduling settings
-    const handleSubmit = async (data: SchedulingSetting) => {
-        try {
-            // Parse the start and end time to Date objects
-            const parsedStartTime = new Date(data?.startTime as string);
-            const parsedEndTime = new Date(data?.endTime as string);
+  // Handle form submission and save scheduling settings
+  const handleSubmit = async (data: SchedulingSetting) => {
+    try {
+      // Parse the start and end time to Date objects
+      const parsedStartTime = new Date(data?.startTime as string);
+      const parsedEndTime = new Date(data?.endTime as string);
 
-            // Prepare the payload with formatted times and other settings
-            const payload = {
-                startTime: formatDateToHHMM(parsedStartTime), // Format start time
-                endTime: formatDateToHHMM(parsedEndTime), // Format end time
-                availableOnWeekend: data?.availableOnWeekend || false, // Weekend availability setting
-                personalInfo: data?.personalInfo, // Personal information
-                address: data?.address, // Address setting
-                contactDetails: data?.contactDetails, // Contact details
-                cancellation: data?.cancellation, // Cancellation policy
-                dataProtection: data?.dataProtection, // Data protection policy
-                performance: data?.performance, // Performance details
-            };
+      // Prepare the payload with formatted times and other settings
+      const payload = {
+        startTime: formatDateToHHMM(parsedStartTime), // Format start time
+        endTime: formatDateToHHMM(parsedEndTime), // Format end time
+        availableOnWeekend: data?.availableOnWeekend || false, // Weekend availability setting
+        personalInfo: data?.personalInfo, // Personal information
+        address: data?.address, // Address setting
+        contactDetails: data?.contactDetails, // Contact details
+        cancellation: data?.cancellation, // Cancellation policy
+        dataProtection: data?.dataProtection, // Data protection policy
+        performance: data?.performance, // Performance details
+      };
 
-            // Send the updated data to the server to save the settings
-            let response = await saveSchedulingSettingsService(payload);
+      // Send the updated data to the server to save the settings
+      let response = await saveSchedulingSettingsService(payload);
 
-            // If the response is successful, update the local storage and dispatch the authentication action
-            if (response?.status === 200) {
-                let responseData = response?.data?.data;
+      // If the response is successful, update the local storage and dispatch the authentication action
+      if (response?.status === 200) {
+        let responseData = response?.data?.data;
 
-                // Display a success toast message
-                toast.custom(<Toast message={response?.data?.message} />);
+        // Display a success toast message
+        toast.custom(<Toast message={response?.data?.message} />);
 
-                // Save user data to local storage
-                localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`, JSON.stringify(responseData));
+        // Save user data to local storage
+        localStorage.setItem(
+          `${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`,
+          JSON.stringify(responseData)
+        );
 
-                // Dispatch action to update the authentication state in the global context
-                AuthDispatch({
-                    type: "LOGIN", // Action type for logging in
-                    payload: {
-                        isLoggedin: true, // Set logged-in status to true
-                        userData: responseData, // Store user data
-                        roleData: responseData?.roleId, // Store role data
-                    },
-                });
-            }
-        } catch (error) {
-            // Handle any errors and display an error message
-            errorResponseApiHandler(error as AxiosError, router);
-        }
-    };
+        // Dispatch action to update the authentication state in the global context
+        AuthDispatch({
+          type: "LOGIN", // Action type for logging in
+          payload: {
+            isLoggedin: true, // Set logged-in status to true
+            userData: responseData, // Store user data
+            roleData: responseData?.roleId, // Store role data
+          },
+        });
+      }
+    } catch (error) {
+      // Handle any errors and display an error message
+      errorResponseApiHandler(error as AxiosError, router);
+    }
+  };
 
-    return (
-        <PrivateRoute allowedRoles={[1, 2, 3] /* Admin, super admin and User role can access this route */}>
-            <AdminLayout>
-                <AppBreadcrumbs breadcrumbs={[{ href: "", text: "Terminplanung" }]} />
+  return (
+    <PrivateRoute
+      allowedRoles={
+        [1, 2, 3] /* Admin, super admin and User role can access this route */
+      }
+    >
+      <AdminLayout>
+        <AppBreadcrumbs breadcrumbs={[{ href: "", text: "Terminplanung" }]} />
 
-                <SchedulingMenus />
+        <SchedulingMenus />
 
-                <HookFormProvider onSubmit={handleSubmit}>
-                    <SettingsForm />
-                </HookFormProvider>
-            </AdminLayout>
-        </PrivateRoute>
-    );
+        <HookFormProvider onSubmit={handleSubmit}>
+          <SettingsForm />
+        </HookFormProvider>
+      </AdminLayout>
+    </PrivateRoute>
+  );
 };
 
 export default SchedulingSettingsMain;

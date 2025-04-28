@@ -3,7 +3,10 @@
 import { useContext, useEffect, useState } from "react";
 import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
-import { emailSigninService, registerService } from "@blueprint/frontend/services/auth/authService";
+import {
+  emailSigninService,
+  registerService,
+} from "@blueprint/frontend/services/auth/authService";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { OAuthSuccess } from "@blueprint/shared/interfaces/generalInterface";
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
@@ -13,14 +16,14 @@ import { HeaderContext } from "context/header.context";
 import { AuthContext } from "context/auth.context";
 import RegisterSteps from "views/auth/signup";
 import { RegistrationResponseJSON } from "@simplewebauthn/browser";
-import { RegistrationData } from "@blueprint/shared/interfaces/authInterface";
+import { RegistrationData } from "@blueprint/shared/interfaces/auth/authInterface";
 import LoginSteps from "views/auth/signin";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 
 /**
  * RegisterPage component handles the user registration process.
  * It manages registration steps and integrates with authentication services.
- * 
+ *
  * @returns {JSX.Element} The rendered registration page.
  */
 const RegisterPage = () => {
@@ -29,33 +32,55 @@ const RegisterPage = () => {
   // State Management
   const [step, setStep] = useState(0);
   const [passKey, setPassKey] = useState(false);
-  const [registrationData, setRegistrationData] = useState<{ [key: string]: string | number }>({});
-  const [loginData, setLoginData] = useState<{ [key: string]: string | number }>({});
+  const [registrationData, setRegistrationData] = useState<{
+    [key: string]: string | number;
+  }>({});
+  const [loginData, setLoginData] = useState<{
+    [key: string]: string | number;
+  }>({});
   const [isCodeDownloaded, setIscodeDownloaded] = useState(0);
-  const [setErrorFn, setSetErrorFn] = useState<((name: string, error: { type: string; message: string }) => void) | null>(null);
-  const [isSignup, setIsSignup] = useState(false)
-  const [isPasswordPassKey, setIsPasswordPassKey] = useState<"password" | "passkey">("password")
-  const [passkeyResponse, setPasskeyResponse] = useState<RegistrationResponseJSON | undefined>(undefined);
+  const [setErrorFn, setSetErrorFn] = useState<
+    ((name: string, error: { type: string; message: string }) => void) | null
+  >(null);
+  const [isSignup, setIsSignup] = useState(false);
+  const [isPasswordPassKey, setIsPasswordPassKey] = useState<
+    "password" | "passkey"
+  >("password");
+  const [passkeyResponse, setPasskeyResponse] = useState<
+    RegistrationResponseJSON | undefined
+  >(undefined);
 
   // Contexts
-  const { dispatch: HeaderDispatch } = useContext(HeaderContext) || { dispatch: () => { } };
-  const { dispatch: AuthDispatch } = useContext(AuthContext) || { dispatch: () => { } };
+  const { dispatch: HeaderDispatch } = useContext(HeaderContext) || {
+    dispatch: () => {},
+  };
+  const { dispatch: AuthDispatch } = useContext(AuthContext) || {
+    dispatch: () => {},
+  };
 
-  /** 
+  /**
    * Callback function to register error handling functions.
    * @param setError - Function to handle form errors.
    */
-  const registerFormHandlers = (setError: (name: string, error: { type: string; message: string }) => void) => {
+  const registerFormHandlers = (
+    setError: (name: string, error: { type: string; message: string }) => void
+  ) => {
     setSetErrorFn(() => setError);
   };
 
-  /** 
+  /**
    * Handles authentication state updates and redirects.
    * @param responseData - The user data received from the backend.
    */
   const setAuthandRedirects = (responseData: { [key: string]: any }) => {
-    localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-token`, responseData?.token);
-    localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`, JSON.stringify(responseData));
+    localStorage.setItem(
+      `${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-token`,
+      responseData?.token
+    );
+    localStorage.setItem(
+      `${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`,
+      JSON.stringify(responseData)
+    );
 
     AuthDispatch({
       type: "LOGIN",
@@ -75,7 +100,7 @@ const RegisterPage = () => {
     setIsSignup: (value: boolean) => void,
     handleNext: () => void,
     errorHandler: (error: AxiosError, router: AppRouterInstance) => void,
-    router: AppRouterInstance,
+    router: AppRouterInstance
   ): Promise<boolean | void> => {
     try {
       const response = await emailSigninService({ email });
@@ -104,17 +129,16 @@ const RegisterPage = () => {
       errorHandler(errorResponse, router);
       return false;
     }
-
   };
 
-  /** 
+  /**
    * Handles the user registration process.
    * @param data - User-provided registration details.
    * @returns {boolean} - Returns true if registration succeeds, otherwise false.
    */
   const handleRegister = async (data: { [key: string]: string | number }) => {
     const updatedData = { ...registrationData, ...data };
-    console.log('updatedData', updatedData);
+    console.log("updatedData", updatedData);
     setRegistrationData(updatedData);
 
     switch (step) {
@@ -125,7 +149,7 @@ const RegisterPage = () => {
             setIsSignup,
             handleNext,
             errorResponseApiHandler,
-            router,
+            router
           );
         }
 
@@ -174,7 +198,7 @@ const RegisterPage = () => {
             email: updatedData.email as string,
             firstName: updatedData.firstName as string,
             lastName: updatedData.lastName as string,
-            dob: new Date(updatedData.dob)
+            dob: new Date(updatedData.dob),
           };
 
           if (updatedData.title) {
@@ -210,7 +234,7 @@ const RegisterPage = () => {
 
   const handleLogin = async (data: { [key: string]: string | number }) => {
     const updatedData = { ...loginData, ...data };
-    console.log('updatedData', updatedData);
+    console.log("updatedData", updatedData);
     setLoginData(updatedData);
     switch (step) {
       case 0: {
@@ -220,7 +244,7 @@ const RegisterPage = () => {
             setIsSignup,
             handleNext,
             errorResponseApiHandler,
-            router,
+            router
           );
         }
 
@@ -232,9 +256,9 @@ const RegisterPage = () => {
         return;
       }
     }
-  }
+  };
 
-  /** 
+  /**
    * Handles successful OAuth registration.
    * @param response - OAuth success response.
    * @returns {boolean} - Returns true if OAuth registration succeeds, otherwise false.
@@ -259,7 +283,9 @@ const RegisterPage = () => {
   /** Moves to the next step in the registration process. */
   const handleNext = () => {
     if (isSignup) {
-      setStep((prevStep) => (prevStep === 3 || prevStep === 4 ? 5 : prevStep + 1));
+      setStep((prevStep) =>
+        prevStep === 3 || prevStep === 4 ? 5 : prevStep + 1
+      );
     } else {
       setStep((prevStep) => prevStep + 1);
     }
@@ -268,33 +294,61 @@ const RegisterPage = () => {
   useEffect(() => {
     if (isCodeDownloaded === 2) {
       handleNext();
-      return
+      return;
     }
   }, [isCodeDownloaded]);
 
   // Props to pass to step components
   const registerStepProps = {
-    step, setStep, passKey, setPassKey, handleRegisterSuccess, registrationData, setRegistrationData, registerFormHandlers, isCodeDownloaded, setIscodeDownloaded, setPasskeyResponse
+    step,
+    setStep,
+    passKey,
+    setPassKey,
+    handleRegisterSuccess,
+    registrationData,
+    setRegistrationData,
+    registerFormHandlers,
+    isCodeDownloaded,
+    setIscodeDownloaded,
+    setPasskeyResponse,
   };
 
   const loginStepProps = {
-    step, setStep, passKey, setPassKey, handleRegisterSuccess, registrationData, setRegistrationData, registerFormHandlers, isCodeDownloaded, setIscodeDownloaded, setPasskeyResponse
+    step,
+    setStep,
+    passKey,
+    setPassKey,
+    handleRegisterSuccess,
+    registrationData,
+    setRegistrationData,
+    registerFormHandlers,
+    isCodeDownloaded,
+    setIscodeDownloaded,
+    setPasskeyResponse,
   };
 
   return (
     <AuthLayout>
       <div className="flex items-center justify-center transition-opacity duration-500 opacity-1 animate-fade-in">
         <div className="w-full sm:w-[348px] px-[15px] sm:px-0">
-          {isSignup &&
-            <HookFormProvider onSubmit={handleRegister} defaultValues={registrationData} mode="onChange">
+          {isSignup && (
+            <HookFormProvider
+              onSubmit={handleRegister}
+              defaultValues={registrationData}
+              mode="onChange"
+            >
               <RegisterSteps {...registerStepProps} />
             </HookFormProvider>
-          }
-          {!isSignup &&
-            <HookFormProvider onSubmit={handleLogin} defaultValues={loginData} mode="onChange">
+          )}
+          {!isSignup && (
+            <HookFormProvider
+              onSubmit={handleLogin}
+              defaultValues={loginData}
+              mode="onChange"
+            >
               <LoginSteps {...loginStepProps} />
             </HookFormProvider>
-          }
+          )}
         </div>
       </div>
     </AuthLayout>

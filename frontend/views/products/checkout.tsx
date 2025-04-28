@@ -8,7 +8,7 @@ import H4 from "@blueprint/frontend/components/h4/h4";
 import RadioButtonGroup from "@blueprint/frontend/components/radioGroup/radioGroup";
 import TextInput from "@blueprint/frontend/components/textInput/textInput";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { IProduct } from "@blueprint/shared/interfaces/productInterface";
+import { IProduct } from "@blueprint/shared/interfaces/product/productInterface";
 import { getProduct } from "@blueprint/frontend/services/product/productService";
 
 const paymentMethodOptions = [{ label: "Qonto", value: "Qonto" }];
@@ -62,7 +62,7 @@ const ProductCheckout = () => {
                     currency: "EUR",
                   }).format(
                     product?.price -
-                    (product?.price * (product?.discount || 0)) / 100
+                      (product?.price * (product?.discount || 0)) / 100
                   )}
                 </div>
                 <div className="text-right">
@@ -77,8 +77,8 @@ const ProductCheckout = () => {
                     currency: "EUR",
                   }).format(
                     product?.price -
-                    (product?.price * (product?.discount || 0)) / 100 +
-                    (product?.vat || 0)
+                      (product?.price * (product?.discount || 0)) / 100 +
+                      (product?.vat || 0)
                   )}
                 </div>
               </li>
@@ -92,8 +92,8 @@ const ProductCheckout = () => {
                       currency: "EUR",
                     }).format(
                       product?.price -
-                      (product?.price * (product?.discount || 0)) / 100 +
-                      (product?.vat || 0)
+                        (product?.price * (product?.discount || 0)) / 100 +
+                        (product?.vat || 0)
                     )}
                   </div>
                 </div>
@@ -116,8 +116,8 @@ const ProductCheckout = () => {
                       currency: "EUR",
                     }).format(
                       product?.price -
-                      (product?.price * (product?.discount || 0)) / 100 +
-                      (product?.vat || 0)
+                        (product?.price * (product?.discount || 0)) / 100 +
+                        (product?.vat || 0)
                     )}
                   </div>
                 </div>
@@ -142,6 +142,6 @@ const ProductCheckout = () => {
       </div>
     </section>
   );
-}
+};
 
-export default ProductCheckout
+export default ProductCheckout;

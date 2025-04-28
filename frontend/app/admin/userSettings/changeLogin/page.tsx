@@ -8,7 +8,7 @@ import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookFo
 import { updateUserEmailPassService } from "@blueprint/frontend/services/user/userService";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { UserSettingValues } from "@blueprint/shared/interfaces/userInterface";
+import { UserSettingValues } from "@blueprint/shared/interfaces/user/userInterface";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import { AdminLayout } from "components/layout/layout";
 import ChangeLoginComp from "views/userSettings/changeLogin";
@@ -26,9 +26,11 @@ const ChangeLogin = (): JSX.Element => {
   const router = useRouter();
 
   // Retrieve authentication state and dispatch function from the context
-  const { state: AuthState, dispatch: AuthDispatch } = useContext(AuthContext) || {
+  const { state: AuthState, dispatch: AuthDispatch } = useContext(
+    AuthContext
+  ) || {
     state: { userData: { email: "" } },
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   const authStateUserData = AuthState?.userData as UserSettingValues;
@@ -52,7 +54,10 @@ const ChangeLogin = (): JSX.Element => {
 
         // Display success message and update local storage
         toast.custom(<Toast message={response?.data?.message} />);
-        localStorage.setItem(`${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`, JSON.stringify(setData));
+        localStorage.setItem(
+          `${process?.env?.NEXT_PUBLIC_APP_NAME?.toLowerCase()}-user-data`,
+          JSON.stringify(setData)
+        );
 
         // Dispatch action to update authentication state
         AuthDispatch({
@@ -80,7 +85,9 @@ const ChangeLogin = (): JSX.Element => {
   }, [authStateUserData]);
 
   return (
-    <PrivateRoute allowedRoles={[1, 2, 3] /* Super user, Admin, and User can access */}>
+    <PrivateRoute
+      allowedRoles={[1, 2, 3] /* Super user, Admin, and User can access */}
+    >
       <AdminLayout>
         <AppBreadcrumbs
           breadcrumbs={[
@@ -91,7 +98,9 @@ const ChangeLogin = (): JSX.Element => {
 
         {/* Title for the settings page */}
         <div className="flex justify-between items-center xs:mb-4 sm:mb-7">
-          <p className="font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts w-full">Log-in ändern</p>
+          <p className="font-bold xs:text-2xl sm:text-4xl text-color0E0E0E interFonts w-full">
+            Log-in ändern
+          </p>
         </div>
 
         {/* Form for updating login credentials */}

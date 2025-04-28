@@ -6,16 +6,32 @@ import { useRouter } from "next/navigation";
 import { getExtraColumns } from "./ticketTablePersonColumns";
 import PrimaryDropdownSelect from "@blueprint/frontend/components/filterButton/filterButton";
 import { getGermanWord } from "@blueprint/frontend/utils/tickets";
-import { assignTicketOwner, updateTicketCreator, updateTicketStatus } from "@blueprint/frontend/services/ticket/ticketService";
-import { ITicket, TableColumn, TicketListTableProps } from "@blueprint/shared/interfaces/ticketInterface";
+import {
+  assignTicketOwner,
+  updateTicketCreator,
+  updateTicketStatus,
+} from "@blueprint/frontend/services/ticket/ticketService";
+import {
+  ITicket,
+  TableColumn,
+  TicketListTableProps,
+} from "@blueprint/shared/interfaces/ticket/ticketInterface";
 import Table from "@blueprint/frontend/components/table/table";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { AuthContext } from "context/auth.context";
 
-const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAnonUsers, users, fetchData, getUsers }) => {
+const TicketListTable: React.FC<TicketListTableProps> = ({
+  ticketList,
+  userAndAnonUsers,
+  users,
+  fetchData,
+  getUsers,
+}) => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [assigneeAnchor, setAssigneeAnchor] = useState<HTMLElement | null>(null);
+  const [assigneeAnchor, setAssigneeAnchor] = useState<HTMLElement | null>(
+    null
+  );
   const router = useRouter();
   const assigneeOpen = Boolean(assigneeAnchor);
   const open = Boolean(anchor);
@@ -40,7 +56,6 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchor(anchor ? null : event.currentTarget);
   };
-
 
   const handleTicketStatus = async (ticketId: string, status: string) => {
     try {
@@ -89,7 +104,9 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
   const handleAssignTicketOwner = async (ownerId: string | null) => {
     if (!edit.isEdit.editForId || !ownerId) return;
     try {
-      if (ownerId === "null") { ownerId = null }
+      if (ownerId === "null") {
+        ownerId = null;
+      }
       const response = await assignTicketOwner(edit.isEdit.editForId, ownerId);
       if (response?.status === 200) {
         fetchData();
@@ -109,7 +126,10 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (creatorRef.current && !creatorRef.current.contains(event.target as Node)) {
+      if (
+        creatorRef.current &&
+        !creatorRef.current.contains(event.target as Node)
+      ) {
         setEdit({
           hoverEditCreator: false,
           itemId: "",
@@ -129,7 +149,10 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (assigneeRef.current && !assigneeRef.current.contains(event.target as Node)) {
+      if (
+        assigneeRef.current &&
+        !assigneeRef.current.contains(event.target as Node)
+      ) {
         setEdit({
           hoverEditCreator: false,
           itemId: "",
@@ -153,10 +176,10 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
 
   const getInitials = (vorname: string, nachname: string): string => {
     return vorname && nachname
-      ? (vorname?.charAt(0).toUpperCase() || "") + (nachname.charAt(0).toUpperCase() || "")
+      ? (vorname?.charAt(0).toUpperCase() || "") +
+          (nachname.charAt(0).toUpperCase() || "")
       : "";
   };
-
 
   const columns: TableColumn[] = [
     {
@@ -218,7 +241,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
       updateCreator,
       setSearchCreator,
       setAnchor,
-      handleAssigneeClick
+      handleAssigneeClick,
     }),
     {
       header: "Status",
@@ -247,7 +270,7 @@ const TicketListTable: React.FC<TicketListTableProps> = ({ ticketList, userAndAn
               paddingVertical: "5.5px",
               fontSize: "14px",
               iconColor: themeColors.color0E0E0E,
-              svgMarginRight: "0px"
+              svgMarginRight: "0px",
             }}
             onChange={(e) => {
               handleTicketStatus(item?._id, e.target.value);

@@ -1,8 +1,15 @@
 "use client";
 
 import { useContext } from "react";
-import { ComponentObject, LinkTagProps, PageJsonItem } from "@blueprint/shared/interfaces/cmsInterface";
-import { SettingsIcon, PencilIcon } from "@blueprint/frontend/components/icons/icons";
+import {
+  ComponentObject,
+  LinkTagProps,
+  PageJsonItem,
+} from "@blueprint/shared/interfaces/cms/cmsInterface";
+import {
+  SettingsIcon,
+  PencilIcon,
+} from "@blueprint/frontend/components/icons/icons";
 import LinkTagComp from "@blueprint/frontend/components/linkTag/linkTag";
 import { themeColors } from "@blueprint/frontend/constants/colorCodes";
 import { CMSContext } from "context/cms.context";
@@ -20,19 +27,29 @@ import DeleteElement from "../deleteElement";
  *
  * @returns {JSX.Element} The rendered LinkTag component.
  */
-const LinkTag: React.FC<LinkTagProps> = ({ item, index, isEdit = true, closeModel }) => {
+const LinkTag: React.FC<LinkTagProps> = ({
+  item,
+  index,
+  isEdit = true,
+  closeModel,
+}) => {
   // Retrieve CMS context state and dispatch
   const { state: CMSState, dispatch: CMSDispatch } = useContext(CMSContext) || {
     state: {},
-    dispatch: () => { },
+    dispatch: () => {},
   };
 
   // Extract component object from item and clone pageJson for updates
   const componentObj: ComponentObject = item?.componentObj || {};
-  const update: PageJsonItem[] = CMSState?.pageJson ? [...CMSState.pageJson] : [];
+  const update: PageJsonItem[] = CMSState?.pageJson
+    ? [...CMSState.pageJson]
+    : [];
 
   // Handle change event for text area inputs
-  const handleChange = (name: string, e: React.ChangeEvent<HTMLTextAreaElement>) => {
+  const handleChange = (
+    name: string,
+    e: React.ChangeEvent<HTMLTextAreaElement>
+  ) => {
     // Update the componentObj with new values
     update[index] = {
       ...update[index],
@@ -46,7 +63,8 @@ const LinkTag: React.FC<LinkTagProps> = ({ item, index, isEdit = true, closeMode
   };
 
   // Create a handler function for change events with pre-set name
-  const createHandleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => handleChange(e.target.name, e);
+  const createHandleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) =>
+    handleChange(e.target.name, e);
 
   return (
     <>
@@ -66,7 +84,13 @@ const LinkTag: React.FC<LinkTagProps> = ({ item, index, isEdit = true, closeMode
               <PencilIcon color={themeColors?.colorD91A32} />
             </div>
             <SettingsIcon
-              color={index !== null && index !== undefined && update[index]?.componentObj?.linkUrl ? themeColors?.color3C3C3C : themeColors?.colorD91A32}
+              color={
+                index !== null &&
+                index !== undefined &&
+                update[index]?.componentObj?.linkUrl
+                  ? themeColors?.color3C3C3C
+                  : themeColors?.colorD91A32
+              }
               className="cursor-pointer"
               onClick={() => {
                 // Dispatch action to open the element model with LinkTagModel content
@@ -74,7 +98,9 @@ const LinkTag: React.FC<LinkTagProps> = ({ item, index, isEdit = true, closeMode
                   type: "ELEMENT_MODEL",
                   payload: {
                     elementModelOpen: true,
-                    elementModelContent: <LinkTagModel closeModel={closeModel} />,
+                    elementModelContent: (
+                      <LinkTagModel closeModel={closeModel} />
+                    ),
                     clickedEleIndex: index !== null ? index : null,
                     tempElement: {},
                   },

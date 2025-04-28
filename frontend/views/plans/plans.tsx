@@ -5,7 +5,7 @@ import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponse
 import { AxiosError } from "axios";
 import Breadcrumbs from "@blueprint/frontend/components/breadCrumbs/breadCrumbs";
 import React, { useEffect, useState } from "react";
-import { IProductList } from "@blueprint/shared/interfaces/productInterface";
+import { IProductList } from "@blueprint/shared/interfaces/product/productInterface";
 import { useRouter } from "next/navigation";
 import PlanCard from "./planCard";
 
