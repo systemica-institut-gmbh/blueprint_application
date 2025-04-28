@@ -13,7 +13,8 @@ import { exec } from "child_process";
 import morgan from "morgan";
 import session from "express-session";
 
-import { connectToDatabase, initBullMQ } from "@blueprint/shared/config";
+import { connectToDatabase } from "@blueprint/shared/config/databaseConfig";
+import { initBullMQ } from "@blueprint/shared/config/bullMQConfig";
 import {
   apiLimiter,
   // authMiddleware,
