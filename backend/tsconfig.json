@@ -27,7 +27,8 @@
     }
   },
   "include": [
-    "**/*.ts"
+    "**/*.ts",
+    "../shared/config/email/emailConfig.ts"
   ],
   "exclude": [
     "node_modules",

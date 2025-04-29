@@ -31,7 +31,7 @@ import { router } from "./api/routes";
 import { traceMiddleware } from "@blueprint/shared/middleware/logging/requestTracingMiddleware";
 import { initRequestTracing } from "@blueprint/shared/utils/OTelInstrumentation";
 import "./config/pdfConfig";
-import "./config/emailConfig";
+import "@shared/config/email/emailConfig";
 import { excludedRoutes } from "api/routes/excludedRoutes";
 
 const app = express();
