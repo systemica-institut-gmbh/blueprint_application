@@ -1,4 +1,4 @@
-import { loadConfig } from "@blueprint/shared/utils";
+import { loadConfig } from "@blueprint/shared/utils/env/loadConfig";
 
 // Load .env files in the desired order
 loadConfig(__dirname); // Load backend/.env last
@@ -13,8 +13,8 @@ import { exec } from "child_process";
 import morgan from "morgan";
 import session from "express-session";
 
-import { connectToDatabase } from "@blueprint/shared/config/databaseConfig";
-import { initBullMQ } from "@blueprint/shared/config/bullMQConfig";
+import { connectToDatabase } from "@blueprint/shared/config/db/databaseConfig";
+import { initBullMQ } from "@blueprint/shared/config/bullMq/bullMQConfig";
 import { apiLimiter } from "@blueprint/shared/middleware/security/rateLimiterMiddleware";
 import { authMiddleware } from "@blueprint/shared/middleware/security/newAuthMiddleware";
 import { maintenanceMiddleware } from "@blueprint/shared/middleware/maintenance/maintenanceMiddleware";
@@ -26,10 +26,10 @@ import {
   globalErrorHandler,
 } from "@blueprint/shared/middleware/error/errorMiddleware";
 import { seedInitialDataProcessor } from "api/processor/seeders/seedInitialDataProcessor";
-import logger, { LoggerStream } from "@blueprint/shared/utils/logger";
+import logger, { LoggerStream } from "@blueprint/shared/utils/logging/logger";
 import { router } from "./api/routes";
 import { traceMiddleware } from "@blueprint/shared/middleware/logging/requestTracingMiddleware";
-import { initRequestTracing } from "@blueprint/shared/utils/OTelInstrumentation";
+import { initRequestTracing } from "@blueprint/shared/utils/logging/OTelInstrumentation";
 import "./config/pdfConfig";
 import "@shared/config/email/emailConfig";
 import { excludedRoutes } from "api/routes/excludedRoutes";

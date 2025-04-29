@@ -5,7 +5,7 @@ import {
   groupRoutesByEntity,
   createProject,
   Route,
-} from "@blueprint/shared/utils/swagger";
+} from "@blueprint/shared/utils/network/swagger";
 import * as fs from "fs";
 import * as path from "path";
 import chalk from "chalk";

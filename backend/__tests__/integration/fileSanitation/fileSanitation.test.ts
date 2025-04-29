@@ -2,7 +2,7 @@ import { login } from "__tests__/common/login";
 import app from "index";
 import request from "supertest";
 import { describe, it, expect } from "vitest";
-import logger from "@blueprint/shared/utils/logger";
+import logger from "@blueprint/shared/utils/logging/logger";
 
 describe("API Integration test for file sanitation endpoints", async () => {
   const token = (await login(request))?.data?.token;

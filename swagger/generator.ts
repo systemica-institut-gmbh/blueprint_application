@@ -4,7 +4,7 @@ import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
 import {
   registry,
   generateSwaggerDocumentation,
-} from "@blueprint/shared/utils/swagger";
+} from "@blueprint/shared/utils/network/swagger";
 
 extendZodWithOpenApi(z);
 

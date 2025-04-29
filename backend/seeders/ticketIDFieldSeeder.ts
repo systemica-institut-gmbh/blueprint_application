@@ -1,6 +1,6 @@
 import { themeMessages } from "@shared/constants";
 import { TicketIDField } from "@blueprint/shared/models/ticket/ticketIDModel";
-import logger from "@blueprint/shared/utils/logger";
+import logger from "@blueprint/shared/utils/logging/logger";
 
 /**
  * Seeds the ticketId fields into the database if it doesn't already exist.
