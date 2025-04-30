@@ -1,13 +1,12 @@
-import { Multer } from "multer";
-import { loadConfig } from "@blueprint/shared/utils";
+import { loadConfig } from "@blueprint/shared/utils/env/loadConfig";
 loadConfig(__dirname); // Load worker/.env last
 loadConfig(__dirname, "..", "shared"); // Load shared/.env
 
 import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor";
-import { connectToDatabase } from "@blueprint/shared/config/databaseConfig";
 import { initBullMQInstance } from "@blueprint/worker/config/bullMQConfig";
-import logger from "@blueprint/shared/utils/logger";
+import logger from "@blueprint/shared/utils/logging/logger";
 import "@shared/config/email/emailConfig";
+import { connectToDatabase } from "@blueprint/shared/config/db/databaseConfig";
 
 // Load environment variables from .env file
 

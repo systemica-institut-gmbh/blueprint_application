@@ -1,4 +1,4 @@
-import logger from "@blueprint/shared/utils/logger";
+import logger from "@blueprint/shared/utils/logging/logger";
 
 logger.info("Test setup initialized From Blueprint Application Shared!");
 

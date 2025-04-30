@@ -1,6 +1,6 @@
 import { themeMessages } from "@shared/constants";
 import { TicketClassification } from "@blueprint/shared/models/ticket/ticketClassification";
-import logger from "@blueprint/shared/utils/logger";
+import logger from "@blueprint/shared/utils/logging/logger";
 
 /**
  * Seeds classification into the database if it doesn't already exist.

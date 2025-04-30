@@ -1,7 +1,7 @@
 import { themeMessages } from "@blueprint/shared/constants";
 import { Role } from "@blueprint/shared/models/role/roleModel";
 import { roles } from "@shared/constants/roles";
-import logger from "@blueprint/shared/utils/logger";
+import logger from "@blueprint/shared/utils/logging/logger";
 
 /**
  * Seeds a role into the database if it doesn't already exist.
