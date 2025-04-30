@@ -7,6 +7,7 @@ import { initVault } from "@blueprint/shared/processors/vault/initVaultProcessor
 import { connectToDatabase } from "@blueprint/shared/config/databaseConfig";
 import { initBullMQInstance } from "@blueprint/worker/config/bullMQConfig";
 import logger from "@blueprint/shared/utils/logger";
+import "@shared/config/email/emailConfig";
 
 // Load environment variables from .env file
 
