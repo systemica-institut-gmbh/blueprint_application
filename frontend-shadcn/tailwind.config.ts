@@ -12,6 +12,9 @@ const config: Config = {
             fontFamily: {
                 sans: ["var(--font-inter-tight)", "sans-serif"],
             },
+            letterSpacing: {
+                DEFAULT: '0.025em',
+            },
         },
     },
     plugins: [],

@@ -1,5 +1,4 @@
 import ClientHeader from "@/components/header/client-header";
-import H4 from "@/components/typography/h4";
 import ClientFooter from "@/components/footer/client-footer";
 
 export default function ClientLayout({
@@ -11,8 +10,8 @@ export default function ClientLayout({
     {
       name: "About",
       subLinks: [
-        { name: "Our Story", href: "https://www.facebook.com/blueprintapp" },
-        { name: "Careers", href: "https://www.facebook.com/blueprintapp" },
+        { name: "Our Story", href: "/" },
+        { name: "Careers", href: "/" },
         {
           name: "Brand Guidelines",
           href: "https://www.facebook.com/blueprintapp",
@@ -22,12 +21,12 @@ export default function ClientLayout({
     {
       name: "Help",
       subLinks: [
-        { name: "Support", href: "https://www.facebook.com/blueprintapp" },
+        { name: "Support", href: "/" },
         {
           name: "Customer Service",
           href: "https://www.facebook.com/blueprintapp",
         },
-        { name: "Contact Us", href: "https://www.facebook.com/blueprintapp" },
+        { name: "Contact Us", href: "/" },
       ],
     },
     {
@@ -52,7 +51,7 @@ export default function ClientLayout({
   return (
     <>
       <ClientHeader
-        logo={<H4>Blueprint</H4>}
+        logo="/logo.png"
         menus={[
           {
             name: "Home",
@@ -62,55 +61,38 @@ export default function ClientLayout({
             name: "Submenu",
             groups: [
               {
-                title: "Group 1",
+                title: "Core Tools",
                 items: [
-                  {
-                    name: "Link 1",
-                    href: "/",
-                  },
-                  {
-                    name: "Link 2",
-                    href: "/",
-                  },
+                  { name: "Dashboard", href: "/" },
+                  { name: "Workflow Automation", href: "/" },
                 ],
               },
               {
-                title: "Group 2",
+                title: "Team Collaboration",
                 items: [
-                  {
-                    name: "Link 1",
-                    href: "/",
-                  },
-                  {
-                    name: "Link 2",
-                    href: "/",
-                  },
+                  { name: "Messaging", href: "/" },
+                  { name: "File Sharing", href: "/" },
                 ],
               },
               {
-                title: "Group 3",
+                title: "Insights & Reporting",
                 items: [
-                  {
-                    name: "Link 1",
-                    href: "/",
-                  },
-                  {
-                    name: "Link 2",
-                    href: "/",
-                  },
+                  { name: "Analytics", href: "/" },
+                  { name: "Reports", href: "/" },
                 ],
               },
               {
-                title: "Group 4",
+                title: "About Us",
                 items: [
-                  {
-                    name: "Link 1",
-                    href: "/",
-                  },
-                  {
-                    name: "Link 2",
-                    href: "/",
-                  },
+                  { name: "Our Mission", href: "/" },
+                  { name: "Careers", href: "/" },
+                ],
+              },
+              {
+                title: "News & Media",
+                items: [
+                  { name: "Blog", href: "/" },
+                  { name: "Press Kit", href: "/" },
                 ],
               },
             ],
@@ -118,9 +100,35 @@ export default function ClientLayout({
           {
             name: "Custom Submenu",
             content: (
-              <div>
-                Lorem ipsum dolor sit amet consectetur adipisicing elit.
-                Explicabo, at!dfgdfg
+              <div className="relative group">
+                <div className="py-2 outline-none text-base font-medium">
+                  Custom menu
+                </div>
+
+                <div className="w-48 bg-white group-hover:block font-normal text-sm">
+                  <ul className="flex flex-col">
+                    <li className="py-2 hover:text-primary">
+                      <a href="#item1" className="text-muted-foreground">
+                        Submenu Item 1
+                      </a>
+                    </li>
+                    <li className="py-2 hover:text-primary">
+                      <a href="#item2" className="text-muted-foreground">
+                        Submenu Item 2
+                      </a>
+                    </li>
+                    <li className="py-2 hover:text-primary">
+                      <a href="#item3" className="text-muted-foreground">
+                        Submenu Item 3
+                      </a>
+                    </li>
+                    <li className="py-2 hover:text-primary">
+                      <a href="#item4" className="text-muted-foreground">
+                        Submenu Item 4
+                      </a>
+                    </li>
+                  </ul>
+                </div>
               </div>
             ),
           },
