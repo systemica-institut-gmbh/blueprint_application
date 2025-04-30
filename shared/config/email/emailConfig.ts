@@ -2,7 +2,7 @@ import {
   addConfig,
   setConfig,
   updateConfig,
-} from "@blueprint/shared/config/emailConfig";
+} from "@blueprint/shared/config/email/emailConfig";
 
 addConfig("backend");
 

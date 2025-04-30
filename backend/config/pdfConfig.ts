@@ -2,7 +2,7 @@ import {
   addConfig,
   setConfig,
   updateConfig,
-} from "@blueprint/shared/config/pdfConfig";
+} from "@blueprint/shared/config/pdf/pdfConfig";
 
 addConfig("backend");
 
