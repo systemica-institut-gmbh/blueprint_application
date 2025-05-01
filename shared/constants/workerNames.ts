@@ -6,4 +6,4 @@ const dataRetentionSchema = {
   },
 };
 
-export const queueNames = { dataRetentionSchema };
+export const workerNames = { dataRetentionSchema };
