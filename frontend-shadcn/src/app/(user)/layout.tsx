@@ -132,6 +132,11 @@ export default function ClientLayout({
               </div>
             ),
           },
+          {
+            name: "Anmelden",
+            href: "/auth",
+            mobileOnly: true
+          },
         ]}
       />
       {children}
