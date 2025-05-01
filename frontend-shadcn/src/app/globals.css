@@ -30,24 +30,3 @@ body {
     opacity: 0.95;
   }
 }
-
-.breathing {
-  animation: popInOut 2.5s ease-in-out infinite;
-}
-
-@keyframes popInOut {
-  0% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.05);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-.card-hover:hover .breathing {
-  transform: scale(1.05); /* scale when hovered */
-  transition: transform 0.3s ease-in-out;
-}
