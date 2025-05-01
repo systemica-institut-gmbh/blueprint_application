@@ -8,10 +8,10 @@ COPY /blueprint/shared/package*.json ./blueprint/shared/
 RUN cd ./blueprint/shared && npm install
 
 # Copy the rest of the shared files
-COPY /blueprint/shared/scripts/unsealVault.ts ./blueprint/shared/scripts/unsealVault.ts
-COPY /blueprint/shared/config/vaultConfig.ts ./blueprint/shared/config/vaultConfig.ts
-COPY /blueprint/shared/utils/updateEnvFile.ts ./blueprint/shared/utils/updateEnvFile.ts
-COPY /blueprint/shared/utils/loadConfig.ts ./blueprint/shared/utils/loadConfig.ts
+COPY /blueprint/shared/scripts/vault/unsealVault.ts ./blueprint/shared/scripts/vault/unsealVault.ts
+COPY /blueprint/shared/config/vault/vaultConfig.ts ./blueprint/shared/config/vault/vaultConfig.ts
+COPY /blueprint/shared/utils/file/updateEnvFile.ts ./blueprint/shared/utils/file/updateEnvFile.ts
+COPY /blueprint/shared/utils/env/loadConfig.ts ./blueprint/shared/utils/env/loadConfig.ts
 COPY /blueprint/shared/tsconfig.json ./blueprint/shared/tsconfig.json
 
 COPY /blueprint/shared/package*.json ./blueprint/dist/shared/
@@ -22,9 +22,9 @@ RUN cd ./blueprint/dist/shared && npm install caseless
 COPY shared/.env.staging /.env.staging
 
 # Make the unseal script executable
-RUN chmod +x ./blueprint/shared/scripts/unsealVault.ts
+RUN chmod +x ./blueprint/shared/scripts/vault/unsealVault.ts
 
 CMD sh -c "vault server -config=/vault/config/vault.hcl & \
   sleep 5; \
-  node ./blueprint/dist/shared/scripts/unsealVault.js; \
+  node ./blueprint/dist/shared/scripts/vault/unsealVault.js; \
   wait"
