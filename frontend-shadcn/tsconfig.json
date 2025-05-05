@@ -36,11 +36,23 @@
       "@blueprint/frontend/ui/*": [
         "../blueprint/frontend-shadcn/src/components/ui/*"
       ],
-      "@blueprint/frontend/typography/*": [
-        "../blueprint/frontend-shadcn/src/components/typography/*"
+      "@blueprint/frontend/app/typography/*": [
+        "../blueprint/frontend-shadcn/src/components/app/typography/*"
       ],
-      "@blueprint/frontend/pages/*": [
-        "../blueprint/frontend-shadcn/src/components/pages/*"
+      "@blueprint/frontend/web/typography/*": [
+        "../blueprint/frontend-shadcn/src/components/web/typography/*"
+      ],
+      "@blueprint/frontend/shared/typography/*": [
+        "../blueprint/frontend-shadcn/src/components/shared/typography/*"
+      ],
+      "@blueprint/frontend/app/pages/*": [
+        "../blueprint/frontend-shadcn/src/components/app/pages/*"
+      ],
+      "@blueprint/frontend/web/pages/*": [
+        "../blueprint/frontend-shadcn/src/components/web/pages/*"
+      ],
+      "@blueprint/frontend/shared/pages/*": [
+        "../blueprint/frontend-shadcn/src/components/shared/pages/*"
       ],
       "@blueprint/frontend/header/*": [
         "../blueprint/frontend-shadcn/src/components/header/*"

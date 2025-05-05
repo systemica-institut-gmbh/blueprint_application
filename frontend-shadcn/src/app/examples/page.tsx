@@ -4,8 +4,8 @@ import { useState } from "react";
 import { SerializedEditorState } from "lexical";
 import { LexicalEditor } from "@/components/blocks/LexicalEditor/editor";
 import LexicalPreview from "@/components/blocks/LexicalEditor/preview";
-import H1 from "@/components/web/typography/h1";
-import H4 from "@/components/web/typography/h4";
+import H1 from "@/components/app/typography/h1";
+import H4 from "@/components/app/typography/h4";
 
 const initialValue = {
   root: {
