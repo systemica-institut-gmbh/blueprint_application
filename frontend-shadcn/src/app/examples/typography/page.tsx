@@ -1,51 +1,39 @@
-import H1 from "@/components/app/typography/h1";
-import H2 from "@/components/app/typography/h2";
-import H3 from "@/components/app/typography/h3";
-import H4 from "@/components/app/typography/h4";
-import H5 from "@/components/app/typography/h5";
-import H6 from "@/components/app/typography/h6";
-import SubtitleLarge from "@/components/app/typography/subtitle-large";
-import SubtitleSmall from "@/components/app/typography/subtitle-small";
-import SubtitleExtraSmall from "@/components/app/typography/subtitle-extra-small";
-import BodyLarge from "@/components/app/typography/body-large";
-import BodySmall from "@/components/app/typography/body-small";
+import * as AppTypography from "@/components/app/typography";
+import * as WebTypography from "@/components/web/typography";
 
 export default function TypographyExamplePage() {
     return (
-        <section className="wrap">
-            <div className="py-8">
-                <div className="mb-4">
-                    <H1>Heading 1</H1>
+        <section className="wrap py-8">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                {/* App Typography */}
+                <div>
+                    <AppTypography.H1 className="mb-4">App Heading 1</AppTypography.H1>
+                    <AppTypography.H2 className="mb-4">App Heading 2</AppTypography.H2>
+                    <AppTypography.H3 className="mb-4">App Heading 3</AppTypography.H3>
+                    <AppTypography.H4 className="mb-4">App Heading 4</AppTypography.H4>
+                    <AppTypography.H5 className="mb-4">App Heading 5</AppTypography.H5>
+                    <AppTypography.H6 className="mb-4">App Heading 6</AppTypography.H6>
+                    <AppTypography.SubtitleLarge className="mb-4">App Subtitle Large</AppTypography.SubtitleLarge>
+                    <AppTypography.SubtitleSmall className="mb-4">App Subtitle Small</AppTypography.SubtitleSmall>
+                    <AppTypography.SubtitleExtraSmall className="mb-4">App Subtitle Extra Small</AppTypography.SubtitleExtraSmall>
+                    <AppTypography.BodyLarge className="mb-4">App Body Large</AppTypography.BodyLarge>
+                    <AppTypography.BodySmall className="mb-4">App Body Small</AppTypography.BodySmall>
                 </div>
-                <div className="mb-4">
-                    <H2>Heading 2</H2>
-                </div>
-                <div className="mb-4">
-                    <H3>Heading 3</H3>
-                </div>
-                <div className="mb-4">
-                    <H4>Heading 4</H4>
-                </div>
-                <div className="mb-4">
-                    <H5>Heading 5</H5>
-                </div>
-                <div className="mb-4">
-                    <H6>Heading 6</H6>
-                </div>
-                <div className="mb-4">
-                    <SubtitleLarge>Subtitle Large</SubtitleLarge>
-                </div>
-                <div className="mb-4">
-                    <SubtitleSmall>Subtitle Small</SubtitleSmall>
-                </div>
-                <div className="mb-4">
-                    <SubtitleExtraSmall>Subtitle Extra Small</SubtitleExtraSmall>
-                </div>
-                <div className="mb-4">
-                    <BodyLarge>Body Large</BodyLarge>
-                </div>
-                <div className="mb-4">
-                    <BodySmall>Body Small</BodySmall>
+
+                {/* Web Typography */}
+                <div>
+                    <WebTypography.H1 className="mb-4">Web Heading 1</WebTypography.H1>
+                    <WebTypography.H2 className="mb-4">Web Heading 2</WebTypography.H2>
+                    <WebTypography.H3 className="mb-4">Web Heading 3</WebTypography.H3>
+                    <WebTypography.H4 className="mb-4">Web Heading 4</WebTypography.H4>
+                    <WebTypography.H5 className="mb-4">Web Heading 5</WebTypography.H5>
+                    <WebTypography.H6 className="mb-4">Web Heading 6</WebTypography.H6>
+                    <WebTypography.SubtitleLarge className="mb-4">Web Subtitle Large</WebTypography.SubtitleLarge>
+                    <WebTypography.SubtitleSmall className="mb-4">Web Subtitle Small</WebTypography.SubtitleSmall>
+                    <WebTypography.SubtitleExtraSmall className="mb-4">Web Subtitle Extra Small</WebTypography.SubtitleExtraSmall>
+                    <WebTypography.BodyLarge className="mb-4">Web Body Large</WebTypography.BodyLarge>
+                    <WebTypography.BodySmall className="mb-4">Web Body Small</WebTypography.BodySmall>
+                    <WebTypography.Link className="mb-4">Web Link</WebTypography.Link>
                 </div>
             </div>
         </section>

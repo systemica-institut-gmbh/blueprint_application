@@ -8,7 +8,7 @@ import {
   NotebookPen,
 } from "lucide-react";
 import { AppSidebar } from "@/components/app/sidebar/sidebar";
-import H2 from "@/components/web/typography/h2";
+import H1 from "@/components/app/typography/h1";
 
 const groups = [
   {
@@ -93,8 +93,8 @@ export default function Sidebar() {
   return (
     <>
       <AppSidebar
-        logo={<H2>Blueprint</H2>}
-        logoMobile={<H2>BP</H2>}
+        logo={<H1>Blueprint</H1>}
+        logoMobile={<H1>BP</H1>}
         groups={groups}
       />
     </>
