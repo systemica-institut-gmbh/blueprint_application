@@ -1,6 +1,6 @@
 "use client";
 
-import AuthFlowContainer from "@/components/pages/auth";
+import AuthFlowContainer from "@/components/web/pages/auth";
 
 export default function AuthPage() {
 

@@ -1,7 +1,7 @@
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import AppNavbar from "@/components/header/app-navbar";
+import AppNavbar from "@/components/app/header/navbar";
 import Sidebar from "./sidebar";
-import PrivateRoute from "@/components/privateRoute/privateRoute";
+import PrivateRoute from "@/components/app/private-route/private-route";
 
 export default function DashboardLayout({
   children,

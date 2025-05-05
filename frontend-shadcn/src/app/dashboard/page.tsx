@@ -1,11 +1,11 @@
 "use client";
 
-import { useAuth } from "@/contexts/Auth.context";
-import React from "react";
+import { AuthContext } from "@/contexts/Auth.context";
+import React, { useContext } from "react";
 
 export default function DashboardPage() {
-  const { accessToken, user } = useAuth();
-  console.log('accessToken', accessToken)
-  console.log('user', user)
+  const { state } = useContext(AuthContext);
+  console.log('accessToken', state?.accessToken)
+  console.log('user', state?.user)
   return <div>AdminPage</div>;
 }

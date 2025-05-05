@@ -1,5 +1,5 @@
-import ClientHeader from "@/components/header/client-header";
-import ClientFooter from "@/components/footer/client-footer";
+import ClientHeader from "@/components/web/header/header";
+import ClientFooter from "@components/web/footer/footer";
 
 export default function ClientLayout({
   children,

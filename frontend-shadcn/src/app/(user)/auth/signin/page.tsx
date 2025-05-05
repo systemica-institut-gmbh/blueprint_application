@@ -1,6 +1,6 @@
 "use client";
 
-import SigninFlowSteps from "@/components/pages/auth/signin";
+import SigninFlowSteps from "@/components/web/pages/auth/signin";
 
 export default function SigninPage() {
 
