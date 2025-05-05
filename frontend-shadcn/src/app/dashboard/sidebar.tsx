@@ -7,8 +7,8 @@ import {
   ReceiptText,
   NotebookPen,
 } from "lucide-react";
-import { AppSidebar } from "@/components/sidebar/app-sidebar";
-import H2 from "@/components/typography/h2";
+import { AppSidebar } from "@/components/app/sidebar/sidebar";
+import H2 from "@/components/web/typography/h2";
 
 const groups = [
   {

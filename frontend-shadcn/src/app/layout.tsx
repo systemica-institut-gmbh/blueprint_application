@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ThemeProvider } from "@/components/theme/theme-provider";
+import { ThemeProvider } from "@/components/shared/theme/theme-provider";
 import TanStackProvider from "@/contexts/Tanstack.context";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";

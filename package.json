@@ -38,6 +38,7 @@
   },
   "dependencies": {
     "concurrently": "^9.1.0",
-    "cookie-parser": "^1.4.7"
+    "cookie-parser": "^1.4.7",
+    "lexical": "^0.31.0"
   }
 }

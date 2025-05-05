@@ -1,6 +1,6 @@
 "use client";
 
-import ResetPassword from "@/components/pages/auth/recovery/password";
+import ResetPassword from "@/components/web/pages/auth/recovery/password";
 
 export default function ResetPasswordPage() {
     return (

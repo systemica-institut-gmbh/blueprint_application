@@ -1,14 +1,14 @@
-import H1 from "@/components/typography-new/h1";
-import H2 from "@/components/typography-new/h2";
-import H3 from "@/components/typography-new/h3";
-import H4 from "@/components/typography-new/h4";
-import H5 from "@/components/typography-new/h5";
-import H6 from "@/components/typography-new/h6";
-import SubtitleLarge from "@/components/typography-new/subtitle-large";
-import SubtitleSmall from "@/components/typography-new/subtitle-small";
-import SubtitleExtraSmall from "@/components/typography-new/subtitle-extra-small";
-import BodyLarge from "@/components/typography-new/body-large";
-import BodySmall from "@/components/typography-new/body-small";
+import H1 from "@/components/app/typography/h1";
+import H2 from "@/components/app/typography/h2";
+import H3 from "@/components/app/typography/h3";
+import H4 from "@/components/app/typography/h4";
+import H5 from "@/components/app/typography/h5";
+import H6 from "@/components/app/typography/h6";
+import SubtitleLarge from "@/components/app/typography/subtitle-large";
+import SubtitleSmall from "@/components/app/typography/subtitle-small";
+import SubtitleExtraSmall from "@/components/app/typography/subtitle-extra-small";
+import BodyLarge from "@/components/app/typography/body-large";
+import BodySmall from "@/components/app/typography/body-small";
 
 export default function TypographyExamplePage() {
     return (

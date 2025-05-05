@@ -1,5 +1,5 @@
-import Home from "@/components/pages/home";
-import CookieConsent from "@/components/others/cookie-consent";
+import Home from "@/components/web/pages/home";
+import CookieConsent from "@/components/web/cookie/cookie-consent";
 
 export default function HomePage() {
   return (
