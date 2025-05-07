@@ -14,12 +14,17 @@ COPY /blueprint/shared/utils/file/updateEnvFile.ts ./blueprint/shared/utils/file
 COPY /blueprint/shared/utils/env/loadConfig.ts ./blueprint/shared/utils/env/loadConfig.ts
 COPY /blueprint/shared/tsconfig.json ./blueprint/shared/tsconfig.json
 
+# Copy package.json to dist and build
 COPY /blueprint/shared/package*.json ./blueprint/dist/shared/
 RUN cd ./blueprint/shared && npm run build
 RUN cd ./blueprint/dist/shared && npm install
 RUN cd ./blueprint/dist/shared && npm install caseless
 
-COPY shared/.env.development /.env.development
+# Create necessary directories
+RUN mkdir -p ./blueprint/dist/shared/scripts/config/vault/secrets
+
+# Copy environment file to the correct location
+COPY /shared/.env.development /.env.development
 
 # Make the unseal script executable
 RUN chmod +x ./blueprint/shared/scripts/vault/unsealVault.ts
