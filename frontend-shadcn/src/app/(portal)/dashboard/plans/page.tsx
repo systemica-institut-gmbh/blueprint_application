@@ -1,4 +1,4 @@
-import Plans from "@/components/app/pages/dashboard/plans";
+import Plans from "@/components/portal/pages/dashboard/plans";
 
 export default function PlansPage() {
   return (
