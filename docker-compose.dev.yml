@@ -128,11 +128,23 @@ services:
   mongodb1:
     container_name: mongodb1
     image: mongo:7.0.0
-    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
+    command:
+      [
+        "--replSet",
+        "rs0",
+        "--bind_ip_all",
+        "--port",
+        "27017",
+        "--quiet",
+        "--logpath",
+        "/dev/null",
+      ]
     ports:
       - 27017:27017
     networks:
       - blueprint-application-dev
+    logging:
+      driver: "none"
     healthcheck:
       test: echo "try { rs.status() } catch (err) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongodb1:27017',priority:1},{_id:1,host:'mongodb2:27018',priority:0.5},{_id:2,host:'mongodb3:27019',priority:0.5}]}) }" | mongosh --port 27017 --quiet
       interval: 5s
@@ -147,11 +159,23 @@ services:
   mongodb2:
     container_name: mongodb2
     image: mongo:7.0.0
-    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27018"]
+    command:
+      [
+        "--replSet",
+        "rs0",
+        "--bind_ip_all",
+        "--port",
+        "27018",
+        "--quiet",
+        "--logpath",
+        "/dev/null",
+      ]
     ports:
       - 27018:27018
     networks:
       - blueprint-application-dev
+    logging:
+      driver: "none"
     volumes:
       - ./data/mongodb2_data:/data/db
       - ./data/mongodb2_config:/data/configdb
@@ -161,11 +185,23 @@ services:
   mongodb3:
     container_name: mongodb3
     image: mongo:7.0.0
-    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27019"]
+    command:
+      [
+        "--replSet",
+        "rs0",
+        "--bind_ip_all",
+        "--port",
+        "27019",
+        "--quiet",
+        "--logpath",
+        "/dev/null",
+      ]
     ports:
       - 27019:27019
     networks:
       - blueprint-application-dev
+    logging:
+      driver: "none"
     volumes:
       - ./data/mongodb3_data:/data/db
       - ./data/mongodb3_data:/data/configdb
@@ -191,7 +227,7 @@ services:
       dockerfile: ./docker/development/Dockerfile.vault.dev
     volumes:
       - ./shared/.env.development:/blueprint/dist/shared/.env.development
-      - ./shared/config/vault/secrets:/blueprint/dist/shared/config/vault/secrets/
+      - ./shared/config/vault/secrets:/blueprint/dist/config/vault/secrets/
       - ./shared/config/vault/vault.hcl:/vault/config/vault.hcl
       - ./shared/config/vault/db:/vault/file
       - /blueprint/shared/node_modules
