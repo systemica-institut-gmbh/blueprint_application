@@ -2,7 +2,7 @@
 
 import {
   Home,
-  Settings,
+  // Settings,
   Package,
   ReceiptText,
   NotebookPen,
@@ -76,7 +76,7 @@ const groups = [
       },
     ],
   },
-  {
+  /* {
     title: "Account",
     items: [
       {
@@ -93,7 +93,7 @@ const groups = [
         ],
       },
     ],
-  },
+  }, */
 ];
 
 export default function Sidebar() {
