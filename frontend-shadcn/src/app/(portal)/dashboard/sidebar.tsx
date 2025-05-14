@@ -2,7 +2,7 @@
 
 import {
   Home,
-  Settings,
+  // Settings,
   Package,
   ReceiptText,
   NotebookPen,
@@ -76,7 +76,7 @@ const groups = [
       },
     ],
   },
-  {
+  /* {
     title: "Account",
     items: [
       {
@@ -84,9 +84,16 @@ const groups = [
         icon: Settings,
         url: "/dashboard/settings",
         paths: ["/dashboard/settings"],
+        subItems: [
+          {
+            title: "Security",
+            url: "/security",
+            paths: ["/dashboard/settings/security"],
+          },
+        ],
       },
     ],
-  },
+  }, */
 ];
 
 export default function Sidebar() {

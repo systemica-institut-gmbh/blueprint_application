@@ -9,18 +9,29 @@ interface ManageNodePackagesArgs {
   nodePkgInstallationAction?: string;
 }
 
-// Directories to install node packages in
-const directories: string[] = [
-  "/",
-  "/backend",
-  "/frontend",
-  "/shared",
-  "/worker",
-  "/swagger",
-  "/blueprint/backend",
-  "/blueprint/frontend",
-  "/blueprint/shared",
-  "/blueprint/worker",
+// Directory configuration interface
+interface DirectoryConfig {
+  path: string;
+  npmArgs?: string; // Additional npm arguments as a direct string
+}
+
+// Directories to install node packages in with their configuration
+const directories: DirectoryConfig[] = [
+  { path: "/" },
+  { path: "/backend" },
+  { path: "/frontend" },
+  { path: "/frontend-shadcn" },
+  { path: "/shared" },
+  { path: "/worker" },
+  { path: "/swagger" },
+  { path: "/blueprint/backend" },
+  { path: "/blueprint/frontend" },
+  {
+    path: "/blueprint/frontend-shadcn",
+    npmArgs: "--legacy-peer-deps",
+  },
+  { path: "/blueprint/shared" },
+  { path: "/blueprint/worker" },
 ];
 
 // Base path (relative to the script location)
@@ -28,13 +39,30 @@ const projectRoot = join(process.cwd(), "..");
 // const basePath = join(__dirname, "..");
 
 function installNodePackages(): void {
-  directories.forEach((relativeDir) => {
+  directories.forEach((dirConfig) => {
+    const { path: relativeDir, npmArgs } = dirConfig;
     const fullPath = join(projectRoot, relativeDir);
     const packageJsonPath = join(fullPath, "package.json");
+
     if (existsSync(packageJsonPath)) {
       console.log("\x1b[36m%s\x1b[0m", `\nInstalling packages in: ${fullPath}`);
       try {
-        execSync("npm install", { cwd: fullPath, stdio: "inherit" });
+        // Use any additional npm args if provided
+        const installCommand = npmArgs
+          ? `npm install ${npmArgs}`
+          : "npm install";
+
+        if (npmArgs) {
+          console.log(
+            "\x1b[33m%s\x1b[0m",
+            `Using additional npm arguments: ${npmArgs}`
+          );
+        }
+
+        execSync(installCommand, {
+          cwd: fullPath,
+          stdio: "inherit",
+        });
       } catch (error) {
         console.error(
           `Failed to install packages in ${fullPath}:`,
@@ -47,9 +75,9 @@ function installNodePackages(): void {
   });
 }
 
-function deleteNodePackages(directories: string[]): void {
-  directories.forEach((dir) => {
-    const nodeModulesPath = join(projectRoot, dir, "node_modules");
+function deleteNodePackages(directoryConfigs: DirectoryConfig[]): void {
+  directoryConfigs.forEach((dirConfig) => {
+    const nodeModulesPath = join(projectRoot, dirConfig.path, "node_modules");
     if (existsSync(nodeModulesPath)) {
       console.log(`Deleting ${nodeModulesPath}`);
       rmSync(nodeModulesPath, { recursive: true, force: true });
