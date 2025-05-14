@@ -1,7 +1,13 @@
-import SecuritySettings from "@/components/portal/pages/dashboard/settings/security";
+import { TwoFactorAuth } from "@/components/portal/pages/dashboard/settings/security/two-factor-auth";
+import { PasskeySetup } from "@/components/portal/pages/dashboard/settings/security/passkey-setup";
 
 export default function SecuritySettingsPage() {
     return (
-        <SecuritySettings />
+        <div className="wrap">
+            <div className="space-y-6">
+                <TwoFactorAuth />
+                <PasskeySetup />
+            </div>
+        </div>
     );
 }
