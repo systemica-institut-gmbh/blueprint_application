@@ -1,4 +1,5 @@
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import AppNavbar from "@/components/portal/header/navbar";
 import Sidebar from "./sidebar";
 import PrivateRoute from "@/components/portal/private-route/private-route";
@@ -12,9 +13,11 @@ export default function DashboardLayout({
     <PrivateRoute>
       <SidebarProvider>
         <Sidebar />
-        <main className="flex flex-col flex-1">
+        <main className="flex flex-col flex-1 h-screen">
           <AppNavbar />
-          <div className="flex-1 py-6 m-2 lg:m-0">{children}</div>
+          <ScrollArea className="flex-1 overflow-auto">
+            <div className="py-6">{children}</div>
+          </ScrollArea>
         </main>
       </SidebarProvider>
     </PrivateRoute>
