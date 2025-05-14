@@ -3,5 +3,5 @@
 import React from "react";
 
 export default function DashboardPage() {
-  return <div>AdminPage</div>;
+  return <section className="wrap">AdminPage</section>;
 }
