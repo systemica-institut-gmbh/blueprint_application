@@ -5,10 +5,13 @@ import {
   groupRoutesByEntity,
   createProject,
   Route,
-} from "@blueprint/shared/utils/network/swagger";
+} from "@blueprint/shared/utils/docs/swagger";
 import * as fs from "fs";
 import * as path from "path";
 import chalk from "chalk";
+import * as prettier from "prettier";
+import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
+import * as z from "zod";
 
 /**
  * A map of definition directories.
@@ -18,14 +21,8 @@ const definitionsDirMap: {
   [key: string]: string;
 } = {
   UNSPECIFIED: path.join(process.cwd(), "definitions"),
-  BLUEPRINT_BACKEND: path.join(
-    process.cwd(),
-    "..",
-    "blueprint",
-    "backend",
-    "definitions"
-  ),
-  APPLICATION_BACKEND: path.join(process.cwd(), "..", "backend", "definitions"),
+  BLUEPRINT_BACKEND: path.join(process.cwd(), "definitions"),
+  APPLICATION_BACKEND: path.join(process.cwd(), "definitions"),
 };
 
 /**
@@ -86,199 +83,395 @@ const scanAndGenerateDefinitions = async () => {
     ],
   });
 
+  console.log(chalk.blue("Analyzing routes in backend and blueprint..."));
+
+  // Create project with backend's tsconfig (this will load the entire codebase)
   await createProject(path.join("..", "backend/tsconfig.json"));
-  const routes = analyzeRoutes(
+
+  // Analyze routes from both /backend and /blueprint/backend entry points
+  console.log(chalk.blue("Analyzing routes from backend..."));
+  const backendRoutes = analyzeRoutes(
     "/api",
     path.join("..", "backend/api/routes/index.ts")
   );
-  const groupedRoutes = groupRoutesByEntity(routes);
 
-  const routesByScope: {
-    [key: string]: {
-      [key: string]: { routes: Route[]; definitionsDir: string };
+  console.log(chalk.blue("Analyzing routes from blueprint backend..."));
+  const blueprintRoutes = analyzeRoutes(
+    "/api",
+    path.join("..", "blueprint/backend/api/routes/index.ts")
+  );
+
+  // We now have two arrays of routes - one for backend and one for blueprint
+  // Group the routes by entity
+  const allRoutes = [...backendRoutes, ...blueprintRoutes];
+  const groupedRoutes = groupRoutesByEntity(allRoutes);
+
+  // Create a map to store routes by entity with their scopes
+  // This allows us to combine routes from different scopes for the same entity
+  const entityRoutesMap: {
+    [entityName: string]: {
+      [scope: string]: Route[];
     };
-  } = {
-    UNSPECIFIED: {},
-    BLUEPRINT_BACKEND: {},
-    APPLICATION_BACKEND: {},
-  };
+  } = {};
 
+  // Categorize routes by entity and scope
   for (const entity in groupedRoutes) {
-    const entityRoutes = groupedRoutes[entity];
+    entityRoutesMap[entity] = {};
 
-    // categorize routes by scope
-    for (let i = 0; i < entityRoutes.length; i++) {
-      if (!entityRoutes[i].schemaFilePath) {
-        console.log(
-          chalk.bgRedBright("No schema file path for route"),
-          entityRoutes[i]
-        );
-        if (!routesByScope["UNSPECIFIED"][entity]) {
-          routesByScope["UNSPECIFIED"][entity] = {
-            routes: [routes[i]],
-            definitionsDir: definitionsDirMap["UNSPECIFIED"],
-          };
-        } else {
-          routesByScope["UNSPECIFIED"][entity].routes.push(routes[i]);
+    for (const route of groupedRoutes[entity]) {
+      let scope = "UNSPECIFIED";
+
+      if (!route.schemaFilePath) {
+        console.log(chalk.bgRedBright("No schema file path for route"), route);
+      } else {
+        // Determine scope based on schema path
+        const schemaPath = route.schemaFilePath;
+        if (schemaPath.includes("blueprint/backend")) {
+          scope = "BLUEPRINT_BACKEND";
+        } else if (schemaPath.includes("backend")) {
+          scope = "APPLICATION_BACKEND";
         }
+      }
+
+      // Add route to the appropriate scope for this entity
+      if (!entityRoutesMap[entity][scope]) {
+        entityRoutesMap[entity][scope] = [];
+      }
+      entityRoutesMap[entity][scope].push(route);
+    }
+  }
+
+  // Create the definitions directory if it doesn't exist
+  const definitionsDir = path.join(process.cwd(), "definitions");
+  if (!fs.existsSync(definitionsDir)) {
+    fs.mkdirSync(definitionsDir, { recursive: true });
+  }
+
+  // Generate a single definition file for each entity, including all scopes
+  for (const entity in entityRoutesMap) {
+    const definitionFilePath = path.join(
+      definitionsDir,
+      `${entity.toLowerCase()}.definition.ts`
+    );
+
+    // Check if definition file already exists
+    if (fs.existsSync(definitionFilePath)) {
+      if (shouldSkipDefinitionIfExists) {
+        console.log(chalk.yellow(`Skipping existing definition for ${entity}`));
         continue;
       }
 
-      if (
-        entityRoutes[i].schemaFilePath.includes("blueprint/backend/api/schemas")
-      ) {
-        if (!routesByScope["BLUEPRINT_BACKEND"][entity]) {
-          routesByScope["BLUEPRINT_BACKEND"][entity] = {
-            routes: [routes[i]],
-            definitionsDir: definitionsDirMap["BLUEPRINT_BACKEND"],
-          };
-        } else {
-          routesByScope["BLUEPRINT_BACKEND"][entity].routes.push(routes[i]);
-        }
-      } else if (
-        entityRoutes[i].schemaFilePath.includes("backend/api/schemas")
-      ) {
-        if (!routesByScope["APPLICATION_BACKEND"][entity]) {
-          routesByScope["APPLICATION_BACKEND"][entity] = {
-            routes: [routes[i]],
-            definitionsDir: definitionsDirMap["APPLICATION_BACKEND"],
-          };
-        } else {
-          routesByScope["APPLICATION_BACKEND"][entity].routes.push(routes[i]);
-        }
+      const overwriteOption = await select({
+        choices: [
+          { name: "Overwrite", value: "overwrite" },
+          { name: "Skip", value: "skip" },
+        ],
+        message: `Definition file for ${entity} already exists. Overwrite or Skip?`,
+      });
+
+      if (overwriteOption === "skip") {
+        console.log(chalk.yellow(`Skipping definition for ${entity}`));
+        continue;
       }
     }
-  }
 
-  // Generate definitions for each entity
-  for (const scope in routesByScope) {
-    for (const entity in routesByScope[scope]) {
-      const entityRoutes = routesByScope[scope][entity];
-
-      const definitionFilePath = path.join(
-        entityRoutes.definitionsDir,
-        `${entity.toLowerCase()}.definition.ts`
+    const generateDefinition = async () => {
+      console.log(
+        chalk.green(`Generating consolidated definition for ${entity}`)
       );
 
-      // Check if definition file already exists
-      // If it does, ask user if they want to overwrite or skip
-      if (fs.existsSync(definitionFilePath)) {
-        if (shouldSkipDefinitionIfExists) {
-          continue;
-        }
+      // Generate content for all scopes in one file
+      let content = `
+import { registry, bearerAuth } from '@blueprint/shared/utils/docs/swagger';
+import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
+import * as z from "zod";
 
-        const overwriteOption = await select({
-          choices: [
-            { name: "Overwrite", value: "overwrite" },
-            { name: "Skip", value: "skip" },
-          ],
-          message: `Definition file for ${entity} already exists. Overwrite or Skip?`,
-        });
+// Extend Zod with OpenAPI
+extendZodWithOpenApi(z);\n\n`;
 
-        if (overwriteOption === "skip") {
-          continue;
+      // Track imports needed
+      const importMap: { [key: string]: Set<string> } = {};
+
+      // Process imports for each scope
+      for (const scope in entityRoutesMap[entity]) {
+        const routes = entityRoutesMap[entity][scope];
+
+        // Collect imports for each route
+        for (const route of routes) {
+          if (!route.schemaFilePath) continue;
+
+          // Get the actual schema file path
+          const schemaFilePath = route.schemaFilePath;
+
+          // Construct the correct import path based on the source location
+          let importPath;
+
+          if (schemaFilePath.includes("blueprint/backend")) {
+            // Schema is from blueprint/backend
+            importPath = `@blueprint/backend/${schemaFilePath.split("blueprint/backend/")[1].replace(/\.ts$/, "")}`;
+          } else if (schemaFilePath.includes("backend")) {
+            // Schema is from application backend
+            importPath = `../backend/${schemaFilePath.split("backend/")[1].replace(/\.ts$/, "")}`;
+          } else {
+            // Fallback for any other paths - use a relative path
+            importPath = path.posix
+              .relative(definitionsDir, schemaFilePath)
+              .replace(/\.ts$/, "");
+          }
+
+          if (!importMap[importPath]) {
+            importMap[importPath] = new Set();
+          }
+          importMap[importPath].add(route.schemaImportName);
         }
       }
 
-      const generateDefinition = async () => {
-        await generateEntityDefinitions(
-          scope,
-          entity,
-          groupedRoutes[entity],
-          entityRoutes.definitionsDir,
-          definitionFilePath
-        );
-      };
-
-      if (generateWithoutAsking) {
-        await generateDefinition();
-      } else {
-        const shouldGenerate = await select({
-          choices: [
-            { name: "Generate", value: "generate" },
-            { name: "Skip", value: "skip" },
-          ],
-          message: `Generate definition for ${entity}?`,
-        });
-
-        if (shouldGenerate === "generate") {
-          await generateDefinition();
-        }
+      // Generate import statements
+      for (const [importPath, importNames] of Object.entries(importMap)) {
+        content += `import { ${Array.from(importNames).join(", ")} } from '${importPath}';\n`;
       }
-    }
+
+      // Add helper functions - ONLY ONCE
+      content += `
+/**
+ * Helper function for error handling when processing schemas
+ * @param fn The function to execute
+ * @param fallback Fallback value if the function throws
+ */
+function safeExecute<T>(fn: () => T, fallback: T): T {
+  try {
+    return fn();
+  } catch (error) {
+    console.error("Error processing schema:", error);
+    return fallback;
   }
-};
+}
 
 /**
- * Asynchronously deletes all definition directories specified in the `definitionsDirMap`.
- *
- * This function iterates over each directory in the `definitionsDirMap` and checks if it exists.
- * If a directory exists, it is removed recursively. If a directory does not exist, a message is logged.
- *
- * @returns {Promise<void>} A promise that resolves when all directories have been processed.
+ * Register schemas with OpenAPI
+ * @param schema The schema to register
+ * @param name Optional name for the schema
  */
-const deleteAllDefinitions = async () => {
-  console.log("Deleting all definitions");
-
-  for (const dir in definitionsDirMap) {
-    if (!fs.existsSync(definitionsDirMap[dir])) {
-      console.log(`Definitions folder for ${dir} does not exist`);
-      continue;
+function registerSchema(schema: any, name?: string): any {
+  if (!schema) return null;
+  
+  // Ensure the schema has the openapi method
+  const ensureOpenAPI = (obj: any) => {
+    if (!obj) return obj;
+    
+    // If already has openapi method, return as is
+    if (typeof obj.openapi === 'function') return obj;
+    
+    // If it's a Zod object, extend it with OpenAPI
+    if (obj._def && typeof obj.describe === 'function') {
+      extendZodWithOpenApi(z);
+      return obj.openapi();
     }
-    fs.rmSync(definitionsDirMap[dir], {
-      recursive: true,
-    });
+    
+    return obj;
+  };
+  
+  try {
+    // If schema has shape property with body, query, or params
+    if (schema && typeof schema === 'object' && schema.shape) {
+      const shape = schema.shape;
+      const result: Record<string, any> = {};
+      
+      // Register each part that exists with OpenAPI assurance
+      if (shape.body) {
+        const safeBody = ensureOpenAPI(shape.body);
+        result.body = registry.register(name ? name + "_body" : "body", safeBody);
+      }
+
+      if (shape.query) {
+        const safeQuery = ensureOpenAPI(shape.query);
+        result.query = registry.register(name ? name + "_query" : "query", safeQuery);
+      }
+
+      if (shape.params) {
+        const safeParams = ensureOpenAPI(shape.params);
+        result.params = registry.register(name ? name + "_params" : "params", safeParams);
+      }
+
+      return Object.keys(result).length > 0 ? result : null;
+    }
+    
+    // Default case - ensure schema has openapi and register
+    const safeSchema = ensureOpenAPI(schema);
+    return registry.register(name || "schema", safeSchema);
+  } catch (error) {
+    console.error("Error registering schema:", error);
+    return null;
   }
-};
+}
+\n\n`;
 
-/**
- * The main function that is executed when the script is run.
- *
- * This function prompts the user to select an operation and executes the corresponding function.
- *
- * @async
- * @function main
- * @returns {Promise<void>} A promise that resolves when the operation is complete.
- */
-const main = async () => {
-  const selectedOperation = await select({
-    message: "Select operation:",
-    choices: [
-      {
-        name: "Generate Swagger Documentation",
-        value: "generate_swagger_documentation",
-        description:
-          "Generate Swagger documentation, from /swagger/definitions to /swagger/output/swagger.yml",
-      },
-      {
-        name: "Scan Routes & Generate Definitions",
-        value: "routes_generate_definitions",
-        description: "Scan all routes and generate definitions",
-      },
-      {
-        name: "Delete all Definitions",
-        value: "delete_definitions",
-        description: "Delete all definitions from /swagger/definitions",
-      },
-    ],
-  });
+      // Generate path registrations for each scope
+      for (const scope in entityRoutesMap[entity]) {
+        const routes = entityRoutesMap[entity][scope];
 
-  switch (selectedOperation) {
-    case "routes_generate_definitions":
-      await scanAndGenerateDefinitions();
-      break;
+        // Group routes by path and method within each scope
+        const routeMap: { [key: string]: Route } = {};
+        for (const route of routes) {
+          const key = `${route.method.toLowerCase()}:${route.route}`;
+          if (!routeMap[key] || !routeMap[key].schemaFilePath) {
+            routeMap[key] = route;
+          }
+        }
 
-    case "delete_definitions":
-      await deleteAllDefinitions();
-      break;
+        // Register each route with its scope in the summary
+        for (const key in routeMap) {
+          const route = routeMap[key];
 
-    case "generate_swagger_documentation":
-      await generateSwaggerDocumentation();
-      break;
-  }
-  console.log("\nOperation done. Selection was: " + selectedOperation);
-};
-
-main().catch((error) => {
-  console.error("Error:", error);
+          // Skip routes without schema
+          if (!route.schemaFilePath || !route.schemaImportName) {
+            content += `
+registry.registerPath({
+  method: "${route.method.toLowerCase()}",
+  path: "${route.route}",
+  summary: "[${scope}]",
+  security: [{ [bearerAuth.name]: [] }],
+  tags: ["${entity}"],
+  responses: {
+    200: {
+      description: "Successful.",
+    },
+    201: {
+      description: "Created.",
+    },
+    204: {
+      description: "No Content.",
+    },
+    400: {
+      description: "Bad Request.",
+    },
+    401: {
+      description: "Unauthorized.",
+    },
+    403: {
+      description: "Forbidden.",
+    },
+    404: {
+      description: "Not Found.",
+    },
+    500: {
+      description: "Internal Server Error.",
+    },
+  },
 });
+`;
+            continue;
+          }
+
+          // Generate request block with proper typescript support
+          content += `
+registry.registerPath({
+  method: "${route.method.toLowerCase()}",
+  path: "${route.route}",
+  summary: "[${scope}]",
+  security: [{ [bearerAuth.name]: [] }],
+  tags: ["${entity}"],
+  request: (() => {
+    const method = "${route.method.toLowerCase()}";
+    const isGetOrDelete = ["get", "delete"].includes(method);
+    const request: Record<string, any> = {};
+    
+    safeExecute(() => {
+      // Get registered schemas
+      const registeredSchemas = registerSchema(${route.schemaImportName}, "${route.schemaImportName}");
+      
+      if (registeredSchemas) {
+        // For GET/DELETE methods - use query parameters
+        if (isGetOrDelete && registeredSchemas.query) {
+          request.query = { 
+            schema: registeredSchemas.query 
+          };
+        }
+        
+        // For POST/PUT/PATCH methods - use request body
+        if (!isGetOrDelete && registeredSchemas.body) {
+          request.body = {
+            content: {
+              "application/json": { 
+                schema: registeredSchemas.body 
+              }
+            }
+          };
+        }
+        
+        // For all methods - use path params if available
+        if (registeredSchemas.params) {
+          request.params = { 
+            schema: registeredSchemas.params 
+          };
+        }
+      } else if (${route.schemaImportName}) {
+        // If no registered schemas but schema exists, register the whole schema
+        const schema = registry.register("${route.schemaImportName}", ${route.schemaImportName});
+        
+        // For non-GET methods, assume it's a body request
+        if (!isGetOrDelete) {
+          request.body = {
+            content: {
+              "application/json": { 
+                schema: schema 
+              }
+            }
+          };
+        } else {
+          // For GET/DELETE methods, assume query parameters
+          request.query = { 
+            schema: schema 
+          };
+        }
+      }
+    }, null);
+    
+    return request;
+  })(),
+  responses: {
+    200: {
+      description: "Successful.",
+    },
+    201: {
+      description: "Created.",
+    },
+    204: {
+      description: "No Content.",
+    },
+    400: {
+      description: "Bad Request.",
+    },
+    401: {
+      description: "Unauthorized.",
+    },
+    403: {
+      description: "Forbidden.",
+    },
+    404: {
+      description: "Not Found.",
+    },
+    500: {
+      description: "Internal Server Error.",
+    },
+  },
+});
+`;
+        }
+      }
+
+      // Format and save the file
+      const formattedContent = await prettier.format(content, {
+        parser: "typescript",
+      });
+      fs.writeFileSync(definitionFilePath, formattedContent, {
+        encoding: "utf-8",
+      });
+      console.log(`Generated definition file at ${definitionFilePath}`);
+    };
+
+    generateDefinition();
+  }
+};
+
+scanAndGenerateDefinitions();
