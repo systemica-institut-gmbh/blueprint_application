@@ -59,14 +59,15 @@ export function createRequest(schema: any, name: string, method: string) {
   // Try to register query parameters if they exist
   if (schema?.shape?.query) {
     try {
-      const querySchema = registry.register(
-        `${name}_query`,
-        schema.shape.query
-      );
-      if (querySchema) {
-        // For APIs expecting Zod in query, this format will work better
-        request.query = { schema: querySchema };
-      }
+      // const querySchema = registry.register(
+      //   `${name}_query`,
+      //   schema.shape.query
+      // );
+      // if (querySchema) {
+      //   // For APIs expecting Zod in query, this format will work better
+      //   request.query = { schema: querySchema };
+      // }
+      request.query = schema.shape.query;
     } catch (error) {
       console.error(`Error registering query params for ${name}:`, error);
     }
@@ -75,14 +76,15 @@ export function createRequest(schema: any, name: string, method: string) {
   // Try to register path parameters if they exist
   if (schema?.shape?.params) {
     try {
-      const paramsSchema = registry.register(
-        `${name}_params`,
-        schema.shape.params
-      );
-      if (paramsSchema) {
-        // For APIs expecting Zod in params, this format will work better
-        request.params = { schema: paramsSchema };
-      }
+      // const paramsSchema = registry.register(
+      //   `${name}_params`,
+      //   schema.shape.params
+      // );
+      // if (paramsSchema) {
+      //   // For APIs expecting Zod in params, this format will work better
+      //   request.params = { schema: paramsSchema };
+      // }
+      request.params = schema.shape.params;
     } catch (error) {
       console.error(`Error registering path params for ${name}:`, error);
     }
