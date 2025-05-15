@@ -110,6 +110,7 @@ const scanAndGenerateDefinitions = async () => {
   // Group the routes by entity
   const allRoutes = [...backendRoutes, ...blueprintRoutes];
   const groupedRoutes = groupRoutesByEntity(allRoutes);
+  console.log(chalk.green("Grouped routes by entity"), groupedRoutes);
 
   // Create a map to store routes by entity with their scopes
   // This allows us to combine routes from different scopes for the same entity
@@ -190,7 +191,7 @@ const scanAndGenerateDefinitions = async () => {
 import { registry, bearerAuth } from '@blueprint/shared/utils/docs/swagger';
 import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
 import * as z from "zod";
-import { createRequest, createStandardResponses } from "./utils";
+import { createRequest, createStandardResponses } from "../utils";
 
 // Extend Zod with OpenAPI
 extendZodWithOpenApi(z);\n\n`;

@@ -38,6 +38,18 @@ export function createRequestBody(schema: any, name: string) {
 export function createRequest(schema: any, name: string, method: string) {
   const request: Record<string, any> = {};
 
+  // check if our schema has openapi() method
+  if (typeof schema?.openapi !== "function") {
+    console.error("Schema does not have openapi() method");
+    // add our own openapi function to the schema.
+    schema.openapi = () => {
+      return {
+        type: "object",
+        properties: schema.shape || {},
+      };
+    };
+  }
+
   // Only add body for non-GET/DELETE methods
   if (!["get", "delete"].includes(method.toLowerCase())) {
     const body = createRequestBody(schema, name);
