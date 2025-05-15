@@ -4,36 +4,37 @@ This directory contains tools to generate Swagger/OpenAPI documentation for the 
 
 ## Issues and Fixes
 
-### Issue: Missing Request Parameters in API Documentation
+### Issue: Overcomplicated Definition Generation
 
-The original implementation generated well-defined schemas in the `components.schemas` section but didn't properly link these schemas to the API routes in the `paths` section. This resulted in API endpoints lacking proper request parameter documentation.
+The original implementation used a complex approach to generate definition files, which made them difficult to understand and maintain. It also created redundant code that didn't leverage the schema structure directly.
 
 ### Solution
 
-We implemented a streamlined two-part solution:
+We implemented a simplified direct approach:
 
-1. **Generate Definitions**: The original code (cli.ts) properly scans routes, analyzes controllers, and generates schema definitions with `registerSchema`.
+1. **Direct Schema Extraction**: The definition files now directly extract `body`, `query`, and `params` from the schemas without complex intermediate processing.
 
-2. **Post-Process Swagger YAML**: The generator.ts file now automatically fixes the paths by:
-   - Scanning the generated swagger.yml file
-   - Using advanced matching rules to find appropriate schemas for each endpoint
-   - Adding proper references to request bodies for POST/PUT/PATCH endpoints
-   - Extracting individual parameters from query and path parameter schemas
-   - Updating the path operations accordingly
+2. **Clean Path Registration**: Each endpoint registration is now much cleaner, directly mapping schema components to the appropriate request parts.
 
 ## Components
 
-- **cli.ts**: Scans the routes in the API and generates definition files
+- **cli.ts**: Scans the routes in the API and generates simplified definition files
 - **generator.ts**: Imports the definitions, generates the swagger.yml file, and automatically enhances it with proper parameter references
-- **fix-swagger.ts**: (No longer needed) This functionality is now integrated into generator.ts
 
 ## How It Works
 
 1. **Route Analysis**: The CLI analyzes routes in both the blueprint backend and the application backend.
 2. **Schema Extraction**: For each route, it extracts validation schemas from middleware (validateRequest).
-3. **Definition Generation**: One file per entity is generated with all schemas and routes.
-4. **YAML Generation**: The generator combines all definitions into a single swagger.yml file.
-5. **Parameter Linking**: The generator automatically enhances the YAML by linking parameters to schemas.
+3. **Direct Schema Mapping**: The schema structure is expected to be:
+   ```typescript
+   z.object({
+     body: z.object({ ... }),   // For POST/PUT/PATCH request bodies
+     params: z.object({ ... }), // For path parameters
+     query: z.object({ ... })   // For query parameters
+   })
+   ```
+4. **Simplified Definition Generation**: One file per entity is generated with all schemas and routes using a direct approach.
+5. **YAML Generation**: The generator combines all definitions into a single swagger.yml file.
 
 ## Usage
 
@@ -41,16 +42,17 @@ We implemented a streamlined two-part solution:
 # Step 1: Generate definition files
 npx ts-node cli.ts
 
-# Step 2: Generate swagger.yml from definitions and automatically fix parameter references
+# Step 2: Generate swagger.yml from definitions
 npx ts-node generator.ts
 ```
 
 ## Result
 
-The final swagger.yml file has proper documentation for:
+The simplified approach results in:
 
-- Request bodies for POST/PUT/PATCH endpoints
-- Path parameters with correct names and schemas
-- Query parameters with proper type definitions
+- **More readable** definition files with less redundant code
+- **Direct mapping** between schema components and OpenAPI specifications
+- **Maintainable code** that's easier to understand and update
+- **Properly documented** API endpoints with all necessary parameters
 
-This ensures that API consumers have complete information about how to use each endpoint.
+This ensures that API consumers have complete information about how to use each endpoint while making the codebase easier to maintain.

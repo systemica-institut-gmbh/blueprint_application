@@ -12,6 +12,11 @@ import chalk from "chalk";
 import * as prettier from "prettier";
 import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
 import * as z from "zod";
+import {
+  createRequest,
+  createSchemaDocumentation,
+  createStandardResponses,
+} from "./utils";
 
 /**
  * A map of definition directories.
@@ -105,6 +110,7 @@ const scanAndGenerateDefinitions = async () => {
   // Group the routes by entity
   const allRoutes = [...backendRoutes, ...blueprintRoutes];
   const groupedRoutes = groupRoutesByEntity(allRoutes);
+  console.log(chalk.green("Grouped routes by entity"), groupedRoutes);
 
   // Create a map to store routes by entity with their scopes
   // This allows us to combine routes from different scopes for the same entity
@@ -185,6 +191,7 @@ const scanAndGenerateDefinitions = async () => {
 import { registry, bearerAuth } from '@blueprint/shared/utils/docs/swagger';
 import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
 import * as z from "zod";
+import { createRequest, createStandardResponses } from "../utils";
 
 // Extend Zod with OpenAPI
 extendZodWithOpenApi(z);\n\n`;
@@ -231,80 +238,8 @@ extendZodWithOpenApi(z);\n\n`;
         content += `import { ${Array.from(importNames).join(", ")} } from '${importPath}';\n`;
       }
 
-      // Add helper functions - ONLY ONCE
-      content += `
-/**
- * Helper function for error handling when processing schemas
- * @param fn The function to execute
- * @param fallback Fallback value if the function throws
- */
-function safeExecute<T>(fn: () => T, fallback: T): T {
-  try {
-    return fn();
-  } catch (error) {
-    console.error("Error processing schema:", error);
-    return fallback;
-  }
-}
-
-/**
- * Register schemas with OpenAPI
- * @param schema The schema to register
- * @param name Optional name for the schema
- */
-function registerSchema(schema: any, name?: string): any {
-  if (!schema) return null;
-  
-  // Ensure the schema has the openapi method
-  const ensureOpenAPI = (obj: any) => {
-    if (!obj) return obj;
-    
-    // If already has openapi method, return as is
-    if (typeof obj.openapi === 'function') return obj;
-    
-    // If it's a Zod object, extend it with OpenAPI
-    if (obj._def && typeof obj.describe === 'function') {
-      extendZodWithOpenApi(z);
-      return obj.openapi();
-    }
-    
-    return obj;
-  };
-  
-  try {
-    // If schema has shape property with body, query, or params
-    if (schema && typeof schema === 'object' && schema.shape) {
-      const shape = schema.shape;
-      const result: Record<string, any> = {};
-      
-      // Register each part that exists with OpenAPI assurance
-      if (shape.body) {
-        const safeBody = ensureOpenAPI(shape.body);
-        result.body = registry.register(name ? name + "_body" : "body", safeBody);
-      }
-
-      if (shape.query) {
-        const safeQuery = ensureOpenAPI(shape.query);
-        result.query = registry.register(name ? name + "_query" : "query", safeQuery);
-      }
-
-      if (shape.params) {
-        const safeParams = ensureOpenAPI(shape.params);
-        result.params = registry.register(name ? name + "_params" : "params", safeParams);
-      }
-
-      return Object.keys(result).length > 0 ? result : null;
-    }
-    
-    // Default case - ensure schema has openapi and register
-    const safeSchema = ensureOpenAPI(schema);
-    return registry.register(name || "schema", safeSchema);
-  } catch (error) {
-    console.error("Error registering schema:", error);
-    return null;
-  }
-}
-\n\n`;
+      // Add the schema documentation
+      content += `\n${createSchemaDocumentation(entity)}\n\n`;
 
       // Generate path registrations for each scope
       for (const scope in entityRoutesMap[entity]) {
@@ -326,135 +261,33 @@ function registerSchema(schema: any, name?: string): any {
           // Skip routes without schema
           if (!route.schemaFilePath || !route.schemaImportName) {
             content += `
+// ${route.method.toUpperCase()} ${route.route}
 registry.registerPath({
   method: "${route.method.toLowerCase()}",
   path: "${route.route}",
   summary: "[${scope}]",
   security: [{ [bearerAuth.name]: [] }],
   tags: ["${entity}"],
-  responses: {
-    200: {
-      description: "Successful.",
-    },
-    201: {
-      description: "Created.",
-    },
-    204: {
-      description: "No Content.",
-    },
-    400: {
-      description: "Bad Request.",
-    },
-    401: {
-      description: "Unauthorized.",
-    },
-    403: {
-      description: "Forbidden.",
-    },
-    404: {
-      description: "Not Found.",
-    },
-    500: {
-      description: "Internal Server Error.",
-    },
-  },
+  responses: createStandardResponses()
 });
 `;
             continue;
           }
 
-          // Generate request block with proper typescript support
+          // Generate a more descriptive comment
+          const routeDescription = `${route.method.toUpperCase()} ${route.route}`;
+
+          // Use our improved createRequest helper
           content += `
+// ${routeDescription}
 registry.registerPath({
   method: "${route.method.toLowerCase()}",
   path: "${route.route}",
   summary: "[${scope}]",
   security: [{ [bearerAuth.name]: [] }],
   tags: ["${entity}"],
-  request: (() => {
-    const method = "${route.method.toLowerCase()}";
-    const isGetOrDelete = ["get", "delete"].includes(method);
-    const request: Record<string, any> = {};
-    
-    safeExecute(() => {
-      // Get registered schemas
-      const registeredSchemas = registerSchema(${route.schemaImportName}, "${route.schemaImportName}");
-      
-      if (registeredSchemas) {
-        // For GET/DELETE methods - use query parameters
-        if (isGetOrDelete && registeredSchemas.query) {
-          request.query = { 
-            schema: registeredSchemas.query 
-          };
-        }
-        
-        // For POST/PUT/PATCH methods - use request body
-        if (!isGetOrDelete && registeredSchemas.body) {
-          request.body = {
-            content: {
-              "application/json": { 
-                schema: registeredSchemas.body 
-              }
-            }
-          };
-        }
-        
-        // For all methods - use path params if available
-        if (registeredSchemas.params) {
-          request.params = { 
-            schema: registeredSchemas.params 
-          };
-        }
-      } else if (${route.schemaImportName}) {
-        // If no registered schemas but schema exists, register the whole schema
-        const schema = registry.register("${route.schemaImportName}", ${route.schemaImportName});
-        
-        // For non-GET methods, assume it's a body request
-        if (!isGetOrDelete) {
-          request.body = {
-            content: {
-              "application/json": { 
-                schema: schema 
-              }
-            }
-          };
-        } else {
-          // For GET/DELETE methods, assume query parameters
-          request.query = { 
-            schema: schema 
-          };
-        }
-      }
-    }, null);
-    
-    return request;
-  })(),
-  responses: {
-    200: {
-      description: "Successful.",
-    },
-    201: {
-      description: "Created.",
-    },
-    204: {
-      description: "No Content.",
-    },
-    400: {
-      description: "Bad Request.",
-    },
-    401: {
-      description: "Unauthorized.",
-    },
-    403: {
-      description: "Forbidden.",
-    },
-    404: {
-      description: "Not Found.",
-    },
-    500: {
-      description: "Internal Server Error.",
-    },
-  },
+  request: createRequest(${route.schemaImportName}, "${route.schemaImportName}", "${route.method.toLowerCase()}"),
+  responses: createStandardResponses()
 });
 `;
         }
