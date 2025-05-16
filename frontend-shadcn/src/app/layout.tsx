@@ -4,13 +4,13 @@ import TanStackProvider from "@/contexts/Tanstack.context";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
-import { Inter_Tight } from "next/font/google";
+import { Inter } from "next/font/google";
 import { AuthProvider } from "@/contexts/Auth.context";
 
-const interTight = Inter_Tight({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-inter-tight",
+  variable: "--font-inter",
   display: "swap",
 });
 
@@ -25,7 +25,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={interTight.variable}>
+    <html lang="en" suppressHydrationWarning className={inter.variable}>
       <body suppressHydrationWarning className="font-sans antialiased">
         <TanStackProvider>
           <ThemeProvider
