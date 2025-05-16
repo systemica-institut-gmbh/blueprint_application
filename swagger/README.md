@@ -18,12 +18,14 @@ We implemented a simplified direct approach:
 
 ## Components
 
-- **cli.ts**: Scans the routes in the API and generates simplified definition files
-- **generator.ts**: Imports the definitions, generates the swagger.yml file, and automatically enhances it with proper parameter references
+- **cli.ts**: A unified CLI that provides options to generate definitions, OpenAPI documentation, or both
+- **definitionGenerator.ts**: Scans the routes in the API and generates simplified definition files
+- **openApiGenerator.ts**: Imports the definitions, generates the swagger.yml file, and automatically enhances it with proper parameter references
+- **definitionUtils.ts**: Common utilities for creating request objects and responses
 
 ## How It Works
 
-1. **Route Analysis**: The CLI analyzes routes in both the blueprint backend and the application backend.
+1. **Route Analysis**: The definition generator analyzes routes in both the blueprint backend and the application backend.
 2. **Schema Extraction**: For each route, it extracts validation schemas from middleware (validateRequest).
 3. **Direct Schema Mapping**: The schema structure is expected to be:
    ```typescript
@@ -34,16 +36,35 @@ We implemented a simplified direct approach:
    })
    ```
 4. **Simplified Definition Generation**: One file per entity is generated with all schemas and routes using a direct approach.
-5. **YAML Generation**: The generator combines all definitions into a single swagger.yml file.
+5. **YAML Generation**: The OpenAPI generator combines all definitions into a single swagger.yml file.
 
 ## Usage
 
-```bash
-# Step 1: Generate definition files
-npx ts-node cli.ts
+Run the unified CLI and select your desired operation:
 
-# Step 2: Generate swagger.yml from definitions
-npx ts-node generator.ts
+```bash
+# Run the unified CLI interface
+npm start
+
+# Or directly with ts-node
+npx ts-node cli.ts
+```
+
+The CLI offers the following options:
+
+1. **Generate entity definitions from routes**: Creates or updates definition files for each entity
+2. **Generate OpenAPI document**: Creates the OpenAPI YAML documentation from existing definitions
+3. **Run both operations**: Generates definitions and then creates the OpenAPI document
+4. **Exit**: Exits the CLI
+
+You can also run the individual tools directly:
+
+```bash
+# Generate definition files only
+npx ts-node definitionGenerator.ts
+
+# Generate swagger.yml from definitions only
+npx ts-node openApiGenerator.ts
 ```
 
 ## Result
@@ -54,5 +75,6 @@ The simplified approach results in:
 - **Direct mapping** between schema components and OpenAPI specifications
 - **Maintainable code** that's easier to understand and update
 - **Properly documented** API endpoints with all necessary parameters
+- **Unified CLI** for a streamlined developer experience
 
 This ensures that API consumers have complete information about how to use each endpoint while making the codebase easier to maintain.
