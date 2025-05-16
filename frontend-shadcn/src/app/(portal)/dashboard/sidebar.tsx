@@ -6,6 +6,7 @@ import {
   Package,
   ReceiptText,
   NotebookPen,
+  Settings,
 } from "lucide-react";
 import { AppSidebar } from "@/components/portal/sidebar/sidebar";
 import H1 from "@/components/portal/typography/h1";
@@ -76,24 +77,29 @@ const groups = [
       },
     ],
   },
-  /* {
+  {
     title: "Account",
     items: [
       {
         title: "Settings",
         icon: Settings,
-        url: "/dashboard/settings",
-        paths: ["/dashboard/settings"],
+        url: "/dashboard/account",
+        paths: ["/dashboard/account"],
         subItems: [
+          {
+            title: "Details",
+            url: "/details",
+            paths: ["/dashboard/account/details"],
+          },
           {
             title: "Security",
             url: "/security",
-            paths: ["/dashboard/settings/security"],
+            paths: ["/dashboard/account/security"],
           },
         ],
       },
     ],
-  }, */
+  },
 ];
 
 export default function Sidebar() {

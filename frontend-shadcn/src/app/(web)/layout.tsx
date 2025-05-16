@@ -7,52 +7,114 @@ export default function ClientLayout({
   children: React.ReactNode;
 }>) {
   const footerLinks = [
-    {
-      name: "About",
-      subLinks: [
-        { name: "Our Story", href: "/" },
-        { name: "Careers", href: "/" },
-        {
-          name: "Brand Guidelines",
-          href: "https://www.facebook.com/blueprintapp",
-        },
-      ],
-    },
-    {
-      name: "Help",
-      subLinks: [
-        { name: "Support", href: "/" },
-        {
-          name: "Customer Service",
-          href: "https://www.facebook.com/blueprintapp",
-        },
-        { name: "Contact Us", href: "/" },
-      ],
-    },
-    {
-      name: "Terms and Policies",
-      subLinks: [
-        {
-          name: "Terms of Service",
-          href: "https://www.facebook.com/blueprintapp",
-        },
-        {
-          name: "Privacy Policy",
-          href: "https://www.facebook.com/blueprintapp",
-        },
-        {
-          name: "Cookie Policy",
-          href: "https://www.facebook.com/blueprintapp",
-        },
-      ],
-    },
+    [
+      {
+        name: "About",
+        subLinks: [
+          { name: "Our Story", href: "/" },
+          // { name: "Careers", href: "/" },
+          {
+            name: "Brand Guidelines",
+            href: "https://www.facebook.com/blueprintapp",
+          },
+        ],
+      },
+      {
+        name: "About",
+        subLinks: [
+          { name: "Our Story", href: "/" },
+          { name: "Careers", href: "/" },
+          {
+            name: "Brand Guidelines",
+            href: "https://www.facebook.com/blueprintapp",
+          },
+          { name: "Careers", href: "/" },
+          {
+            name: "Brand Guidelines",
+            href: "https://www.facebook.com/blueprintapp",
+          },
+        ],
+      },
+    ],
+    [
+      {
+        name: "Help",
+        subLinks: [
+          { name: "Support", href: "/" },
+          {
+            name: "Customer Service",
+            href: "https://www.facebook.com/blueprintapp",
+          },
+          { name: "Contact Us", href: "/" },
+        ],
+      },
+      {
+        name: "Terms and Policies",
+        subLinks: [
+          {
+            name: "Terms of Service",
+            href: "https://www.facebook.com/blueprintapp",
+          },
+          {
+            name: "Privacy Policy",
+            href: "https://www.facebook.com/blueprintapp",
+          },
+          {
+            name: "Cookie Policy",
+            href: "https://www.facebook.com/blueprintapp",
+          },
+          {
+            name: "Privacy Policy",
+            href: "https://www.facebook.com/blueprintapp",
+          },
+          {
+            name: "Cookie Policy",
+            href: "https://www.facebook.com/blueprintapp",
+          },
+        ],
+      },
+    ],
+    [
+      {
+        name: "Terms and Policies",
+        subLinks: [
+          {
+            name: "Terms of Service",
+            href: "https://www.facebook.com/blueprintapp",
+          },
+          {
+            name: "Privacy Policy",
+            href: "https://www.facebook.com/blueprintapp",
+          },
+          {
+            name: "Cookie Policy",
+            href: "https://www.facebook.com/blueprintapp",
+          },
+        ],
+      },
+    ],
+    [
+      {
+        name: "Legal",
+        subLinks: [
+          {
+            name: "Impressum",
+            href: "https://www.facebook.com/blueprintapp",
+          },
+          {
+            name: "Allgemeine Geschäftsbedingungen für Dozierende",
+            href: "https://www.facebook.com/blueprintapp",
+          },
+        ],
+      },
+    ],
   ];
 
   // Header menu items
   const menus = [
     {
       name: "Home",
-      href: "/"
+      href: "/",
     },
     {
       name: "Products",
@@ -66,12 +128,12 @@ export default function ClientLayout({
             { name: "Product Category 2", href: "/products/category-2" },
             { name: "Product Category 3", href: "/products/category-3" },
             { name: "Featured Products", href: "/products/featured" },
-            { name: "Special Editions", href: "/products/special" }
+            { name: "Special Editions", href: "/products/special" },
           ],
           bottom: [
             { name: "Compare Products", href: "/products/compare" },
-            { name: "Why Choose Our Products", href: "/products/why" }
-          ]
+            { name: "Why Choose Our Products", href: "/products/why" },
+          ],
         },
         {
           title: "Shop Products",
@@ -81,8 +143,8 @@ export default function ClientLayout({
             { name: "Accessories", href: "/shop/accessories" },
             { name: "Product Add-ons", href: "/shop/add-ons" },
             { name: "Trade-In Program", href: "/trade-in" },
-            { name: "Financing Options", href: "/financing" }
-          ]
+            { name: "Financing Options", href: "/financing" },
+          ],
         },
         {
           title: "Product Support",
@@ -92,10 +154,10 @@ export default function ClientLayout({
             { name: "Software Updates", href: "/updates" },
             { name: "For Family Use", href: "/family" },
             { name: "Compatible Apps", href: "/apps" },
-            { name: "Membership Benefits", href: "/membership" }
-          ]
+            { name: "Membership Benefits", href: "/membership" },
+          ],
         },
-      ]
+      ],
     },
     {
       name: "Custom Submenu",
@@ -135,10 +197,7 @@ export default function ClientLayout({
 
   return (
     <>
-      <ClientHeader
-        logo="/logo.png"
-        menus={menus}
-      />
+      <ClientHeader logo="/assets/images/logo.svg" menus={menus} />
       {children}
       <ClientFooter footerLinks={footerLinks} />
     </>

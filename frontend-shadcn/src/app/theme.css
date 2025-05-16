@@ -8,6 +8,7 @@
 }
 
 :root {
+  --text-sm: 0.938rem;
   --primary: #2b86fc;
   --primary-hover: #1f6ad9;
   --primary-foreground: #ffffff;
@@ -27,6 +28,8 @@
   --sidebar-foreground: var(--foreground);
 
   --muted-strong: #3c3c3c;
+
+  --heading-color: #0e0e0e;
 }
 
 .dark {

@@ -5,18 +5,15 @@
 
 /* Finally, override the font specifically with higher specificity */
 :root {
-  --font-sans:
-    var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif !important;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif !important;
 }
 
 html {
   font-family: var(--font-sans);
-  letter-spacing: 0.025em; /* This matches the Tailwind tracking-wide */
 }
 
 body {
   font-family: var(--font-sans);
-  letter-spacing: 0.025em; /* This matches the Tailwind tracking-wide */
 }
 
 @keyframes breathe {
