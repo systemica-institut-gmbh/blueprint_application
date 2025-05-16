@@ -1,7 +1,7 @@
 import { registry, bearerAuth } from "@blueprint/shared/utils/docs/swagger";
 import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
 import * as z from "zod";
-import { createRequest, createStandardResponses } from "../utils";
+import { createRequest, createStandardResponses } from "../definitionUtils";
 
 // Extend Zod with OpenAPI
 extendZodWithOpenApi(z);
@@ -52,7 +52,7 @@ registry.registerPath({
   request: createRequest(
     createCalDavEventSchema,
     "createCalDavEventSchema",
-    "post",
+    "post"
   ),
   responses: createStandardResponses(),
 });
@@ -111,7 +111,7 @@ registry.registerPath({
   request: createRequest(
     schedulingSettingsSchema,
     "schedulingSettingsSchema",
-    "post",
+    "post"
   ),
   responses: createStandardResponses(),
 });
@@ -126,7 +126,7 @@ registry.registerPath({
   request: createRequest(
     createAppointmentBookingSchema,
     "createAppointmentBookingSchema",
-    "post",
+    "post"
   ),
   responses: createStandardResponses(),
 });
@@ -141,7 +141,7 @@ registry.registerPath({
   request: createRequest(
     getAvailableSlotsByDateSchema,
     "getAvailableSlotsByDateSchema",
-    "get",
+    "get"
   ),
   responses: createStandardResponses(),
 });
@@ -156,7 +156,7 @@ registry.registerPath({
   request: createRequest(
     getBookingDataByTokenSchema,
     "getBookingDataByTokenSchema",
-    "get",
+    "get"
   ),
   responses: createStandardResponses(),
 });
@@ -171,7 +171,7 @@ registry.registerPath({
   request: createRequest(
     updateAppointmentBookingSchema,
     "updateAppointmentBookingSchema",
-    "patch",
+    "patch"
   ),
   responses: createStandardResponses(),
 });
@@ -186,7 +186,7 @@ registry.registerPath({
   request: createRequest(
     deleteAppointmentBookingSchema,
     "deleteAppointmentBookingSchema",
-    "delete",
+    "delete"
   ),
   responses: createStandardResponses(),
 });
@@ -201,7 +201,7 @@ registry.registerPath({
   request: createRequest(
     getAllBookingsByUserSchema,
     "getAllBookingsByUserSchema",
-    "get",
+    "get"
   ),
   responses: createStandardResponses(),
 });
@@ -216,7 +216,7 @@ registry.registerPath({
   request: createRequest(
     deleteUserSchedulingSchema,
     "deleteUserSchedulingSchema",
-    "delete",
+    "delete"
   ),
   responses: createStandardResponses(),
 });
@@ -231,7 +231,7 @@ registry.registerPath({
   request: createRequest(
     updateUserSchedulingSchema,
     "updateUserSchedulingSchema",
-    "patch",
+    "patch"
   ),
   responses: createStandardResponses(),
 });
@@ -246,7 +246,7 @@ registry.registerPath({
   request: createRequest(
     createAvailabilitySchema,
     "createAvailabilitySchema",
-    "post",
+    "post"
   ),
   responses: createStandardResponses(),
 });

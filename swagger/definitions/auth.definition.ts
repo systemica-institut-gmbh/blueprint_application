@@ -1,7 +1,7 @@
 import { registry, bearerAuth } from "@blueprint/shared/utils/docs/swagger";
 import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
 import * as z from "zod";
-import { createRequest, createStandardResponses } from "../utils";
+import { createRequest, createStandardResponses } from "../definitionUtils";
 
 // Extend Zod with OpenAPI
 extendZodWithOpenApi(z);
@@ -69,7 +69,7 @@ registry.registerPath({
   request: createRequest(
     validateOtpInitiationSchema,
     "validateOtpInitiationSchema",
-    "post",
+    "post"
   ),
   responses: createStandardResponses(),
 });
@@ -84,7 +84,7 @@ registry.registerPath({
   request: createRequest(
     validateOtpInputSchema,
     "validateOtpInputSchema",
-    "post",
+    "post"
   ),
   responses: createStandardResponses(),
 });
@@ -99,7 +99,7 @@ registry.registerPath({
   request: createRequest(
     validateGoogleFlowSchema,
     "validateGoogleFlowSchema",
-    "post",
+    "post"
   ),
   responses: createStandardResponses(),
 });
@@ -125,7 +125,7 @@ registry.registerPath({
   request: createRequest(
     validateEmailSigninSchema,
     "validateEmailSigninSchema",
-    "post",
+    "post"
   ),
   responses: createStandardResponses(),
 });
@@ -140,7 +140,7 @@ registry.registerPath({
   request: createRequest(
     validateFactorSigninSchema,
     "validateFactorSigninSchema",
-    "post",
+    "post"
   ),
   responses: createStandardResponses(),
 });
@@ -155,7 +155,7 @@ registry.registerPath({
   request: createRequest(
     validateFactorSigninSchema,
     "validateFactorSigninSchema",
-    "post",
+    "post"
   ),
   responses: createStandardResponses(),
 });
@@ -170,7 +170,7 @@ registry.registerPath({
   request: createRequest(
     validateUpdateAuthPreferenceSchema,
     "validateUpdateAuthPreferenceSchema",
-    "post",
+    "post"
   ),
   responses: createStandardResponses(),
 });
@@ -185,7 +185,7 @@ registry.registerPath({
   request: createRequest(
     validateAccountRecoverySchema,
     "validateAccountRecoverySchema",
-    "post",
+    "post"
   ),
   responses: createStandardResponses(),
 });
@@ -200,7 +200,7 @@ registry.registerPath({
   request: createRequest(
     validateGetRecoveryCodesSchema,
     "validateGetRecoveryCodesSchema",
-    "post",
+    "post"
   ),
   responses: createStandardResponses(),
 });
@@ -215,7 +215,7 @@ registry.registerPath({
   request: createRequest(
     validatePasskeySignupOptionSchema,
     "validatePasskeySignupOptionSchema",
-    "post",
+    "post"
   ),
   responses: createStandardResponses(),
 });
@@ -285,7 +285,7 @@ registry.registerPath({
   request: createRequest(
     validateTotpStatusSchema,
     "validateTotpStatusSchema",
-    "get",
+    "get"
   ),
   responses: createStandardResponses(),
 });
