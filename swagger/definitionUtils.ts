@@ -1,6 +1,6 @@
 import { registry } from "@blueprint/shared/utils/docs/swagger";
 import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
-import * as z from "zod";
+import { z } from "@blueprint/shared/config/validation/zodConfig";
 
 // Extend Zod with OpenAPI
 extendZodWithOpenApi(z);
