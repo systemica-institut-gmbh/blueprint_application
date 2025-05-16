@@ -29,14 +29,14 @@ import { seedInitialDataProcessor } from "api/processor/seeders/seedInitialDataP
 import logger, { LoggerStream } from "@blueprint/shared/utils/logging/logger";
 import { router } from "./api/routes";
 import { traceMiddleware } from "@blueprint/shared/middleware/logging/requestTracingMiddleware";
-import { initRequestTracing } from "@blueprint/shared/utils/logging/OTelInstrumentation";
+// import { initRequestTracing } from "@blueprint/shared/utils/logging/OTelInstrumentation";
 import "./config/pdfConfig";
 import "@shared/config/email/emailConfig";
 import { excludedRoutes } from "api/routes/excludedRoutes";
 
 const app = express();
 
-initRequestTracing();
+// initRequestTracing();
 
 // Handle SIGUSR1 signal
 process.on("SIGUSR1", () => {

@@ -98,8 +98,6 @@ export default function ClientLayout({
           },
         ],
       },
-    ],
-    [
       {
         name: "Legal",
         subLinks: [
