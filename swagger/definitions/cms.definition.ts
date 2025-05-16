@@ -69,7 +69,7 @@ registry.registerPath({
   request: createRequest(
     getAllPagesByTypeSchema,
     "getAllPagesByTypeSchema",
-    "get",
+    "get"
   ),
   responses: createStandardResponses(),
 });
@@ -95,7 +95,7 @@ registry.registerPath({
   request: createRequest(
     deleteAndGetByIdSchema,
     "deleteAndGetByIdSchema",
-    "get",
+    "get"
   ),
   responses: createStandardResponses(),
 });
@@ -143,7 +143,7 @@ registry.registerPath({
   request: createRequest(
     deleteAndGetByIdSchema,
     "deleteAndGetByIdSchema",
-    "delete",
+    "delete"
   ),
   responses: createStandardResponses(),
 });

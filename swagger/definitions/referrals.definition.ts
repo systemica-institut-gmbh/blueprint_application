@@ -50,7 +50,7 @@ registry.registerPath({
   request: createRequest(
     getReferralByCodeSchema,
     "getReferralByCodeSchema",
-    "get",
+    "get"
   ),
   responses: createStandardResponses(),
 });

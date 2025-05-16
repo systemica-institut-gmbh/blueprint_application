@@ -56,7 +56,7 @@ registry.registerPath({
   request: createRequest(
     changeStatusByIdSchema,
     "changeStatusByIdSchema",
-    "patch",
+    "patch"
   ),
   responses: createStandardResponses(),
 });
@@ -104,7 +104,7 @@ registry.registerPath({
   request: createRequest(
     getAllExternalUserSchema,
     "getAllExternalUserSchema",
-    "get",
+    "get"
   ),
   responses: createStandardResponses(),
 });

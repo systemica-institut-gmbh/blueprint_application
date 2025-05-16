@@ -51,7 +51,7 @@ registry.registerPath({
   request: createRequest(
     getOrDeleteProductByIdSchema,
     "getOrDeleteProductByIdSchema",
-    "get",
+    "get"
   ),
   responses: createStandardResponses(),
 });
@@ -88,7 +88,7 @@ registry.registerPath({
   request: createRequest(
     getOrDeleteProductByIdSchema,
     "getOrDeleteProductByIdSchema",
-    "delete",
+    "delete"
   ),
   responses: createStandardResponses(),
 });

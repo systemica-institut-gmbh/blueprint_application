@@ -15,7 +15,7 @@
       "@backend/*": ["../backend/*"],
       "@shared/*": ["../shared/*"],
       "@blueprint/shared/*": ["../blueprint/shared/*"],
-      "@blueprint/backend/*": ["../blueprint/backend/*"],
+      "@blueprint/backend/*": ["../blueprint/backend/*"]
     }
   },
   "include": ["**/*.ts"],

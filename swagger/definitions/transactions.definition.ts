@@ -61,7 +61,7 @@ registry.registerPath({
   request: createRequest(
     deleteTransactionSchema,
     "deleteTransactionSchema",
-    "delete",
+    "delete"
   ),
   responses: createStandardResponses(),
 });
