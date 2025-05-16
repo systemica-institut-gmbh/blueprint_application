@@ -30,6 +30,7 @@ import logger, { LoggerStream } from "@blueprint/shared/utils/logging/logger";
 import { router } from "./api/routes";
 import { traceMiddleware } from "@blueprint/shared/middleware/logging/requestTracingMiddleware";
 import { initRequestTracing } from "@blueprint/shared/utils/logging/OTelInstrumentation";
+import { initSwaggerUI } from "./api/middleware/swaggerMiddleware";
 import "./config/pdfConfig";
 import "@shared/config/email/emailConfig";
 import { excludedRoutes } from "api/routes/excludedRoutes";
@@ -129,10 +130,6 @@ app.use("*", (req, res, next) => {
   next();
 });
 
-// Use middleware to validate token and pass
-app.use(authMiddleware(excludedRoutes));
-// app.use(refreshMiddleware(excludedRoutes));
-
 // Listen to Mailbox using IMAP for Ticket System
 if (process.env.NODE_ENV === "production") {
 }
@@ -150,6 +147,24 @@ if (process.env.NODE_ENV === "production") {
 
   // Connect to the database
   await connectToDatabase(seedInitialDataProcessor);
+
+  // Initialize and mount Swagger UI
+  try {
+    if (process.env.NODE_ENV !== "production") {
+      const swaggerRouter = await initSwaggerUI();
+      // Mount the swagger router at the api-docs path
+      app.use("/api-docs", swaggerRouter);
+      logger.info(`Swagger UI mounted at /api-docs`);
+    } else {
+      logger.info("Swagger UI is disabled in production");
+    }
+  } catch (error) {
+    logger.error("Failed to initialize Swagger UI:", error);
+  }
+
+  // Use middleware to validate token and pass
+  app.use(authMiddleware(excludedRoutes));
+
   // Use the routes with the "/api" prefix
   app.use("/api", router);
 
