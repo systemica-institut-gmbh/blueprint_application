@@ -79,6 +79,7 @@ services:
       - ./frontend/public:/usr/src/app/frontend/public
       - ./backend:/usr/src/app/backend
       - ./shared:/usr/src/app/shared
+      - ./swagger/output:/usr/src/app/swagger/output
       - ./blueprint:/usr/src/app/blueprint
       - ./:/usr/src/app
       - /usr/src/app/backend/node_modules # Volume for backend node_modules
@@ -251,19 +252,6 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-
-  swagger:
-    container_name: swagger
-    image: swaggerapi/swagger-ui
-    ports:
-      - 4444:8080
-    networks:
-      - blueprint-application-dev
-    environment:
-      - SWAGGER_JSON=/usr/src/app/swagger.yml
-      - SWAGGER_SERVICE_HOST=127.0.0.1:4000
-    volumes:
-      - ./swagger/output/swagger.yml:/usr/src/app/swagger.yml
 
 networks:
   blueprint-application-dev:
