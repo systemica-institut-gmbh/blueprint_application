@@ -60,7 +60,7 @@ const importAllSchemas = async () => {
     },
     servers: [
       {
-        url: `${process.env.SERVICE_HOST ?? ""}/api`,
+        url: `${process.env.SERVICE_HOST ?? ""}/`,
       },
     ],
   });
