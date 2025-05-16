@@ -1,6 +1,6 @@
 import { registry, bearerAuth } from "@blueprint/shared/utils/docs/swagger";
 import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
-import * as z from "zod";
+import { z } from "@blueprint/shared/config/validation/zodConfig";
 import { createRequest, createStandardResponses } from "../definitionUtils";
 
 // Extend Zod with OpenAPI
@@ -51,7 +51,7 @@ registry.registerPath({
   request: createRequest(
     getOrDeleteProductByIdSchema,
     "getOrDeleteProductByIdSchema",
-    "get"
+    "get",
   ),
   responses: createStandardResponses(),
 });
@@ -88,7 +88,7 @@ registry.registerPath({
   request: createRequest(
     getOrDeleteProductByIdSchema,
     "getOrDeleteProductByIdSchema",
-    "delete"
+    "delete",
   ),
   responses: createStandardResponses(),
 });
