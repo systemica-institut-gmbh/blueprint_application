@@ -13,7 +13,9 @@ import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
 
 extendZodWithOpenApi(z);
 
-// Import all schemas from both the current directory and definitions subdirectory
+/**
+ * Import all schemas from both the current directory and definitions subdirectory
+ */
 const importAllSchemas = async () => {
   // First import the parent utils.ts file
   try {
@@ -45,7 +47,10 @@ const importAllSchemas = async () => {
   }
 };
 
-(async () => {
+/**
+ * Generates OpenAPI documentation from the registered schemas
+ */
+const generateOpenApiDocs = async () => {
   await importAllSchemas();
 
   // generate swagger docs from the registry
@@ -69,4 +74,12 @@ const importAllSchemas = async () => {
   fs.writeFileSync(`${__dirname}/output/openapi-docs.yml`, fileContent, {
     encoding: "utf-8",
   });
-})();
+};
+
+// Keep the ability to run directly
+if (require.main === module) {
+  generateOpenApiDocs();
+}
+
+// Export for importing from cli.ts
+export default generateOpenApiDocs;
