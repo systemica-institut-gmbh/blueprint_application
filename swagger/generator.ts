@@ -17,7 +17,7 @@ extendZodWithOpenApi(z);
 const importAllSchemas = async () => {
   // First import the parent utils.ts file
   try {
-    await import("./utils");
+    await import("./definitionUtils");
   } catch (error) {
     console.error("Error importing utils.ts:", error);
   }
@@ -43,21 +43,6 @@ const importAllSchemas = async () => {
       console.error("Error processing definition files:", error);
     }
   }
-
-  // Finally import other top-level .ts files
-  fs.readdirSync(__dirname).forEach(async (filename) => {
-    if (
-      filename.endsWith(".ts") &&
-      filename !== path.basename(__filename) &&
-      filename !== "utils.ts"
-    ) {
-      try {
-        await import(path.join(__dirname, filename));
-      } catch (error) {
-        console.error(`Error importing ${filename}:`, error);
-      }
-    }
-  });
 };
 
 (async () => {
@@ -70,18 +55,18 @@ const importAllSchemas = async () => {
     openapi: "3.0.0",
     info: {
       version: "0.1.0",
-      title: "BCC Server API",
-      description: "API for BCC Site and Dashboard",
+      title: "Blueprint API",
+      description: "API for Blueprint!",
     },
     servers: [
       {
-        url: `${process.env.SERVICE_HOST ?? ""}/api/v1`,
+        url: `${process.env.SERVICE_HOST ?? ""}/api`,
       },
     ],
   });
   const fileContent = yaml.stringify(docs);
 
-  fs.writeFileSync(`${__dirname}/openapi-docs.yml`, fileContent, {
+  fs.writeFileSync(`${__dirname}/output/openapi-docs.yml`, fileContent, {
     encoding: "utf-8",
   });
 })();
