@@ -1,7 +1,7 @@
 import { registry, bearerAuth } from "@blueprint/shared/utils/docs/swagger";
 import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
-import * as z from "zod";
-import { createRequest, createStandardResponses } from "../utils";
+import { z } from "@blueprint/shared/config/validation/zodConfig";
+import { createRequest, createStandardResponses } from "../definitionUtils";
 
 // Extend Zod with OpenAPI
 extendZodWithOpenApi(z);
@@ -104,7 +104,7 @@ registry.registerPath({
   request: createRequest(
     updateTicketTitleSchema,
     "updateTicketTitleSchema",
-    "patch",
+    "patch"
   ),
   responses: createStandardResponses(),
 });
@@ -119,7 +119,7 @@ registry.registerPath({
   request: createRequest(
     updateTicketCreatorSchema,
     "updateTicketCreatorSchema",
-    "patch",
+    "patch"
   ),
   responses: createStandardResponses(),
 });
@@ -134,7 +134,7 @@ registry.registerPath({
   request: createRequest(
     getTicketsCountByStatusSchema,
     "getTicketsCountByStatusSchema",
-    "get",
+    "get"
   ),
   responses: createStandardResponses(),
 });
@@ -237,7 +237,7 @@ registry.registerPath({
   request: createRequest(
     createTimeKeepingSchema,
     "createTimeKeepingSchema",
-    "post",
+    "post"
   ),
   responses: createStandardResponses(),
 });
@@ -252,7 +252,7 @@ registry.registerPath({
   request: createRequest(
     getAllTimeKeepingSchema,
     "getAllTimeKeepingSchema",
-    "get",
+    "get"
   ),
   responses: createStandardResponses(),
 });
@@ -267,7 +267,7 @@ registry.registerPath({
   request: createRequest(
     updateTimeKeepingSchema,
     "updateTimeKeepingSchema",
-    "post",
+    "post"
   ),
   responses: createStandardResponses(),
 });
@@ -282,7 +282,7 @@ registry.registerPath({
   request: createRequest(
     deleteTimeKeepingSchema,
     "deleteTimeKeepingSchema",
-    "delete",
+    "delete"
   ),
   responses: createStandardResponses(),
 });
@@ -297,7 +297,7 @@ registry.registerPath({
   request: createRequest(
     getAllTimeEvaluationSchema,
     "getAllTimeEvaluationSchema",
-    "get",
+    "get"
   ),
   responses: createStandardResponses(),
 });
@@ -334,7 +334,7 @@ registry.registerPath({
   request: createRequest(
     updateTicketStatusSchema,
     "updateTicketStatusSchema",
-    "patch",
+    "patch"
   ),
   responses: createStandardResponses(),
 });
@@ -349,7 +349,7 @@ registry.registerPath({
   request: createRequest(
     deleteFollowUpDateSchema,
     "deleteFollowUpDateSchema",
-    "delete",
+    "delete"
   ),
   responses: createStandardResponses(),
 });
@@ -375,7 +375,7 @@ registry.registerPath({
   request: createRequest(
     getAllClassificationsSchema,
     "getAllClassificationsSchema",
-    "get",
+    "get"
   ),
   responses: createStandardResponses(),
 });

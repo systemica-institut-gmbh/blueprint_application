@@ -1,6 +1,6 @@
 import { registry } from "@blueprint/shared/utils/docs/swagger";
 import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
-import * as z from "zod";
+import { z } from "@blueprint/shared/config/validation/zodConfig";
 
 // Extend Zod with OpenAPI
 extendZodWithOpenApi(z);
@@ -38,18 +38,6 @@ export function createRequestBody(schema: any, name: string) {
 export function createRequest(schema: any, name: string, method: string) {
   const request: Record<string, any> = {};
 
-  // check if our schema has openapi() method
-  if (typeof schema?.openapi !== "function") {
-    console.error("Schema does not have openapi() method");
-    // add our own openapi function to the schema.
-    schema.openapi = () => {
-      return {
-        type: "object",
-        properties: schema.shape || {},
-      };
-    };
-  }
-
   // Only add body for non-GET/DELETE methods
   if (!["get", "delete"].includes(method.toLowerCase())) {
     const body = createRequestBody(schema, name);
@@ -59,14 +47,7 @@ export function createRequest(schema: any, name: string, method: string) {
   // Try to register query parameters if they exist
   if (schema?.shape?.query) {
     try {
-      const querySchema = registry.register(
-        `${name}_query`,
-        schema.shape.query
-      );
-      if (querySchema) {
-        // For APIs expecting Zod in query, this format will work better
-        request.query = { schema: querySchema };
-      }
+      request.query = schema.shape.query;
     } catch (error) {
       console.error(`Error registering query params for ${name}:`, error);
     }
@@ -75,14 +56,7 @@ export function createRequest(schema: any, name: string, method: string) {
   // Try to register path parameters if they exist
   if (schema?.shape?.params) {
     try {
-      const paramsSchema = registry.register(
-        `${name}_params`,
-        schema.shape.params
-      );
-      if (paramsSchema) {
-        // For APIs expecting Zod in params, this format will work better
-        request.params = { schema: paramsSchema };
-      }
+      request.params = schema.shape.params;
     } catch (error) {
       console.error(`Error registering path params for ${name}:`, error);
     }
