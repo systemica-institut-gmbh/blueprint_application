@@ -2,16 +2,12 @@
 
 import ClientHeader from "@/components/web/header/header";
 import ClientFooter from "@components/web/footer/footer";
-import { usePathname } from "next/navigation";
 
 export default function ClientLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const pathname = usePathname();
-  const isAuthRoute = pathname?.startsWith("/auth");
-
   const footerLinks = [
     [
       {
@@ -201,11 +197,9 @@ export default function ClientLayout({
 
   return (
     <>
-      {!isAuthRoute && (
-        <ClientHeader logo="/assets/images/logo.svg" menus={menus} />
-      )}
+      <ClientHeader logo="/assets/images/logo.svg" menus={menus} />
       {children}
-      {!isAuthRoute && <ClientFooter footerLinks={footerLinks} />}
+      <ClientFooter footerLinks={footerLinks} />
     </>
   );
 }
