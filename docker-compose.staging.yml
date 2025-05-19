@@ -53,11 +53,11 @@ services:
         condition: service_healthy # Only start backend when Vault is healthy
       mongodb1:
         condition: service_started
-      redis:
+      keydb:
         condition: service_started
     environment:
       - VAULT_ADDR=http://vault:8200
-      - REDIS_HOST=redis
+      - REDIS_HOST=keydb
       - REDIS_PORT=6379
       - DB_URL_DEVELOPMENT=mongodb://mongodb:27017/blueprint_dev
       - DB_URL=mongodb://mongodb:27017/blueprint
@@ -89,7 +89,7 @@ services:
         condition: service_healthy # Only start backend when Vault is healthy
       mongodb1:
         condition: service_started
-      redis:
+      keydb:
         condition: service_started
     networks:
       - blueprint-application
@@ -106,7 +106,7 @@ services:
       - /usr/src/app/worker/node_modules
     environment:
       - NODE_ENV=staging
-      - REDIS_HOST=redis
+      - REDIS_HOST=keydb
       - VAULT_ADDR=http://vault:8200
     restart: on-failure
 
@@ -153,18 +153,19 @@ services:
       - ./data/mongodb3_data:/data/db
       - ./data/mongodb3_data:/data/configdb
 
-  redis:
-    container_name: redis
+  keydb:
+    container_name: keydb
     platform: "linux/arm64"
-    image: arm64v8/redis:7.2.5-alpine
+    image: eqalpha/keydb:latest
     restart: always
     ports:
       - 6380:6379
     networks:
       - blueprint-application
-    command: redis-server /usr/local/etc/redis/redis.conf
+    command: keydb-server /etc/keydb/keydb.conf
     volumes:
-      - ./shared/config/redis.staging.conf:/usr/local/etc/redis/redis.conf
+      - ./shared/config/keydb/keydb.staging.conf:/etc/keydb/keydb.conf
+      - ./data/keydb_staging_data:/data
 
   vault:
     container_name: vault
