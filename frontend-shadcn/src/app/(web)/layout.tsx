@@ -3,6 +3,7 @@
 import CookieConsent from "@/components/web/header/cookie-consent";
 import ClientHeader from "@/components/web/header/header";
 import ClientFooter from "@components/web/footer/footer";
+import Link from "next/link";
 
 export default function ClientLayout({
   children,
@@ -198,7 +199,18 @@ export default function ClientLayout({
 
   return (
     <>
-      <CookieConsent />
+      <CookieConsent
+        title="We value your privacy."
+        description={
+          <p className="text-sm md:text-base text-muted mb-4">
+            For example, cookies allow us to remember whether you have been here
+            before or to collect usage statistics.{" "}
+            <Link href="/cookie-settings" className="underline">
+              Cookie settings
+            </Link>
+          </p>
+        }
+      />
       <ClientHeader logo="/assets/images/logo.svg" menus={menus} />
       {children}
       <ClientFooter footerLinks={footerLinks} />
