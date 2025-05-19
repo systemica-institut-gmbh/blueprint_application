@@ -26,11 +26,11 @@ services:
       - 4000:4000
     depends_on:
       - mongodb
-      - redis
+      - keydb
       - vault
     environment:
       - VAULT_ADDR=http://vault:8200
-      - REDIS_HOST=redis
+      - REDIS_HOST=keydb
       - DB_URL_DEVELOPMENT=mongodb://mongodb:27017/blueprint
     networks:
       - blueprint-application
@@ -48,15 +48,19 @@ services:
     volumes:
       - ./data:/data/db
 
-  redis:
-    container_name: blueprint-application-container-redis
+  keydb:
+    container_name: blueprint-application-container-keydb
     platform: "linux/arm64"
-    image: redis:7.2.5-alpine
+    image: eqalpha/keydb:latest
     restart: always
     ports:
       - 6379:6379
     networks:
       - blueprint-application
+    command: keydb-server /etc/keydb/keydb.conf
+    volumes:
+      - ./shared/config/keydb/keydb.prod.conf:/etc/keydb/keydb.conf
+      - ./data/keydb_prod_data:/data
 
   vault:
     container_name: blueprint-application-container-vault
