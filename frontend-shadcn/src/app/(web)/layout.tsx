@@ -1,5 +1,6 @@
 "use client";
 
+import CookieConsent from "@/components/web/header/cookie-consent";
 import ClientHeader from "@/components/web/header/header";
 import ClientFooter from "@components/web/footer/footer";
 
@@ -197,6 +198,7 @@ export default function ClientLayout({
 
   return (
     <>
+      <CookieConsent />
       <ClientHeader logo="/assets/images/logo.svg" menus={menus} />
       {children}
       <ClientFooter footerLinks={footerLinks} />
