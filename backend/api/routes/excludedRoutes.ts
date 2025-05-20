@@ -16,7 +16,7 @@ export const excludedRoutes = [
   "/api/auth/recovery/codes",
   "/api/auth/signin/first-factor",
   "/api/auth/signin/second-factor",
-  "/api/auth/method-change",
+  "/api/auth/methods",
   "/api/auth/forgot-password",
   "/api/auth/reset-password",
   "/api/auth/refresh",
