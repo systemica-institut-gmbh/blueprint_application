@@ -83,18 +83,18 @@ const groups = [
       {
         title: "Settings",
         icon: Settings,
-        url: "/dashboard/account",
-        paths: ["/dashboard/account"],
+        url: "/dashboard/settings",
+        paths: ["/dashboard/settings"],
         subItems: [
           {
             title: "Details",
-            url: "/details",
-            paths: ["/dashboard/account/details"],
+            url: "?tab=Details",
+            paths: ["/dashboard/settings/details"],
           },
           {
             title: "Security",
-            url: "/security",
-            paths: ["/dashboard/account/security"],
+            url: "?tab=Security",
+            paths: ["/dashboard/settings/security"],
           },
         ],
       },
