@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { AppSidebar } from "@/components/portal/sidebar/sidebar";
 import H1 from "@/components/portal/typography/h1";
+import Image from "next/image";
 
 const groups = [
   {
@@ -106,8 +107,23 @@ export default function Sidebar() {
   return (
     <>
       <AppSidebar
-        logo={<H1>Blueprint</H1>}
-        logoMobile={<H1>BP</H1>}
+        logo={
+          <Image
+            src="/assets/images/logo.svg"
+            alt="Logo"
+            height={60}
+            width={120}
+          />
+        }
+        logoMobile={
+          <Image
+            src="/assets/images/logo-sm.svg"
+            className="mx-auto"
+            alt="Logo"
+            height={28}
+            width={28}
+          />
+        }
         groups={groups}
       />
     </>
