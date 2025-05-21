@@ -53,11 +53,12 @@ services:
         condition: service_healthy # Only start backend when Vault is healthy
       mongodb1:
         condition: service_started
-      keydb:
+      dragonfly:
         condition: service_started
     environment:
       - VAULT_ADDR=http://vault:8200
-      - REDIS_HOST=keydb
+      - REDIS_HOST=dragonfly
+      - REDIS_PASSWORD=changeme
       - REDIS_PORT=6379
       - DB_URL_DEVELOPMENT=mongodb://mongodb:27017/blueprint_dev
       - DB_URL=mongodb://mongodb:27017/blueprint
@@ -89,7 +90,7 @@ services:
         condition: service_healthy # Only start backend when Vault is healthy
       mongodb1:
         condition: service_started
-      keydb:
+      dragonfly:
         condition: service_started
     networks:
       - blueprint-application
@@ -106,7 +107,8 @@ services:
       - /usr/src/app/worker/node_modules
     environment:
       - NODE_ENV=staging
-      - REDIS_HOST=keydb
+      - REDIS_HOST=dragonfly
+      - REDIS_PASSWORD=changeme
       - VAULT_ADDR=http://vault:8200
     restart: on-failure
 
@@ -153,19 +155,19 @@ services:
       - ./data/mongodb3_data:/data/db
       - ./data/mongodb3_data:/data/configdb
 
-  keydb:
-    container_name: keydb
+  dragonfly:
+    container_name: dragonfly
     platform: "linux/arm64"
-    image: eqalpha/keydb:latest
+    image: docker.dragonflydb.io/dragonflydb/dragonfly:latest
     restart: always
     ports:
       - 6380:6379
     networks:
       - blueprint-application
-    command: keydb-server /etc/keydb/keydb.conf
+    command: dragonfly --flagfile=/etc/dragonfly/dragonfly.flags
     volumes:
-      - ./shared/config/keydb/keydb.staging.conf:/etc/keydb/keydb.conf
-      - ./data/keydb_staging_data:/data
+      - ./shared/config/dragonfly/dragonfly.staging.flags:/etc/dragonfly/dragonfly.flags
+      - ./data/dragonfly_staging_data:/data
 
   vault:
     container_name: vault
