@@ -1,9 +1,9 @@
 --port=6379
 --bind=0.0.0.0
---requirepass=changeme
 --maxmemory=2gb
 --dir=/data
 --dbfilename=dragonfly_staging.rdb
 --logtostderr
 --proactor_threads=2
---df_snapshot_format=false 
+--df_snapshot_format=false
+--default_lua_flags=allow-undeclared-keys 
