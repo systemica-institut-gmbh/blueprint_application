@@ -16,7 +16,7 @@ export default function DashboardLayout({
         <main className="flex flex-col flex-1 h-screen">
           <AppNavbar />
           <ScrollArea className="flex-1 overflow-auto">
-            <div className="py-6">{children}</div>
+            <div className="pb-6">{children}</div>
           </ScrollArea>
         </main>
       </SidebarProvider>
