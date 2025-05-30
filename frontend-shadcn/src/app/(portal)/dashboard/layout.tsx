@@ -12,7 +12,7 @@ export default function DashboardLayout({
     <PrivateRoute>
       <SidebarProvider>
         <Sidebar />
-        <main className="flex flex-col flex-1 h-screen">
+        <main className="flex flex-col w-full md:w-[calc(100%-var(--sidebar-width))] h-screen">
           <AppNavbar />
           <div className="pb-6">{children}</div>
         </main>
