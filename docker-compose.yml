@@ -26,11 +26,12 @@ services:
       - 4000:4000
     depends_on:
       - mongodb
-      - keydb
+      - dragonfly
       - vault
     environment:
       - VAULT_ADDR=http://vault:8200
-      - REDIS_HOST=keydb
+      - REDIS_HOST=dragonfly
+      - REDIS_PASSWORD=changeme
       - DB_URL_DEVELOPMENT=mongodb://mongodb:27017/blueprint
     networks:
       - blueprint-application
@@ -48,19 +49,19 @@ services:
     volumes:
       - ./data:/data/db
 
-  keydb:
-    container_name: blueprint-application-container-keydb
+  dragonfly:
+    container_name: blueprint-application-container-dragonfly
     platform: "linux/arm64"
-    image: eqalpha/keydb:latest
+    image: docker.dragonflydb.io/dragonflydb/dragonfly:latest
     restart: always
     ports:
       - 6379:6379
     networks:
       - blueprint-application
-    command: keydb-server /etc/keydb/keydb.conf
+    command: dragonfly --flagfile=/etc/dragonfly/dragonfly.flags
     volumes:
-      - ./shared/config/keydb/keydb.prod.conf:/etc/keydb/keydb.conf
-      - ./data/keydb_prod_data:/data
+      - ./shared/config/dragonfly/dragonfly.prod.flags:/etc/dragonfly/dragonfly.flags
+      - ./data/dragonfly_prod_data:/data
 
   vault:
     container_name: blueprint-application-container-vault

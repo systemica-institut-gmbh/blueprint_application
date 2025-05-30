@@ -1,0 +1,9 @@
+--port=6379
+--bind=0.0.0.0
+--maxmemory=512mb
+--dir=/data
+--dbfilename=dragonfly_test.rdb
+--logtostderr
+--proactor_threads=1
+--df_snapshot_format=false
+--default_lua_flags=allow-undeclared-keys 
