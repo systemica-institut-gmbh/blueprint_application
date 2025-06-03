@@ -120,8 +120,8 @@ export default function Sidebar() {
             src="/assets/images/logo-sm.svg"
             className="mx-auto"
             alt="Logo"
-            height={28}
-            width={28}
+            height={32}
+            width={32}
           />
         }
         groups={groups}
