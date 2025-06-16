@@ -1,8 +1,25 @@
-# .gitlab-ci.yml
+default:
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+
+  before_script:
+    # Wait for Docker-in-Docker
+    - |
+      for i in $(seq 1 30)
+      do
+        docker info && break
+        echo "Waiting for docker to start"
+        sleep 1s
+      done
 
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
   GIT_SUBMODULE_DEPTH: 1
+  DOCKER_HOST: tcp://docker:2376
+  DOCKER_TLS_CERTDIR: "/certs"
+  DOCKER_TLS_VERIFY: 1
+  DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR/client"
 
 stages:
   - build
@@ -10,33 +27,24 @@ stages:
 # Staging Dockerfile build jobs
 build_staging_backend:
   stage: build
-  image: docker:latest
   services:
     - docker:dind
-  variables:
-    DOCKER_DRIVER: overlay2
   script:
     - docker build -f docker/staging/Dockerfile.backend.staging -t "$CI_REGISTRY_IMAGE:staging-backend" .
   when: manual
 
 build_staging_frontend:
   stage: build
-  image: docker:latest
   services:
     - docker:dind
-  variables:
-    DOCKER_DRIVER: overlay2
   script:
     - docker build -f docker/staging/Dockerfile.frontend.staging -t "$CI_REGISTRY_IMAGE:staging-frontend" .
   when: manual
 
 build_staging_worker:
   stage: build
-  image: docker:latest
   services:
     - docker:dind
-  variables:
-    DOCKER_DRIVER: overlay2
   script:
     - docker build -f docker/staging/Dockerfile.worker.staging -t "$CI_REGISTRY_IMAGE:staging-worker" .
   when: manual
@@ -46,8 +54,6 @@ build_staging_vault:
   image: docker:latest
   services:
     - docker:dind
-  variables:
-    DOCKER_DRIVER: overlay2
   script:
     - docker build -f docker/staging/Dockerfile.vault.staging -t "$CI_REGISTRY_IMAGE:staging-vault" .
   when: manual
@@ -57,8 +63,6 @@ build_staging_maintenance:
   image: docker:latest
   services:
     - docker:dind
-  variables:
-    DOCKER_DRIVER: overlay2
   script:
     - docker build -f docker/staging/Dockerfile.maintenance.staging -t "$CI_REGISTRY_IMAGE:staging-maintenance" .
   when: manual
