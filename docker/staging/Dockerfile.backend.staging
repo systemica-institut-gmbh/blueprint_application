@@ -1,16 +1,17 @@
-# Use node:20-alpine as the base image for arm64 architecture
-FROM arm64v8/node:20-alpine As base
+FROM node:20-alpine
 
-# Set the working directory to /usr/src/app
-WORKDIR /usr/src/app
+# Set the working directory
+WORKDIR /usr/src/app/backend
 
-# Install OS dependencies including build tools and libraries needed to build `re2` from source
-RUN apk add --no-cache \
+# Install build dependencies and global packages
+RUN apk update && \
+    apk add --no-cache \
     ttf-freefont \
     chromium \
     git \
     build-base \
     python3 \
+    py3-pip \
     automake \
     autoconf \
     libtool \
@@ -18,54 +19,17 @@ RUN apk add --no-cache \
     libstdc++ \
     libc6-compat
 
-# Set environment variable for Chromium path
-ENV CHROMIUM_PATH=/usr/bin/chromium-browser
-
-# Ensure Python is available in PATH
-ENV PYTHON /usr/bin/python3
-
-# Copy the entire project to the working directory
-COPY ../../ . 
-
-# Initialize and update submodules
-RUN git submodule update --init --recursive
-
-# Remove existing node_modules to avoid issues
-RUN rm -rf node_modules
-
-COPY ./backend/package.json /usr/src/app/backend/package.json
-COPY ./shared/package.json /usr/src/app/shared/package.json
-
-# Clean any existing re2 binaries to avoid architecture conflicts
-RUN rm -rf ./blueprint/backend/node_modules/re2/build/Release/re2.node
-
-# Install dependencies for each part of the project, ensuring re2 is built from source
-RUN cd ./blueprint/shared && npm install && npm install tsconfig-paths
-
 # Install global npm packages
-RUN npm install -g nodemon ts-node node-gyp tsconfig-paths
+RUN npm install -g nodemon ts-node node-gyp
 
-RUN cd ./shared && npm install
-RUN cd ./backend && npm install --build-from-source=re2 
-
-# Force rebuild of re2 from source during installation
-RUN cd ./blueprint/backend && npm install && npm rebuild re2 --build-from-source && npm install tsconfig-paths
-
-# Copy global TypeScript configuration file
-ADD ../../tsconfig.base.json .
-
-# Set work directory to backend and build the backend application
-WORKDIR /usr/src/app/backend
-RUN npm run build
-
-# Copy environment variables to the build output directory
-COPY ../../shared/.env.staging /usr/src/app/backend/dist/shared/.env.staging
-COPY ../../backend/.env.staging /usr/src/app/backend/dist/backend/.env.staging
-COPY ../../worker/.env.staging /usr/src/app/backend/dist/worker/.env.staging
-
-# Expose port 4000 for the application
+# Expose the port for the backend service
 EXPOSE 4000
 
-# Set final working directory to backend and start the application
-WORKDIR /usr/src/app/backend
-CMD ["npm", "start"]
+# Command to run the backend service in staging with ts-node for developer experience
+CMD sh -c "cd /usr/src/app/backend && npm install && \
+    cd /usr/src/app/blueprint/shared && npm install && \
+    cd /usr/src/app/blueprint/backend && npm install && \
+    npm rebuild re2 --build-from-source && \
+    cd /usr/src/app/shared && npm install && \
+    cd /usr/src/app/backend && npm install --build-from-source=re2 && \
+    npm run dev"
