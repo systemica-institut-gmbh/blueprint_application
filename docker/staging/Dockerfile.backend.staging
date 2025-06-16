@@ -1,5 +1,6 @@
 # Use node:20-alpine as the base image for arm64 architecture
-FROM arm64v8/node:20-alpine As base
+#FROM arm64v8/node:20-alpine As base
+FROM node:20-alpine As base
 
 # Set the working directory to /usr/src/app
 WORKDIR /usr/src/app

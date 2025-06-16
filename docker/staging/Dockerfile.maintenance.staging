@@ -1,5 +1,6 @@
 # Use node:20.8.1-alpine as the base image
-FROM arm64v8/node:20.8.1-alpine AS base
+#FROM arm64v8/node:20.8.1-alpine AS base
+FROM node:20.8.1-alpine AS base
 
 # Stage to install dependencies only when needed
 FROM base AS deps
