@@ -1,0 +1,40 @@
+# Use the latest Node.js (v23) Alpine image
+FROM node:23-alpine
+
+# Set the working directory
+WORKDIR /usr/src/app
+
+# Install build dependencies
+RUN apk add --no-cache python3 make g++ git
+
+# Copy package files first for better caching
+COPY ./frontend-shadcn/package*.json ./frontend-shadcn/
+COPY ./shared/package*.json ./shared/
+COPY ./blueprint/shared/package*.json ./blueprint/shared/
+COPY ./tsconfig.base.json ./
+
+# Install dependencies for all packages
+RUN cd ./blueprint/shared && npm install
+RUN cd ./shared && npm install  
+RUN cd ./frontend-shadcn && npm install
+
+# Copy only necessary source files
+COPY ./frontend-shadcn ./frontend-shadcn
+COPY ./shared ./shared
+COPY ./blueprint/shared ./blueprint/shared
+
+# Set working directory to frontend-shadcn
+WORKDIR /usr/src/app/frontend-shadcn
+
+# Build the application
+RUN npm run build
+
+# Set NODE_ENV to production for staging
+ENV NODE_ENV=production
+
+# Expose the port
+EXPOSE 3002
+
+# Start the production server with environment file handling at runtime
+CMD sh -c "if [ -f /usr/src/app/shared/.env.staging ]; then cp /usr/src/app/shared/.env.staging /usr/src/app/shared/.env.production; fi && \
+    npm start" 

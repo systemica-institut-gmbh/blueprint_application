@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ThemeProvider } from "@/components/shared/theme/theme-provider";
 import TanStackProvider from "@/contexts/Tanstack.context";
 import { Toaster } from "@/components/ui/sonner";
+import { BreadcrumbProvider } from "@/contexts/Breadcrumb.context";
 import "./globals.css";
 
 import { Inter } from "next/font/google";
@@ -17,6 +18,9 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "Blueprint Application",
   description: "Boilerplate for blueprint application",
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({
@@ -35,7 +39,11 @@ export default function RootLayout({
             disableTransitionOnChange
           >
             <Toaster />
-            <AuthProvider>{children}</AuthProvider>
+            <AuthProvider>
+              <BreadcrumbProvider excludeSegments={["dashboard"]}>
+                {children}
+              </BreadcrumbProvider>
+            </AuthProvider>
           </ThemeProvider>
         </TanStackProvider>
       </body>

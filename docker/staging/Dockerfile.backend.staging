@@ -22,50 +22,41 @@ RUN apk add --no-cache \
 ENV CHROMIUM_PATH=/usr/bin/chromium-browser
 
 # Ensure Python is available in PATH
-ENV PYTHON /usr/bin/python3
+ENV PYTHON=/usr/bin/python3
 
-# Copy the entire project to the working directory
-COPY ../../ . 
-
-# Initialize and update submodules
-RUN git submodule update --init --recursive
-
-# Remove existing node_modules to avoid issues
-RUN rm -rf node_modules
-
-COPY ./backend/package.json /usr/src/app/backend/package.json
-COPY ./shared/package.json /usr/src/app/shared/package.json
-
-# Clean any existing re2 binaries to avoid architecture conflicts
-RUN rm -rf ./blueprint/backend/node_modules/re2/build/Release/re2.node
+# Copy package files first for better caching
+COPY ./backend/package*.json ./backend/
+COPY ./shared/package*.json ./shared/
+COPY ./blueprint/backend/package*.json ./blueprint/backend/
+COPY ./blueprint/shared/package*.json ./blueprint/shared/
+COPY ./tsconfig.base.json ./
 
 # Install dependencies for each part of the project, ensuring re2 is built from source
-RUN cd ./blueprint/shared && npm install && npm install tsconfig-paths
-
-# Install global npm packages
-RUN npm install -g nodemon ts-node node-gyp tsconfig-paths
-
-RUN cd ./shared && npm install
-RUN cd ./backend && npm install --build-from-source=re2 
+RUN cd ./blueprint/shared && npm install
 
 # Force rebuild of re2 from source during installation
-RUN cd ./blueprint/backend && npm install && npm rebuild re2 --build-from-source && npm install tsconfig-paths
+RUN cd ./blueprint/backend && npm install && npm rebuild re2 --build-from-source
 
-# Copy global TypeScript configuration file
-ADD ../../tsconfig.base.json .
+RUN cd ./shared && npm install
+RUN cd ./backend && npm install --build-from-source=re2
+
+# Copy source files
+COPY ./backend ./backend
+COPY ./shared ./shared
+COPY ./blueprint ./blueprint
 
 # Set work directory to backend and build the backend application
 WORKDIR /usr/src/app/backend
 RUN npm run build
 
-# Copy environment variables to the build output directory
-COPY ../../shared/.env.staging /usr/src/app/backend/dist/shared/.env.staging
-COPY ../../backend/.env.staging /usr/src/app/backend/dist/backend/.env.staging
-COPY ../../worker/.env.staging /usr/src/app/backend/dist/worker/.env.staging
+# Set NODE_ENV to production for staging
+ENV NODE_ENV=production
 
 # Expose port 4000 for the application
 EXPOSE 4000
 
 # Set final working directory to backend and start the application
 WORKDIR /usr/src/app/backend
-CMD ["npm", "start"]
+CMD sh -c "if [ -f /usr/src/app/shared/.env.staging ]; then cp /usr/src/app/shared/.env.staging /usr/src/app/backend/dist/shared/.env.production; fi && \
+    if [ -f /usr/src/app/backend/.env.staging ]; then cp /usr/src/app/backend/.env.staging /usr/src/app/backend/dist/backend/.env.production; fi && \
+    npm start"

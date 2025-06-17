@@ -1,54 +1,40 @@
 # Use node:20.8.1-alpine as the base image
-FROM arm64v8/node:20.8.1-alpine AS base
+FROM node:20.8.1-alpine AS base
 
-# Stage to install dependencies only when needed
-FROM base AS deps
-
-# Install libc6-compat for compatibility with certain libraries
-RUN apk add --no-cache libc6-compat git
-
-# Set the working directory to /usr/src/app
+# Set the working directory
 WORKDIR /usr/src/app
 
-# Copy the entire project to the working directory
-COPY ../../ .
+# Install build dependencies
+RUN apk add --no-cache python3 make g++ git
 
-# Initialize and update submodules
-# RUN git submodule update --init --recursive
+# Copy package files first for better caching
+COPY ./maintenance/package*.json ./maintenance/
+COPY ./shared/package*.json ./shared/
+COPY ./blueprint/shared/package*.json ./blueprint/shared/
+COPY ./tsconfig.base.json ./
 
-# Install dependencies for blueprint shared
-RUN cd blueprint/shared && npm install
+# Install dependencies for all packages
+RUN cd ./blueprint/shared && npm install
+RUN cd ./shared && npm install  
+RUN cd ./maintenance && npm install
 
-# Install dependencies for shared
-RUN cd shared && npm install
+# Copy only necessary source files
+COPY ./maintenance ./maintenance
+COPY ./shared ./shared
+COPY ./blueprint/shared ./blueprint/shared
 
-# Install dependencies for blueprint frontend
-RUN cd blueprint/frontend && npm install
-
-# Install dependencies for maintenance
-RUN cd maintenance && npm install
-
-# Change to the maintenance directory and build the project
+# Set working directory to maintenance
 WORKDIR /usr/src/app/maintenance
+
+# Build the application
 RUN npm run build
 
-# Production image, copy all the files and set up the application
-FROM base AS runner
+# Set NODE_ENV to production for staging
+ENV NODE_ENV=production
 
-# Set the working directory to /usr/src/app/maintenance
-WORKDIR /usr/src/app/maintenance
+# Expose the port
+EXPOSE 3001
 
-# Copy built maintenance files and necessary files from the deps stage
-COPY --from=deps /usr/src/app/shared /usr/src/app/shared
-COPY --from=deps /usr/src/app/blueprint /usr/src/app/blueprint
-COPY --from=deps /usr/src/app/maintenance /usr/src/app/maintenance
-COPY --from=deps /usr/src/app/tsconfig.base.json /usr/src/app/tsconfig.base.json
-COPY --from=deps /usr/src/app/.gitmodules /usr/src/app/.gitmodules
-# Install dependencies
-RUN npm install
-
-# Expose port 3000
-EXPOSE 3000
-
-# Command to start the application
-CMD ["npm", "start"]
+# Start the production server with environment file handling at runtime
+CMD sh -c "if [ -f /usr/src/app/shared/.env.staging ]; then cp /usr/src/app/shared/.env.staging /usr/src/app/shared/.env.production; fi && \
+    npm start"

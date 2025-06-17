@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import UnderConstruction from "@blueprint/frontend/components/underConstruction/underConstruction";
+import UnderConstruction from "../components/underConstruction";
 
 /**
  * Landing component that displays the landing page content within the Layout component.
