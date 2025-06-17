@@ -1,6 +1,6 @@
 import type { Config } from "tailwindcss";
-import { themeFontSizes } from "../frontend/constants/fontSizes";
-import { themeColors } from "../frontend/constants/colorCodes";
+import { themeFontSizes } from "./constants/fontSizes";
+import { themeColors } from "./constants/colorCodes";
 
 const config: Config = {
   content: [

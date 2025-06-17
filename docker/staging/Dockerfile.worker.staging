@@ -1,9 +1,8 @@
-# Use node:20-alpine as the base image for arm64 architecture
-#FROM arm64v8/node:20-alpine As base
+# Use node:20-alpine as the base image
 FROM node:20-alpine As base
 
-# Set the working directory
-WORKDIR /usr/src/app/worker
+# Set the working directory to /usr/src/app
+WORKDIR /usr/src/app
 
 # Install build dependencies and global packages
 RUN apk update && \
@@ -21,14 +20,41 @@ RUN apk update && \
     libstdc++ \
     libc6-compat
 
-# Install global npm packages
-RUN npm install -g nodemon ts-node node-gyp
+# Set environment variable for Chromium path
+ENV CHROMIUM_PATH=/usr/bin/chromium-browser
 
-# Command to run the worker service in staging with ts-node for developer experience
-CMD sh -c "cd /usr/src/app/worker && npm install && \
-    cd /usr/src/app/blueprint/backend && npm install && \
-    npm rebuild re2 --build-from-source && \
-    cd /usr/src/app/blueprint/shared && npm install && \
-    cd /usr/src/app/blueprint/worker && npm install && \
-    cd /usr/src/app/shared && npm install && \
-    cd /usr/src/app/worker && npm run dev"
+# Copy package files first for better caching
+COPY ./worker/package*.json ./worker/
+COPY ./backend/package*.json ./backend/
+COPY ./shared/package*.json ./shared/
+COPY ./blueprint/backend/package*.json ./blueprint/backend/
+COPY ./blueprint/shared/package*.json ./blueprint/shared/
+COPY ./blueprint/worker/package*.json ./blueprint/worker/
+COPY ./tsconfig.base.json ./
+
+# Install dependencies for each part of the project, ensuring re2 is built from source
+RUN cd ./blueprint/shared && npm install
+RUN cd ./blueprint/backend && npm install && npm rebuild re2 --build-from-source
+RUN cd ./blueprint/worker && npm install
+RUN cd ./backend && npm install
+RUN cd ./shared && npm install
+RUN cd ./worker && npm install
+
+# Copy source files
+COPY ./worker ./worker
+COPY ./backend ./backend
+COPY ./shared ./shared
+COPY ./blueprint ./blueprint
+
+# Set work directory to worker and build the worker application
+WORKDIR /usr/src/app/worker
+RUN npm run build
+
+# Set NODE_ENV to production for staging
+ENV NODE_ENV=production
+
+# Set final working directory to worker and start the application
+WORKDIR /usr/src/app/worker
+CMD sh -c "if [ -f /usr/src/app/shared/.env.staging ]; then cp /usr/src/app/shared/.env.staging /usr/src/app/shared/.env.production; fi && \
+    if [ -f /usr/src/app/backend/.env.staging ]; then cp /usr/src/app/backend/.env.staging /usr/src/app/backend/.env.production; fi && \
+    npm start"

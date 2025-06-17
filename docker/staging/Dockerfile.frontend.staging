@@ -27,14 +27,20 @@ COPY ./shared ./shared
 COPY ./blueprint/shared ./blueprint/shared
 COPY ./blueprint/frontend ./blueprint/frontend
 
+# Copy staging environment files and rename them to .env.production
+COPY ./shared/.env.staging ./shared/.env.production
+
 # Set working directory to frontend
 WORKDIR /usr/src/app/frontend
 
 # Build the application
 RUN npm run build
 
+# Set NODE_ENV to production for staging
+ENV NODE_ENV=production
+
 # Expose the port
 EXPOSE 3000
 
 # Start the production server
-CMD ["npm", "run", "start"]
+CMD ["npm", "start"]

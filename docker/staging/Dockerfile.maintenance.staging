@@ -1,5 +1,4 @@
 # Use node:20.8.1-alpine as the base image
-#FROM arm64v8/node:20.8.1-alpine AS base
 FROM node:20.8.1-alpine AS base
 
 # Set the working directory
@@ -19,7 +18,7 @@ RUN cd ./blueprint/shared && npm install
 RUN cd ./shared && npm install  
 RUN cd ./maintenance && npm install
 
-# Copy only necessary source files (excluding node_modules thanks to .dockerignore)
+# Copy only necessary source files
 COPY ./maintenance ./maintenance
 COPY ./shared ./shared
 COPY ./blueprint/shared ./blueprint/shared
@@ -30,8 +29,12 @@ WORKDIR /usr/src/app/maintenance
 # Build the application
 RUN npm run build
 
+# Set NODE_ENV to production for staging
+ENV NODE_ENV=production
+
 # Expose the port
 EXPOSE 3001
 
-# Start the production server
-CMD ["npm", "run", "start"]
+# Start the production server with environment file handling at runtime
+CMD sh -c "if [ -f /usr/src/app/shared/.env.staging ]; then cp /usr/src/app/shared/.env.staging /usr/src/app/shared/.env.production; fi && \
+    npm start"

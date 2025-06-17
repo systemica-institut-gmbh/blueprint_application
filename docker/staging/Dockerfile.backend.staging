@@ -1,19 +1,16 @@
 # Use node:20-alpine as the base image for arm64 architecture
-#FROM arm64v8/node:20-alpine As base
 FROM node:20-alpine As base
 
-# Set the working directory
-WORKDIR /usr/src/app/backend
+# Set the working directory to /usr/src/app
+WORKDIR /usr/src/app
 
-# Install build dependencies and global packages
-RUN apk update && \
-    apk add --no-cache \
+# Install OS dependencies including build tools and libraries needed to build `re2` from source
+RUN apk add --no-cache \
     ttf-freefont \
     chromium \
     git \
     build-base \
     python3 \
-    py3-pip \
     automake \
     autoconf \
     libtool \
@@ -21,17 +18,45 @@ RUN apk update && \
     libstdc++ \
     libc6-compat
 
-# Install global npm packages
-RUN npm install -g nodemon ts-node node-gyp
+# Set environment variable for Chromium path
+ENV CHROMIUM_PATH=/usr/bin/chromium-browser
 
-# Expose the port for the backend service
+# Ensure Python is available in PATH
+ENV PYTHON=/usr/bin/python3
+
+# Copy package files first for better caching
+COPY ./backend/package*.json ./backend/
+COPY ./shared/package*.json ./shared/
+COPY ./blueprint/backend/package*.json ./blueprint/backend/
+COPY ./blueprint/shared/package*.json ./blueprint/shared/
+COPY ./tsconfig.base.json ./
+
+# Install dependencies for each part of the project, ensuring re2 is built from source
+RUN cd ./blueprint/shared && npm install
+
+# Force rebuild of re2 from source during installation
+RUN cd ./blueprint/backend && npm install && npm rebuild re2 --build-from-source
+
+RUN cd ./shared && npm install
+RUN cd ./backend && npm install --build-from-source=re2
+
+# Copy source files
+COPY ./backend ./backend
+COPY ./shared ./shared
+COPY ./blueprint ./blueprint
+
+# Set work directory to backend and build the backend application
+WORKDIR /usr/src/app/backend
+RUN npm run build
+
+# Set NODE_ENV to production for staging
+ENV NODE_ENV=production
+
+# Expose port 4000 for the application
 EXPOSE 4000
 
-# Command to run the backend service in staging with ts-node for developer experience
-CMD sh -c "cd /usr/src/app/backend && npm install && \
-    cd /usr/src/app/blueprint/shared && npm install && \
-    cd /usr/src/app/blueprint/backend && npm install && \
-    npm rebuild re2 --build-from-source && \
-    cd /usr/src/app/shared && npm install && \
-    cd /usr/src/app/backend && npm install --build-from-source=re2 && \
-    npm run dev"
+# Set final working directory to backend and start the application
+WORKDIR /usr/src/app/backend
+CMD sh -c "if [ -f /usr/src/app/shared/.env.staging ]; then cp /usr/src/app/shared/.env.staging /usr/src/app/backend/dist/shared/.env.production; fi && \
+    if [ -f /usr/src/app/backend/.env.staging ]; then cp /usr/src/app/backend/.env.staging /usr/src/app/backend/dist/backend/.env.production; fi && \
+    npm start"
