@@ -2,14 +2,13 @@
 
 import {
   Home,
-  // Settings,
   Package,
   ReceiptText,
   NotebookPen,
   Settings,
+  Tickets,
 } from "lucide-react";
 import { AppSidebar } from "@/components/portal/sidebar/sidebar";
-import H1 from "@/components/portal/typography/h1";
 import Image from "next/image";
 
 const groups = [
@@ -35,9 +34,9 @@ const groups = [
       },
       {
         title: "Coupons",
-        icon: Package,
-        url: "/dashboard/coupon",
-        paths: ["/dashboard/coupon"],
+        icon: Tickets,
+        url: "/dashboard/coupons",
+        paths: ["/dashboard/coupons"],
       },
       {
         title: "Billing",
