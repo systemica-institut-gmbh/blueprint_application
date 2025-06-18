@@ -17,9 +17,6 @@ COPY /blueprint/shared/tsconfig.json ./blueprint/shared/tsconfig.json
 # Copy package.json to dist and build
 RUN cd ./blueprint/shared
 
-# Copy environment file to the correct location
-COPY /shared/.env.staging /.env.production
-
 # Make the unseal script executable
 RUN chmod +x ./blueprint/shared/scripts/vault/unsealVault.ts
 
