@@ -4,7 +4,7 @@
   "main": "dist/worker/index.js",
   "scripts": {
     "dev": "nodemon --watch api --exec ts-node ./index.ts",
-    "build": "tsc -b && tsc-alias && node ../shared/scripts/merge.js",
+    "build": "tsc -b && tsc-alias",
     "start": "node ../dist/worker/index.js"
   },
   "keywords": [],
