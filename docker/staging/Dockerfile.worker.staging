@@ -1,5 +1,5 @@
 # Use node:20-alpine as the base image for arm64 architecture
-FROM arm64v8/node:20-alpine AS base
+FROM node:20.8.1-alpine AS base
 
 # Set the working directory to /usr/src/app
 WORKDIR /usr/src/app
@@ -9,13 +9,7 @@ RUN apk update && \
     apk add --no-cache \
     ttf-freefont \
     chromium \
-    git \
     build-base \
-    python3 \
-    py3-pip \
-    automake \
-    autoconf \
-    libtool \
     linux-headers \
     libstdc++ \
     libc6-compat
