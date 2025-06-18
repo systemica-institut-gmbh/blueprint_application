@@ -7,6 +7,7 @@ import "./globals.css";
 
 import { Inter } from "next/font/google";
 import { AuthProvider } from "@/contexts/Auth.context";
+import { ProfileProvider } from "@/contexts/Profile.context";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -40,9 +41,11 @@ export default function RootLayout({
           >
             <Toaster />
             <AuthProvider>
-              <BreadcrumbProvider excludeSegments={["dashboard"]}>
-                {children}
-              </BreadcrumbProvider>
+              <ProfileProvider>
+                <BreadcrumbProvider excludeSegments={["dashboard"]}>
+                  {children}
+                </BreadcrumbProvider>
+              </ProfileProvider>
             </AuthProvider>
           </ThemeProvider>
         </TanStackProvider>
