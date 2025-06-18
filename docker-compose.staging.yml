@@ -2,27 +2,23 @@ name: blueprint-application-staging
 
 services:
   maintenance:
-    container_name: maintenance
-    platform: "linux/arm64"
+    container_name: maintenance-staging
     build:
       context: .
       dockerfile: ./docker/staging/Dockerfile.maintenance.staging
     ports:
       - 3001:3001
-    depends_on:
-      - backend
     networks:
-      - blueprint-application
+      - blueprint-application-staging
     volumes:
-      - ./maintenance/public:/usr/src/app/maintenance/public
-      - /usr/src/app/maintenance/node_modules
+      - ./shared/.env.staging:/usr/src/app/shared/.env.production
     environment:
-      - WATCHPACK_POLLING=true
-    restart: on-failure
+      - NODE_ENV=production
+      - PORT=3001
+    restart: always
 
   frontend:
-    container_name: frontend
-    platform: "linux/arm64"
+    container_name: frontend-staging
     build:
       context: .
       dockerfile: ./docker/staging/Dockerfile.frontend.staging
@@ -31,18 +27,33 @@ services:
     depends_on:
       - backend
     networks:
-      - blueprint-application
+      - blueprint-application-staging
     volumes:
-      - ./:/usr/src/app
-      - /usr/src/app/frontend/node_modules
-      - ./frontend/public:/usr/src/app/frontend/public
+      - ./shared/.env.staging:/usr/src/app/shared/.env.production
     environment:
-      - WATCHPACK_POLLING=true
+      - NODE_ENV=production
+    restart: on-failure
+
+  frontend-shadcn:
+    container_name: frontend-shadcn-staging
+    build:
+      context: .
+      dockerfile: ./docker/staging/Dockerfile.frontend-shadcn.staging
+    ports:
+      - 3002:3002
+    depends_on:
+      - backend
+    networks:
+      - blueprint-application-staging
+    volumes:
+      - ./shared/.env.staging:/usr/src/app/shared/.env.production
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
     restart: on-failure
 
   backend:
-    container_name: backend
-    platform: "linux/arm64"
+    container_name: backend-staging
     build:
       context: .
       dockerfile: ./docker/staging/Dockerfile.backend.staging
@@ -55,153 +66,168 @@ services:
         condition: service_started
       dragonfly:
         condition: service_started
+    networks:
+      - blueprint-application-staging
+    volumes:
+      - ./shared/.env.staging:/usr/src/app/shared/.env.production
+      - ./backend/.env.staging:/usr/src/app/backend/.env.production
     environment:
-      - VAULT_ADDR=http://vault:8200
+      - NODE_ENV=production
       - REDIS_HOST=dragonfly
       - REDIS_PASSWORD=changeme
-      - REDIS_PORT=6379
-      - DB_URL_DEVELOPMENT=mongodb://mongodb:27017/blueprint_dev
-      - DB_URL=mongodb://mongodb:27017/blueprint
-      - NODE_ENV=staging
-    networks:
-      - blueprint-application
-    volumes:
-      - /usr/src/app/backend/node_modules
-      - /usr/src/app/shared/node_modules
-      - /usr/src/app/blueprint/node_modules
-      - /usr/src/app/blueprint/backend/node_modules
-      - /usr/src/app/blueprint/shared/node_modules
-      - ./frontend/public:/usr/src/app/frontend/public
-      - ./backend/.env.staging:/usr/src/app/backend/dist/backend/.env.staging
-      - ./shared/.env.staging:/usr/src/app/backend/dist/shared/.env.staging
+      - VAULT_ADDR=http://vault:8200
     restart: on-failure
 
   worker:
-    image: worker
-    platform: "linux/arm64"
+    image: worker-staging
     deploy:
       mode: replicated
-      replicas: 1
+      replicas: 2 # increased for staging
     build:
       context: .
       dockerfile: ./docker/staging/Dockerfile.worker.staging
     depends_on:
       vault:
-        condition: service_healthy # Only start backend when Vault is healthy
+        condition: service_healthy # Only start worker when Vault is healthy
       mongodb1:
         condition: service_started
       dragonfly:
         condition: service_started
     networks:
-      - blueprint-application
+      - blueprint-application-staging
     volumes:
-      - ./tsconfig.base.json:/usr/src/app/tsconfig.base.json
-      - ./blueprint/backend:/usr/src/app/blueprint/backend
-      - ./blueprint/shared:/usr/src/app/blueprint/shared
-      - ./blueprint/worker:/usr/src/app/blueprint/worker
-      - ./backend:/usr/src/app/backend
-      - ./shared:/usr/src/app/shared
-      - ./worker:/usr/src/app/worker
-      - /usr/src/app/backend/node_modules
-      - /usr/src/app/shared/node_modules
-      - /usr/src/app/worker/node_modules
+      - ./shared/.env.staging:/usr/src/app/shared/.env.production
+      - ./backend/.env.staging:/usr/src/app/backend/.env.production
     environment:
-      - NODE_ENV=staging
+      - NODE_ENV=production
       - REDIS_HOST=dragonfly
       - REDIS_PASSWORD=changeme
       - VAULT_ADDR=http://vault:8200
     restart: on-failure
 
   mongodb1:
-    container_name: mongodb1
+    container_name: mongodb1-staging
     image: mongo:7.0.0
-    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27017"]
+    command:
+      [
+        "--replSet",
+        "rs0",
+        "--bind_ip_all",
+        "--port",
+        "27017",
+        "--quiet",
+        "--logpath",
+        "/dev/null",
+      ]
     ports:
       - 27017:27017
     networks:
-      - blueprint-application
+      - blueprint-application-staging
     healthcheck:
-      test: echo "try { rs.status() } catch (err) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongodb1:27017',priority:1},{_id:1,host:'mongodb2:27018',priority:0.5},{_id:2,host:'mongodb3:27019',priority:0.5}]}) }" | mongosh --port 27017 --quiet
+      test: echo "try { rs.status() } catch (err) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongodb1-staging:27017',priority:1},{_id:1,host:'mongodb2-staging:27018',priority:0.5},{_id:2,host:'mongodb3-staging:27019',priority:0.5}]}) }" | mongosh --port 27017 --quiet
       interval: 5s
       timeout: 30s
       start_period: 0s
       start_interval: 1s
       retries: 30
     volumes:
-      - ./data/mongodb1_data:/data/db
-      - ./data/mongodb1_config:/data/configdb
+      - ./data/staging/mongodb1_data:/data/db
+      - ./data/staging/mongodb1_config:/data/configdb
 
   mongodb2:
-    container_name: mongodb2
+    container_name: mongodb2-staging
     image: mongo:7.0.0
-    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27018"]
+    command:
+      [
+        "--replSet",
+        "rs0",
+        "--bind_ip_all",
+        "--port",
+        "27018",
+        "--quiet",
+        "--logpath",
+        "/dev/null",
+      ]
     ports:
       - 27018:27018
     networks:
-      - blueprint-application
+      - blueprint-application-staging
     volumes:
-      - ./data/mongodb2_data:/data/db
-      - ./data/mongodb2_config:/data/configdb
+      - ./data/staging/mongodb2_data:/data/db
+      - ./data/staging/mongodb2_config:/data/configdb
+    depends_on:
+      - mongodb1
 
   mongodb3:
-    container_name: mongodb3
+    container_name: mongodb3-staging
     image: mongo:7.0.0
-    command: ["--replSet", "rs0", "--bind_ip_all", "--port", "27019"]
+    command:
+      [
+        "--replSet",
+        "rs0",
+        "--bind_ip_all",
+        "--port",
+        "27019",
+        "--quiet",
+        "--logpath",
+        "/dev/null",
+      ]
     ports:
       - 27019:27019
     networks:
-      - blueprint-application
+      - blueprint-application-staging
     volumes:
-      - ./data/mongodb3_data:/data/db
-      - ./data/mongodb3_data:/data/configdb
+      - ./data/staging/mongodb3_data:/data/db
+      - ./data/staging/mongodb3_config:/data/configdb
+    depends_on:
+      - mongodb1
 
   dragonfly:
-    container_name: dragonfly
-    platform: "linux/arm64"
+    container_name: dragonfly-staging
     image: docker.dragonflydb.io/dragonflydb/dragonfly:latest
     restart: always
     ports:
-      - 6380:6379
+      - 6379:6379
     networks:
-      - blueprint-application
+      - blueprint-application-staging
     command: dragonfly --flagfile=/etc/dragonfly/dragonfly.flags
     volumes:
       - ./shared/config/dragonfly/dragonfly.staging.flags:/etc/dragonfly/dragonfly.flags
-      - ./data/dragonfly_staging_data:/data
+      - ./data/staging/dragonfly_data:/data
 
   vault:
-    container_name: vault
+    container_name: vault-staging
     build:
       context: .
       dockerfile: ./docker/staging/Dockerfile.vault.staging
     volumes:
-      - ./shared/.env.staging:/blueprint/dist/shared/.env.staging
-      - ./shared/config/vault/secrets:/blueprint/dist/shared/config/vault/secrets/
-      - ./shared/config/vault/vault.hcl:/vault/config/vault.hcl
-      - ./shared/config/vault/db:/vault/file
+      - ./shared/.env.staging:/shared/.env.production
+      - ./shared/config/vault/staging/secrets:/shared/config/vault/secrets/
+      - ./shared/config/vault/staging/vault.staging.hcl:/vault/config/vault.hcl
+      - ./shared/config/vault/staging/db:/vault/file
       - /blueprint/shared/node_modules
     environment:
       - VAULT_ADDR=http://vault:8200
-      - NODE_ENV=staging
+      - NODE_ENV=production
     ports:
       - "8200:8200"
       - "8201:8201"
     cap_add:
       - IPC_LOCK
     networks:
-      - blueprint-application
+      - blueprint-application-staging
     healthcheck:
       test:
         [
           "CMD",
           "curl",
           "-f",
-          "http://vault:8200/v1/sys/health?standbyok=true&sealed=false",
+          "http://localhost:8200/v1/sys/health?standbyok=true&sealed=false",
         ]
       interval: 10s
       timeout: 5s
       retries: 5
 
 networks:
-  blueprint-application:
+  blueprint-application-staging:
     driver: bridge

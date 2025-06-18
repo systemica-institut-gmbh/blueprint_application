@@ -29,16 +29,40 @@ export const initSwaggerUI = async (): Promise<express.Router> => {
         "OpenAPI documentation file not found, attempting to generate it..."
       );
       try {
-        // Import and run the openApiGenerator
-        const { default: generateOpenApiDocs } = await import(
-          "../../../swagger/openApiGenerator"
-        );
+        // Use require instead of dynamic import to avoid TypeScript compile-time path checking
+        let openApiGeneratorPath;
+
+        // Try different possible paths for the openApiGenerator
+        const possiblePaths = [
+          path.join(__dirname, "../../../swagger/openApiGenerator"),
+          path.join(__dirname, "../../../../swagger/openApiGenerator"),
+          path.join(process.cwd(), "swagger/openApiGenerator"),
+          path.join(process.cwd(), "../swagger/openApiGenerator"),
+        ];
+
+        let generateOpenApiDocs;
+        for (const tryPath of possiblePaths) {
+          try {
+            const openApiModule = require(tryPath);
+            generateOpenApiDocs = openApiModule.default || openApiModule;
+            logger.info(`Found OpenAPI generator at: ${tryPath}`);
+            break;
+          } catch (pathError) {
+            // Continue to next path
+            continue;
+          }
+        }
+
+        if (!generateOpenApiDocs) {
+          throw new Error("Could not locate OpenAPI generator module");
+        }
+
         await generateOpenApiDocs();
         logger.info("Successfully generated OpenAPI documentation");
       } catch (genError) {
         logger.error("Error generating OpenAPI documentation:", genError);
         logger.error(
-          "Please run the OpenAPI generator manually using 'ts-node swagger/openApiGenerator.ts'"
+          "Swagger UI will not be available. Please check the openApiGenerator module."
         );
         // Return empty router if we can't generate the docs
         return swaggerRouter;
