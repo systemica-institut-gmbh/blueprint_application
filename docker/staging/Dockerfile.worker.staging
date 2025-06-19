@@ -19,36 +19,35 @@ ENV CHROMIUM_PATH=/usr/bin/chromium-browser
 
 # Copy package files first for better caching
 COPY ./worker/package*.json ./worker/
-COPY ./backend/package*.json ./backend/
 COPY ./shared/package*.json ./shared/
-COPY ./blueprint/backend/package*.json ./blueprint/backend/
 COPY ./blueprint/shared/package*.json ./blueprint/shared/
 COPY ./blueprint/worker/package*.json ./blueprint/worker/
 COPY ./tsconfig.base.json ./
 
+# Configure npm for better network resilience and skip browser downloads
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+ENV npm_config_registry=https://registry.npmjs.org/
+ENV npm_config_timeout=300000
+ENV npm_config_retries=3
+
 # Install dependencies for each part of the project, ensuring re2 is built from source
-RUN cd ./blueprint/shared && npm install
-RUN cd ./blueprint/backend && npm install
-RUN cd ./blueprint/worker && npm install
-RUN cd ./backend && npm install
-RUN cd ./shared && npm install
-RUN cd ./worker && npm install
+RUN cd ./blueprint/shared && npm install --verbose
+RUN cd ./blueprint/worker && npm install --verbose
+RUN cd ./shared && npm install --verbose
+RUN cd ./worker && npm install --verbose
 
 # Copy source files
 COPY ./worker ./worker
-COPY ./backend ./backend
 COPY ./shared ./shared
-COPY ./blueprint ./blueprint
-
-# Set work directory to worker and build the worker application
-WORKDIR /usr/src/app/worker
-RUN npm run build
+COPY ./blueprint/shared ./blueprint/shared
+COPY ./blueprint/worker ./blueprint/worker
 
 # Set NODE_ENV to production for staging
 ENV NODE_ENV=production
 
-# Set final working directory to worker and start the application
+# Set work directory to blueprint worker and build the worker application
 WORKDIR /usr/src/app/worker
-CMD sh -c "if [ -f /usr/src/app/shared/.env.staging ]; then cp /usr/src/app/shared/.env.staging /usr/src/app/shared/.env.production; fi && \
-    if [ -f /usr/src/app/backend/.env.staging ]; then cp /usr/src/app/backend/.env.staging /usr/src/app/backend/.env.production; fi && \
-    npm start"
+RUN npm run build
+
+CMD ["npm", "start"]

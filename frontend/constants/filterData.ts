@@ -49,5 +49,5 @@ export const invoiceStatusDropdownData = [
 export const productTypeDropdownData = [
   { value: IProductTypeEnum.SUBSCRIPTION, label: "Subscription" },
   { value: IProductTypeEnum.ADHOC, label: "Ad Hoc" },
-  { value: IProductTypeEnum.SUMMARY, label: "Summary" },
+  { value: IProductTypeEnum.POSTPAID, label: "Postpaid" },
 ];

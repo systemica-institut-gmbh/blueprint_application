@@ -79,7 +79,6 @@ services:
     restart: on-failure
 
   worker:
-    image: worker-staging
     deploy:
       mode: replicated
       replicas: 2 # increased for staging

@@ -22,9 +22,9 @@ async function setupDevContainer(): Promise<void> {
       "✅ Node modules installation completed\n"
     );
 
-        // Step 2: Duplicate environment files
+    // Step 2: Duplicate environment files
     console.log("\x1b[36m%s\x1b[0m", "🔧 Setting up environment files...");
-    
+
     const projectRoot = join(__dirname, "..");
 
     // Environment files to duplicate
