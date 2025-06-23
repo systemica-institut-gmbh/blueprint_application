@@ -9,7 +9,7 @@ import {
   PageSettingValues,
 } from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { urlToFile } from "@blueprint/shared/utils/urlToFile";
+import { urlToFile } from "@blueprint/shared/utils/file/urlToFile";
 import Kit from "views/cms/kit";
 import { CMSContext } from "context/cms.context";
 import { getByIdService } from "services/cms/cmsService";

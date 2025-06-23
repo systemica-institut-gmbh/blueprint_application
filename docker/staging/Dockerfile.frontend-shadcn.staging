@@ -11,15 +11,18 @@ RUN apk add --no-cache python3 make g++ git
 COPY ./frontend-shadcn/package*.json ./frontend-shadcn/
 COPY ./shared/package*.json ./shared/
 COPY ./blueprint/shared/package*.json ./blueprint/shared/
+COPY ./blueprint/frontend-shadcn/package*.json ./blueprint/frontend-shadcn/
 COPY ./tsconfig.base.json ./
 
 # Install dependencies for all packages
 RUN cd ./blueprint/shared && npm install
 RUN cd ./shared && npm install  
 RUN cd ./frontend-shadcn && npm install
+RUN cd ./blueprint/frontend-shadcn && npm install
 
 # Copy only necessary source files
 COPY ./frontend-shadcn ./frontend-shadcn
+COPY ./blueprint/frontend-shadcn ./blueprint/frontend-shadcn
 COPY ./shared ./shared
 COPY ./blueprint/shared ./blueprint/shared
 
@@ -36,5 +39,4 @@ ENV NODE_ENV=production
 EXPOSE 3002
 
 # Start the production server with environment file handling at runtime
-CMD sh -c "if [ -f /usr/src/app/shared/.env.staging ]; then cp /usr/src/app/shared/.env.staging /usr/src/app/shared/.env.production; fi && \
-    npm start" 
+CMD sh -c "npm start" 

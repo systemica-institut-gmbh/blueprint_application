@@ -7,7 +7,7 @@ import {
   PageJsonItem,
   PictureProps,
 } from "@blueprint/shared/interfaces/cms/cmsInterface";
-import { getMimeTypeFromExtension } from "@blueprint/shared/utils/getMimeTypeExtension";
+import { getMimeTypeFromExtension } from "@blueprint/shared/utils/file/getMimeTypeExtension";
 import {
   DeleteIcon,
   SettingsIcon,

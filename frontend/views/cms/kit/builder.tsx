@@ -9,7 +9,7 @@ import {
   PageSettingValues,
 } from "@blueprint/shared/interfaces/cms/cmsInterface";
 import { CMSState } from "@blueprint/shared/interfaces/contextInterface";
-import fileToBase64 from "@blueprint/shared/utils/fileToBase64";
+import fileToBase64 from "@blueprint/shared/utils/file/fileToBase64";
 import { themeMessages } from "@blueprint/shared/constants";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
