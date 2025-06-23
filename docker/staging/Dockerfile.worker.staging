@@ -46,7 +46,7 @@ COPY ./blueprint/worker ./blueprint/worker
 # Set NODE_ENV to production for staging
 ENV NODE_ENV=production
 
-# Set work directory to blueprint worker and build the worker application
+# Build the worker application from the worker directory
 WORKDIR /usr/src/app/worker
 RUN npm run build
 
