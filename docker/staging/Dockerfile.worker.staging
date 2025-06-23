@@ -17,19 +17,19 @@ RUN apk update && \
 # Set environment variable for Chromium path
 ENV CHROMIUM_PATH=/usr/bin/chromium-browser
 
-# Copy package files first for better caching
-COPY ./worker/package*.json ./worker/
-COPY ./shared/package*.json ./shared/
-COPY ./blueprint/shared/package*.json ./blueprint/shared/
-COPY ./blueprint/worker/package*.json ./blueprint/worker/
-COPY ./tsconfig.base.json ./
-
 # Configure npm for better network resilience and skip browser downloads
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 ENV npm_config_registry=https://registry.npmjs.org/
 ENV npm_config_timeout=300000
 ENV npm_config_retries=3
+
+# Copy package files first for better caching
+COPY ./blueprint/worker/package*.json ./blueprint/worker/
+COPY ./blueprint/shared/package*.json ./blueprint/shared/
+COPY ./worker/package*.json ./worker/
+COPY ./shared/package*.json ./shared/
+COPY ./tsconfig.base.json ./
 
 # Install dependencies for each part of the project, ensuring re2 is built from source
 RUN cd ./blueprint/shared && npm install --verbose
@@ -50,4 +50,7 @@ ENV NODE_ENV=production
 WORKDIR /usr/src/app/worker
 RUN npm run build
 
-CMD ["npm", "start"]
+# Set NODE_PATH for better module resolution at runtime
+ENV NODE_PATH=/usr/src/app/blueprint/shared/node_modules:/usr/src/app/blueprint/worker/node_modules:/usr/src/app/shared/node_modules:/usr/src/app/worker/node_modules:/usr/src/app/node_modules
+
+CMD ["sh", "-c", "export NODE_PATH=/usr/src/app/blueprint/shared/node_modules:/usr/src/app/blueprint/worker/node_modules:/usr/src/app/shared/node_modules:/usr/src/app/worker/node_modules:/usr/src/app/node_modules && npm start"]
