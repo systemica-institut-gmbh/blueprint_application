@@ -7,7 +7,10 @@ const nextConfig: NextConfig = {
       root: "..",
       resolveAlias: {
         "@blueprint/frontend-shadcn/*": "../blueprint/frontend-shadcn/*",
-        "@tanstack/react-query": "../blueprint/frontend-shadcn/node_modules/@tanstack/react-query",
+        "@tanstack/react-query":
+          "../blueprint/frontend-shadcn/node_modules/@tanstack/react-query",
+        "@blueprint/shared/*": "../blueprint/shared/*",
+        "@shared/*": "../shared/*",
       },
     },
     optimizePackageImports: ["../blueprint/frontend-shadcn/*"],
