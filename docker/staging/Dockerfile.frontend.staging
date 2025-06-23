@@ -27,9 +27,6 @@ COPY ./shared ./shared
 COPY ./blueprint/shared ./blueprint/shared
 COPY ./blueprint/frontend ./blueprint/frontend
 
-# Copy staging environment files and rename them to .env.production
-COPY ./shared/.env.staging ./shared/.env.production
-
 # Set working directory to frontend
 WORKDIR /usr/src/app/frontend
 

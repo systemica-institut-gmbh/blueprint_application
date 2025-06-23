@@ -38,7 +38,7 @@ import {
 } from "@blueprint/frontend/services/ticket/ticketService";
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
 import { UserSettingValues } from "@blueprint/shared/interfaces/user/userInterface";
-import fileToBase64 from "@blueprint/shared/utils/fileToBase64";
+import fileToBase64 from "@blueprint/shared/utils/file/fileToBase64";
 import { updateUserDetailsService } from "@blueprint/frontend/services/user/userService";
 import {
   getAllUserAndAnonUsers,

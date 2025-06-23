@@ -9,7 +9,7 @@ import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponse
 import { HookFormProvider } from "@blueprint/frontend/components/hookForm/hookForm";
 import Toast, { toast } from "@blueprint/frontend/components/toast/toast";
 import { UserSettingValues } from "@blueprint/shared/interfaces/user/userInterface";
-import fileToBase64 from "@blueprint/shared/utils/fileToBase64";
+import fileToBase64 from "@blueprint/shared/utils/file/fileToBase64";
 import PrivateRoute from "components/privateRoute/privateRoute";
 import { AdminLayout } from "components/layout/layout";
 import KontakDatenForm from "views/userSettings/kontakDaten";

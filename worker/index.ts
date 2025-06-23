@@ -1,4 +1,3 @@
-import { Multer } from "multer";
 import { loadConfig } from "@blueprint/shared/utils/env/loadConfig";
 loadConfig(__dirname); // Load worker/.env last
 loadConfig(__dirname, "..", "shared"); // Load shared/.env
@@ -11,7 +10,7 @@ import logger from "@blueprint/shared/utils/logging/logger";
 import "@shared/config/email/emailConfig";
 
 // Load environment variables from .env file
-
+console.log("Worker started");
 declare global {
   namespace Express {
     interface Request {

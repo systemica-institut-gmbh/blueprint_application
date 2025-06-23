@@ -1,0 +1,2 @@
+# all env files pattern, just to automate agent workflow (privacy mode must be enabled) 
+!.env.*

@@ -1,34 +1,38 @@
-import { Dispatch, SetStateAction, useEffect, useState } from "react";
-import { AxiosError } from "axios";
-import { useRouter } from "next/navigation";
+import { Dispatch, SetStateAction, useEffect } from "react";
+// import { AxiosError } from "axios";
+// import { useRouter } from "next/navigation";
 import ButtonPrimary from "@blueprint/frontend/components/button/buttonPrimary";
 import GoogleButton from "@blueprint/frontend/components/googleButton/googleButton";
 import { useFormContext } from "@blueprint/frontend/components/hookForm/hookForm";
-import AuthEmailStep from "@blueprint/frontend/components/auth/authEmailStep";
-import VerifyEmailStep from "@blueprint/frontend/components/auth/verifyEmailStep";
-import PassKeyStep from "@blueprint/frontend/components/auth/passkeyStep";
-import PasswordStep from "@blueprint/frontend/components/auth/passwordStep";
-import PersonalInfoStep from "@blueprint/frontend/components/auth/personalInfoStep";
-import RecoveryPhraseStep from "@blueprint/frontend/components/auth/recoveryPhraseStep";
-import TermsAndPrivacyStep from "@blueprint/frontend/components/auth/termsAndPrivacyStep";
-import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
-import { OAuthSuccess } from "@blueprint/shared/interfaces/generalInterface";
+// import AuthEmailStep from "@blueprint/frontend/components/auth/authEmailStep";
+// import VerifyEmailStep from "@blueprint/frontend/components/auth/verifyEmailStep";
+// import PassKeyStep from "@blueprint/frontend/components/auth/passkeyStep";
+// import PasswordStep from "@blueprint/frontend/components/auth/passwordStep";
+// import PersonalInfoStep from "@blueprint/frontend/components/auth/personalInfoStep";
+// import RecoveryPhraseStep from "@blueprint/frontend/components/auth/recoveryPhraseStep";
+// import TermsAndPrivacyStep from "@blueprint/frontend/components/auth/termsAndPrivacyStep";
+// import { errorResponseApiHandler } from "@blueprint/frontend/utils/errorResponseApiHandler";
+// import { OAuthSuccess } from "@blueprint/shared/interfaces/generalInterface";
 import { themeInputSizes } from "@blueprint/frontend/constants/inputSizes";
-import { generateAuthOptionService } from "@blueprint/frontend/services/auth/passkeyService";
-import { RegistrationResponseJSON, startRegistration } from '@simplewebauthn/browser';
+// import { generateAuthOptionService } from "@blueprint/frontend/services/auth/passkeyService";
+// import { RegistrationResponseJSON, startRegistration } from '@simplewebauthn/browser';
 
 interface SignInStepsProps {
-    step: number;
-    setStep: Dispatch<SetStateAction<number>>;
-    passKey: boolean;
-    setPassKey: Dispatch<SetStateAction<boolean>>;
-    handleRegisterSuccess: (response: OAuthSuccess) => Promise<boolean | undefined>;
-    registrationData: { [key: string]: string | number };
-    setRegistrationData: Dispatch<SetStateAction<{ [key: string]: string | number }>>;
-    registerFormHandlers: (setError: (name: string, error: { type: string; message: string }) => void) => void;
-    isCodeDownloaded: number;
-    setIscodeDownloaded: Dispatch<SetStateAction<number>>;
-    setPasskeyResponse: React.Dispatch<React.SetStateAction<RegistrationResponseJSON | undefined>>;
+  step: number;
+  setStep: Dispatch<SetStateAction<number>>;
+  passKey: boolean;
+  setPassKey: Dispatch<SetStateAction<boolean>>;
+  handleRegisterSuccess: (response: unknown) => Promise<boolean | undefined>;
+  registrationData: { [key: string]: string | number };
+  setRegistrationData: Dispatch<
+    SetStateAction<{ [key: string]: string | number }>
+  >;
+  registerFormHandlers: (
+    setError: (name: string, error: { type: string; message: string }) => void
+  ) => void;
+  isCodeDownloaded: number;
+  setIscodeDownloaded: Dispatch<SetStateAction<number>>;
+  setPasskeyResponse: React.Dispatch<React.SetStateAction<unknown | undefined>>;
 }
 
 /**
@@ -37,157 +41,166 @@ interface SignInStepsProps {
  * @returns {JSX.Element} The rendered step component.
  */
 const SignInSteps: React.FC<SignInStepsProps> = ({
-    step,
-    setStep,
-    passKey,
-    setPassKey,
-    handleRegisterSuccess,
-    registrationData,
-    setRegistrationData,
-    registerFormHandlers,
-    isCodeDownloaded,
-    setIscodeDownloaded,
-    setPasskeyResponse
+  step,
+  // setStep,
+  passKey,
+  // setPassKey,
+  handleRegisterSuccess,
+  registrationData,
+  // setRegistrationData,
+  registerFormHandlers,
+  // isCodeDownloaded,
+  // setIscodeDownloaded,
+  // setPasskeyResponse
 }) => {
-    const router = useRouter(); // Initialize Next.js router for navigation
+  // const router = useRouter(); // Initialize Next.js router for navigation
 
-    const baseUrl = window.location.origin
+  // const baseUrl = window.location.origin
 
-    // Extract functions from useFormContext to manage form state and validation
-    const { reset, watch, getValues, setError, clearErrors, unregister } = useFormContext();
+  // Extract functions from useFormContext to manage form state and validation
+  const { reset, /* watch, */ getValues, setError, clearErrors, unregister } =
+    useFormContext();
 
-    const email = getValues("email") || "";
+  // const email = getValues("email") || "";
 
-    const [recoveryCodes, setRecoveryCodes] = useState([134124, 564532, 576745, 132455, 675674, 986723])
+  // const [recoveryCodes, setRecoveryCodes] = useState([134124, 564532, 576745, 132455, 675674, 986723])
 
-    /** Registers form validation handlers on component mount. */
-    useEffect(() => {
-        registerFormHandlers(setError);
-    }, [registerFormHandlers]);
+  /** Registers form validation handlers on component mount. */
+  useEffect(() => {
+    registerFormHandlers(setError);
+  }, [registerFormHandlers]);
 
-    /** Resets form when registration data changes to match stored values. */
-    useEffect(() => {
-        reset(registrationData, {
-            keepValues: true,
-            keepDirty: true,
-        });
+  /** Resets form when registration data changes to match stored values. */
+  useEffect(() => {
+    reset(registrationData, {
+      keepValues: true,
+      keepDirty: true,
+    });
 
-        // Unregister otp when not on step 1
-        if (step !== 1) {
-            unregister("otp");
-        }
-
-        clearErrors();
-    }, [step]);
-
-    /** Clears passKey-related validation errors when passKey is set. */
-    useEffect(() => {
-        if (passKey) {
-            clearErrors("passKey");
-        }
-    }, [passKey]);
-
-    /**
-     * Handles moving to the passkey step, validating email before proceeding.
-     */
-    const handlePassKeyStep = async () => {
-        // Retrieve password and confirm_password fields from the form state
-        const password = watch("password") || getValues("password") || "";
-        const confirm_password = watch("confirm_password") || getValues("confirm_password") || "";
-
-        // Prepare data for updating registration state
-        const additionalData = { email, password: confirm_password ? password : "" };
-        const updatedData = { ...registrationData, ...additionalData };
-
-        // Update registration data with the new values
-        setRegistrationData(updatedData);
-        // Proceed to the next step in the registration process
-        setStep(4);
-    };
-
-    /**
-     * Enables passkey authentication.
-     */
-    const handleSetPassKey = async () => {
-        try {
-            const firstName = getValues("firstName") || "";
-            const lastName = getValues("lastName") || "";
-
-            const response = await generateAuthOptionService({ email: email as string, firstName: firstName, lastName: lastName });
-            if (response?.status === 201) {
-                const options = response.data?.data
-                if (!options) throw new Error("Missing passkey registration options");
-
-                // Step 2: Start browser registration
-                const attResp = await startRegistration(options);
-                if (attResp?.id) {
-                    setPasskeyResponse(attResp);
-                    setPassKey(true);
-                }
-            }
-        } catch (error) {
-            console.log('error', error)
-            // Handle API errors gracefully and redirect if needed
-            errorResponseApiHandler(error as AxiosError, router);
-        }
-    };
-
-    /**
-     * Disables passkey authentication.
-     */
-    const handleRemovePassKey = () => {
-        setPassKey(false);
-    };
-
-    const handlePassKeyBackStep = () => {
-        setStep(3);
-        const password = registrationData.password || "";
-        const confirm_password = registrationData.confirm_password || "";
-
-        reset({
-            ...getValues(),
-            password,
-            confirm_password,
-        }, {
-            keepDirty: true,
-            keepValues: true,
-        });
+    // Unregister otp when not on step 1
+    if (step !== 1) {
+      unregister("otp");
     }
 
-    const handleOtpBack = () => {
-        setStep(0);
-        clearErrors();
-    }
-    const handleResendOtp = () => {
+    clearErrors();
+  }, [step]);
 
+  /** Clears passKey-related validation errors when passKey is set. */
+  useEffect(() => {
+    if (passKey) {
+      clearErrors("passKey");
     }
+  }, [passKey]);
 
-    return (
+  /**
+   * Handles moving to the passkey step, validating email before proceeding.
+   */
+  // const handlePassKeyStep = async () => {
+  //     // Retrieve password and confirm_password fields from the form state
+  //     const password = watch("password") || getValues("password") || "";
+  //     const confirm_password = watch("confirm_password") || getValues("confirm_password") || "";
+
+  //     // Prepare data for updating registration state
+  //     const additionalData = { email, password: confirm_password ? password : "" };
+  //     const updatedData = { ...registrationData, ...additionalData };
+
+  //     // Update registration data with the new values
+  //     setRegistrationData(updatedData);
+  //     // Proceed to the next step in the registration process
+  //     setStep(4);
+  // };
+
+  /**
+   * Enables passkey authentication.
+   */
+  // const handleSetPassKey = async () => {
+  //     try {
+  //         const firstName = getValues("firstName") || "";
+  //         const lastName = getValues("lastName") || "";
+
+  //         const response = await generateAuthOptionService({ email: email as string, firstName: firstName, lastName: lastName });
+  //         if (response?.status === 201) {
+  //             const options = response.data?.data
+  //             if (!options) throw new Error("Missing passkey registration options");
+
+  //             // Step 2: Start browser registration
+  //             const attResp = await startRegistration(options);
+  //             if (attResp?.id) {
+  //                 setPasskeyResponse(attResp);
+  //                 setPassKey(true);
+  //             }
+  //         }
+  //     } catch (error) {
+  //         console.log('error', error)
+  //         // Handle API errors gracefully and redirect if needed
+  //         errorResponseApiHandler(error as AxiosError, router);
+  //     }
+  // };
+
+  /**
+   * Disables passkey authentication.
+   */
+  // const handleRemovePassKey = () => {
+  //     setPassKey(false);
+  // };
+
+  // const handlePassKeyBackStep = () => {
+  //     setStep(3);
+  //     const password = registrationData.password || "";
+  //     const confirm_password = registrationData.confirm_password || "";
+
+  //     reset({
+  //         ...getValues(),
+  //         password,
+  //         confirm_password,
+  //     }, {
+  //         keepDirty: true,
+  //         keepValues: true,
+  //     });
+  // }
+
+  // const handleOtpBack = () => {
+  //     setStep(0);
+  //     clearErrors();
+  // }
+  // const handleResendOtp = () => {
+
+  // }
+
+  return (
+    <>
+      {step === 0 && <span>AuthEmailStep component would go here</span>}
+
+      {step === 1 && <span>Input flow for password</span>}
+
+      <div className="row w-full mt-6">
+        <ButtonPrimary
+          type="submit"
+          text={step === 6 ? `Registrieren` : `Weiter`}
+          classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`}
+        />
+      </div>
+
+      {step === 0 && (
         <>
-            {step === 0 && <AuthEmailStep />}
-
-            {step === 1 && <span>Input flow for password</span>}
-
-            <div className="row w-full mt-6">
-                <ButtonPrimary type="submit" text={step === 6 ? `Registrieren` : `Weiter`} classes={`w-full !text-base !font-semibold ${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
+          <div className="flex items-center gap-2 mt-4">
+            <div className="flex-1 h-px bg-color989898"></div>
+            <div className="whitespace-nowrap text-color989898">oder</div>
+            <div className="flex-1 h-px bg-color989898"></div>
+          </div>
+          <div className="row w-full">
+            <div className="col col-12 mt-4">
+              <GoogleButton
+                onRegisterSuccess={handleRegisterSuccess}
+                text="Weiter mit Google"
+                classes={`${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`}
+              />
             </div>
-
-            {step === 0 &&
-                <>
-                    <div className="flex items-center gap-2 mt-4">
-                        <div className="flex-1 h-px bg-color989898"></div>
-                        <div className="whitespace-nowrap text-color989898">oder</div>
-                        <div className="flex-1 h-px bg-color989898"></div>
-                    </div>
-                    <div className="row w-full">
-                        <div className="col col-12 mt-4">
-                            <GoogleButton onRegisterSuccess={handleRegisterSuccess} text="Weiter mit Google" classes={`${themeInputSizes.InputStyle === 2 ? "!rounded-md" : ""}`} />
-                        </div>
-                    </div>
-                </>
-            }
+          </div>
         </>
-    );
+      )}
+    </>
+  );
 };
 
 export default SignInSteps;
