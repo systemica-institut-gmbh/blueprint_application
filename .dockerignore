@@ -17,10 +17,6 @@ node_modules
 **/README.md
 **/CHANGELOG.md
 
-# Environment files (should be handled via volumes/env vars)
-**/.env*
-!**/.env.example
-
 # Logs
 **/logs
 **/*.log
