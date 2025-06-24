@@ -29,6 +29,7 @@ RUN cd ./blueprint/frontend-shadcn && npm install
 
 # Copy only necessary source files
 COPY ./frontend-shadcn ./frontend-shadcn
+COPY ./frontend-shadcn/.env.staging ./frontend-shadcn/.env.production
 COPY ./blueprint/frontend-shadcn ./blueprint/frontend-shadcn
 COPY ./shared ./shared
 COPY ./blueprint/shared ./blueprint/shared
