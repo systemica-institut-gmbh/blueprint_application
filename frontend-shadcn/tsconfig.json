@@ -30,6 +30,9 @@
         "./src/*",
         "../blueprint/frontend-shadcn/src/*"
       ],
+      "@blueprint/shared/*": [
+        "../blueprint/shared/*"
+      ],
       "@components/*": [
         "../blueprint/frontend-shadcn/src/components/*"
       ],

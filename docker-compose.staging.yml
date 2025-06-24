@@ -17,23 +17,6 @@ services:
       - PORT=3001
     restart: always
 
-  frontend:
-    container_name: frontend-staging
-    build:
-      context: .
-      dockerfile: ./docker/staging/Dockerfile.frontend.staging
-    ports:
-      - 3000:3000
-    depends_on:
-      - backend
-    networks:
-      - blueprint-application-staging
-    volumes:
-      - ./shared/.env.staging:/usr/src/app/shared/.env.production
-    environment:
-      - NODE_ENV=production
-    restart: on-failure
-
   frontend-shadcn:
     container_name: frontend-shadcn-staging
     build:
