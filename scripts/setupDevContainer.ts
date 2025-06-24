@@ -4,26 +4,21 @@
 import { copyFileSync, existsSync } from "fs";
 import { join } from "path";
 import { manageNodePackages } from "./manageNodePackages";
+import logger from "@blueprint/shared/utils/logging/logger";
 
 async function setupDevContainer(): Promise<void> {
-  console.log(
-    "\x1b[36m%s\x1b[0m",
-    "🚀 Setting up development environment...\n"
-  );
+  logger.info("Setting up development environment...");
 
   try {
     // Step 1: Install all node modules
-    console.log("\x1b[36m%s\x1b[0m", "📦 Installing node modules...");
+    logger.info("Installing node modules...");
     await manageNodePackages({
       nodePkgInstallationAction: "Install Node Packages",
     });
-    console.log(
-      "\x1b[32m%s\x1b[0m",
-      "✅ Node modules installation completed\n"
-    );
+    logger.info("Node modules installation completed");
 
     // Step 2: Duplicate environment files
-    console.log("\x1b[36m%s\x1b[0m", "🔧 Setting up environment files...");
+    logger.info("Setting up environment files...");
 
     const projectRoot = join(__dirname, "..");
 
@@ -39,43 +34,35 @@ async function setupDevContainer(): Promise<void> {
         target: join(projectRoot, "shared", ".env.development"),
         description: "shared/.env.development",
       },
+      {
+        source: join(projectRoot, "frontend-shadcn", ".env.example.development"),
+        target: join(projectRoot, "frontend-shadcn", ".env.development"),
+        description: "frontend-shadcn/.env.development",
+      },
     ];
 
     // Duplicate each environment file
     for (const envFile of envFiles) {
       if (existsSync(envFile.source)) {
         if (existsSync(envFile.target)) {
-          console.log(
-            "\x1b[33m%s\x1b[0m",
-            `⚠️  ${envFile.description} already exists, skipping...`
-          );
+          logger.warn(`${envFile.description} already exists, skipping...`);
         } else {
           copyFileSync(envFile.source, envFile.target);
-          console.log("\x1b[32m%s\x1b[0m", `✅ Created ${envFile.description}`);
+          logger.info(`Created ${envFile.description}`);
         }
       } else {
-        console.log(
-          "\x1b[31m%s\x1b[0m",
-          `❌ Source file not found: ${envFile.source}`
-        );
+        logger.error(`Source file not found: ${envFile.source}`);
       }
     }
 
-    console.log(
-      "\x1b[32m%s\x1b[0m",
-      "\n🎉 Development environment setup completed successfully!"
-    );
-    console.log("\x1b[36m%s\x1b[0m", "\nNext steps:");
-    console.log(
+    logger.info("Development environment setup completed successfully!");
+    logger.info("Next steps:");
+    logger.info(
       "   • Review and update the .env.development files with your specific configuration"
     );
-    console.log("   • Start your development services");
+    logger.info("   • Start your development services");
   } catch (error) {
-    console.error(
-      "\x1b[31m%s\x1b[0m",
-      "❌ Error during setup:",
-      (error as Error).message
-    );
+    logger.error("Error during setup:", (error as Error).message);
     process.exit(1);
   }
 }
