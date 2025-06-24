@@ -1,5 +1,6 @@
 // routes params which you want to exclude
 export const excludedRoutes = [
+  "/health",
   "/api-docs",
   "/api/auth/signup/otp",
   "/api/auth/signup/verify-otp",
