@@ -24,6 +24,13 @@ ENV CHROMIUM_PATH=/usr/bin/chromium-browser
 # Ensure Python is available in PATH
 ENV PYTHON=/usr/bin/python3
 
+# Configure npm for better network resilience and skip browser downloads
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+ENV npm_config_registry=https://registry.npmjs.org/
+ENV npm_config_timeout=300000
+ENV npm_config_retries=3
+
 # Copy package files first for better caching
 COPY ./backend/package*.json ./backend/
 COPY ./shared/package*.json ./shared/
@@ -57,6 +64,6 @@ EXPOSE 4000
 
 # Set final working directory to backend and start the application
 WORKDIR /usr/src/app/backend
-CMD sh -c "if [ -f /usr/src/app/shared/.env.staging ]; then cp /usr/src/app/shared/.env.staging /usr/src/app/backend/dist/shared/.env.production; fi && \
-    if [ -f /usr/src/app/backend/.env.staging ]; then cp /usr/src/app/backend/.env.staging /usr/src/app/backend/dist/backend/.env.production; fi && \
+CMD sh -c "if [ -f /usr/src/app/shared/.env.production ]; then cp /usr/src/app/shared/.env.production /usr/src/app/backend/dist/shared/.env.production; fi && \
+    if [ -f /usr/src/app/backend/.env.production ]; then cp /usr/src/app/backend/.env.production /usr/src/app/backend/dist/backend/.env.production; fi && \
     npm start"

@@ -3,6 +3,13 @@ FROM hashicorp/vault:1.13.0
 # Install Node.js (using Alpine's package manager)
 RUN apk add --no-cache nodejs npm curl
 
+# Configure npm for better network resilience and skip browser downloads
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+ENV npm_config_registry=https://registry.npmjs.org/
+ENV npm_config_timeout=300000
+ENV npm_config_retries=3
+
 # Copy package.json files and install dependencies
 COPY /blueprint/shared/package*.json ./blueprint/shared/
 RUN cd ./blueprint/shared && npm install
