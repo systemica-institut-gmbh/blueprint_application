@@ -30,6 +30,7 @@ services:
       - blueprint-application-staging
     volumes:
       - ./shared/.env.staging:/usr/src/app/shared/.env.production
+      - ./frontend-shadcn/.env.staging:/usr/src/app/frontend-shadcn/.env.production
     environment:
       - NODE_ENV=production
       - PORT=3002
