@@ -97,6 +97,7 @@ services:
     volumes:
       - ./shared/.env.staging:/usr/src/app/shared/.env.production
       - ./backend/.env.staging:/usr/src/app/backend/.env.production
+      - ./worker/.env.staging:/usr/src/app/worker/.env.production
     environment:
       - NODE_ENV=production
       - REDIS_HOST=dragonfly
