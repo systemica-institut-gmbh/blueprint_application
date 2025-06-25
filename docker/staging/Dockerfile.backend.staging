@@ -64,6 +64,4 @@ EXPOSE 4000
 
 # Set final working directory to backend and start the application
 WORKDIR /usr/src/app/backend
-CMD sh -c "if [ -f /usr/src/app/shared/.env.production ]; then cp /usr/src/app/shared/.env.production /usr/src/app/backend/dist/shared/.env.production; fi && \
-    if [ -f /usr/src/app/backend/.env.production ]; then cp /usr/src/app/backend/.env.production /usr/src/app/backend/dist/backend/.env.production; fi && \
-    npm start"
+CMD sh -c "npm start"

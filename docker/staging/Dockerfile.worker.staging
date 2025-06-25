@@ -53,7 +53,4 @@ RUN npm run build
 # Set NODE_PATH for better module resolution at runtime
 ENV NODE_PATH=/usr/src/app/blueprint/shared/node_modules:/usr/src/app/blueprint/worker/node_modules:/usr/src/app/shared/node_modules:/usr/src/app/worker/node_modules:/usr/src/app/node_modules
 
-CMD ["sh", "-c", "export NODE_PATH=/usr/src/app/blueprint/shared/node_modules:/usr/src/app/blueprint/worker/node_modules:/usr/src/app/shared/node_modules:/usr/src/app/worker/node_modules:/usr/src/app/node_modules && \
-    if [ -f /usr/src/app/shared/.env.production ]; then cp /usr/src/app/shared/.env.production /usr/src/app/worker/dist/shared/.env.production; fi && \
-    if [ -f /usr/src/app/worker/.env.production ]; then cp /usr/src/app/worker/.env.production /usr/src/app/worker/dist/worker/.env.production; fi && \
-    npm start"]
+CMD ["npm", "start"]
