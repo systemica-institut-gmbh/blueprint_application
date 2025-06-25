@@ -52,7 +52,7 @@ services:
     networks:
       - blueprint-application-staging
     volumes:
-      - ./shared/.env.staging:/usr/src/app/shared/dist/shared/.env.production
+      - ./shared/.env.staging:/usr/src/app/backend/dist/shared/.env.production
       - ./backend/.env.staging:/usr/src/app/backend/dist/backend/.env.production
     environment:
       - NODE_ENV=production
