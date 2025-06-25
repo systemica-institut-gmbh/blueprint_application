@@ -1,10 +1,10 @@
 services:
-  frontend:
-    container_name: blueprint-application-container-frontend
+  frontend-shadcn:
+    container_name: blueprint-application-container-frontend-shadcn
     platform: "linux/arm64"
     build:
       context: .
-      dockerfile: ./docker/production/Dockerfile.frontend
+      dockerfile: ./docker/production/Dockerfile.frontend-shadcn
     ports:
       - 3000:3000
     depends_on:
@@ -12,7 +12,7 @@ services:
     networks:
       - blueprint-application
     volumes:
-      - ./frontend/public:/usr/src/app/frontend/public
+      - ./frontend-shadcn/public:/usr/src/app/frontend-shadcn/public
     environment:
       - WATCHPACK_POLLING=true
 

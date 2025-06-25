@@ -23,7 +23,7 @@ services:
       context: .
       dockerfile: ./docker/staging/Dockerfile.frontend-shadcn.staging
     ports:
-      - 3002:3002
+      - 3000:3000
     depends_on:
       - backend
     networks:
@@ -32,7 +32,7 @@ services:
       - ./shared/.env.staging:/usr/src/app/shared/dist/shared/.env.production
     environment:
       - NODE_ENV=production
-      - PORT=3002
+      - PORT=3000
     restart: on-failure
 
   backend:

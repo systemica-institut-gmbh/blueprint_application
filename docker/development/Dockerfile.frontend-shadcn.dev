@@ -9,7 +9,7 @@ RUN apk add --no-cache python3 make g++ && \
     npm install -g ts-node
 
 # Expose the port the frontend runs on
-EXPOSE 3002
+EXPOSE 3000
 
 # Install dependencies and run the dev server
 CMD sh -c "cd /usr/src/app/frontend-shadcn && npm install && npm run dev"
