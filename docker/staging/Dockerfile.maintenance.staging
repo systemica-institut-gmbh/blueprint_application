@@ -43,4 +43,4 @@ ENV NODE_ENV=production
 EXPOSE 3001
 
 # Start the production server with environment file handling at runtime
-CMD sh -c "npm start"
+CMD ["npm", "start"]
