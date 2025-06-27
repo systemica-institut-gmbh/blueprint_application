@@ -62,6 +62,6 @@ ENV NODE_ENV=production
 # Expose port 4000 for the application
 EXPOSE 4000
 
-# Set final working directory to backend and start the application
-WORKDIR /usr/src/app/backend
+ENV NODE_PATH=/usr/src/app/blueprint/shared/node_modules:/usr/src/app/blueprint/backend/node_modules:/usr/src/app/shared/node_modules:/usr/src/app/backend/node_modules:/usr/src/app/node_modules
+
 CMD sh -c "npm start"

@@ -29,7 +29,8 @@ services:
     networks:
       - blueprint-application-staging
     volumes:
-      - ./shared/.env.staging:/usr/src/app/shared/dist/shared/.env.production
+      - ./shared/.env.staging:/usr/src/app/frontend-shadcn/dist/shared/.env.production
+      - ./frontend-shadcn/.env.staging:/usr/src/app/frontend-shadcn/dist/frontend-shadcn/.env.production
     environment:
       - NODE_ENV=production
       - PORT=3000
@@ -78,8 +79,7 @@ services:
     networks:
       - blueprint-application-staging
     volumes:
-      - ./shared/.env.staging:/usr/src/app/shared/dist/shared/.env.production
-      - ./backend/.env.staging:/usr/src/app/backend/dist/backend/.env.production
+      - ./shared/.env.staging:/usr/src/app/worker/dist/shared/.env.production
       - ./worker/.env.staging:/usr/src/app/worker/dist/worker/.env.production
     environment:
       - NODE_ENV=production
