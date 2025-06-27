@@ -25,7 +25,7 @@ import {
   notFoundHandler,
   globalErrorHandler,
 } from "@blueprint/shared/middleware/error/errorMiddleware";
-import { seedInitialDataProcessor } from "api/processor/seeders/seedInitialDataProcessor";
+import { seedInitialDataProcessor } from "./api/processor/seeders/seedInitialDataProcessor";
 import logger, { LoggerStream } from "@blueprint/shared/utils/logging/logger";
 import { router } from "./api/routes";
 import { traceMiddleware } from "@blueprint/shared/middleware/logging/requestTracingMiddleware";
@@ -33,7 +33,7 @@ import { traceMiddleware } from "@blueprint/shared/middleware/logging/requestTra
 import { initSwaggerUI } from "./api/middleware/swaggerMiddleware";
 import "./config/pdfConfig";
 import "@shared/config/email/emailConfig";
-import { excludedRoutes } from "api/routes/excludedRoutes";
+import { excludedRoutes } from "./api/routes/excludedRoutes";
 
 const app = express();
 
