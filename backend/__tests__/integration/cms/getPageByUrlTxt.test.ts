@@ -1,7 +1,7 @@
 import request from "supertest";
 import { describe, it, expect } from "vitest";
-import app from "index";
-import { login } from "__tests__/common/login";
+import app from "../../../index";
+import { login } from "../../common/login";
 
 describe("getPageByUrlTxt Controller", () => {
   it("should retrieve a CMS page by its URL text along with associated kits", async () => {
