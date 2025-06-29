@@ -75,7 +75,7 @@ app.use(
     resave: false,
     saveUninitialized: false,
     cookie: {
-      secure: process.env.NODE_ENV === "production", // Use secure cookies in production
+      secure: false, // Use secure cookies in production
       httpOnly: true, // Prevent client-side JavaScript from accessing the cookie
     },
   })

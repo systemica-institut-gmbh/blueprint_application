@@ -1,5 +1,5 @@
 # Use the latest Node.js (v23) Alpine image
-FROM node:20.8.1-alpine AS base
+FROM node:20.19.0-alpine AS base
 
 # Set the working directory
 WORKDIR /usr/src/app
