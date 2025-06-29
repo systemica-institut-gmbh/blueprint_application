@@ -7,7 +7,7 @@
     "dev:docker:down": "docker compose -f docker-compose.dev.yml down",
     "dev:docker:restart": "docker compose -f docker-compose.dev.yml restart",
     "dev:docker:build-up": "docker compose -f docker-compose.dev.yml up --build",
-    "staging:docker:build": "concurrently \"docker compose -f docker-compose.staging.yml down && docker compose -f docker-compose.dev.yml up\" \"docker-compose logs --no-log-prefix mongodb1 > /dev/null 2>&1\" \"docker-compose logs --no-log-prefix mongodb2 > /dev/null 2>&1\" \"docker-compose logs --no-log-prefix mongodb3 > /dev/null 2>&1\"",
+    "staging:docker:build": "concurrently \"docker compose -f docker-compose.staging.yml down && docker compose -f docker-compose.staging.yml up\" \"docker-compose logs --no-log-prefix mongodb1 > /dev/null 2>&1\" \"docker-compose logs --no-log-prefix mongodb2 > /dev/null 2>&1\" \"docker-compose logs --no-log-prefix mongodb3 > /dev/null 2>&1\"",
     "staging:docker:up": "docker compose -f docker-compose.staging.yml up",
     "staging:docker:down": "docker compose -f docker-compose.staging.yml down",
     "staging:docker:restart": "docker compose -f docker-compose.staging.yml restart",
