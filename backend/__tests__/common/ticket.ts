@@ -1,4 +1,4 @@
-import app from "index";
+import app from "../../index";
 import request from "supertest";
 import { login } from "./login";
 import { TicketClassification } from "@blueprint/shared/models/ticket/ticketClassification";

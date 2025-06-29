@@ -1,9 +1,9 @@
 import request from "supertest";
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import app from "index";
+import app from "../../../index";
 import fs from "fs/promises";
 import path from "path";
-import { login } from "__tests__/common/login";
+import { login } from "../../common/login";
 
 let token: string;
 const testFolderPath = path.join(__dirname, "..", "testFiles");

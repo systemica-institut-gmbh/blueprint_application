@@ -1,11 +1,18 @@
 # Use node:20.8.1-alpine as the base image
-FROM node:20.8.1-alpine AS base
+FROM node:20.19.0-alpine AS base
 
 # Set the working directory
 WORKDIR /usr/src/app
 
 # Install build dependencies
 RUN apk add --no-cache python3 make g++ git
+
+# Configure npm for better network resilience and skip browser downloads
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+ENV npm_config_registry=https://registry.npmjs.org/
+ENV npm_config_timeout=300000
+ENV npm_config_retries=3
 
 # Copy package files first for better caching
 COPY ./maintenance/package*.json ./maintenance/
@@ -36,5 +43,4 @@ ENV NODE_ENV=production
 EXPOSE 3001
 
 # Start the production server with environment file handling at runtime
-CMD sh -c "if [ -f /usr/src/app/shared/.env.staging ]; then cp /usr/src/app/shared/.env.staging /usr/src/app/shared/.env.production; fi && \
-    npm start"
+CMD ["npm", "start"]

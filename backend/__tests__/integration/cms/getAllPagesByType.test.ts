@@ -1,7 +1,7 @@
 import request from "supertest";
 import { describe, it, expect } from "vitest";
-import app from "index";
-import { login } from "__tests__/common/login";
+import app from "../../../index";
+import { login } from "../../common/login";
 
 describe("getAllPagesByType Controller", () => {
   it("should retrieve all CMS pages of a specified type with associated kits", async () => {

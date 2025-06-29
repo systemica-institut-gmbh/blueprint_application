@@ -1,5 +1,5 @@
 # Use the latest Node.js (v23) Alpine image
-FROM node:20.8.1-alpine AS base
+FROM node:20.19.0-alpine AS base
 
 # Set the working directory
 WORKDIR /usr/src/app
@@ -29,7 +29,6 @@ RUN cd ./blueprint/frontend-shadcn && npm install
 
 # Copy only necessary source files
 COPY ./frontend-shadcn ./frontend-shadcn
-COPY ./frontend-shadcn/.env.staging ./frontend-shadcn/.env.production
 COPY ./blueprint/frontend-shadcn ./blueprint/frontend-shadcn
 COPY ./shared ./shared
 COPY ./blueprint/shared ./blueprint/shared

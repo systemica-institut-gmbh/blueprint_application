@@ -1,5 +1,5 @@
 # Use node:20-alpine as the base image for arm64 architecture
-FROM node:20.8.1-alpine AS base
+FROM node:20.19.0-alpine AS base
 
 # Set the working directory to /usr/src/app
 WORKDIR /usr/src/app
@@ -62,8 +62,6 @@ ENV NODE_ENV=production
 # Expose port 4000 for the application
 EXPOSE 4000
 
-# Set final working directory to backend and start the application
-WORKDIR /usr/src/app/backend
-CMD sh -c "if [ -f /usr/src/app/shared/.env.production ]; then cp /usr/src/app/shared/.env.production /usr/src/app/backend/dist/shared/.env.production; fi && \
-    if [ -f /usr/src/app/backend/.env.production ]; then cp /usr/src/app/backend/.env.production /usr/src/app/backend/dist/backend/.env.production; fi && \
-    npm start"
+ENV NODE_PATH=/usr/src/app/blueprint/shared/node_modules:/usr/src/app/blueprint/backend/node_modules:/usr/src/app/shared/node_modules:/usr/src/app/backend/node_modules:/usr/src/app/node_modules
+
+CMD sh -c "npm start"

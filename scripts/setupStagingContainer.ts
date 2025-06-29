@@ -39,6 +39,11 @@ async function setupStagingContainer(): Promise<void> {
         target: join(projectRoot, "frontend-shadcn", ".env.staging"),
         description: "frontend-shadcn/.env.staging",
       },
+      {
+        source: join(projectRoot, "worker", ".env.example.staging"),
+        target: join(projectRoot, "worker", ".env.staging"),
+        description: "worker/.env.staging",
+      },
     ];
 
     // Duplicate each environment file

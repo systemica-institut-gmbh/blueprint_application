@@ -43,7 +43,7 @@ export const initSwaggerUI = async (): Promise<express.Router> => {
         let generateOpenApiDocs;
         for (const tryPath of possiblePaths) {
           try {
-            const openApiModule = require(tryPath);
+            const openApiModule = await import(tryPath);
             generateOpenApiDocs = openApiModule.default || openApiModule;
             logger.info(`Found OpenAPI generator at: ${tryPath}`);
             break;
