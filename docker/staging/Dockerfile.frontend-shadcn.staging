@@ -24,8 +24,8 @@ COPY ./tsconfig.base.json ./
 # Install dependencies for all packages
 RUN cd ./blueprint/shared && npm install
 RUN cd ./shared && npm install  
-RUN cd ./frontend-shadcn && npm install
-RUN cd ./blueprint/frontend-shadcn && npm install
+RUN cd ./frontend-shadcn && npm install --legacy-peer-deps
+RUN cd ./blueprint/frontend-shadcn && npm install --legacy-peer-deps
 
 # Copy only necessary source files
 COPY ./frontend-shadcn ./frontend-shadcn
