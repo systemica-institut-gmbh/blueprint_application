@@ -12,9 +12,11 @@ import cookieParser from "cookie-parser";
 import { exec } from "child_process";
 import morgan from "morgan";
 import session from "express-session";
+import { RedisStore } from "connect-redis";
 
 import { connectToDatabase } from "@blueprint/shared/config/db/databaseConfig";
 import { initBullMQ } from "@blueprint/shared/config/bullMq/bullMQConfig";
+import { initRedisClient } from "@blueprint/shared/config/db/redisConfig";
 import { apiLimiter } from "@blueprint/shared/middleware/security/rateLimiterMiddleware";
 import { authMiddleware } from "@blueprint/shared/middleware/security/newAuthMiddleware";
 import { maintenanceMiddleware } from "@blueprint/shared/middleware/maintenance/maintenanceMiddleware";
@@ -68,15 +70,20 @@ app.use(bodyParser.json());
 // Middleware to parse URL-encoded bodies
 app.use(bodyParser.urlencoded({ extended: true }));
 
+// Initialize Redis client for sessions
+const redisClient = initRedisClient();
+
 // Middleware to parse sessions
 app.use(
   session({
+    store: new RedisStore({ client: redisClient }),
     secret: process.env.SESSION_SECRET || "your-secret-key",
     resave: false,
     saveUninitialized: false,
     cookie: {
-      secure: false, // Use secure cookies in production
+      secure: process.env.NODE_ENV === "production", // Use secure cookies in production
       httpOnly: true, // Prevent client-side JavaScript from accessing the cookie
+      maxAge: 1000 * 60 * 60 * 24, // 24 hours
     },
   })
 );
