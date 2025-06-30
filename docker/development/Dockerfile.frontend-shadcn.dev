@@ -12,4 +12,4 @@ RUN apk add --no-cache python3 make g++ && \
 EXPOSE 3000
 
 # Install dependencies and run the dev server
-CMD sh -c "cd /usr/src/app/frontend-shadcn && npm install && npm run dev"
+CMD sh -c "cd /usr/src/app/frontend-shadcn && npm install --legacy-peer-deps && npm run dev"
