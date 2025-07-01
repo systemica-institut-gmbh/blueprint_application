@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "dist/worker/index.js",
   "scripts": {
-    "dev": "nodemon --watch api --exec ts-node ./index.ts",
+    "dev": "nodemon --legacy-watch --watch . --legacy-watch --watch ../blueprint/worker --ext ts,json --exec ts-node ./index.ts",
     "build": "tsc --project tsconfig.json && tsc-alias -p tsconfig.json --verbose",
     "start": "node ./dist/worker/index.js"
   },
