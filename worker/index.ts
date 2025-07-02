@@ -8,9 +8,8 @@ import { initBullMQInstance } from "@blueprint/worker/config/bullMQConfig";
 import { scheduleRecurringJobs } from "@blueprint/worker/config/recurringJobsConfig";
 import logger from "@blueprint/shared/utils/logging/logger";
 import "@shared/config/email/emailConfig";
+import { loadModels } from "@blueprint/shared/utils/db/loadModels";
 
-// Load environment variables from .env file
-console.log("Worker started");
 declare global {
   namespace Express {
     interface Request {
@@ -22,6 +21,8 @@ declare global {
 (async () => {
   // Initializing vault
   await initVault();
+  // Load models
+  await loadModels();
   // Connect to database
   await connectToDatabase();
   // Connect to bullMQ
