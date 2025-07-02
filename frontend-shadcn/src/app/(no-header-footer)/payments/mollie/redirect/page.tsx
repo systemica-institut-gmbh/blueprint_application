@@ -1,22 +1,12 @@
 "use client";
 
-import { AuthContext } from "@/contexts/Auth.context";
-import useApi from "@/hooks/use-api";
-import { useContext, useEffect } from "react";
+import PrivateRoute from "@/components/portal/private-route/private-route";
+import MollieRedirect from "@/components/web/pages/payments/mollie/redirect";
 
 export default function MollieRedirectPage() {
-  const { state } = useContext(AuthContext);
-  const apiRequest = useApi();
-  useEffect(() => {
-    if (!state?.accessToken) return;
-    (async () => {
-      const { data } = await apiRequest.get("/payments/mollie/redirect", {
-        headers: {
-          "x-access-token": state?.accessToken,
-        },
-      });
-      console.log(data);
-    })();
-  }, [state?.accessToken]);
-  return <div>MollieRedirectPage</div>;
+  return (
+    <PrivateRoute>
+      <MollieRedirect />
+    </PrivateRoute>
+  );
 }
