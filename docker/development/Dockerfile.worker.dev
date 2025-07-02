@@ -1,40 +1,29 @@
-FROM node:20-alpine
+FROM node:20-bookworm
 
 # Set the working directory
 WORKDIR /usr/src/app/worker
 
 # Install build dependencies and global packages
-RUN apk update && \
-    apk add --no-cache \
-    ttf-freefont \
-    chromium \
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
     git \
-    build-base \
+    build-essential \
     python3 \
-    py3-pip \
+    python3-pip \
     automake \
     autoconf \
     libtool \
-    linux-headers \
-    libstdc++ \
-    libc6-compat
-
-    
-# Environment variables for Playwright to use system-installed Chromium
-ENV PLAYWRIGHT_BROWSERS_PATH=0 \
-PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
-CHROMIUM_PATH=/usr/bin/chromium-browser
+    linux-headers-amd64 \
+    libstdc++6 \
+    libc6 && \
+    rm -rf /var/lib/apt/lists/*
 
 # Install global npm packages
 RUN npm install -g nodemon ts-node node-gyp
 
-# Install playwright (without --with-deps)
-RUN npx playwright install
 
-# Command to run the backend service
-CMD sh -c "cd /usr/src/app/worker && npm install \
-    cd /usr/src/app/blueprint/backend && npm install && \
-    npm rebuild re2 --build-from-source && \
-    cd /usr/src/app/blueprint/shared && npm install && \
-    cd /usr/src/app/blueprint/worker && npm install && \
-    cd /usr/src/app/worker && npm run dev";
+# Command to run the worker service
+CMD sh -c "cd /usr/src/app/shared && npx playwright install --with-deps && npm install \
+cd /usr/src/app/blueprint/shared && npx playwright install --with-deps && npm install && \
+cd /usr/src/app/blueprint/worker && npm install && \
+cd /usr/src/app/worker && npm run dev";
