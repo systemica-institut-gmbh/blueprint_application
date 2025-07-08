@@ -23,7 +23,7 @@ RUN npm install -g nodemon ts-node node-gyp
 
 
 # Command to run the worker service
-CMD sh -c "cd /usr/src/app/shared && npx playwright install --with-deps && npm install \
-cd /usr/src/app/blueprint/shared && npx playwright install --with-deps && npm install && \
+CMD sh -c "cd /usr/src/app/shared && npm install && \
+cd /usr/src/app/blueprint/shared && npm install && npx playwright install --with-deps && \
 cd /usr/src/app/blueprint/worker && npm install && \
-cd /usr/src/app/worker && npm run dev";
+cd /usr/src/app/worker && npm install && npm run dev";

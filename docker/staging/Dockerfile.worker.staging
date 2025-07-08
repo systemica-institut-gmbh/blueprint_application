@@ -37,7 +37,7 @@ COPY ./shared/package*.json ./shared/
 COPY ./tsconfig.base.json ./
 
 # Install dependencies for each part of the project, ensuring re2 is built from source
-RUN cd ./blueprint/shared && npm install
+RUN cd ./blueprint/shared && npm install && npx playwright install --with-deps
 RUN cd ./blueprint/worker && npm install
 RUN cd ./shared && npm install
 RUN cd ./worker && npm install
