@@ -3,11 +3,11 @@
 import {
   Home,
   Package,
-  ReceiptText,
   NotebookPen,
   Settings,
   Tickets,
 } from "lucide-react";
+import { RiRefund2Line } from "react-icons/ri";
 import { AppSidebar } from "@/components/portal/sidebar/sidebar";
 import Image from "next/image";
 
@@ -50,12 +50,11 @@ const groups = [
         url: "/dashboard/plans",
         paths: ["/dashboard/plans"],
       },
-
       {
-        title: "Tickets",
-        icon: ReceiptText,
-        url: "/dashboard/tickets",
-        paths: ["/dashboard/tickets"],
+        title: "Refunds",
+        icon: RiRefund2Line,
+        url: "/dashboard/refunds",
+        paths: ["/dashboard/refunds"],
       },
       {
         title: "Appointments",
