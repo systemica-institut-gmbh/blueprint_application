@@ -437,7 +437,7 @@ export const InfoDataProtectionSeeder = async (): Promise<void> => {
 
     logger.info("Information and data protection page created");
   } catch (error) {
-    logger.error("Error creating home page:", error);
+    logger.error(`Error creating home page: ${error}`);
     logger.error(themeMessages.InternalServerError);
   }
 };

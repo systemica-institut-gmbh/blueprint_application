@@ -166,7 +166,7 @@ if (process.env.NODE_ENV === "production") {
       logger.info("Swagger UI is disabled in production");
     }
   } catch (error) {
-    logger.error("Failed to initialize Swagger UI:", error);
+    logger.error(`Failed to initialize Swagger UI: ${error}`);
   }
 
   // Use middleware to validate token and pass

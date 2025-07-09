@@ -118,7 +118,7 @@ export const contactSeeder = async (): Promise<void> => {
 
     logger.info("Kontakt page created");
   } catch (error) {
-    logger.error("Error creating home page:", error);
+    logger.error(`Error creating home page: ${error}`);
     logger.error(themeMessages.InternalServerError);
   }
 };

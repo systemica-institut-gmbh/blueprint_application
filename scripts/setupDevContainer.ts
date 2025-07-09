@@ -62,7 +62,7 @@ async function setupDevContainer(): Promise<void> {
     );
     logger.info("   • Start your development services");
   } catch (error) {
-    logger.error("Error during setup:", (error as Error).message);
+    logger.error(`Error during setup: ${error}`);
     process.exit(1);
   }
 }

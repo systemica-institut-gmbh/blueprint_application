@@ -60,7 +60,7 @@ export const initSwaggerUI = async (): Promise<express.Router> => {
         await generateOpenApiDocs();
         logger.info("Successfully generated OpenAPI documentation");
       } catch (genError) {
-        logger.error("Error generating OpenAPI documentation:", genError);
+        logger.error(`Error generating OpenAPI documentation: ${genError}`);
         logger.error(
           "Swagger UI will not be available. Please check the openApiGenerator module."
         );
@@ -93,7 +93,7 @@ export const initSwaggerUI = async (): Promise<express.Router> => {
 
         logger.info("Swagger UI initialized successfully");
       } catch (parseError) {
-        logger.error("Error parsing OpenAPI document:", parseError);
+        logger.error(`Error parsing OpenAPI document: ${parseError}`);
       }
     } else {
       logger.error(
@@ -101,7 +101,7 @@ export const initSwaggerUI = async (): Promise<express.Router> => {
       );
     }
   } catch (error) {
-    logger.error("Error setting up Swagger UI:", error);
+    logger.error(`Error setting up Swagger UI: ${error}`);
   }
 
   return swaggerRouter;

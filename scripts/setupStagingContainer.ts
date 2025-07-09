@@ -67,7 +67,7 @@ async function setupStagingContainer(): Promise<void> {
     );
     logger.info("   • Start your staging services");
   } catch (error) {
-    logger.error("Error during setup:", (error as Error).message);
+    logger.error(`Error during setup: ${error}`);
     process.exit(1);
   }
 }

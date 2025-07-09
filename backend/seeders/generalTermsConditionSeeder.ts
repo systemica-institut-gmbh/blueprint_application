@@ -99,7 +99,7 @@ export const generalTermsConditionSeeder = async (): Promise<void> => {
 
     logger.info("General Terms and conditions page created");
   } catch (error) {
-    logger.error("Error creating home page:", error);
+    logger.error(`Error creating home page: ${error}`);
     logger.error(themeMessages.InternalServerError);
   }
 };
