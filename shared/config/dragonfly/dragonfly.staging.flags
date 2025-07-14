@@ -2,7 +2,7 @@
 --bind=0.0.0.0
 --maxmemory=2gb
 --dir=/data
---dbfilename=dragonfly_staging.rdb
+--dbfilename=dragonfly_staging
 --proactor_threads=4
---df_snapshot_format=false
+--df_snapshot_format=true
 --default_lua_flags=allow-undeclared-keys
