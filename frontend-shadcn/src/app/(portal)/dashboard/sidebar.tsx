@@ -1,6 +1,6 @@
 "use client";
 
-import { Home, Package, NotebookPen, Settings, Tickets, Users } from "lucide-react";
+import { Home, Package, NotebookPen, Settings, Tickets, Users, FileText } from "lucide-react";
 import { RiRefund2Line } from "react-icons/ri";
 import { AppSidebar } from "@/components/portal/sidebar/sidebar";
 import Image from "next/image";
@@ -50,6 +50,13 @@ const groups = [
         url: "/dashboard/plans",
         paths: ["/dashboard/plans"],
         roles: [-1],
+      },
+      {
+        title: "Invoices",
+        icon: FileText,
+        url: "/dashboard/invoices",
+        paths: ["/dashboard/invoices"],
+        roles: [1, 2, 5, 6],
       },
       {
         title: "Users",
