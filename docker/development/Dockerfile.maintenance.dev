@@ -4,8 +4,7 @@ FROM node:20-alpine
 WORKDIR /usr/src/app/maintenance
 
 # Install build dependencies and global packages
-RUN apk add --no-cache python3 make g++ && \
-    npm install -g ts-node
+RUN apk add npm install -g ts-node
 
 # Expose the port the maintenance runs on
 EXPOSE 3001
