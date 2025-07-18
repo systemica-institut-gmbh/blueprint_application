@@ -1,5 +1,5 @@
-import SingleUser from "@/components/portal/pages/dashboard/user/single";
+import DetailsUser from "@/components/portal/pages/dashboard/user/details";
 
 export default function SingleUserPage() {
-  return <SingleUser />;
+  return <DetailsUser />;
 }
