@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "nodemon --legacy-watch --watch . --legacy-watch --watch ../blueprint/worker --ext ts,json --exec ts-node ./index.ts",
     "build": "tsc --project tsconfig.json && tsc-alias -p tsconfig.json --verbose",
-    "start": "node ./dist/worker/index.js"
+    "start": "node ./dist/worker/index.js",
+    "test:payment-reminders": "ts-node ./scripts/testPaymentReminders.ts",
+    "test:unit": "vitest run",
+    "test:watch": "vitest"
   },
   "keywords": [],
   "author": "",
@@ -31,6 +34,9 @@
     "nodemon": "^3.1.7",
     "ts-node": "^10.9.2",
     "tsc-alias": "^1.8.10",
-    "typescript": "^5.7.2"
+    "typescript": "^5.7.2",
+    "vitest": "^1.6.0",
+    "@vitest/coverage-v8": "^1.6.0",
+    "vite": "^5.0.0"
   }
 }
