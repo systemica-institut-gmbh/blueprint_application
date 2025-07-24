@@ -11,6 +11,8 @@ import { generatePdfProcessor } from "@blueprint/shared/processors/pdf/generateP
 import { renderPdfTemplateProcessor } from "@blueprint/shared/processors/pdf/renderPdfTemplateProcessor";
 import { mergePdfBuffers } from "@blueprint/shared/utils/pdf/mergePdfBuffers";
 import { getConfig as getPaymentConfig } from "@blueprint/shared/config/payment/paymentConfig";
+import { ProductTypeEnum } from "@blueprint/shared/interfaces/product/productInterface";
+import { DiscountTypeEnum } from "@blueprint/shared/interfaces/discount/discountInterface";
 
 // Mock all dependencies
 vi.mock("@blueprint/shared/models/invoice/invoiceModel");
@@ -61,13 +63,37 @@ describe("processPaymentReminders", () => {
       invoiceId: "INV-001",
       user: {
         _id: "user123",
-        email: "test@example.com",
-        firstName: "Test",
+        email: "aelythronrok@gmail.com",
+        firstName: "Shamiul",
       },
+      products: [
+        {
+          name: "Test Product",
+          type: ProductTypeEnum.SUBSCRIPTION,
+          quantity: 1,
+          price: 100,
+          discount: {
+            value: 0,
+            type: DiscountTypeEnum.PERCENTAGE,
+          },
+          vat: 0,
+        },
+        {
+          name: "Test Product 2",
+          type: ProductTypeEnum.POSTPAID,
+          quantity: 2,
+          price: 150,
+          discount: {
+            value: 10,
+            type: DiscountTypeEnum.PERCENTAGE,
+          },
+          vat: 0,
+        },
+      ],
       issuedAt: new Date(),
       dueAt: new Date(),
       status: InvoiceStatusEnum.PENDING,
-      total: 100,
+      total: 370,
       paid: 0,
       emailHistory: [],
       paymentReminders: [],

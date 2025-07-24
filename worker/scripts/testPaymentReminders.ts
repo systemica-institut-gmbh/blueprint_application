@@ -24,6 +24,7 @@ import { rolesSeeder } from "../../backend/seeders/rolesSeeder";
 import { loadModels } from "@blueprint/shared/utils/db/loadModels";
 import { ProductTypeEnum } from "@blueprint/shared/interfaces/product/productInterface";
 import mongoose from "mongoose";
+import { DiscountTypeEnum } from "@blueprint/shared/interfaces/discount/discountInterface";
 
 // Load environment variables
 loadConfig(__dirname, "..", "..", "shared");
@@ -144,7 +145,6 @@ async function createTestInvoice(
     issuedAt,
     dueAt,
     status: scenario.invoiceData.status,
-    total: 100,
     paid: 0,
     products: [
       {
@@ -153,9 +153,23 @@ async function createTestInvoice(
         type: ProductTypeEnum.ADHOC,
         quantity: 1,
         price: 100,
-        discount: 0,
+        discount: {
+          value: 0,
+          type: DiscountTypeEnum.PERCENTAGE,
+        },
         vat: 0,
-        amount: 100,
+      },
+      {
+        id: new mongoose.Types.ObjectId(),
+        name: "Test Product 2",
+        type: ProductTypeEnum.POSTPAID,
+        quantity: 2,
+        price: 150,
+        discount: {
+          value: 10,
+          type: DiscountTypeEnum.PERCENTAGE,
+        },
+        vat: 0,
       },
     ],
     invoiceAddress: {
