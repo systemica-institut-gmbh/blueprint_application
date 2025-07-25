@@ -48,8 +48,8 @@ services:
     ports:
       - 4000:4000
     depends_on:
-      vault:
-        condition: service_healthy # Only start backend when Vault is healthy
+      # vault:
+      #   condition: service_healthy # Only start backend when Vault is healthy
       mongodb1:
         condition: service_started
       dragonfly:
@@ -83,8 +83,8 @@ services:
       context: .
       dockerfile: ./docker/development/Dockerfile.worker.dev
     depends_on:
-      vault:
-        condition: service_healthy # Only start backend when Vault is healthy
+      # vault:
+      #   condition: service_healthy # Only start backend when Vault is healthy
       mongodb1:
         condition: service_started
       dragonfly:
@@ -199,37 +199,37 @@ services:
       - ./shared/config/dragonfly/dragonfly.dev.flags:/etc/dragonfly/dragonfly.flags
       - ./data/dragonfly_data:/data
 
-  vault:
-    container_name: vault
-    build:
-      context: .
-      dockerfile: ./docker/development/Dockerfile.vault.dev
-    volumes:
-      - ./shared/.env.development:/shared/.env.development
-      - ./shared/config/vault/secrets:/shared/config/vault/secrets/
-      - ./shared/config/vault/vault.hcl:/vault/config/vault.hcl
-      - ./shared/config/vault/db:/vault/file
-      - /blueprint/shared/node_modules
-    environment:
-      - VAULT_ADDR=http://vault:8200
-    ports:
-      - "8200:8200"
-      - "8201:8201"
-    cap_add:
-      - IPC_LOCK
-    networks:
-      - blueprint-application-dev
-    healthcheck:
-      test:
-        [
-          "CMD",
-          "curl",
-          "-f",
-          "http://localhost:8200/v1/sys/health?standbyok=true&sealed=false",
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+  # vault:
+  #   container_name: vault
+  #   build:
+  #     context: .
+  #     dockerfile: ./docker/development/Dockerfile.vault.dev
+  #   volumes:
+  #     - ./shared/.env.development:/shared/.env.development
+  #     - ./shared/config/vault/secrets:/shared/config/vault/secrets/
+  #     - ./shared/config/vault/vault.hcl:/vault/config/vault.hcl
+  #     - ./shared/config/vault/db:/vault/file
+  #     - /blueprint/shared/node_modules
+  #   environment:
+  #     - VAULT_ADDR=http://vault:8200
+  #   ports:
+  #     - "8200:8200"
+  #     - "8201:8201"
+  #   cap_add:
+  #     - IPC_LOCK
+  #   networks:
+  #     - blueprint-application-dev
+  #   healthcheck:
+  #     test:
+  #       [
+  #         "CMD",
+  #         "curl",
+  #         "-f",
+  #         "http://localhost:8200/v1/sys/health?standbyok=true&sealed=false",
+  #       ]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
 
 networks:
   blueprint-application-dev:

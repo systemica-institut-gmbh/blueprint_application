@@ -150,7 +150,7 @@ if (process.env.NODE_ENV === "production") {
 
   listenTicketReplyProcessor();
   // Initializing vault
-  await initVault();
+  // await initVault();
 
   // Connect to the database
   await connectToDatabase(seedInitialDataProcessor);

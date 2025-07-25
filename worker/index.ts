@@ -20,7 +20,7 @@ declare global {
 
 (async () => {
   // Initializing vault
-  await initVault();
+  // await initVault();
   // Load models
   await loadModels();
   // Connect to database
