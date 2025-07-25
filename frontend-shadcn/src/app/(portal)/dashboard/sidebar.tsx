@@ -1,6 +1,15 @@
 "use client";
 
-import { Home, Package, NotebookPen, Settings, Tickets, Users, FileText } from "lucide-react";
+import {
+  Home,
+  Package,
+  NotebookPen,
+  Settings,
+  Tickets,
+  Users,
+  FileText,
+  Headset
+} from "lucide-react";
 import { RiRefund2Line } from "react-icons/ri";
 import { AppSidebar } from "@/components/portal/sidebar/sidebar";
 import Image from "next/image";
@@ -119,6 +128,13 @@ const groups = [
             roles: [-1],
           },
         ],
+      },
+      {
+        title: "Support",
+        icon: Headset,
+        url: "/dashboard/support",
+        paths: ["/dashboard/support"],
+        roles: [-1],
       },
     ],
   },
