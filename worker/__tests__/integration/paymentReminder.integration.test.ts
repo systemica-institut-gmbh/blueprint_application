@@ -15,6 +15,7 @@ import mongoose from "mongoose";
 import { baseRoleTypes } from "@blueprint/shared/constants/roles";
 import { Role } from "@blueprint/shared/models/role/roleModel";
 import { ProductTypeEnum } from "@blueprint/shared/interfaces/product/productInterface";
+import { DiscountTypeEnum } from "@blueprint/shared/interfaces/discount/discountInterface";
 
 describe("Payment Reminder Integration Tests", () => {
   let testUser: any;
@@ -74,7 +75,10 @@ describe("Payment Reminder Integration Tests", () => {
           type: ProductTypeEnum.SUBSCRIPTION,
           quantity: 1,
           price: 100,
-          discount: 0,
+          discount: {
+            value: 0,
+            type: DiscountTypeEnum.PERCENTAGE,
+          },
           vat: 0,
           amount: 100,
         },
