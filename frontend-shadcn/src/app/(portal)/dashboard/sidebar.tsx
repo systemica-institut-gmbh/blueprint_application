@@ -8,11 +8,12 @@ import {
   Tickets,
   Users,
   FileText,
-  Headset
+  Headset,
 } from "lucide-react";
 import { RiRefund2Line } from "react-icons/ri";
 import { AppSidebar } from "@/components/portal/sidebar/sidebar";
 import Image from "next/image";
+import { BillingProfileStatusEnum } from "@blueprint/shared/interfaces/billingProfile/billingProfileInterface";
 
 const groups = [
   {
@@ -52,6 +53,24 @@ const groups = [
         url: "/dashboard/billing",
         paths: ["/dashboard/billing"],
         roles: [-1],
+        subItems: [
+          {
+            title: "Running",
+            url: `?status=${BillingProfileStatusEnum.ACTIVE}&status=${BillingProfileStatusEnum.PENDING}&status=${BillingProfileStatusEnum.HOLD}`,
+            paths: [
+              `/dashboard/billing?status=${BillingProfileStatusEnum.ACTIVE}&status=${BillingProfileStatusEnum.PENDING}&status=${BillingProfileStatusEnum.HOLD}`,
+            ],
+            roles: [-1],
+          },
+          {
+            title: "Cancelled",
+            url: `?status=${BillingProfileStatusEnum.CANCELLED}`,
+            paths: [
+              `/dashboard/billing?status=${BillingProfileStatusEnum.CANCELLED}`,
+            ],
+            roles: [-1],
+          },
+        ],
       },
       {
         title: "Plans",
