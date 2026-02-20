@@ -57,11 +57,11 @@
       "@blueprint/frontend/shared/pages/*": [
         "../blueprint/frontend-shadcn/src/components/shared/pages/*"
       ],
-      "@blueprint/frontend/header/*": [
-        "../blueprint/frontend-shadcn/src/components/header/*"
+      "@blueprint/frontend/web/header/*": [
+        "../blueprint/frontend-shadcn/src/components/web/header/*"
       ],
-      "@blueprint/frontend/footer/*": [
-        "../blueprint/frontend-shadcn/src/components/footer/*"
+      "@blueprint/frontend/web/footer/*": [
+        "../blueprint/frontend-shadcn/src/components/web/footer/*"
       ],
       "@blueprint/frontend/sidebar/*": [
         "../blueprint/frontend-shadcn/src/components/sidebar/*"
